@@ -18,9 +18,12 @@ The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_hal
 | D8 | Geometries, σ8 and predicted costs frozen from the feasibility study (`tools/import_feasibility.py`) | 2026-11-15 | plan |
 | D9 | Output times computed at Planck and shared by every run | 2026-11-15 | feasibility `wp1feas/runs.py` |
 | D10 | Site defaults live in `prod_dmo_nbody/site.py` only; `sites/<site>.sh` hold the conda bootstrap | 2026-11-15 | implementation |
-| D11 | Mass shells of 50 Mpc/h at $N_{\rm side}=1024$ out to $z=2$, capped by GADGET-4's 1 000 box replicas ($z=0.59$–0.61 in the 262 Mpc/h boxes); provisional until the pilot measures their disk (R6) | 2026-11-15 | implementation |
+| D11 | Mass shells of 50 Mpc/h at $N_{\rm side}=1024$ out to $z=2$, capped by GADGET-4's 1 000 box replicas (D14); provisional until the pilot measures their disk (R6) | 2026-11-15 | implementation |
 | D12 | GADGET-4's `OutputDir` on `$PDN_RESTART`, each `snapdir_NNN` a link to the node-local `$PDN_SCRATCH`; 16 snapshot files per node | 2026-11-15 | implementation |
 | D13 | N-GenIC's `Sigma8` is the $\sigma_8$ of the CAMB spectrum solved from $A_{\rm s}$, so the renormalisation is the identity; setup refuses a departure above $10^{-3}$ from the frozen $\sigma_8$ | 2026-11-15 | implementation |
+| D14 | The light-cone depth of a box is the largest multiple of 0.01 in $z$ whose last shell boundary overlaps at most 1 000 box replicas, counted as GADGET-4 counts them (`lightcone_init_boxlist`): $z=0.52$–0.53 in the 262 Mpc/h boxes, 1.15 in the 483 Mpc/h box, 2 from 828 Mpc/h up; it supersedes the sphere-volume estimate, which GADGET-4 refused in a 100 Mpc/h box | 2026-11-15 | tier-2 run |
+| D15 | Rockstar's `OUTBASE` on `$PDN_RESTART/<run>/rockstar`, shared by the nodes (every writer opens the same `out_<k>.list`); `OUTPUT_FORMAT = BINARY` in every run, since Rockstar writes the out lists in every format | 2026-11-15 | Rockstar source |
+| D16 | Products of an output on meshes of side $N$, at most 1 024 on one rank until the distributed mesh of P4, folded by 1, 4 and 16; matter modes to 1.0, 0.5 and 0.2 h/Mpc below 500, between 500 and 2 000, and above 2 000 Mpc/h (feasibility) | 2026-11-15 | implementation |
 
 ## Tracker
 
@@ -31,8 +34,9 @@ Last update: 2026-11-15.
 | ID | Item | Exit criterion | Status |
 |---|---|---|---|
 | P0 | Repository rules, packaging, CI, docs skeleton, site profiles, suite specification | `make check` and `make docs` pass; suite tables equal paper I | done (2026-11-15, laptop; commit 6fbb16e) |
-| P1 | Cosmology and P_lin, run configuration (Config.sh, param.txt, outputs, rockstar.cfg, light-cone), atomic HDF5 store and schemas, analysis kernels with chunk-invariance tests | tier 0 passes, coverage ≥ 85% | running |
-| P2 | Stage runner, ledger, status, local scheduler, fake-code pipeline tests, laptop end-to-end with real codes, light-cones, catalogues and consistent-trees | tiers 1–2 pass on the laptop | open |
+| P1 | Cosmology and P_lin, run configuration (Config.sh, param.txt, outputs, rockstar.cfg, light-cone), atomic HDF5 store and schemas, matter spectra and HMF with chunk-invariance tests | tier 0 passes, coverage ≥ 85% | done (2026-11-15, laptop; commit 953c682) |
+| P1b | Halo kernels ported from `wp1feas/`: P_hm and P_hh per mass bin, b(k) and the k → 0 fit, concentration, profiles, β^NL, halo statistics, subhaloes, alignments, halo tables | each in the products of the tier-1 and tier-2 runs, chunk-invariant | open |
+| P2 | Stage runner, ledger, status, local scheduler, fake-code pipeline tests, laptop end-to-end with real codes, light-cones, catalogues and consistent-trees | tiers 1–2 pass on the laptop | running |
 | P3 | Kraken env, deploy and fetch, OAR adapter, certification job, pilot `c00_L2896_N0420` | certificate issued; pilot agrees with the feasibility products; light-cone and catalogue disk measured | open |
 | P4 | Multi-node GADGET-4, Rockstar and analysis; 2-node certification; `c00_L1310_N0882`; absolute boxes in increasing size | multi-node products equal the 1-node run; cost within 1.3× of the model | open |
 | P5 | PKDGRAV3 stage on kraken-gpu | GPU certificate; 0 eV PKDGRAV3 run agrees with its GADGET-4 twin | open |
@@ -66,3 +70,4 @@ Last update: 2026-11-15.
 | R5 | GADGET-4 `LIGHTCONE_MASSMAPS` links `-lchealpix -lcfitsio`: `chealpix` added to `~/software/dev_env/environment-dev.yml` and `dev` rebuilt (2026-11-15); the Kraken env `pdn` gets it in P3 | done on the laptop (2026-11-15) |
 | R7 | The `snapdir_NNN` links of D12 and the file-to-node map hold on several nodes (certification, tier 3) | open |
 | R6 | Disk of the Planck catalogues and of the light-cones beyond the costed 1.0 TB | open |
+| R8 | GADGET-4 exits with status 0 when it refuses a setting (the light-cone replicas, D14): the nbody stage fails a part that ends without one of GADGET-4's own stop messages, quoting its log | done (2026-11-15, laptop) |

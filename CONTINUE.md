@@ -1,5 +1,29 @@
 # Session log
 
+## 2026-11-15 — P1 committed and pushed, P2: stages, ledger, lock, status, fake and real codes
+
+**Done.**
+- P1 committed (953c682) and pushed with P0 on `origin/production-software`.
+- P2, not committed yet:
+  - `ledger`, `lock` (mkdir lock with heartbeat), `timing`, `provenance`, `codes` (GADGET-4 log, Rockstar server and clients, process groups ended on SIGTERM or SIGUSR2), `build` (GADGET-4 per Config hash), `status`, `sched` (local);
+  - `stages`: setup, nbody (port of `run_chunks` with the ledger, D12 links, early phase, deadlines), finalise (last catalogue, mass shells, clean-up, manifest);
+  - `io.rockstar` (out lists, distinct haloes), `analysis.output` (P_mm, modes, HMF at four mass definitions);
+  - CLI `setup`, `run`, `status`, `next`, `ledger`, `suite tests`; `jobs/run_part.sh`; `nbody/*/build.sh`;
+  - tier 1: fake GADGET-4 and Rockstar, 13 pipeline scenarios; docs pages *Stages of a run* and *Testing*.
+- Tier 2 on the laptop (`~/data/prod_dmo_nbody_tests`, `c00_L0100_N0032`, 13 outputs): GADGET-4 built with CHEALPix in 7 s; the first real run caught two bugs the fakes hid:
+  - GADGET-4 refused the light-cone (1 064 box replicas > 1 000) and exited with status 0; the stage failed it as designed. The depth now follows GADGET-4's count (D14), and the error quotes the log (R8).
+  - Rockstar names its binary haloes `halos_<NNN>.<i>.bin` after the snapshot name; the clean-up globbed the number.
+  - Rockstar refuses a number of writers that its `factor_3` does not split into three factors above 1 (4 on 4 cores); the writers per node now follow that rule.
+- The 32³ run then went to the end in 8 min on 24 ranks: 14 product files, 13 catalogues, 10 mass shells (z ≤ 0.17), 120 haloes at 200m at z = 0, P_mm/(D² P_lin) of the lowest shell constant to 1 % from a = 0.39 to 1.
+- `make check-codes` (tier 2, `tests/test_real_codes.py`): a 16³ run of six outputs with GADGET-4, Rockstar and CAMB, 54 s.
+- `make check`: 147 tests, coverage 97.2%; docs build with `-W`.
+- Rockstar's `OUTBASE` on `$PDN_RESTART` (D15); meshes and modes of the products (D16).
+
+**Next.**
+- Commit P2 once the user agrees.
+- consistent-trees for the runs that keep their catalogues (finalise), then P2 is done.
+- P1b, the halo kernels; then P3 (Kraken env, OAR adapter, certify, pilot).
+
 ## 2026-11-15 — dev rebuilt with chealpix, P0 committed, P1 started
 
 **Done.**

@@ -10,11 +10,12 @@ A run uses three places, each from a site variable.
 | Directory | Holds | Lifetime |
 |---|---|---|
 | `$PDN_DATA/runs/<id>/` | `config/`, `products/`, `lightcone/`, `catalogues/`, `logs/` | kept |
-| `$PDN_RESTART/<id>/` | GADGET-4's `OutputDir`: restart files, mass shells, power spectra | until the run is final |
-| `$PDN_SCRATCH/<id>/` | the snapshot files and Rockstar's working files | one output |
+| `$PDN_RESTART/<id>/` | GADGET-4's `OutputDir`: restart files, mass shells, power spectra; Rockstar's `OUTBASE` in `rockstar/` | until the run is final |
+| `$PDN_SCRATCH/<id>/` | the snapshot files | one output |
 
 GADGET-4 writes everything under `OutputDir`, so `OutputDir` is on persistent storage, where the restart files outlive a job.
 Each `snapdir_NNN` in it is a symbolic link to the same path on `$PDN_SCRATCH`, which is the node-local disk on Kraken: every node writes its snapshot files to its own disk, through a link with the same name on every node.
+Every Rockstar writer opens the same `out_<k>.list`, so Rockstar's `OUTBASE` is on the shared `$PDN_RESTART` as well.
 The N-GenIC table of a cosmology is `$PDN_DATA/linear/<cosmology>/ngenic_pk.txt`, shared by its runs.
 
 ## Resources
@@ -33,7 +34,7 @@ Rockstar forks 64 writers per node; on several nodes its server is the first nod
 | `outputs.txt` | the 132 output times |
 | `outputs_early.txt` | the outputs at least the early `MaxSizeTimestep` (0.025 in $\ln a$) apart, for the part of the run above $z=5$ |
 | `snapnames.txt` | the snapshot numbers `000` to `131`, for Rockstar |
-| `rockstar.cfg` | Rockstar on the multi-file snapshots, at vir, with 200m, 200c and 500c (`MASS_DEFINITION2` to `4`); ASCII catalogues for the runs that keep them |
+| `rockstar.cfg` | Rockstar on the multi-file snapshots, at vir, with 200m, 200c and 500c (`MASS_DEFINITION2` to `4`); binary haloes, which the temporal linking needs, and the merger catalogue `out_<k>.list` that Rockstar writes in every format |
 | `run.json` | the run, its cosmology and geometry, the site, the directories, the resources, the light-cone settings, the package version and the sha256 of `suite/suite.yaml` |
 
 N-GenIC renormalises the table to `Sigma8`, which is the $\sigma_8$ of the same CAMB spectrum (`prod_dmo_nbody.linear`), so the initial conditions follow $A_{\rm s}$; the setup stage refuses a cosmology whose CAMB $\sigma_8$ differs from the frozen value by more than $10^{-3}$.

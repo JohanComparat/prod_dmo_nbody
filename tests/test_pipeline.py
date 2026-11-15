@@ -1,0 +1,243 @@
+"""Tier 1: the stages with the fake codes, on a 16^3 run of six outputs (the scenarios of the feasibility study's
+tests/pipeline/run_series.sh)."""
+
+import os
+import signal
+import subprocess
+import sys
+import time
+
+import pytest
+from conftest import FAKES, RUN, fake_solver
+
+from prod_dmo_nbody import cli
+from prod_dmo_nbody.io import store
+from prod_dmo_nbody.lock import LockHeld, RunLock
+from prod_dmo_nbody.stages import finalise, run_stages, setup
+from prod_dmo_nbody.stages.nbody import Nbody, Pace
+
+FAST = Pace(poll_s=0.05, poll_early_s=0.02)
+ALL = ("setup", "nbody", "finalise")
+
+
+def run_all(tiny, ctx=None, **kw):
+    ctx = ctx or tiny.ctx()
+    kw = {"codes": tiny.codes, "chunk": 2, "pace": FAST, "build": False, "solver": fake_solver, **kw}
+    return ctx, run_stages(ctx, kw.pop("stages", ALL), **kw)
+
+
+def test_run_to_the_end_then_rerun(tiny):
+    ctx, out = run_all(tiny)
+    assert [out[s]["state"] for s in ALL] == ["done"] * 3
+    lay, n_out = ctx.layout, ctx.n_outputs
+    assert n_out == 6
+    parts = out["nbody"]["info"]["parts"]
+    assert parts[0]["early"] and parts[0]["outputs"] == [0, 1] and parts[-1]["stop"] == "ended"
+    assert sum(p["stop"] == "stop-file" for p in parts) >= 2
+    files = sorted(lay.products.glob("out_*.h5"))
+    assert [f.name for f in files] == [f"out_{k:03d}.h5" for k in range(n_out)]
+    assert all(store.check(f) == [] for f in files)
+    attrs, groups = store.read(files[-1])
+    assert attrs["run_id"] == RUN and attrs["output"] == 5 and attrs["a"] == pytest.approx(1.0)
+    assert {g.path for g in groups} == {"spectra/mm", "spectra/modes", "hmf/vir", "hmf/200m", "hmf/200c", "hmf/500c"}
+    assert {g.path for g in store.read(files[0])[1]} == {"spectra/mm", "spectra/modes"}
+    assert sorted(p.name for p in lay.catalogues.iterdir()) == sorted(f"out_{k}.list.gz" for k in range(1, n_out))
+    hist = out["nbody"]["info"]
+    assert hist["n_done"] == n_out
+    assert not lay.scratch.exists() and not (lay.output / "restartfiles").exists() and not lay.rockstar.exists()
+    assert not lay.output.exists() and (lay.logs / "gadget" / "param.txt").exists()
+    assert sorted(p.name for p in lay.lightcone.iterdir()) == [f"mapsdir_{k:03d}" for k in range(n_out - 1)]
+    assert out["finalise"]["info"]["n_shells"] == n_out - 1
+    man = (lay.run / "manifest.json").read_text()
+    assert man.count("products/out_") == n_out and man.count("catalogues/out_") == n_out - 1
+    rec = ctx.ledger.get(RUN, "output_003")
+    assert rec["state"] == "done" and rec["info"]["n_particles"] == 16**3 and rec["info"]["snapshot_bytes"] > 0
+    stamps = {f: f.stat().st_mtime_ns for f in files}
+    _, again = run_all(tiny)
+    assert again == out and {f: f.stat().st_mtime_ns for f in files} == stamps
+
+
+def test_chain_of_jobs_by_deadline(tiny, monkeypatch):
+    monkeypatch.setenv("FAKE_STEP_S", "0.02")
+    pace = Pace(reserve_s=0.5, min_part_s=0.3, post_margin_s=0.05, poll_s=0.05, poll_early_s=0.02)
+    ctx, out = run_all(tiny, deadline=time.time() + 3.0, pace=pace, chunk=50)
+    assert out["nbody"]["state"] == "stopped" and "finalise" not in out
+    assert out["nbody"]["info"]["parts"][-1]["stop"] == "time-limit"
+    done_first = out["nbody"]["info"]["n_done"]
+    assert 0 < done_first < ctx.n_outputs
+    monkeypatch.setenv("FAKE_STEP_S", "0.002")
+    ctx, out = run_all(tiny)
+    assert out["finalise"]["state"] == "done" and out["nbody"]["info"]["parts"][0]["resumed"]
+    assert ctx.ledger.get(RUN, "nbody")["attempts"] == 2
+
+
+def test_failed_rockstar_keeps_the_snapshot_then_the_next_job_recovers(tiny, monkeypatch):
+    monkeypatch.setenv("FAKE_ROCKSTAR_FAIL", "3")
+    ctx, out = run_all(tiny)
+    assert out["nbody"]["state"] == "failed" and "outputs failed" in out["nbody"]["info"]["error"]
+    rec = ctx.ledger.get(RUN, "output_003")
+    assert rec["state"] == "failed" and "the Rockstar server stopped before writing" in rec["info"]["error"]
+    assert list((ctx.layout.output / "snapdir_003").glob("snapshot_003.*.hdf5"))
+    assert not (ctx.layout.products / "out_003.h5").exists()
+    assert [p.name for p in ctx.layout.rockstar.glob("halos_*")] == ["halos_002.0.bin"]
+    with pytest.raises(RuntimeError, match="the nbody stage is failed, not done"):
+        finalise.run(ctx)
+    monkeypatch.delenv("FAKE_ROCKSTAR_FAIL")
+    ctx, out = run_all(tiny)
+    assert out["finalise"]["state"] == "done" and ctx.ledger.get(RUN, "output_003")["attempts"] == 2
+
+
+def test_gadget_crash_fails_the_stage(tiny, monkeypatch):
+    monkeypatch.setenv("FAKE_CRASH_AFTER", "2")
+    _, out = run_all(tiny)
+    assert out["nbody"]["state"] == "failed"
+    assert out["nbody"]["info"]["error"].startswith("GADGET-4 exited with 1 in part")
+
+
+def test_an_output_never_written_fails_the_run(tiny, monkeypatch):
+    ctx = tiny.ctx()
+    monkeypatch.setenv("FAKE_SKIP", f"{ctx.suite['outputs']['a'][3]:.6f}")
+    _, out = run_all(tiny, ctx)
+    assert out["nbody"]["state"] == "failed"
+    assert out["nbody"]["info"]["error"] == "GADGET-4 reached TimeMax, but outputs [3] are not done"
+
+
+def test_a_job_too_short_for_any_part_fails_at_once(tiny):
+    ctx, out = run_all(tiny, deadline=time.time() + 5.0, pace=Pace())
+    assert out["setup"]["state"] == "done" and out["nbody"]["state"] == "failed"
+    assert out["nbody"]["info"]["error"] == "the job left less than 600 s for GADGET-4 and finished no output"
+    assert not (ctx.layout.run / ".lock").exists()
+
+
+def test_finalise_and_lock_refusals(tiny):
+    ctx = tiny.ctx()
+    with pytest.raises(RuntimeError, match=f"run {RUN}: the nbody stage is pending, not done"):
+        finalise.run(ctx)
+    setup.run(ctx, build=False, solver=fake_solver)
+    ctx.ledger.finish(RUN, "nbody", "done")
+    with pytest.raises(RuntimeError, match=r"outputs \[0, 1, 2, 3, 4, 5\] are not done"):
+        finalise.run(ctx)
+    holder = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    try:
+        lk = RunLock(ctx.layout.run / ".lock", owner=f"{os.uname().nodename} {holder.pid} -")
+        lk.acquire()
+        with pytest.raises(LockHeld, match="holds"):
+            run_all(tiny, ctx, stages=("nbody",))
+        lk.release()
+    finally:
+        holder.kill()
+        holder.wait()
+
+
+def test_unknown_stage(tiny):
+    with pytest.raises(ValueError, match="unknown stage 'ics'"):
+        run_all(tiny, stages=("ics",))
+
+
+def test_written_again_after_a_resume_is_deleted_unread(tiny):
+    ctx = tiny.ctx()
+    run_all(tiny, ctx, stages=("setup",))
+    nb = Nbody(ctx, tiny.codes, chunk=2, pace=FAST)
+    nb.prepare()
+    ctx.ledger.finish(RUN, "output_000", "done")
+    import numpy as np
+
+    from prod_dmo_nbody.io.snapshots import write_snapshot
+    write_snapshot(nb.snapdir(0), 0, 0.02, 100.0, 1e10, np.zeros((8, 3)), np.zeros((8, 3)), np.arange(8), 2, 0.3, 0.7)
+    (ctx.layout.logs / "gadget.p001.log").write_text(
+        "SNAPSHOT: writing snapshot file #0 @ time 0.02 ...\nSNAPSHOT: done with writing snapshot.\n")
+    assert nb.pending() == ([], [0])
+    nb.analyse_pending()
+    assert not list(nb.snapdir(0).glob("*.hdf5")) and nb.on_disk() == set()
+
+
+def test_sigterm_ends_the_codes_and_releases_the_lock(tiny, monkeypatch):
+    ctx = tiny.ctx()
+    setup.run(ctx, build=False, solver=fake_solver)
+    env = {**os.environ, **tiny.env, "FAKE_STEP_S": "0.05"}
+    cmd = [sys.executable, "-m", "prod_dmo_nbody.cli", "run", RUN, "--suite", str(tiny.suite_path), "--stage", "nbody",
+           "--gadget-cmd", f"{sys.executable} {FAKES / 'fake_gadget.py'}",
+           "--rockstar-cmd", f"{sys.executable} {FAKES / 'fake_rockstar.py'}", "--poll-s", "0.05", "--chunk", "50"]
+    proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    log = ctx.layout.logs / "gadget.p001.log"
+    t_end = time.time() + 60
+    while not (log.exists() and "SNAPSHOT: done" in log.read_text()) and time.time() < t_end:
+        time.sleep(0.1)
+    proc.send_signal(signal.SIGTERM)
+    assert proc.wait(timeout=60) == 143
+    assert not (ctx.layout.run / ".lock").exists()
+    rec = ctx.ledger.get(RUN, "nbody")
+    assert rec["state"] == "stopped" and rec["info"]["error"] == "the job received a termination signal"
+    ps = subprocess.run(["pgrep", "-f", str(ctx.layout.output / "param.txt")], capture_output=True, text=True).stdout
+    assert ps.strip() == ""
+    monkeypatch.setenv("FAKE_STEP_S", "0.002")
+    _, out = run_all(tiny)
+    assert out["finalise"]["state"] == "done"
+
+
+def test_cli_status_next_and_ledger(tiny, monkeypatch, capsys, tmp_path):
+    for k, v in tiny.env.items():
+        monkeypatch.setenv(k, v)
+    s = ["--suite", str(tiny.suite_path)]
+    assert cli.main(["next", *s]) == 0
+    assert capsys.readouterr().out.split() == [RUN, "c00_L0100_N0032", "c00_L0100_N0064"]
+    assert cli.main(["ledger", RUN]) == 1 and "no record" in capsys.readouterr().out
+    run_all(tiny)
+    assert cli.main(["status", *s, "--json", str(tmp_path / "status.json")]) == 0
+    out = capsys.readouterr().out
+    assert f"{RUN:<24} planck     done" in out and "planck     1/3 runs done, 6/18 outputs" in out
+    assert '"outputs_done": 6' in (tmp_path / "status.json").read_text()
+    assert cli.main(["next", *s, "-n", "1"]) == 0 and capsys.readouterr().out.split() == ["c00_L0100_N0032"]
+    assert cli.main(["ledger", RUN]) == 0
+    out = capsys.readouterr().out
+    assert "finalise     done" in out and "output_005   done" in out
+    rc = cli.main(["run", RUN, *s, "--stage", "all", "--no-build"])
+    assert rc == 0 and capsys.readouterr().out.splitlines() == [f"{RUN}: {st} done" for st in ALL]
+
+
+def test_sigterm_in_process_records_the_stage_stopped(tiny, monkeypatch):
+    import threading
+
+    from prod_dmo_nbody.stages import Terminated
+
+    monkeypatch.setenv("FAKE_STEP_S", "0.05")
+    ctx = tiny.ctx()
+    setup.run(ctx, build=False, solver=fake_solver)
+    timer = threading.Timer(1.0, os.kill, (os.getpid(), signal.SIGTERM))
+    timer.start()
+    with pytest.raises(Terminated) as err:
+        run_all(tiny, ctx, stages=("nbody",))
+    timer.join()
+    assert err.value.code == 143 and ctx.ledger.state(RUN, "nbody") == "stopped"
+    assert not (ctx.layout.run / ".lock").exists() and signal.getsignal(signal.SIGTERM) == signal.SIG_DFL
+
+
+def test_setup_with_builds_and_the_codes_of_the_cli(tiny, monkeypatch, capsys):
+    import argparse
+
+    from prod_dmo_nbody import build
+
+    for k, v in tiny.env.items():
+        monkeypatch.setenv(k, v)
+    ctx = tiny.ctx()
+    setup.run(ctx, build=False, solver=fake_solver)
+    args = argparse.Namespace(gadget_cmd=None, rockstar_cmd=None, mpi_extra="--bind-to none")
+    with pytest.raises(FileNotFoundError, match="build it with nbody/gadget4/build.sh"):
+        cli._codes(args, ctx)
+    s = ["--suite", str(tiny.suite_path)]
+    assert cli.main(["run", RUN, *s, "--stage", "nbody"]) == 1
+    assert "build it with nbody/gadget4/build.sh" in capsys.readouterr().err
+    codes_dir = ctx.site.require("PDN_CODES")
+    config_sh = (ctx.layout.config / "Config.sh").read_text()
+    exe = build.gadget_exe(codes_dir, config_sh)
+    exe.parent.mkdir(parents=True)
+    exe.touch()
+    (exe.parent / "Config.sh").write_text(config_sh)
+    build.rockstar_exe(codes_dir).parent.mkdir(parents=True)
+    build.rockstar_exe(codes_dir).touch()
+    c = cli._codes(args, ctx)
+    assert c.gadget == ("mpirun", "-np", "4", "--bind-to", "none", str(exe))
+    assert c.rockstar == (str(build.rockstar_exe(codes_dir)),)
+    rec = setup.run(ctx, force=True, solver=fake_solver)
+    assert rec["info"]["gadget"] == str(exe) and rec["info"]["rockstar"] == str(build.rockstar_exe(codes_dir))
+    assert cli.main(["setup", RUN, *s, "--no-build"]) == 0 and capsys.readouterr().out == f"{RUN}: setup done\n"

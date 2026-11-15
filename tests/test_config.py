@@ -1,10 +1,8 @@
 import json
-import math
 
 import numpy as np
 import pytest
 
-from prod_dmo_nbody import cosmology
 from prod_dmo_nbody.config import gadget, rockstar, run
 from prod_dmo_nbody.site import SiteError, resolve
 from prod_dmo_nbody.suite import spec
@@ -67,15 +65,25 @@ def test_output_lists(suite):
     assert np.diff(np.log(early[1:])).min() >= 0.025
 
 
+def test_box_replicas_equal_gadget():
+    # GADGET-4 6fb393b, 100 Mpc/h box, shells of 50 Mpc/h to z = 0.19: "Number of box replicas to check ... = 1064"
+    assert gadget.shell_boundary(0.19, 0.3089, 50.0) == 550.0
+    assert gadget.box_replicas(550.0, 100.0) == 1064
+    assert gadget.box_replicas(50.0, 100.0) == 8 and gadget.box_replicas(100.0, 100.0) == 8
+    assert gadget.box_replicas(100.001, 100.0) == 32
+
+
 def test_lightcone_zmax_respects_gadget_replica_limit():
-    for box in (262.0, 484.0, 828.0):
+    for box in (100.0, 262.0, 484.0, 828.0):
         z = gadget.lightcone_zmax(box, 0.3089, 50.0, 5.0)
-        chi = cosmology.comoving_distance(z)[0] + 50.0
-        assert 4 * math.pi / 3 * chi**3 <= gadget.MAX_BOX_REPLICAS * box**3
-        chi_next = cosmology.comoving_distance(z + 0.02)[0] + 50.0
-        assert 4 * math.pi / 3 * chi_next**3 > gadget.MAX_BOX_REPLICAS * box**3
         assert round(z, 2) == z
+        assert gadget.box_replicas(gadget.shell_boundary(z, 0.3089, 50.0), box) <= gadget.MAX_BOX_REPLICAS
+        assert gadget.box_replicas(gadget.shell_boundary(z + 0.01, 0.3089, 50.0), box) > gadget.MAX_BOX_REPLICAS
+    assert gadget.lightcone_zmax(100.0, 0.3089, 50.0, 2.0) == 0.17
     assert gadget.lightcone_zmax(2896.0, 0.3089, 50.0, 2.0) == 2.0
+    assert gadget.lightcone_zmax(10.0, 0.3089, 50.0, 2.0) == 0.01
+    with pytest.raises(ValueError, match="a box of 5.0 Mpc/h overlaps more than 1000 replicas within one shell"):
+        gadget.lightcone_zmax(5.0, 0.3089, 50.0, 2.0)
 
 
 def test_rockstar_cfg():
@@ -90,6 +98,11 @@ def test_rockstar_cfg():
                               per_node=1, port=1, output_format="HDF5")
     assert rockstar.snapnames(3) == "000\n001\n002\n"
     assert rockstar.writers_per_node(192) == 64 and rockstar.writers_per_node(12) == 12
+    assert rockstar.writers_per_node(4) == 8 and rockstar.writers_per_node(14) == 12
+    assert rockstar.writers_per_node(192, nodes=51) == 64 and rockstar.writers_per_node(11, nodes=7) == 10
+    assert rockstar.factor_3(64) == (4, 4, 4) and rockstar.factor_3(4) == (2, 2, 1)
+    assert rockstar.factor_3(14) == (2, 1, 7) and rockstar.factor_3(24) == (3, 2, 4)
+    assert rockstar.factor_3(13) == (1, 1, 13) and rockstar.factor_3(64 * 51) == (12, 17, 16)
 
 
 def test_pilot_run_files_on_kraken(suite):
@@ -106,7 +119,7 @@ def test_pilot_run_files_on_kraken(suite):
     assert par["PowerSpectrumFile"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/ngenic_pk.txt"
     assert par["MaxSizeTimestep"] == "0.006" and par["LightConeMassMapMaxRedshift"] == "2.0"
     assert "PMGRID=840" in f["Config.sh"] and meta["config_hash"] == gadget.config_hash(f["Config.sh"])
-    assert 'OUTPUT_FORMAT = "BOTH"' in f["rockstar.cfg"] and '"127.0.0.1"' in f["rockstar.cfg"]
+    assert 'OUTPUT_FORMAT = "BINARY"' in f["rockstar.cfg"] and '"127.0.0.1"' in f["rockstar.cfg"]
     assert len(f["outputs.txt"].splitlines()) == 132 and meta["suite_sha256"] == "abc"
 
 
@@ -115,7 +128,7 @@ def test_multinode_and_non_planck_runs(suite):
     meta = json.loads(f["run.json"])
     assert meta["resources"]["ranks"] == 576 and meta["resources"]["n_files"] == 48
     assert '"@HEAD_NODE@"' in f["rockstar.cfg"] and 'OUTPUT_FORMAT = "BINARY"' in f["rockstar.cfg"]
-    assert meta["lightcone"]["z_max"] == 0.59
+    assert meta["lightcone"]["z_max"] == 0.52
     assert gadget.read_params(f["param.txt"])["Omega0"] == str(meta["cosmology"]["omega_m"])
 
 

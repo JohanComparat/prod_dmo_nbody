@@ -1,0 +1,76 @@
+# Stages of a run
+
+`prod-dmo-nbody run <run> --stage <stage>` runs one stage of a run, or all of them in order with `--stage all`, under the run's lock.
+A run goes through three stages: setup, nbody and finalise.
+Every stage records itself in the ledger and returns at once if its record says `done`, so a job can be submitted again at any time.
+This page gives what each stage reads and writes, and how a job ends.
+
+## Setup
+
+Setup writes the linear spectrum of the cosmology, the configuration of the run and, with the external codes, its executable.
+
+| Output | Content |
+|---|---|
+| `$PDN_DATA/linear/<cosmology>/ngenic_pk.txt` | the N-GenIC table of P_lin at $z=0$ from CAMB, shared by the runs of the cosmology |
+| `$PDN_DATA/linear/<cosmology>/plin.json` | the same spectrum in h/Mpc and (Mpc/h)$^3$, its $\sigma_8$ and the CAMB version |
+| `$PDN_DATA/runs/<run>/config/` | the files of *Configuration of a run* |
+| `$PDN_CODES/builds/gadget4-<hash>/Gadget4` | the GADGET-4 build of the run's Config.sh, shared by the runs with the same Config.sh |
+
+Setup refuses a cosmology whose CAMB $\sigma_8$ departs from the frozen value by more than $10^{-3}$, and a run whose GADGET-4 or Rockstar build is missing (`--no-build` skips the builds).
+
+## Nbody
+
+The nbody stage runs GADGET-4 in parts of 10 outputs (`--chunk`) and analyses every output between two parts, in order.
+
+1. At the start, GADGET-4's `OutputDir` (`$PDN_RESTART/<run>`) receives a working copy of `param.txt` and a link `snapdir_NNN` to `$PDN_SCRATCH/<run>/snapdir_NNN` for every output not done.
+2. A part ends when GADGET-4 has written its outputs: the stage writes the file `stop` in `OutputDir`, and GADGET-4 writes its restart files and ends.
+3. Each output is analysed in turn.
+   Rockstar finds the haloes of that snapshot alone, linked to the snapshot before, and writes `out_<k>.list` in `$PDN_RESTART/<run>/rockstar`.
+   The products (*Product files*) go to `products/out_<NNN>.h5`; the store refuses a group that breaks its schema.
+4. Only then are the snapshot files deleted, with the binary haloes of the output before.
+   A run that keeps its catalogues gzips `out_<k-1>.list`, final once Rockstar has linked output $k$, into `catalogues/`; the other runs delete it.
+5. GADGET-4 continues from its restart files.
+
+The first part runs with the early `MaxSizeTimestep` (0.025 in $\ln a$) and `outputs_early.txt` until output 1, at $z=5$; the parts after it take the run's own step and the full output list.
+GADGET-4 writes the light-cone mass shells in `OutputDir/mapsdir_NNN` as the light-cone crosses them.
+
+An output that fails keeps its snapshot, is recorded `failed`, and ends the stage `failed`: Rockstar links each output to the one before, so the next output cannot go ahead of it.
+The next job retries it.
+A snapshot that GADGET-4 writes again after a resume, its restart files being older than its last output, is deleted unread.
+
+## Finalise
+
+Finalise refuses a run whose nbody stage is not done or whose outputs are not all done, and names the outputs missing.
+It then:
+
+* gzips the last catalogue of a run that keeps its catalogues;
+* moves the mass shells to `lightcone/`;
+* deletes the restart files, Rockstar's working directory, the `snapdir_NNN` links and the scratch directory;
+* moves GADGET-4's diagnostics (`cpu.txt`, `info.txt`, `powerspecs/` and its parameter file) to `logs/gadget/` and removes `OutputDir`;
+* writes `manifest.json` with the size and sha256 of every file kept.
+
+## Jobs, deadlines and signals
+
+A job knows its end from `--walltime-h` (or `--deadline`, in Unix time).
+Before each part the stage sets GADGET-4's `TimeLimitCPU` so that GADGET-4 stops early enough for the analysis of the part's outputs.
+The time kept is the larger of 2 700 s and 1.3 times the outputs of a part times the mean analysis time of the last three outputs, plus 600 s.
+No part starts with less than 600 s left; the stage then ends `stopped`, and the next job continues from the restart files.
+A job that leaves less than 600 s for GADGET-4 and finishes no output ends `failed`, so that a chain of jobs too short for any work stops.
+GADGET-4 exits with status 0 when it refuses its settings, so a part that ends without one of GADGET-4's own stop messages fails the stage, with the last lines of the log in the error.
+
+On SIGTERM or SIGUSR2 (OAR's walltime and checkpoint signals), the job ends every code it started, as a process group, records the running stage `stopped`, releases the lock and exits with status 143.
+
+## The lock
+
+The lock of a run is the directory `$PDN_DATA/runs/<run>/.lock`, created with `mkdir`, which is atomic on BeeGFS.
+It holds the owner (host, process and job) and a heartbeat file that the job touches every 60 s.
+A second job on the same host as a live owner is refused at once.
+An owner on another host is alive while its heartbeat is younger than 600 s; the new job waits up to 720 s for it to go before it is refused.
+A lock whose owner is dead or silent is taken over.
+
+## The ledger
+
+Each stage writes `$PDN_DATA/ledger/<run>/<stage>.json`, and each output `output_<NNN>.json`.
+A record holds its state (`running`, `done`, `stopped`, `failed` or `failed-gate`), the time it started and ended, the attempts made, the git hash, host, process and job of the last attempt, and what the stage reports.
+For an output, that is its scale factor, wall times, the bytes of the snapshot deleted, and the size and sha256 of its product file.
+`prod-dmo-nbody status` aggregates the records against the suite, `prod-dmo-nbody next` lists the runs ready for a job and `prod-dmo-nbody ledger <run>` prints the records of one run.

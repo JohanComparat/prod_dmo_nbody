@@ -28,7 +28,7 @@ LIGHTCONE_OPTIONS = ("LIGHTCONE", "LIGHTCONE_MASSMAPS")
 """Compile-time options of the HEALPix mass shells; GADGET-4 links ``-lchealpix -lcfitsio`` with them."""
 
 MAX_BOX_REPLICAS = 1000
-"""GADGET-4's ``LIGHTCONE_MAX_BOXREPLICAS``: the volume of the light-cone sphere, in box volumes, that it accepts."""
+"""GADGET-4's ``LIGHTCONE_MAX_BOXREPLICAS``: the most box replicas the light-cone may overlap (``lightcone.cc``)."""
 
 ERR_TOL_FORCE_ACC = 0.002
 """``ErrTolForceAcc`` of every run (feasibility, ``results/54_force_accuracy.json``)."""
@@ -64,17 +64,46 @@ def config_hash(text):
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 
 
-def lightcone_zmax(box, omega_m, thickness, z_max, max_box_replicas=MAX_BOX_REPLICAS):
-    """Return the largest redshift of the mass shells of a box, rounded down to 0.01.
+def shell_boundary(z_max, omega_m, thickness):
+    """Return the outer boundary of the mass shells, in Mpc/h: the first multiple of `thickness` beyond `z_max`.
 
-    GADGET-4 adds shells of `thickness` (Mpc/h) until one ends beyond ``LightConeMassMapMaxRedshift``, and refuses
-    the run if the sphere through that last boundary exceeds `max_box_replicas` box volumes
-    (``lightcone_massmap_init``).  The result is the smaller of `z_max` and the redshift whose distance plus one
-    thickness reaches that limit.
+    GADGET-4 adds shells of `thickness` until one ends at a redshift above ``LightConeMassMapMaxRedshift``
+    (``lightcone_init_massmaps``).
     """
-    chi_cap = box * (3.0 * max_box_replicas / (4.0 * math.pi)) ** (1.0 / 3.0)
-    z_cap = float(cosmology.redshift_at_distance(chi_cap - thickness, omega_m))
-    return math.floor(min(z_max, z_cap) * 100.0 + 1e-9) / 100.0
+    n = int(cosmology.comoving_distance(z_max, omega_m)[0] // thickness) + 2
+    z = cosmology.redshift_at_distance(thickness * np.arange(1, n + 1), omega_m)
+    return thickness * (1 + int(np.argmax(z > z_max)))
+
+
+def box_replicas(r_max, box):
+    """Return the box replicas GADGET-4 checks for a light-cone out to `r_max` (Mpc/h) in a box of side `box`.
+
+    These are the cubes of side `box` with corners on the grid of replicas around the observer whose nearest point
+    lies within `r_max` (``lightcone_init_boxlist``); along each axis the nearest distances are 0, 0, L, L, 2L, ...,
+    so the count is 8 times the number of (a, b, c) >= 0 with (a^2 + b^2 + c^2) L^2 < r_max^2.
+    """
+    a = np.arange(int(math.ceil(r_max / box)) + 1)
+    d2 = (a[:, None, None] ** 2 + a[None, :, None] ** 2 + a[None, None, :] ** 2) * box**2
+    return 8 * int(np.count_nonzero(d2 < r_max**2))
+
+
+def lightcone_zmax(box, omega_m, thickness, z_max, max_box_replicas=MAX_BOX_REPLICAS):
+    """Return the largest redshift of the mass shells of a box, a multiple of 0.01 that GADGET-4 accepts.
+
+    GADGET-4 refuses a run whose shells overlap more than `max_box_replicas` replicas of the box
+    (:func:`box_replicas` of :func:`shell_boundary`) and then exits with status 0, so the configuration must never
+    ask for it.  With m t the largest boundary it accepts, a redshift z gives a boundary within m t if and only if
+    z < z(m t); the result is the largest multiple of 0.01 below that, `z_max` at most and 0 at least (one shell).
+    """
+    if box_replicas(thickness, box) > max_box_replicas:
+        raise ValueError(f"a box of {box} Mpc/h overlaps more than {max_box_replicas} replicas within one shell "
+                         f"of {thickness} Mpc/h")
+    m = 1
+    while box_replicas((m + 1) * thickness, box) <= max_box_replicas:
+        m += 1
+    z_cap = float(cosmology.redshift_at_distance(m * thickness, omega_m))
+    z = min(math.floor(z_max * 100.0 + 1e-9), math.ceil(z_cap * 100.0 - 1e-9) - 1) / 100.0
+    return max(z, 0.0)
 
 
 def params(*, run_id, box, n, seed, omega_m, omega_b, h, sigma8, output_dir, outputs_file, pk_file, softening,

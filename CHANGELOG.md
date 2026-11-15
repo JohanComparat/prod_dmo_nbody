@@ -11,3 +11,11 @@
 - The light-cone settings of the suite: shells of 50 Mpc/h at $N_{\rm side}=1024$ out to $z=2$, or less where GADGET-4's limit of 1 000 box replicas stops a smaller box; `suite/suite.yaml` regenerated.
 - `prod_dmo_nbody.io`: atomic writes, the HDF5 product store with its schemas, and the multi-file snapshot reader with GADGET-4's file-to-node map.
 - `prod_dmo_nbody.analysis`: interlaced CIC meshes with folding, accumulated by chunk and summed over MPI ranks; shell-averaged spectra; the halo mass function.
+- The stages of a run (`prod_dmo_nbody.stages`): setup (P_lin, `config/`, the GADGET-4 build per Config.sh), nbody (GADGET-4 in parts, each output analysed in order and then deleted, through a deadline and from job to job) and finalise (last catalogue, mass shells, clean-up, manifest).
+- The ledger (`$PDN_DATA/ledger`), the run lock with its heartbeat, the end of every code on SIGTERM or SIGUSR2, `prod-dmo-nbody setup`, `run`, `status`, `next` and `ledger`, and the local scheduler with `jobs/run_part.sh`.
+- `prod_dmo_nbody.io.rockstar`: Rockstar's `out_<k>.list` and the distinct haloes; `prod_dmo_nbody.analysis.output`: the products of one output (P_mm, the matter modes, the HMF at four mass definitions).
+- Build scripts of GADGET-4 (with CHEALPix), Rockstar and consistent-trees in `nbody/`; `prod-dmo-nbody suite tests` writes a suite of three 100 Mpc/h test runs.
+- The light-cone depth follows GADGET-4's own count of box replicas (shells to $z=0.53$ in the 262 Mpc/h boxes at Planck, 1.15 in the 483 Mpc/h box, 2 in boxes of 828 Mpc/h and more); the sphere-volume estimate let GADGET-4 refuse the light-cone of a 100 Mpc/h box.
+- Rockstar's writers per node are 64, or the cores of a smaller machine (8 at least), lowered until Rockstar's own split of the total into three factors has none equal to 1, which it requires with periodic boundaries.
+- Finalise moves GADGET-4's diagnostics (`cpu.txt`, `info.txt`, `powerspecs/`) to `logs/gadget/` and removes `OutputDir`.
+- Rockstar's `OUTBASE` moves to `$PDN_RESTART/<run>/rockstar`, shared by the nodes, and its output format is `BINARY` in every run: Rockstar writes `out_<k>.list` in every format.

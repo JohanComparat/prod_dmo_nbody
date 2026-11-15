@@ -21,7 +21,9 @@ The suite is described in *The suite*, and the settings of each machine in *Site
 suite
 sites
 configuration
+stages
 products
+testing
 ```
 
 ```{toctree}

@@ -18,6 +18,7 @@ from pathlib import Path
 
 import yaml
 
+from prod_dmo_nbody import cosmology as cosmology_mod
 from prod_dmo_nbody.io import atomic
 from prod_dmo_nbody.suite import design, geometry, outputs, runid
 
@@ -150,6 +151,41 @@ def check(path=DEFAULT_PATH):
         if frozen.get(key) != built.get(key):
             diffs.append(key)
     return diffs
+
+
+TEST_BOXES = ((100.0, 16), (100.0, 32), (100.0, 64))
+"""Box side (Mpc/h) and particles per dimension of the runs of :func:`test_suite`."""
+TEST_NSIDE = 64
+"""HEALPix resolution of the mass shells of the test runs: 49 152 pixels, 197 kB per shell in float32."""
+
+
+def test_suite(base, boxes=TEST_BOXES, every=1, cosmology="c00"):
+    """Return a small suite, in the format of ``suite.yaml``, for the laptop tests of the pipeline.
+
+    Its runs take cosmology `cosmology`, the seed and the policies of `base` (the frozen suite), in the boxes
+    `boxes` on one node each, with the catalogues kept and HEALPix shells at :data:`TEST_NSIDE`.
+    The outputs are every `every`-th of `base`, the first two and the last always kept; the timestep stays
+    that of `base`, which the thinned list allows.
+    """
+    c = next(x for x in base["cosmologies"] if x["id"] == cosmology)
+    a = list(base["outputs"]["a"])
+    keep = sorted({0, 1, len(a) - 1, *range(0, len(a), int(every))})
+    geoms, runs = [], []
+    for box, n in boxes:
+        name = f"L{round(box):04d}_N{int(n):04d}"
+        geoms.append({"name": name, "set": "test", "box": float(box), "N": int(n),
+                      "eps": 1000.0 * box / n * geometry.SOFTENING_FRACTION, "pmgrid": 2 * int(n),
+                      "min_particles": 20, "masses": [], "nodes": 1})
+        runs.append({"id": runid.make(c["id"], name), "cosmology": c["id"], "geometry": name, "code": "gadget4",
+                     "m_nu_eV": 0.0, "stage": "planck", "nodes": 1,
+                     "particle_mass": float(cosmology_mod.particle_mass(box, n, c["omega_m"])),
+                     "catalogues": "full", "lightcone": True, "predicted": {"core_hours": 0.0, "h100_hours": 0.0},
+                     "priority": len(runs)})
+    out = dict(base["outputs"], n=len(keep), a=[a[i] for i in keep])
+    policies = dict(base["policies"], lightcone=dict(base["policies"]["lightcone"], nside=TEST_NSIDE))
+    return {"format": FORMAT, "sources": {"test_suite": {"base": "suite/suite.yaml", "every": int(every)}},
+            "seed": base["seed"], "conventions": base["conventions"], "outputs": out, "policies": policies,
+            "cosmologies": [c], "geometries": geoms, "runs": runs, "totals": totals(runs)}
 
 
 def run(spec, run_id):

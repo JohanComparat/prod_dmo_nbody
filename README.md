@@ -37,6 +37,18 @@ cp sites/site.local.sh.example sites/site.local.sh
 prod-dmo-nbody site                 # the resolved site profile; required variables that are unset are flagged
 prod-dmo-nbody suite check          # suite/suite.yaml against what the code builds
 prod-dmo-nbody suite show --stage planck
+prod-dmo-nbody next                 # the runs ready for a job, in the suite's order
+prod-dmo-nbody setup c00_L2896_N0420                 # P_lin, config/ and the GADGET-4 build
+prod-dmo-nbody run c00_L2896_N0420 --stage all --walltime-h 48
+prod-dmo-nbody status               # what is done and what remains, from the ledger
+```
+
+A run of the laptop test suite exercises the same stages in a few minutes:
+
+```bash
+prod-dmo-nbody suite tests --path $PDN_DATA/tests.yaml --every 11
+prod-dmo-nbody setup c00_L0100_N0032 --suite $PDN_DATA/tests.yaml
+prod-dmo-nbody run c00_L0100_N0032 --suite $PDN_DATA/tests.yaml --stage all --mpi-extra="--bind-to none"
 ```
 <!-- quickstart-end -->
 

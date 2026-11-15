@@ -1,0 +1,62 @@
+"""The stages of a run: setup, nbody (GADGET-4 with the analysis of every output) and finalise.
+
+Each stage is idempotent: it returns its ledger record at once if the record says ``done``.
+:func:`run_stages` runs them in order under the run's lock and stops at the first that does not end ``done``.
+"""
+
+import signal
+
+from prod_dmo_nbody import codes as codes_mod
+from prod_dmo_nbody.lock import RunLock
+
+STAGES = ("setup", "nbody", "finalise")
+
+
+class Terminated(SystemExit):
+    """The job received SIGTERM or SIGUSR2 (OAR's walltime and checkpoint signals)."""
+
+
+def _on_signal(signum, frame):
+    raise Terminated(128 + signum)
+
+
+def run_stages(ctx, stages, codes=None, deadline=None, chunk=None, pace=None, build=True, solver=None, lock=None):
+    """Run `stages` of a run in order, under its lock; return {stage: ledger record}.
+
+    On SIGTERM or SIGUSR2 every code of the job is ended, the stage running is recorded ``stopped`` and the
+    lock released before :class:`Terminated` propagates.
+    """
+    from prod_dmo_nbody.stages import finalise, nbody, setup
+
+    old = {s: signal.signal(s, _on_signal) for s in (signal.SIGTERM, signal.SIGUSR2)}
+    out = {}
+    current = None
+    try:
+        with lock or RunLock(ctx.layout.run / ".lock"):
+            try:
+                for stage in stages:
+                    current = stage
+                    if stage == "setup":
+                        kw = {"solver": solver} if solver else {}
+                        rec = setup.run(ctx, build=build, **kw)
+                    elif stage == "nbody":
+                        kw = {k: v for k, v in (("chunk", chunk), ("pace", pace)) if v is not None}
+                        rec = nbody.Nbody(ctx, codes, deadline=deadline, **kw).run()
+                    elif stage == "finalise":
+                        rec = finalise.run(ctx)
+                    else:
+                        raise ValueError(f"unknown stage {stage!r}: one of {', '.join(STAGES)}")
+                    out[stage] = rec
+                    if rec["state"] != "done":
+                        break
+            except Terminated:
+                codes_mod.terminate_all()
+                if current is not None:
+                    ctx.ledger.finish(ctx.id, current, "stopped", error="the job received a termination signal")
+                raise
+            finally:
+                codes_mod.terminate_all()
+    finally:
+        for s, h in old.items():
+            signal.signal(s, h)
+    return out

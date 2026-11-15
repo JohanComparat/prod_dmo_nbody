@@ -23,3 +23,9 @@
 ```{eval-rst}
 .. automodule:: prod_dmo_nbody.io.snapshots
 ```
+
+## `rockstar`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.io.rockstar
+```

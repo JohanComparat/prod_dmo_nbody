@@ -4,13 +4,24 @@
     prod-dmo-nbody suite generate          write suite/suite.yaml from the code
     prod-dmo-nbody suite check             compare suite/suite.yaml with what the code builds
     prod-dmo-nbody suite show [--stage S]  the runs of the suite, in submission order
+    prod-dmo-nbody suite tests --path P    write the suite of the laptop test runs (100 Mpc/h boxes)
+    prod-dmo-nbody setup RUN               P_lin, config/ and the GADGET-4 build of a run
+    prod-dmo-nbody run RUN --stage S       run a stage (setup, nbody, finalise or all) under the run's lock
+    prod-dmo-nbody status [--all]          what is done and what remains, from the ledger
+    prod-dmo-nbody next [--stage S]        the runs ready for a job, in the suite's order
+    prod-dmo-nbody ledger RUN              the ledger records of a run
     prod-dmo-nbody version
 """
 
 import argparse
+import json
+import shlex
 import sys
+import time
 
 from prod_dmo_nbody import __version__, site
+from prod_dmo_nbody.io.atomic import write_json, write_text
+from prod_dmo_nbody.lock import LockHeld
 from prod_dmo_nbody.suite import spec
 
 
@@ -31,6 +42,10 @@ def _suite(args):
     if args.action == "generate":
         digest = spec.write(args.path)
         print(f"wrote {args.path}  sha256 {digest}")
+        return 0
+    if args.action == "tests":
+        write_text(args.path, spec.dumps(spec.test_suite(spec.load(spec.DEFAULT_PATH), every=args.every)))
+        print(f"wrote {args.path}  sha256 {spec.sha256(args.path)}")
         return 0
     if args.action == "check":
         diffs = spec.check(args.path)
@@ -54,6 +69,95 @@ def _suite(args):
     return 0
 
 
+def _context(args):
+    from prod_dmo_nbody.stages.context import Context
+
+    return Context.load(args.run, suite_path=args.suite)
+
+
+def _setup(args):
+    from prod_dmo_nbody.stages import setup
+
+    rec = setup.run(_context(args), build=not args.no_build, force=args.force)
+    print(f"{args.run}: setup {rec['state']}")
+    return 0 if rec["state"] == "done" else 1
+
+
+def _codes(args, ctx):
+    from prod_dmo_nbody import build, codes
+
+    if args.gadget_cmd:
+        gadget = tuple(shlex.split(args.gadget_cmd))
+    else:
+        config_sh = (ctx.layout.config / "Config.sh").read_text()
+        exe = build.require(build.gadget_exe(ctx.site.require("PDN_CODES"), config_sh),
+                            "gadget4/build.sh (prod-dmo-nbody setup)")
+        gadget = codes.mpi_prefix(ctx.site.require("PDN_MPIRUN"), ctx.resources.ranks, exe,
+                                  shlex.split(args.mpi_extra))
+    rockstar = tuple(shlex.split(args.rockstar_cmd)) if args.rockstar_cmd else (
+        str(build.require(build.rockstar_exe(ctx.site.require("PDN_CODES")), "rockstar/build.sh")),)
+    return codes.Codes(gadget=gadget, rockstar=rockstar)
+
+
+def _run(args):
+    from prod_dmo_nbody.stages import STAGES, run_stages
+    from prod_dmo_nbody.stages.nbody import Pace
+
+    ctx = _context(args)
+    stages = STAGES if args.stage == "all" else (args.stage,)
+    deadline = args.deadline or (time.time() + 3600.0 * args.walltime_h if args.walltime_h else None)
+    codes = _codes(args, ctx) if "nbody" in stages and ctx.ledger.state(ctx.id, "nbody") != "done" else None
+    pace = Pace(**{k: getattr(args, k) for k in ("reserve_s", "min_part_s", "post_margin_s", "poll_s")
+                   if getattr(args, k) is not None})
+    out = run_stages(ctx, stages, codes=codes, deadline=deadline, chunk=args.chunk, pace=pace,
+                     build=not args.no_build)
+    for stage, rec in out.items():
+        err = rec["info"].get("error")
+        print(f"{args.run}: {stage} {rec['state']}" + (f" ({err})" if err else ""))
+    return 1 if any(r["state"] in ("failed", "failed-gate") for r in out.values()) else 0
+
+
+def _status(args):
+    from prod_dmo_nbody import status
+    from prod_dmo_nbody.ledger import Ledger
+
+    suite = spec.load(args.suite)
+    rows = status.table(suite, Ledger(site.resolve().require("PDN_DATA") / "ledger"))
+    summ = status.summary(rows)
+    if args.json:
+        write_json(args.json, {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "summary": summ, "runs": rows})
+    print(status.format_table(rows, only_active=not args.all))
+    for s, v in summ.items():
+        if v["runs"]:
+            print(f"{s:<10} {v['done']}/{v['runs']} runs done, {v['outputs_done']}/{v['outputs']} outputs, "
+                  f"{v['core_hours_done']:.3g} of {v['core_hours']:.3g} core-h predicted done")
+    return 0
+
+
+def _next(args):
+    from prod_dmo_nbody import status
+    from prod_dmo_nbody.ledger import Ledger
+
+    suite = spec.load(args.suite)
+    rows = status.table(suite, Ledger(site.resolve().require("PDN_DATA") / "ledger"))
+    for rid in status.next_runs(rows, args.stage)[: args.n]:
+        print(rid)
+    return 0
+
+
+def _ledger(args):
+    from prod_dmo_nbody.ledger import Ledger
+
+    items = Ledger(site.resolve().require("PDN_DATA") / "ledger").items(args.run)
+    if not items:
+        print(f"{args.run}: no record")
+        return 1
+    for item, rec in items.items():
+        print(f"{item:<12} {rec['state']:<12} {rec.get('end') or rec.get('start')}  "
+              f"{json.dumps({k: v for k, v in rec['info'].items() if k in ('error', 'wall_s', 'a', 'n_done')})}")
+    return 0
+
+
 def parser():
     """Return the argument parser of ``prod-dmo-nbody``."""
     p = argparse.ArgumentParser(prog="prod-dmo-nbody", description=__doc__.splitlines()[0])
@@ -64,10 +168,51 @@ def parser():
     ps.set_defaults(func=_site)
 
     pu = sub.add_parser("suite", help="generate, check or show the suite specification")
-    pu.add_argument("action", choices=("generate", "check", "show"))
+    pu.add_argument("action", choices=("generate", "check", "show", "tests"))
     pu.add_argument("--path", default=spec.DEFAULT_PATH, help="the specification file (default: suite/suite.yaml)")
     pu.add_argument("--stage", choices=spec.STAGES, help="show: only the runs of this stage")
+    pu.add_argument("--every", type=int, default=1, help="tests: keep every n-th output of the suite")
     pu.set_defaults(func=_suite)
+
+    def run_arg(q):
+        q.add_argument("run", help="a run of the suite, for example c00_L2896_N0420")
+        q.add_argument("--suite", default=spec.DEFAULT_PATH, help="the suite specification (default: suite/suite.yaml)")
+
+    pset = sub.add_parser("setup", help="write P_lin and config/ of a run, and build its GADGET-4")
+    run_arg(pset)
+    pset.add_argument("--no-build", action="store_true", help="do not build or check the executables")
+    pset.add_argument("--force", action="store_true", help="redo a setup recorded done")
+    pset.set_defaults(func=_setup)
+
+    pr = sub.add_parser("run", help="run stages of a run under its lock")
+    run_arg(pr)
+    pr.add_argument("--stage", required=True, choices=("setup", "nbody", "finalise", "all"))
+    pr.add_argument("--walltime-h", type=float, help="the job's walltime, in hours: the deadline of the stages")
+    pr.add_argument("--deadline", type=float, help="the end of the job, in Unix time (instead of --walltime-h)")
+    pr.add_argument("--chunk", type=int, help="outputs per part of GADGET-4 (default 10)")
+    pr.add_argument("--no-build", action="store_true", help="setup: do not build or check the executables")
+    pr.add_argument("--gadget-cmd", help="the GADGET-4 command prefix instead of mpirun and the build (tests)")
+    pr.add_argument("--rockstar-cmd", help="the Rockstar command instead of the build (tests)")
+    pr.add_argument("--mpi-extra", default="", help="options of mpirun, for example '--bind-to none'")
+    for name in ("reserve-s", "min-part-s", "post-margin-s", "poll-s"):
+        pr.add_argument(f"--{name}", type=float, help=argparse.SUPPRESS)
+    pr.set_defaults(func=_run)
+
+    pst = sub.add_parser("status", help="what is done and what remains")
+    pst.add_argument("--suite", default=spec.DEFAULT_PATH)
+    pst.add_argument("--all", action="store_true", help="list the runs not started too")
+    pst.add_argument("--json", help="also write the status to this JSON file")
+    pst.set_defaults(func=_status)
+
+    pn = sub.add_parser("next", help="the runs ready for a job")
+    pn.add_argument("--suite", default=spec.DEFAULT_PATH)
+    pn.add_argument("--stage", choices=spec.STAGES)
+    pn.add_argument("-n", type=int, default=10, help="how many (default 10)")
+    pn.set_defaults(func=_next)
+
+    pl = sub.add_parser("ledger", help="the ledger records of a run")
+    pl.add_argument("run")
+    pl.set_defaults(func=_ledger)
 
     pv = sub.add_parser("version", help="print the version")
     pv.set_defaults(func=lambda args: print(__version__) or 0)
@@ -79,9 +224,12 @@ def main(argv=None):
     args = parser().parse_args(argv)
     try:
         return args.func(args)
-    except (site.SiteError, ValueError, KeyError) as err:
+    except (site.SiteError, ValueError, KeyError, LockHeld) as err:
         print(f"prod-dmo-nbody: {err}", file=sys.stderr)
         return 2
+    except (RuntimeError, FileNotFoundError) as err:
+        print(f"prod-dmo-nbody: {err}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

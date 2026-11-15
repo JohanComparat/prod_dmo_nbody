@@ -41,7 +41,8 @@ class Layout:
     catalogues: Path
     logs: Path
     output: Path     # $PDN_RESTART/<id>: GADGET-4's OutputDir (restart files, mass shells, power spectra)
-    scratch: Path    # $PDN_SCRATCH/<id>: the snapshot files and Rockstar's working files, node-local on Kraken
+    rockstar: Path   # $PDN_RESTART/<id>/rockstar: Rockstar's OUTBASE, shared by the nodes
+    scratch: Path    # $PDN_SCRATCH/<id>: the snapshot files, node-local on Kraken
     linear: Path     # $PDN_DATA/linear/<cosmology>
 
 
@@ -51,7 +52,8 @@ def layout(site, run):
     base = data / "runs" / run["id"]
     return Layout(run=base, config=base / "config", products=base / "products", lightcone=base / "lightcone",
                   catalogues=base / "catalogues", logs=base / "logs", output=restart / run["id"],
-                  scratch=scratch / run["id"], linear=data / "linear" / run["cosmology"])
+                  rockstar=restart / run["id"] / "rockstar", scratch=scratch / run["id"],
+                  linear=data / "linear" / run["cosmology"])
 
 
 @dataclass(frozen=True)
@@ -70,19 +72,22 @@ class Resources:
 def resources(site, run, geom):
     """Return the :class:`Resources` of a run; raise SiteError if its particles do not fit in its nodes.
 
+    `geom` is the run's geometry entry of the suite; the memory planned is
+    :data:`~prod_dmo_nbody.suite.geometry.BYTES_PER_PARTICLE` per particle.
+
     ``MaxMemSize`` is the node memory divided by its cores, in MB of 10^6 bytes (3 500 MB on a Kraken node,
     as in the feasibility runs).
     """
     cores, mem_gb = site.require("PDN_CORES_PER_NODE", "PDN_MEM_PER_NODE_GB")
     nodes = int(run["nodes"])
-    need = geom.memory_bytes()
+    need = geometry.BYTES_PER_PARTICLE * int(geom["N"]) ** 3
     have = nodes * mem_gb * 1e9
     if need > have:
         raise SiteError(f"run {run['id']} needs {need / 1e9:.1f} GB ({geometry.BYTES_PER_PARTICLE} B per particle) "
                         f"and its {nodes} node(s) of site {site.name} have {have / 1e9:.1f} GB")
     n_files = min(nodes * FILES_PER_NODE, nodes * cores)
     return Resources(nodes=nodes, cores_per_node=cores, ranks=nodes * cores, max_mem_mb=int(mem_gb * 1000 / cores),
-                     n_files=n_files, max_files_io=n_files, rockstar_per_node=rockstar.writers_per_node(cores))
+                     n_files=n_files, max_files_io=n_files, rockstar_per_node=rockstar.writers_per_node(cores, nodes))
 
 
 def _find(items, key, value):
@@ -120,9 +125,8 @@ def files(suite, run_id, site, suite_sha256):
         raise NotImplementedError(f"run {run_id}: the {run['code']} configuration comes with phase P5")
     cosmo = _find(suite["cosmologies"], "id", run["cosmology"])
     g = _find(suite["geometries"], "name", run["geometry"])
-    geom = next(x for x in geometry.geometries() if x.name == g["name"])
     lay = layout(site, run)
-    res = resources(site, run, geom)
+    res = resources(site, run, g)
     out = suite["outputs"]
     a_out = out["a"]
     soft = g["eps"] / 1000.0  # kpc/h to Mpc/h
@@ -136,10 +140,9 @@ def files(suite, run_id, site, suite_sha256):
         max_mem_mb=res.max_mem_mb, n_files=res.n_files, max_files_io=res.max_files_io,
         max_step=out["max_size_timestep"], time_limit_s=TIME_LIMIT_S, lightcone=lc, a_begin=out["a_begin"])
     cfg = rockstar.rockstar_cfg(
-        inbase=str(lay.output), outbase=str(lay.scratch / "rockstar"), snapnames=str(lay.config / "snapnames.txt"),
+        inbase=str(lay.output), outbase=str(lay.rockstar), snapnames=str(lay.config / "snapnames.txt"),
         n_snaps=len(a_out), n_files=res.n_files, softening=soft, nodes=res.nodes, per_node=res.rockstar_per_node,
-        port=ROCKSTAR_PORT, server="127.0.0.1" if res.nodes == 1 else HEAD_NODE,
-        output_format="BOTH" if run["catalogues"] == "full" else "BINARY")
+        port=ROCKSTAR_PORT, server="127.0.0.1" if res.nodes == 1 else HEAD_NODE)
     meta = {
         "run": run, "cosmology": cosmo, "geometry": g, "site": site.name, "suite_sha256": suite_sha256,
         "package_version": __version__, "config_hash": gadget.config_hash(config_sh), "layout": {

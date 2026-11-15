@@ -10,4 +10,6 @@ linear
 config
 io
 analysis
+stages
+ops
 ```
