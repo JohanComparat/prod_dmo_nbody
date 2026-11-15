@@ -41,9 +41,13 @@ A snapshot that GADGET-4 writes again after a resume, its restart files being ol
 ## Finalise
 
 Finalise refuses a run whose nbody stage is not done or whose outputs are not all done, and names the outputs missing.
+For a run that keeps its catalogues, it also refuses to start without the consistent-trees build.
+
+The merger trees take the catalogues of at least 20 000 bytes, as Rockstar's `gen_merger_cfg.pl` does; `prod_dmo_nbody.config.ctrees` writes the configuration from the run's cosmology, box and particle mass, with that script's rules for the box divisions, the timesteps tracked and the phantom haloes.
+A failure from that point on is recorded `failed`, and the next job retries the stage.
 It then:
 
-* gzips the last catalogue of a run that keeps its catalogues;
+* gzips the last catalogue of a run that keeps its catalogues, and builds its merger trees with consistent-trees into `catalogues/trees/` and `catalogues/hlists/`, gzipped;
 * moves the mass shells to `lightcone/`;
 * deletes the restart files, Rockstar's working directory, the `snapdir_NNN` links and the scratch directory;
 * moves GADGET-4's diagnostics (`cpu.txt`, `info.txt`, `powerspecs/` and its parameter file) to `logs/gadget/` and removes `OutputDir`;

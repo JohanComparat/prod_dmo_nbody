@@ -17,5 +17,8 @@
 - Build scripts of GADGET-4 (with CHEALPix), Rockstar and consistent-trees in `nbody/`; `prod-dmo-nbody suite tests` writes a suite of three 100 Mpc/h test runs.
 - The light-cone depth follows GADGET-4's own count of box replicas (shells to $z=0.53$ in the 262 Mpc/h boxes at Planck, 1.15 in the 483 Mpc/h box, 2 in boxes of 828 Mpc/h and more); the sphere-volume estimate let GADGET-4 refuse the light-cone of a 100 Mpc/h box.
 - Rockstar's writers per node are 64, or the cores of a smaller machine (8 at least), lowered until Rockstar's own split of the total into three factors has none equal to 1, which it requires with periodic boundaries.
+- Halo spectra and bias (`prod_dmo_nbody.analysis.bias`): P_hm and P_hh of the distinct haloes at the four mass definitions, in mass bins of at least 200 haloes built from slices of 0.05 dex down to 50 particles (the feasibility's adaptive bins), on the unfolded mesh, and b0 + b2 k² fitted to P_hm/P_mm over $k\le0.08$ h/Mpc with Gaussian errors per shell.
+- Concentrations (`prod_dmo_nbody.analysis.conc`): c = R_Δ/r_s in the same mass bins at the four mass definitions (mean, error and scatter of ln c, percentiles); `prod_dmo_nbody.cosmology.radius` and `delta_vir`.
+- Merger trees: finalise runs consistent-trees on the kept catalogues of a run (`prod_dmo_nbody.config.ctrees`, a port of Rockstar's `gen_merger_cfg.pl`) and keeps the trees and hlists, gzipped.
 - Finalise moves GADGET-4's diagnostics (`cpu.txt`, `info.txt`, `powerspecs/`) to `logs/gadget/` and removes `OutputDir`.
 - Rockstar's `OUTBASE` moves to `$PDN_RESTART/<run>/rockstar`, shared by the nodes, and its output format is `BINARY` in every run: Rockstar writes `out_<k>.list` in every format.

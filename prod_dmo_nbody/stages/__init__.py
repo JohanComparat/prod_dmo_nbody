@@ -20,7 +20,8 @@ def _on_signal(signum, frame):
     raise Terminated(128 + signum)
 
 
-def run_stages(ctx, stages, codes=None, deadline=None, chunk=None, pace=None, build=True, solver=None, lock=None):
+def run_stages(ctx, stages, codes=None, deadline=None, chunk=None, pace=None, build=True, solver=None, lock=None,
+               ctrees=None):
     """Run `stages` of a run in order, under its lock; return {stage: ledger record}.
 
     On SIGTERM or SIGUSR2 every code of the job is ended, the stage running is recorded ``stopped`` and the
@@ -43,7 +44,7 @@ def run_stages(ctx, stages, codes=None, deadline=None, chunk=None, pace=None, bu
                         kw = {k: v for k, v in (("chunk", chunk), ("pace", pace)) if v is not None}
                         rec = nbody.Nbody(ctx, codes, deadline=deadline, **kw).run()
                     elif stage == "finalise":
-                        rec = finalise.run(ctx)
+                        rec = finalise.run(ctx, ctrees=ctrees)
                     else:
                         raise ValueError(f"unknown stage {stage!r}: one of {', '.join(STAGES)}")
                     out[stage] = rec

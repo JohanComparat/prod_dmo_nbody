@@ -19,9 +19,17 @@
 - `make check`: 147 tests, coverage 97.2%; docs build with `-W`.
 - Rockstar's `OUTBASE` on `$PDN_RESTART` (D15); meshes and modes of the products (D16).
 
+- P2 committed and pushed (ad87415).
+- Merger trees in finalise: `config.ctrees` (port of `gen_merger_cfg.pl`), fake consistent-trees for tier 1; the real consistent-trees on the 32³ catalogues: 7 catalogues above 20 000 bytes, 3 tree files, 7 hlists, 107 haloes at z = 0 (120 in Rockstar's catalogue). P2 done.
+- `make check`: 151 tests, coverage 97.3%.
+
+- P1b started: `analysis.bias` (P_hm, P_hh at four mass definitions in adaptive bins of ≥ 200 haloes, as the user asked, b0 + b2 k² fit to k ≤ 0.08 h/Mpc), `analysis.conc` (c = R_Δ/r_s statistics per bin), `cosmology.radius`; schemas `bias/<mdef>` and `conc/<mdef>`; in the products of every output with haloes.
+- `make check`: 154 tests, coverage 97.4%; `make check-codes` passes (51 s).
+
 **Next.**
-- Commit P2 once the user agrees.
-- consistent-trees for the runs that keep their catalogues (finalise), then P2 is done.
+- Commit the merger trees and the first P1b kernels.
+- P1b, the kernels that use the initial field grown to the output (the modes of output 0): β^NL, quadratic and tidal bias, secondary bias, alignments; then profiles, subhaloes and the halo tables (`wp1feas/bnl.py`, `halostats.py`, `profiles.py`, `halotable.py`).
+- Then P3.
 - P1b, the halo kernels; then P3 (Kraken env, OAR adapter, certify, pilot).
 
 ## 2026-11-15 — dev rebuilt with chealpix, P0 committed, P1 started

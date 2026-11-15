@@ -17,3 +17,9 @@
 ```{eval-rst}
 .. automodule:: prod_dmo_nbody.config.run
 ```
+
+## `ctrees`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.config.ctrees
+```

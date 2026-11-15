@@ -5,19 +5,19 @@ sums the meshes over the MPI ranks (each rank reads its share of the files), and
 
 * ``spectra/mm``, the matter power spectrum joined over the foldings;
 * ``spectra/modes``, the matter modes with ``|k| <= kmax`` of :func:`k_modes`;
-* ``hmf/<mdef>`` at the four mass definitions, for the distinct haloes of the catalogue, when there is one
-  (every output but the initial conditions).
+* for the distinct haloes of the catalogue, when there is one (every output but the initial conditions), at the
+  four mass definitions: ``hmf/<mdef>``, ``spectra/hm/<mdef>``, ``spectra/hh/<mdef>`` and ``bias/<mdef>`` on the
+  unfolded mesh (:mod:`~prod_dmo_nbody.analysis.bias`), and ``conc/<mdef>`` (:mod:`~prod_dmo_nbody.analysis.conc`).
 
-The halo-matter and halo-halo spectra, bias, concentration, profiles, beta^NL and the halo tables are added
-to the same list as their kernels are ported.
+Profiles, beta^NL and the halo tables are added to the same list as their kernels are ported.
 """
 
 import time
 
 import numpy as np
 
-from prod_dmo_nbody import parallel
-from prod_dmo_nbody.analysis import hmf, spectra
+from prod_dmo_nbody import cosmology, parallel
+from prod_dmo_nbody.analysis import bias, conc, hmf, spectra
 from prod_dmo_nbody.analysis.mesh import Mesh
 from prod_dmo_nbody.io import rockstar, snapshots
 from prod_dmo_nbody.io.schema import FORMAT, MASS_DEFINITIONS
@@ -52,19 +52,27 @@ def root_attrs(run_id, output, a, suite_sha256, code_version):
             "code_version": code_version, "suite_sha256": suite_sha256}
 
 
+def read_hosts(catalogue, box):
+    """Return the positions (Mpc/h), the masses at each mass definition (Msun/h) and the NFW scale radii (comoving
+    Mpc/h) of the distinct haloes of a catalogue."""
+    cat = rockstar.read(catalogue)
+    pos = np.stack([cat["X"], cat["Y"], cat["Z"]], axis=1)
+    host = rockstar.flag_hosts(pos, 1e-3 * cat["Rvir"], cat["Mvir"], box)
+    return np.mod(pos[host], box), {m: rockstar.masses(cat, m)[host] for m in MASS_DEFINITIONS}, 1e-3 * cat["Rs"][host]
+
+
 def halo_groups(catalogue, box, particle_mass, edges=hmf.MASS_EDGES):
     """Return the ``hmf/<mdef>`` groups of a Rockstar catalogue and the number of distinct haloes."""
-    cat = rockstar.read(catalogue)
-    host = rockstar.flag_hosts(np.stack([cat["X"], cat["Y"], cat["Z"]], axis=1), 1e-3 * cat["Rvir"], cat["Mvir"],
-                               box)
+    _, masses, _ = read_hosts(catalogue, box)
     groups = []
     for mdef in MASS_DEFINITIONS:
-        counts, msum = hmf.histogram(rockstar.masses(cat, mdef)[host], edges)
+        counts, msum = hmf.histogram(masses[mdef], edges)
         groups.append(hmf.group(mdef, counts, msum, edges, box**3, particle_mass))
-    return groups, int(host.sum())
+    return groups, len(masses["vir"])
 
 
-def products(files, *, box, n, particle_mass, catalogue=None, folds=FOLDS, ng=None, comm=None, workers=None):
+def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.OMEGA_M, folds=FOLDS, ng=None,
+             comm=None, workers=None):
     """Return (groups, info) of one output; groups is None on the ranks other than 0.
 
     Parameters
@@ -79,6 +87,8 @@ def products(files, *, box, n, particle_mass, catalogue=None, folds=FOLDS, ng=No
         Particle mass, in Msun/h.
     catalogue : path-like, optional
         The Rockstar catalogue of the output; None for the initial conditions.
+    omega_m : float
+        Omega_m of the run, for the radii R_Delta of the concentrations.
     folds : tuple of int
         Folding factors of the meshes.
     ng : int, optional
@@ -107,19 +117,27 @@ def products(files, *, box, n, particle_mass, catalogue=None, folds=FOLDS, ng=No
     if rank != 0:
         return None, {}
     sps, kmax = [], k_modes(box, ng)
-    groups = []
-    for m in meshes:
+    groups, hgroups, info = [], [], {"n_particles": n_read, "ng": ng, "folds": list(folds), "kmax_modes": kmax}
+    for m in sorted(meshes, key=lambda m: m.fold):
         d = m.modes(workers)
         sps.append(spectra.shells(d, box, ng, m.fold))
+        m.rho = None
         if m.fold == 1:
             groups.append(spectra.modes_group(*spectra.low_modes(d, box, ng, kmax), kmax, ng))
-        m.rho = None
+            if catalogue is not None:  # the halo spectra cross the unfolded matter modes
+                pos, masses, rs = read_hosts(catalogue, box)
+                a = rockstar.scale_factor(catalogue)
+                info["n_distinct_haloes"] = len(pos)
+                for mdef in MASS_DEFINITIONS:
+                    counts, msum = hmf.histogram(masses[mdef])
+                    hgroups.append(hmf.group(mdef, counts, msum, hmf.MASS_EDGES, box**3, particle_mass))
+                    edges = bias.adaptive_edges(masses[mdef], bias.MIN_PARTICLES * particle_mass)
+                    res = bias.halo_spectra(d, box, ng, pos, masses[mdef], edges, workers=workers)
+                    hgroups += bias.groups(mdef, res, edges, ng=ng)
+                    c = conc.concentrations(masses[mdef], rs, mdef, a, omega_m)
+                    hgroups.append(conc.group(mdef, conc.statistics(masses[mdef], c, edges), particle_mass, edges))
         del d
     groups.insert(0, spectra.matter_group(spectra.combine(sps, box, ng), box, ng, n_read))
-    info = {"n_particles": n_read, "ng": ng, "folds": list(folds), "kmax_modes": kmax}
-    if catalogue is not None:
-        hgroups, n_hosts = halo_groups(catalogue, box, particle_mass)
-        groups += hgroups
-        info["n_distinct_haloes"] = n_hosts
+    groups += hgroups
     info["products_wall_s"] = time.time() - t0
     return groups, info

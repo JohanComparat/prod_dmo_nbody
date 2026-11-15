@@ -1,0 +1,160 @@
+"""Halo-matter and halo-halo spectra per halo mass bin, and the large-scale bias with its k -> 0 limit.
+
+The mass bins are those of :func:`adaptive_edges`, at least 200 haloes each.
+The distinct haloes of each mass bin are painted on an unfolded mesh like the matter
+(:class:`~prod_dmo_nbody.analysis.mesh.Mesh`), and their modes are crossed with the matter modes of the
+same mesh, shell by shell up to ``kmax_fraction`` of the Nyquist frequency:
+P_hm = Re(delta_h delta_m^*) / V and P_hh = |delta_h|^2 / V, the latter with its shot noise V / N.
+The bias of a bin is b(k) = P_hm / P_mm, the estimator of the feasibility study, without the matter shot noise
+subtracted (a field started from a lattice has far less noise than Poisson on large scales).
+:func:`fit_b0` fits b(k) = b0 + b2 k^2 over the shells with 0 < k <= :data:`KFIT`, weighting each shell by its
+Gaussian variance, var b = (P_hh - P_hm^2 / P_mm) / (n/2 P_mm) for the n/2 independent modes of the shell
+(feasibility, ``scripts/66_bias_klimit.py``); b0 is the k -> 0 limit.
+"""
+
+import numpy as np
+
+from prod_dmo_nbody.analysis import spectra
+from prod_dmo_nbody.analysis.mesh import Mesh
+from prod_dmo_nbody.io.store import Column, Group
+
+N_PER_BIN = 200
+"""Fewest haloes of a mass bin (feasibility ``N_BIN``)."""
+DLOG = 0.05
+"""Width of the mass slices the bins are made of, in dex (feasibility)."""
+MIN_PARTICLES = 50
+"""Smallest halo of the bins, in particles (feasibility ``MIN_PARTICLES``)."""
+
+
+def adaptive_edges(masses, m_min, n_per_bin=N_PER_BIN, dlog=DLOG):
+    """Return the edges (Msun/h, increasing) of mass bins holding at least `n_per_bin` haloes each.
+
+    Slices of `dlog` dex run down from the most massive halo to `m_min`; consecutive slices are merged from the
+    top until a bin holds `n_per_bin` haloes, and a remainder at the bottom joins the bin above it (feasibility,
+    ``wp1feas/products.py``, ``halo_samples``).  With fewer than `n_per_bin` haloes in all there is one bin;
+    without a halo above `m_min` the result is the single edge `m_min` (no bin).
+    """
+    lm = np.log10(np.asarray(masses, float)[np.asarray(masses) >= m_min])
+    bottom = np.log10(m_min)
+    if len(lm) == 0:
+        return np.array([float(m_min)])
+    top = lm.max()
+    n_sl = max(1, int(np.floor((top - bottom) / dlog + 1e-9)))
+    slice_edges = top + 1e-9 - dlog * np.arange(n_sl + 1)
+    sl = np.floor((top + 1e-9 - lm) / dlog).astype(int)
+    counts = np.bincount(sl[(sl >= 0) & (sl < n_sl)], minlength=n_sl)
+    bin_of, b, acc = np.empty(n_sl, int), 0, 0
+    for j in range(n_sl):
+        bin_of[j] = b
+        acc += counts[j]
+        if acc >= n_per_bin:
+            b, acc = b + 1, 0
+    if acc and b > 0:  # a remainder below the last full bin joins it
+        bin_of[bin_of == b] = b - 1
+    starts = [0] + [j for j in range(1, n_sl) if bin_of[j] != bin_of[j - 1]]
+    return 10.0 ** np.array([slice_edges[n_sl], *slice_edges[starts][::-1]])
+KFIT = 0.08
+"""Largest k of the fit of b0 + b2 k^2, in h/Mpc (feasibility ``K_BIAS``)."""
+MIN_SHELLS = 4
+"""Fewest shells for a fit; a bin with fewer gets NaN."""
+ESTIMATOR = "CIC, interlaced, window-divided, unfolded mesh; b(k) = P_hm / P_mm, b0 + b2 k^2 fit to k <= kfit"
+
+
+def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FRACTION, workers=None):
+    """Return the shell spectra of the matter modes `d_m` and of the haloes of each mass bin.
+
+    Parameters
+    ----------
+    d_m : numpy.ndarray
+        Matter modes of the unfolded ng^3 mesh (:meth:`~prod_dmo_nbody.analysis.mesh.Mesh.modes`).
+    box : float
+        Side of the box, in Mpc/h.
+    ng : int
+        Cells per side of the mesh.
+    pos : numpy.ndarray
+        Positions of the haloes, shape (n, 3), in Mpc/h.
+    masses : numpy.ndarray
+        Masses of the haloes, in Msun/h, at the mass definition of the bins.
+    edges : numpy.ndarray
+        Mass bin edges, in Msun/h (:func:`adaptive_edges`).
+    kmax_fraction : float
+        Shells kept, as a fraction of the Nyquist frequency.
+    workers : int, optional
+        Threads of the FFTs.
+
+    Returns
+    -------
+    dict
+        ``k``, ``n_modes`` and ``p_mm`` per shell; ``n_halos``, ``mean_mass`` and ``shot_noise`` per bin;
+        ``p_hm`` and ``p_hh`` per bin and shell, NaN in a bin without haloes.
+    """
+    sp = spectra.shells(d_m, box, ng)
+    keep = sp.k <= kmax_fraction * np.pi * ng / box
+    nb, nk = len(edges) - 1, int(keep.sum())
+    p_hm, p_hh = np.full((nb, nk), np.nan), np.full((nb, nk), np.nan)
+    which = np.digitize(masses, edges) - 1
+    n_halos = np.bincount(which[(which >= 0) & (which < nb)], minlength=nb).astype(np.int64)
+    mean_mass = np.full(nb, np.nan)
+    for b in np.flatnonzero(n_halos):
+        sel = which == b
+        mean_mass[b] = float(np.mean(masses[sel]))
+        d_h = Mesh(box, ng).add(np.asarray(pos[sel], np.float64)).modes(workers)
+        p_hm[b] = spectra.shells(d_h, box, ng, d2=d_m).pk[keep]
+        p_hh[b] = spectra.shells(d_h, box, ng).pk[keep]
+    with np.errstate(divide="ignore"):
+        shot = np.where(n_halos > 0, box**3 / np.maximum(n_halos, 1), np.nan)
+    return {"k": sp.k[keep], "n_modes": sp.n_modes[keep], "fold": sp.fold[keep], "p_mm": sp.pk[keep],
+            "n_halos": n_halos, "mean_mass": mean_mass, "shot_noise": shot, "p_hm": p_hm, "p_hh": p_hh}
+
+
+def fit_b0(k, n_modes, p_mm, p_hm, p_hh, kfit=KFIT, min_shells=MIN_SHELLS):
+    """Return (b0, b0_err, b2, b2_err, chi2/dof, n_k) of the weighted fit of b0 + b2 k^2 to P_hm / P_mm.
+
+    The fit uses the shells with 0 < k <= `kfit` whose variance is positive and finite; with fewer than
+    `min_shells` of them every number is NaN and n_k is their count.
+    """
+    s = (k > 0) & (k <= kfit)
+    b = p_hm[s] / p_mm[s]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        var = (p_hh[s] - p_hm[s] ** 2 / p_mm[s]) / (0.5 * n_modes[s] * p_mm[s])
+    ok = np.isfinite(b) & np.isfinite(var) & (var > 0)
+    kk, b, w = k[s][ok], b[ok], 1.0 / var[ok]
+    if len(kk) < min_shells:
+        return (np.nan,) * 5 + (len(kk),)
+    a = np.vstack([np.ones_like(kk), kk**2]).T
+    cov = np.linalg.inv(a.T @ (a * w[:, None]))
+    p = cov @ (a.T @ (w * b))
+    chi2 = float(np.sum(w * (b - a @ p) ** 2) / (len(kk) - 2))
+    return float(p[0]), float(np.sqrt(cov[0, 0])), float(p[1]), float(np.sqrt(cov[1, 1])), chi2, len(kk)
+
+
+def groups(mdef, res, edges, kfit=KFIT, kmax_fraction=spectra.KMAX_FRACTION, ng=None):
+    """Return the product groups ``spectra/hm/<mdef>``, ``spectra/hh/<mdef>`` and ``bias/<mdef>`` of
+    :func:`halo_spectra`."""
+    nb = len(edges) - 1
+    fits = np.array([fit_b0(res["k"], res["n_modes"], res["p_mm"], res["p_hm"][b], res["p_hh"][b], kfit)
+                     for b in range(nb)]).reshape(nb, 6)
+    common = {"k": Column(res["k"], "h/Mpc", "mode-weighted mean |k| of the shell"),
+              "n_modes": Column(res["n_modes"], "1", "modes in the shell, full sphere"),
+              "fold": Column(res["fold"], "1", "folding factor of the mesh (unfolded)"),
+              "mass_edges": Column(np.asarray(edges, float), "Msun/h", f"bin edges in M_{mdef}"),
+              "n_halos": Column(res["n_halos"], "1", "distinct haloes per bin"),
+              "shot_noise": Column(res["shot_noise"], "(Mpc/h)^3", "V / N of the bin")}
+    attrs = {"mass_definition": mdef, "estimator": ESTIMATOR, "ng": int(ng or 0), "folds": [1],
+             "kmax_fraction": float(kmax_fraction)}
+    hm = Group(f"spectra/hm/{mdef}", {**common, "pk": Column(res["p_hm"], "(Mpc/h)^3",
+                                                             "halo-matter cross-spectrum")}, dict(attrs))
+    hh = Group(f"spectra/hh/{mdef}", {**common, "pk": Column(res["p_hh"], "(Mpc/h)^3",
+                                                             "halo auto-spectrum, shot noise not subtracted")},
+               dict(attrs))
+    bias = Group(f"bias/{mdef}", {
+        "mass_edges": common["mass_edges"], "n_halos": common["n_halos"],
+        "mean_mass": Column(res["mean_mass"], "Msun/h", f"mean M_{mdef} of the haloes of each bin"),
+        "b0": Column(fits[:, 0], "1", "k -> 0 limit of P_hm / P_mm"),
+        "b0_err": Column(fits[:, 1], "1", "Gaussian error of b0"),
+        "b2": Column(fits[:, 2], "(Mpc/h)^2", "k^2 coefficient of the fit"),
+        "b2_err": Column(fits[:, 3], "(Mpc/h)^2", "Gaussian error of b2"),
+        "chi2_dof": Column(fits[:, 4], "1", "chi^2 per degree of freedom of the fit"),
+        "n_k": Column(fits[:, 5].astype(np.int64), "1", "shells in the fit"),
+    }, {"mass_definition": mdef, "estimator": ESTIMATOR, "kfit": float(kfit)})
+    return [hm, hh, bias]

@@ -79,6 +79,26 @@ SCHEMAS = (
         "delta": Field("(Mpc/h)^3", ("mode",), "c"),
     }, ("kmax", "ng"),
         "matter density modes with 0 < |k| <= kmax: integer wavevector and delta_k, P = |delta_k|^2 / L^3"),
+    GroupSchema("bias/{mdef}", {
+        "mass_edges": Field("Msun/h", ("mass_edge",)),
+        "n_halos": Field("1", ("mass",), "i"),
+        "mean_mass": Field("Msun/h", ("mass",), allow_nan=True),
+        "b0": Field("1", ("mass",), allow_nan=True),
+        "b0_err": Field("1", ("mass",), allow_nan=True),
+        "b2": Field("(Mpc/h)^2", ("mass",), allow_nan=True),
+        "b2_err": Field("(Mpc/h)^2", ("mass",), allow_nan=True),
+        "chi2_dof": Field("1", ("mass",), allow_nan=True),
+        "n_k": Field("1", ("mass",), "i"),
+    }, ("mass_definition", "estimator", "kfit"),
+        "large-scale bias of the distinct haloes per mass bin: b0 + b2 k^2 fitted to P_hm / P_mm; NaN without a fit"),
+    GroupSchema("conc/{mdef}", {
+        "mass_edges": Field("Msun/h", ("mass_edge",)),
+        "n_halos": Field("1", ("mass",), "i"),
+        **{k: Field(u, ("mass",), allow_nan=True) for k, u in (
+            ("mean_mass", "Msun/h"), ("mean_lnc", "1"), ("err_mean_lnc", "1"), ("sigma_lnc", "1"), ("c16", "1"),
+            ("c50", "1"), ("c84", "1"))},
+    }, ("mass_definition", "estimator", "particle_mass", "min_haloes"),
+        "concentration c = R_Delta / r_s of the distinct haloes per mass bin; NaN in a bin with too few haloes"),
     GroupSchema("hmf/{mdef}", {
         "mass_edges": Field("Msun/h", ("mass_edge",)),
         "counts": Field("1", ("mass",), "i"),

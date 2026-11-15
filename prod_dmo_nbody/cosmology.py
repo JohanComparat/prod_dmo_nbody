@@ -106,3 +106,31 @@ def redshift_at_distance(chi, omega_m=OMEGA_M, z_max=20.0):
     """Return the redshift at comoving distance `chi` (Mpc/h), the inverse of :func:`comoving_distance`."""
     zz = np.linspace(0.0, z_max, 40001)
     return np.interp(np.asarray(chi, float), comoving_distance(zz, omega_m), zz)
+
+
+def delta_vir(a, omega_m=OMEGA_M):
+    """Return the virial overdensity over the critical density, Bryan & Norman (1998), as Rockstar's ``vir``.
+
+    Delta_c = 18 pi^2 + 82 x - 39 x^2 with x = Omega_m(a) - 1, flat cosmology.
+    """
+    x = omega_m / (omega_m + (1.0 - omega_m) * np.asarray(a, float) ** 3) - 1.0
+    return 18.0 * np.pi**2 + 82.0 * x - 39.0 * x**2
+
+
+def radius(m, mdef, a, omega_m=OMEGA_M):
+    """Return the comoving radius R_Delta, in Mpc/h, of haloes of mass `m` (Msun/h) at scale factor `a`.
+
+    200m is 200 times the mean matter density, 200c and 500c 200 and 500 times the critical density, and vir
+    :func:`delta_vir` times the critical density; in comoving units the mean matter density is constant and the
+    critical density is RHO_CRIT (Omega_m + Omega_Lambda a^3).
+    """
+    rho_c = RHO_CRIT * (omega_m + (1.0 - omega_m) * np.asarray(a, float) ** 3)
+    if mdef == "200m":
+        rho = 200.0 * rho_m(omega_m)
+    elif mdef in ("200c", "500c"):
+        rho = float(mdef[:3]) * rho_c
+    elif mdef == "vir":
+        rho = delta_vir(a, omega_m) * rho_c
+    else:
+        raise ValueError(f"unknown mass definition {mdef!r}: one of vir, 200m, 200c, 500c")
+    return (3.0 * np.asarray(m, float) / (4.0 * np.pi * rho)) ** (1.0 / 3.0)

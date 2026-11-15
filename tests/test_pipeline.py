@@ -22,7 +22,8 @@ ALL = ("setup", "nbody", "finalise")
 
 def run_all(tiny, ctx=None, **kw):
     ctx = ctx or tiny.ctx()
-    kw = {"codes": tiny.codes, "chunk": 2, "pace": FAST, "build": False, "solver": fake_solver, **kw}
+    kw = {"codes": tiny.codes, "chunk": 2, "pace": FAST, "build": False, "solver": fake_solver, "ctrees": tiny.ctrees,
+          **kw}
     return ctx, run_stages(ctx, kw.pop("stages", ALL), **kw)
 
 
@@ -39,9 +40,15 @@ def test_run_to_the_end_then_rerun(tiny):
     assert all(store.check(f) == [] for f in files)
     attrs, groups = store.read(files[-1])
     assert attrs["run_id"] == RUN and attrs["output"] == 5 and attrs["a"] == pytest.approx(1.0)
-    assert {g.path for g in groups} == {"spectra/mm", "spectra/modes", "hmf/vir", "hmf/200m", "hmf/200c", "hmf/500c"}
+    halo = ("hmf", "spectra/hm", "spectra/hh", "bias", "conc")
+    assert {g.path for g in groups} == {"spectra/mm", "spectra/modes"} | {
+        f"{grp}/{m}" for grp in halo for m in ("vir", "200m", "200c", "500c")}
     assert {g.path for g in store.read(files[0])[1]} == {"spectra/mm", "spectra/modes"}
-    assert sorted(p.name for p in lay.catalogues.iterdir()) == sorted(f"out_{k}.list.gz" for k in range(1, n_out))
+    assert sorted(p.name for p in lay.catalogues.glob("out_*")) == sorted(f"out_{k}.list.gz" for k in range(1, n_out))
+    assert [p.name for p in (lay.catalogues / "trees").iterdir()] == ["tree_0_0_0.dat.gz"]
+    assert len(list((lay.catalogues / "hlists").glob("hlist_*.list.gz"))) == n_out - 1
+    info = out["finalise"]["info"]
+    assert info["trees"] == 1 and info["hlists"] == n_out - 1 and info["tree_scales"] == n_out - 1
     hist = out["nbody"]["info"]
     assert hist["n_done"] == n_out
     assert not lay.scratch.exists() and not (lay.output / "restartfiles").exists() and not lay.rockstar.exists()
@@ -50,6 +57,7 @@ def test_run_to_the_end_then_rerun(tiny):
     assert out["finalise"]["info"]["n_shells"] == n_out - 1
     man = (lay.run / "manifest.json").read_text()
     assert man.count("products/out_") == n_out and man.count("catalogues/out_") == n_out - 1
+    assert man.count("catalogues/hlists/") == n_out - 1
     rec = ctx.ledger.get(RUN, "output_003")
     assert rec["state"] == "done" and rec["info"]["n_particles"] == 16**3 and rec["info"]["snapshot_bytes"] > 0
     stamps = {f: f.stat().st_mtime_ns for f in files}
@@ -241,3 +249,45 @@ def test_setup_with_builds_and_the_codes_of_the_cli(tiny, monkeypatch, capsys):
     rec = setup.run(ctx, force=True, solver=fake_solver)
     assert rec["info"]["gadget"] == str(exe) and rec["info"]["rockstar"] == str(build.rockstar_exe(codes_dir))
     assert cli.main(["setup", RUN, *s, "--no-build"]) == 0 and capsys.readouterr().out == f"{RUN}: setup done\n"
+
+
+def test_a_failed_merger_tree_fails_finalise_then_the_retry_ends_it(tiny, monkeypatch):
+    monkeypatch.setenv("FAKE_CTREES_FAIL", "1")
+    ctx, out = run_all(tiny)
+    rec = out["finalise"]
+    assert rec["state"] == "failed" and "consistent-trees failed in do_merger_tree.pl (exit" in rec["info"]["error"]
+    assert not list((ctx.layout.catalogues).glob("trees/*"))
+    monkeypatch.delenv("FAKE_CTREES_FAIL")
+    ctx, out = run_all(tiny)
+    assert out["finalise"]["state"] == "done" and out["finalise"]["info"]["trees"] == 1
+    assert not (ctx.layout.output / "ctrees").exists()
+
+
+def test_finalise_needs_consistent_trees_built(tiny):
+    ctx = tiny.ctx()
+    setup.run(ctx, build=False, solver=fake_solver)
+    ctx.ledger.finish(RUN, "nbody", "done")
+    for k in range(ctx.n_outputs):
+        ctx.ledger.finish(RUN, f"output_{k:03d}")
+    with pytest.raises(FileNotFoundError, match="gravitational_consistency is missing: build it with nbody/consistent"):
+        finalise.run(ctx)
+
+
+def test_no_tree_from_fewer_than_two_large_catalogues(tiny):
+    import gzip
+
+    import numpy as np
+
+    from prod_dmo_nbody.io import rockstar
+
+    ctx = tiny.ctx()
+    ctx.layout.catalogues.mkdir(parents=True)
+    n = 500
+    cat = {c: np.ones(n) for c in rockstar.COLUMNS}
+    plain = rockstar.write_out_list(ctx.layout.catalogues / "out_5.list", 1.0, cat)
+    assert plain.stat().st_size >= 20000
+    with open(plain, "rb") as src, gzip.open(ctx.layout.catalogues / "out_5.list.gz", "wb") as dst:
+        dst.write(src.read())
+    plain.unlink()
+    assert finalise.merger_trees(ctx, tiny.ctrees) == {"trees": "none: 1 catalogue(s) of at least 20000 bytes"}
+    assert not (ctx.layout.output / "ctrees").exists()

@@ -34,6 +34,7 @@ def tiny(tmp_path):
         env = {"HOME": str(tmp_path), "USER": "u", "PDN_SITE": "laptop", "PDN_DATA": str(tmp_path / "data"),
                "PDN_CORES_PER_NODE": "4", "PDN_MEM_PER_NODE_GB": "8"}
         site = resolve(env=env)
+        ctrees = FAKES / "ctrees"
         codes = Codes(gadget=(sys.executable, str(FAKES / "fake_gadget.py")),
                       rockstar=(sys.executable, str(FAKES / "fake_rockstar.py")))
 

@@ -74,7 +74,14 @@ def test_products_of_a_poisson_output(tmp_path):
     cat = rockstar.write_out_list(tmp_path / "out_2.list", 0.5, catalogue())
     groups, info = output.products(files, box=box, n=n, particle_mass=m_p, catalogue=cat)
     by = {g.path: g for g in groups}
-    assert list(by) == ["spectra/mm", "spectra/modes", "hmf/vir", "hmf/200m", "hmf/200c", "hmf/500c"]
+    expect = ["spectra/mm", "spectra/modes"]
+    for m in ("vir", "200m", "200c", "500c"):
+        expect += [f"hmf/{m}", f"spectra/hm/{m}", f"spectra/hh/{m}", f"bias/{m}", f"conc/{m}"]
+    assert list(by) == expect
+    hm = by["spectra/hm/vir"]
+    assert hm.data["n_halos"].data.tolist() == [3] and hm.data["pk"].data.shape == (1, len(hm.data["k"].data))
+    assert hm.data["mass_edges"].data[0] == pytest.approx(50 * m_p, rel=0.12)
+    assert np.isnan(by["bias/vir"].data["b0"].data).all()  # one shell below k = 0.08 h/Mpc in a 100 Mpc/h box
     assert all(g.problems() == [] for g in groups)
     mm = by["spectra/mm"]
     ratio = mm.data["pk"].data / mm.attrs["shot_noise"]
@@ -94,3 +101,103 @@ def test_mesh_and_mode_sizes():
     assert output.k_modes(2896.0, 420) == 0.2
     attrs = output.root_attrs("r", 4, 0.25, "sha", "v")
     assert attrs["z"] == 3.0 and attrs["format"] == "prod_dmo_nbody.products/1" and attrs["output"] == 4
+
+
+def test_merger_tree_config():
+    from prod_dmo_nbody.config import ctrees
+
+    lines = ctrees.scales([(3, 0.5, 30000), (1, 0.25, 900), (2, 0.4, 20000)])
+    assert lines == ["2 0.400000\n", "3 0.500000\n"]
+    cfg = ctrees.merger_tree_cfg(omega_m=0.3089, h=0.6774, box=100.0, particle_mass=2.61572e12, inbase="/w",
+                                 outbase="/w", n_scales=131, total_bytes=int(5.4e11))
+    d = dict(line.split("#")[0].replace(" ", "").split("=", 1) for line in cfg.splitlines() if "=" in line)
+    assert d["BOX_DIVISIONS"] == "6" and d["MIN_TIMESTEPS_TRACKED"] == "3" and d["MIN_TIMESTEPS_SUB_TRACKED"] == "6"
+    assert d["MAX_PHANTOM"] == "3" and d["MAX_PHANTOM_SMALL"] == "1" and d["MASS_RES_OK"] == "2.61572e+15"
+    assert d["Ol"] == "0.6911" and d["SCALEFILE"] == '"/w/outputs/scales.txt"' and d["BOX_WIDTH"] == "100.0"
+    small = ctrees.merger_tree_cfg(omega_m=0.3, h=0.7, box=1.0, particle_mass=1.0, inbase="i", outbase="o",
+                                   n_scales=5, total_bytes=1)
+    assert "BOX_DIVISIONS=1\n" in small and "MIN_TIMESTEPS_SUB_TRACKED = 1\n" in small
+    assert "MAX_PHANTOM_SMALL=1\n" in small
+
+
+def test_bias_of_the_matter_itself_is_one():
+    from prod_dmo_nbody.analysis import bias
+    from prod_dmo_nbody.analysis.mesh import Mesh
+
+    box, ng = 100.0, 32
+    rng = np.random.default_rng(5)
+    pos = np.concatenate([rng.normal(50, 8, (3000, 3)), rng.uniform(0, box, (6000, 3))]) % box
+    d_m = Mesh(box, ng).add(pos).modes()
+    edges = np.array([1e12, 1e13, 1e14])
+    res = bias.halo_spectra(d_m, box, ng, pos, np.full(len(pos), 2e12), edges)
+    b = int(np.flatnonzero(res["n_halos"])[0])
+    assert res["n_halos"][b] == len(pos) and res["mean_mass"][b] == pytest.approx(2e12)
+    np.testing.assert_allclose(res["p_hm"][b], res["p_mm"], rtol=1e-12)
+    np.testing.assert_allclose(res["p_hh"][b], res["p_mm"], rtol=1e-12)
+    assert np.isnan(res["p_hm"][b + 1]).all() and np.isnan(res["shot_noise"][b + 1])
+    assert res["shot_noise"][b] == pytest.approx(box**3 / len(pos))
+    assert res["k"].max() <= 0.5 * np.pi * ng / box
+    gs = bias.groups("200m", res, edges, ng=ng)
+    assert [g.path for g in gs] == ["spectra/hm/200m", "spectra/hh/200m", "bias/200m"]
+    assert all(g.problems() == [] for g in gs)
+
+
+def test_fit_of_b0_and_b2():
+    from prod_dmo_nbody.analysis import bias
+
+    k = np.linspace(0.005, 0.2, 40)
+    n = 4 * np.pi * (k / 0.005) ** 2
+    p_mm = 1e4 / (1 + (k / 0.05) ** 2)
+    b_true = 1.5 + 2.0 * k**2
+    shot = 300.0
+    b0, e0, b2, e2, chi2, nk = bias.fit_b0(k, n, p_mm, b_true * p_mm, b_true**2 * p_mm + shot)
+    assert nk == 16 and b0 == pytest.approx(1.5, abs=1e-12) and b2 == pytest.approx(2.0, abs=1e-9)
+    assert chi2 == pytest.approx(0.0, abs=1e-20) and 0 < e0 < 0.05 and e2 > 0
+    out = bias.fit_b0(k, n, p_mm, b_true * p_mm, b_true**2 * p_mm + shot, kfit=0.01)
+    assert np.isnan(out[:5]).all() and out[5] == 2
+
+
+def test_radius_and_concentration():
+    from prod_dmo_nbody import cosmology
+    from prod_dmo_nbody.analysis import conc
+
+    m, om = 1e14, 0.3089
+    r200m = cosmology.radius(m, "200m", 0.5, om)
+    assert 4 / 3 * np.pi * r200m**3 * 200 * om * cosmology.RHO_CRIT == pytest.approx(m)
+    r200c = cosmology.radius(m, "200c", 1.0, om)
+    assert 4 / 3 * np.pi * r200c**3 * 200 * cosmology.RHO_CRIT == pytest.approx(m)
+    assert cosmology.delta_vir(1.0, om) == pytest.approx(18 * np.pi**2 + 82 * (om - 1) - 39 * (om - 1) ** 2)
+    assert cosmology.delta_vir(1e-3, om) == pytest.approx(18 * np.pi**2, rel=1e-6)
+    assert cosmology.radius(m, "500c", 1.0, om) < r200c < cosmology.radius(m, "vir", 1.0, om) < r200m * 1.5
+    with pytest.raises(ValueError, match="unknown mass definition '200b'"):
+        cosmology.radius(m, "200b", 1.0)
+    c = conc.concentrations(np.array([m, m]), np.array([r200c / 5, 0.0]), "200c", 1.0, om)
+    assert c[0] == pytest.approx(5.0) and np.isnan(c[1])
+    rng = np.random.default_rng(1)
+    masses = np.concatenate([np.full(400, 1e13), np.full(3, 1e15)])
+    cs = np.exp(rng.normal(np.log(6.0), 0.3, len(masses)))
+    edges = np.array([1e12, 1e14, 1e16])
+    st = conc.statistics(masses, cs, edges)
+    b = 0
+    assert st["n_halos"][b] == 400 and abs(st["mean_lnc"][b] - np.log(6.0)) < 3 * 0.3 / 20
+    assert st["sigma_lnc"][b] == pytest.approx(0.3, rel=0.1) and st["c16"][b] < st["c50"][b] < st["c84"][b]
+    b15 = 1
+    assert st["n_halos"][b15] == 3 and np.isnan(st["mean_lnc"][b15])
+    assert conc.group("vir", st, 1e10, edges).problems() == []
+
+
+def test_adaptive_bins_hold_200_haloes():
+    from prod_dmo_nbody.analysis import bias
+
+    rng = np.random.default_rng(2)
+    m = 1e12 * rng.uniform(0, 1, 1050) ** (-1 / 0.9)
+    edges = bias.adaptive_edges(m, 1e12)
+    counts = np.histogram(m, edges)[0]
+    assert np.all(np.diff(edges) > 0) and edges[-1] > m.max() and edges[0] >= 1e12 and edges[0] < 1e12 * 10**0.05
+    assert counts.min() >= 200 and counts.sum() == np.sum(m >= edges[0]) and len(counts) == 4
+    # every bin but the last (lowest) closes on the slice that brings it to 200
+    widths = np.diff(np.log10(edges)) / 0.05
+    np.testing.assert_allclose(widths, np.round(widths), atol=1e-6)
+    few = bias.adaptive_edges(m[:150], 1e12)
+    assert len(few) == 2 and np.histogram(m[:150], few)[0].tolist() == [np.sum(m[:150] >= few[0])]
+    assert bias.adaptive_edges(np.array([5e11]), 1e12).tolist() == [1e12]

@@ -24,6 +24,7 @@ The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_hal
 | D14 | The light-cone depth of a box is the largest multiple of 0.01 in $z$ whose last shell boundary overlaps at most 1 000 box replicas, counted as GADGET-4 counts them (`lightcone_init_boxlist`): $z=0.52$–0.53 in the 262 Mpc/h boxes, 1.15 in the 483 Mpc/h box, 2 from 828 Mpc/h up; it supersedes the sphere-volume estimate, which GADGET-4 refused in a 100 Mpc/h box | 2026-11-15 | tier-2 run |
 | D15 | Rockstar's `OUTBASE` on `$PDN_RESTART/<run>/rockstar`, shared by the nodes (every writer opens the same `out_<k>.list`); `OUTPUT_FORMAT = BINARY` in every run, since Rockstar writes the out lists in every format | 2026-11-15 | Rockstar source |
 | D16 | Products of an output on meshes of side $N$, at most 1 024 on one rank until the distributed mesh of P4, folded by 1, 4 and 16; matter modes to 1.0, 0.5 and 0.2 h/Mpc below 500, between 500 and 2 000, and above 2 000 Mpc/h (feasibility) | 2026-11-15 | implementation |
+| D17 | Halo spectra, bias and concentrations in adaptive mass bins of at least 200 haloes, built from slices of 0.05 dex from the most massive halo down to 50 particles, per mass definition and output (feasibility `halo_samples`); the HMF keeps fixed bins of 0.1 dex | 2026-11-15 | user |
 
 ## Tracker
 
@@ -35,8 +36,8 @@ Last update: 2026-11-15.
 |---|---|---|---|
 | P0 | Repository rules, packaging, CI, docs skeleton, site profiles, suite specification | `make check` and `make docs` pass; suite tables equal paper I | done (2026-11-15, laptop; commit 6fbb16e) |
 | P1 | Cosmology and P_lin, run configuration (Config.sh, param.txt, outputs, rockstar.cfg, light-cone), atomic HDF5 store and schemas, matter spectra and HMF with chunk-invariance tests | tier 0 passes, coverage ≥ 85% | done (2026-11-15, laptop; commit 953c682) |
-| P1b | Halo kernels ported from `wp1feas/`: P_hm and P_hh per mass bin, b(k) and the k → 0 fit, concentration, profiles, β^NL, halo statistics, subhaloes, alignments, halo tables | each in the products of the tier-1 and tier-2 runs, chunk-invariant | open |
-| P2 | Stage runner, ledger, status, local scheduler, fake-code pipeline tests, laptop end-to-end with real codes, light-cones, catalogues and consistent-trees | tiers 1–2 pass on the laptop | running |
+| P1b | Halo kernels ported from `wp1feas/`: P_hm and P_hh per mass bin, b(k) and the k → 0 fit, concentration, profiles, β^NL, halo statistics, subhaloes, alignments, halo tables | each in the products of the tier-1 and tier-2 runs, chunk-invariant | running (spectra, bias, concentration done) |
+| P2 | Stage runner, ledger, status, local scheduler, fake-code pipeline tests, laptop end-to-end with real codes, light-cones, catalogues and consistent-trees | tiers 1–2 pass on the laptop | done (2026-11-15, laptop; tiers 1–2) |
 | P3 | Kraken env, deploy and fetch, OAR adapter, certification job, pilot `c00_L2896_N0420` | certificate issued; pilot agrees with the feasibility products; light-cone and catalogue disk measured | open |
 | P4 | Multi-node GADGET-4, Rockstar and analysis; 2-node certification; `c00_L1310_N0882`; absolute boxes in increasing size | multi-node products equal the 1-node run; cost within 1.3× of the model | open |
 | P5 | PKDGRAV3 stage on kraken-gpu | GPU certificate; 0 eV PKDGRAV3 run agrees with its GADGET-4 twin | open |

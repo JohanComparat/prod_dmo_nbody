@@ -209,7 +209,7 @@ class Nbody:
                 catalogue, rep = self.rockstar(k)
                 info["rockstar_wall_s"] = rep["clients"].get("wall_time_s")
             groups, pinfo = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
-                                            catalogue=catalogue)
+                                            catalogue=catalogue, omega_m=ctx.cosmo["omega_m"])
             path = lay.products / f"out_{k:03d}.h5"
             store.write(path, output.root_attrs(ctx.id, k, a, ctx.suite_sha256, ctx.code_version()), groups)
         except Exception as err:  # the snapshot stays for the next attempt
