@@ -1,0 +1,16 @@
+# Settings of one account.  Copy to sites/site.local.sh (git-ignored) and fill in:
+#     cp sites/site.local.sh.example sites/site.local.sh
+# Nothing that identifies an account, an allocation or a host belongs in a committed file.
+# Every variable is documented in docs/sites.md; `prod-dmo-nbody site` prints the resolved values.
+
+# OAR project charged for the jobs on Kraken.  Required there; the scripts refuse to submit without it.
+# export PDN_PROJECT="your-oar-project"
+
+# ssh alias of the Kraken frontend (a Host of ~/.ssh/config), used by jobs/deploy.sh and jobs/fetch.sh.
+# export PDN_SSH_HOST="kraken-cpu"
+
+# Force a site instead of detecting it from the host name (laptop, kraken-cpu, kraken-gpu, generic).
+# export PDN_SITE="generic"
+
+# Another laptop: where the products go, if not ~/data/prod_dmo_nbody.
+# export PDN_DATA="$HOME/data/prod_dmo_nbody"

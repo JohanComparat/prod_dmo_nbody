@@ -1,0 +1,31 @@
+# prod_dmo_nbody
+
+`prod_dmo_nbody` runs the dark-matter-only N-body suite of WP1 (the halo layer) of the UNCUT project on GRICAD Kraken, and turns each output into the halo and matter statistics that the emulators of the halo layer are trained on.
+GADGET-4 runs on the CPU nodes and PKDGRAV3 on the H100 nodes for the runs with massive neutrinos; Rockstar finds the haloes of every output.
+The suite is described in *The suite*, and the settings of each machine in *Sites and environment variables*.
+
+```{include} ../README.md
+:start-after: <!-- install-start -->
+:end-before: <!-- install-end -->
+```
+
+```{include} ../README.md
+:start-after: <!-- quickstart-start -->
+:end-before: <!-- quickstart-end -->
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: Guide
+
+suite
+sites
+```
+
+```{toctree}
+:maxdepth: 2
+:caption: Reference
+
+api/index
+changelog
+```

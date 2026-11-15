@@ -1,0 +1,37 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Tier 0 of the test plan: the unit tests, without the external codes, the cluster, a GPU or a
+  # Boltzmann solve.  The comparisons with paper I need the paper's repository and skip here.
+  core:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e '.[dev]'
+      - run: ruff check .
+      - run: prod-dmo-nbody suite check
+      - run: python -m pytest -q -m "not slow and not codes and not cluster and not gpu" --cov=prod_dmo_nbody --cov-report=term-missing
+
+  # The documentation as Read the Docs builds it, warnings as errors.
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install '.[docs]'
+      - run: python -m sphinx -W --keep-going -b html docs docs/_build/html

@@ -1,0 +1,89 @@
+"""Write the tables of the documentation from the code, before the build reads the sources.
+
+Every number a page shows about the suite or the sites comes from here, so that no page carries a
+hand-typed copy:
+  _generated/suite_geometries.md   the ten box geometries
+  _generated/suite_cosmologies.md  the 27 cosmologies
+  _generated/suite_stages.md       runs and predicted cost per stage
+  _generated/sites.md              the PDN_* variables and their default on each site
+"""
+
+from pathlib import Path
+
+from prod_dmo_nbody import site
+from prod_dmo_nbody.suite import spec
+from prod_dmo_nbody.suite.geometry import Geometry
+
+
+def _table(header, rows):
+    lines = ["| " + " | ".join(header) + " |", "|" + "|".join("---" for _ in header) + "|"]
+    lines += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return "\n".join(lines) + "\n"
+
+
+def _sci(x, digits=2):
+    if x == 0:
+        return "0"
+    m, e = f"{x:.{digits - 1}e}".split("e")
+    return f"${m}\\times10^{{{int(e)}}}$"
+
+
+def suite_tables(s):
+    """Return the three suite tables as Markdown, keyed by file stem."""
+    planck = s["cosmologies"][0]["omega_m"]
+    ch = {}
+    for r in s["runs"]:
+        if r["cosmology"] == "c00" and r["code"] == "gadget4":
+            ch[r["geometry"]] = r["predicted"]["core_hours"]
+    geo_rows = []
+    for g in s["geometries"]:
+        geom = Geometry(g["name"], g["set"], g["box"], g["N"], g["eps"], g["pmgrid"], g["min_particles"],
+                        tuple(g["masses"]), g["nodes"])
+        nruns = sum(1 for r in s["runs"] if r["geometry"] == g["name"])
+        geo_rows.append([g["name"], g["set"], f"{g['box']:.1f}", f"${g['N']}^3$", _sci(geom.particle_mass(planck)),
+                         f"{g['eps']:.1f}", _sci(geom.mass_min(planck)), ", ".join(f"{m:g}" for m in g["masses"]),
+                         g["nodes"], nruns, _sci(ch[g["name"]])])
+    geo = _table(["Geometry", "Set", "$L$ [Mpc/h]", "$N$", "$m_p$ [Msun/h]", "$\\epsilon$ [kpc/h]",
+                  "$M_{\\min}$ [Msun/h]", "windows $\\log_{10}M$", "Nodes", "Runs", "Core-h per run (Planck)"],
+                 geo_rows)
+    cos = _table(["ID", "Stage", "$\\Omega_{\\rm m}$", "$\\Omega_{\\rm b}$", "$h$", "$n_{\\rm s}$",
+                  "$10^9A_{\\rm s}$", "$\\sigma_8$"],
+                 [[c["id"], c["stage"], f"{c['omega_m']:.4f}", f"{c['omega_b']:.4f}", f"{c['h']:.4f}",
+                   f"{c['n_s']:.4f}", f"{c['A_s_1e9']:.3f}", f"{c['sigma8']:.3f}"] for c in s["cosmologies"]])
+    t = s["totals"]
+    stages = _table(["Stage", "Runs", "Core-h", "H100-h"],
+                    [[k, t[k]["runs"], _sci(t[k]["core_hours"]), f"{t[k]['h100_hours']:.0f}"]
+                     for k in (*spec.STAGES, "all")])
+    return {"suite_geometries": geo, "suite_cosmologies": cos, "suite_stages": stages}
+
+
+def sites_table():
+    """Return the table of PDN_* variables as Markdown."""
+    rows = []
+    for v in site.VARIABLES:
+        cells = [f"`{v.name}`", v.help]
+        for s in site.SITES:
+            d = v.defaults.get(s)
+            req = s in v.required
+            cells.append((f"`{d}`" if d else "—") + (" (required)" if req and not d else ""))
+        rows.append(cells)
+    return _table(["Variable", "Meaning", *site.SITES], rows)
+
+
+def write_all(outdir):
+    """Write every generated table into `outdir`."""
+    outdir = Path(outdir)
+    outdir.mkdir(exist_ok=True)
+    tables = suite_tables(spec.load())
+    tables["sites"] = sites_table()
+    for stem, text in tables.items():
+        (outdir / f"{stem}.md").write_text(text)
+
+
+def _on_init(app):
+    write_all(Path(app.srcdir) / "_generated")
+
+
+def setup(app):
+    app.connect("builder-inited", _on_init)
+    return {"parallel_read_safe": True, "parallel_write_safe": True}

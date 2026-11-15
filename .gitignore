@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+.ipynb_checkpoints/
+docs/_build/
+docs/_generated/
+docs/jupyter_execute/
+# site configuration of one account (copy sites/site.local.sh.example)
+sites/site.local.sh
+# written by jobs/deploy.sh on the cluster
+DEPLOYED_FROM
+# outputs never live in the repository ($PDN_DATA)
+/data/
+*.h5
+*.hdf5

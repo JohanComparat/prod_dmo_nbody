@@ -1,0 +1,93 @@
+import shlex
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from prod_dmo_nbody import site
+
+REPO = Path(__file__).resolve().parents[1]
+BASE = {"HOME": "/home/u", "USER": "u"}
+
+
+@pytest.mark.parametrize("host, expected", [("kraken-cpu", "kraken-cpu"), ("kraken-c13", "kraken-cpu"),
+                                            ("kraken-f4", "kraken-cpu"), ("kraken-gpu", "kraken-gpu"),
+                                            ("kraken-g14", "kraken-gpu"), ("lpsc-laptop", "laptop")])
+def test_detect_from_host_name(host, expected):
+    assert site.detect(host) == expected
+
+
+@pytest.mark.parametrize("host", ["kraken-c5", "kraken-g15", "mylaptop"])
+def test_bash_env_detects_the_same_site_as_python(host):
+    env_sh = shlex.quote(str(REPO / "jobs" / "_env.sh"))
+    script = f"PDN_HOSTNAME={host}; unset PDN_SITE; source {env_sh}; echo $PDN_SITE"
+    out = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True,
+                         env={"HOME": "/home/u", "PATH": "/usr/bin:/bin"})
+    assert out.stdout.strip().splitlines()[-1] == site.detect(host)
+
+
+def test_laptop_defaults_follow_home():
+    s = site.resolve(BASE, hostname="mylaptop")
+    assert s.name == "laptop" and s.missing == ()
+    assert s.get("PDN_DATA") == Path("/home/u/data/prod_dmo_nbody")
+    assert s.get("PDN_SCRATCH") == Path("/home/u/data/prod_dmo_nbody/scratch")
+    assert s.get("PDN_ENV") == "dev" and s.get("PDN_SCHEDULER") == "local"
+    assert s.get("PDN_CORES_PER_NODE") >= 1 and s.get("PDN_MEM_PER_NODE_GB") > 0
+    assert s.get("PDN_PROJECT") is None
+
+
+def test_kraken_refuses_to_resolve_without_a_project():
+    with pytest.raises(site.SiteError, match="PDN_PROJECT") as err:
+        site.resolve(BASE, hostname="kraken-cpu")
+    assert "site.local.sh" in str(err.value)
+    loose = site.resolve(BASE, hostname="kraken-cpu", strict=False)
+    assert "PDN_PROJECT" in loose.missing and "PDN_DATA" in loose.missing
+
+
+def test_kraken_with_a_project_writes_under_bettik():
+    s = site.resolve({**BASE, "PDN_PROJECT": "pr-x"}, hostname="kraken-c1")
+    assert s.get("PDN_DATA") == Path("/bettik/PROJECTS/pr-x/u/prod_dmo_nbody")
+    assert s.get("PDN_RESTART") == Path("/bettik/PROJECTS/pr-x/u/prod_dmo_nbody/restart")
+    assert s.get("PDN_SCRATCH") == Path("/var/tmp/u/pdn")
+    node = (s.get("PDN_CORES_PER_NODE"), s.get("PDN_MEM_PER_NODE_GB"), s.get("PDN_MAX_WALLTIME_H"))
+    assert node == (192, 672.0, 48.0)
+    assert s.get("PDN_CPU_CONSTRAINT") == "cpumodel='AMD EPYC 9654'"
+    gpu = site.resolve({**BASE, "PDN_PROJECT": "pr-x"}, hostname="kraken-gpu")
+    assert gpu.get("PDN_GPU_CONSTRAINT") == "gpumodel='H100'" and gpu.get("PDN_CUDA_ARCH") == 90
+
+
+def test_environment_wins_and_paths_expand_the_tilde():
+    s = site.resolve({**BASE, "PDN_DATA": "~/elsewhere", "PDN_ENV": "mine"}, hostname="mylaptop")
+    assert s.get("PDN_DATA") == Path("~/elsewhere").expanduser()
+    assert s.get("PDN_SCRATCH") == Path("~/elsewhere/scratch").expanduser()
+    assert s.get("PDN_ENV") == "mine"
+
+
+def test_generic_site_requires_data_and_conda():
+    with pytest.raises(site.SiteError, match="PDN_DATA.*PDN_SCRATCH|PDN_DATA"):
+        site.resolve({**BASE, "PDN_SITE": "generic"})
+    s = site.resolve({**BASE, "PDN_SITE": "generic", "PDN_DATA": "/d", "PDN_CONDA": "/c", "PDN_ENV": "e"})
+    assert s.get("PDN_SCRATCH") == Path("/d/scratch") and s.get("PDN_SCHEDULER") == "local"
+
+
+def test_unknown_site_and_malformed_numbers_are_refused():
+    with pytest.raises(site.SiteError, match="not one of"):
+        site.resolve({**BASE, "PDN_SITE": "jeanzay"})
+    s = site.resolve({**BASE, "PDN_CORES_PER_NODE": "many"}, hostname="mylaptop")
+    with pytest.raises(site.SiteError, match="not a valid int"):
+        s.get("PDN_CORES_PER_NODE")
+
+
+def test_require_names_every_unset_variable():
+    s = site.resolve(BASE, hostname="mylaptop")
+    assert s.require("PDN_ENV") == "dev"
+    assert s.require("PDN_ENV", "PDN_SCHEDULER") == ("dev", "local")
+    with pytest.raises(site.SiteError, match="PDN_PROJECT, PDN_SSH_HOST"):
+        s.require("PDN_PROJECT", "PDN_SSH_HOST")
+
+
+def test_shell_exports_are_quoted():
+    s = site.resolve({**BASE, "PDN_DATA": "/a b"}, hostname="mylaptop")
+    lines = s.shell().splitlines()
+    assert "export PDN_DATA='/a b'" in lines
+    assert not any(line.startswith("export PDN_PROJECT") for line in lines)

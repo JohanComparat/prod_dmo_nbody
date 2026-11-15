@@ -1,0 +1,156 @@
+"""The frozen specification of the suite, ``suite/suite.yaml``: cosmologies, geometries, output times, runs.
+
+:func:`build` assembles the specification from :mod:`~prod_dmo_nbody.suite.design`,
+:mod:`~prod_dmo_nbody.suite.geometry` and :mod:`~prod_dmo_nbody.suite.outputs`.
+``prod-dmo-nbody suite generate`` writes it once and it is committed; ``prod-dmo-nbody suite check``
+verifies that the committed file still equals what the code builds.
+Every run records the sha256 of the file it was set up from.
+
+The suite has 155 runs: the five ratio geometries at each of the 27 cosmologies (135), the five absolute
+geometries at Planck (5), and the five ratio geometries at Planck rerun with PKDGRAV3 at each neutrino
+mass (15).
+Runs are ordered by stage (planck, axial, corners, neutrinos) and, within a stage, by predicted cost, so
+that the cheapest run of a stage goes first.
+"""
+
+import hashlib
+from pathlib import Path
+
+import yaml
+
+from prod_dmo_nbody.suite import design, geometry, outputs, runid
+
+FORMAT = "prod_dmo_nbody.suite/1"
+STAGES = ("planck", "axial", "corners", "neutrinos")
+DEFAULT_PATH = Path(__file__).resolve().parents[2] / "suite" / "suite.yaml"
+
+LIGHTCONE = {"enabled": "all", "kind": "healpix_mass_shells"}
+"""In-run light-cone output: HEALPix mass-shell maps in every run (task viii of WP1)."""
+
+CATALOGUES_FULL = ("c00",)
+"""Cosmologies whose GADGET-4 runs keep the full Rockstar catalogues (gzipped) besides the products."""
+
+
+def _stage(cosmo, code):
+    if code == "pkdgrav3":
+        return "neutrinos"
+    return {"fiducial": "planck", "axial": "axial", "corners": "corners"}[cosmo["stage"]]
+
+
+def build():
+    """Return the specification as a dictionary, ready to be written as YAML."""
+    feas = geometry.feasibility()
+    cosmos = design.design()
+    for c in cosmos:
+        c["sigma8"] = feas["sigma8"][c["id"]]
+    geoms = geometry.geometries()
+    a_out = outputs.output_times()
+
+    runs = []
+
+    def add(c, g, code="gadget4", mnu=0.0):
+        rid = runid.make(c["id"], g.name, code, mnu)
+        if code == "gadget4":
+            pred = {"core_hours": feas["core_hours"][rid], "h100_hours": 0.0}
+        else:
+            per = feas["neutrinos"]["per_geometry"][g.name]
+            pred = {"core_hours": per["core_hours"], "h100_hours": per["h100_hours"]}
+        runs.append({
+            "id": rid, "cosmology": c["id"], "geometry": g.name, "code": code, "m_nu_eV": mnu,
+            "stage": _stage(c, code), "nodes": g.nodes if code == "gadget4" else 1,
+            "particle_mass": float(g.particle_mass(c["omega_m"])),
+            "catalogues": "full" if code == "gadget4" and c["id"] in CATALOGUES_FULL else "none",
+            "lightcone": True, "predicted": pred,
+        })
+
+    for c in cosmos:
+        for g in geoms:
+            if g.set == "ratio" or c["id"] == "c00":
+                add(c, g)
+    for mnu in feas["neutrinos"]["masses_eV"]:
+        for g in geoms:
+            if g.set == "ratio":
+                add(cosmos[0], g, "pkdgrav3", float(mnu))
+    runs.sort(key=lambda r: (STAGES.index(r["stage"]), r["predicted"]["core_hours"], r["id"]))
+    for i, r in enumerate(runs):
+        r["priority"] = i
+
+    return {
+        "format": FORMAT,
+        "sources": feas["sources"],
+        "seed": feas["seed"],
+        "conventions": {"mass": "Msun/h", "length": "comoving Mpc/h", "wavenumber": "h/Mpc",
+                        "softening": "kpc/h, Plummer-equivalent", "mass_definitions": ["vir", "200m", "200c", "500c"]},
+        "outputs": {
+            "a_begin": outputs.A_BEGIN, "n": len(a_out), "dt_myr": outputs.DT_OUTPUT_MYR, "z_max": 5.0,
+            "keep_z": list(outputs.KEEP_Z), "max_size_timestep": outputs.max_timestep(a_out),
+            "max_size_timestep_early": outputs.MAX_SIZE_TIMESTEP_EARLY,
+            "a": [float(a) for a in a_out],
+        },
+        "policies": {"lightcone": LIGHTCONE, "catalogues": {"full": list(CATALOGUES_FULL), "full_codes": ["gadget4"],
+                                                              "others": "none"}},
+        "cosmologies": cosmos,
+        "geometries": [{"name": g.name, "set": g.set, "box": g.box, "N": g.n, "eps": g.eps, "pmgrid": g.pmgrid,
+                        "min_particles": g.min_particles, "masses": list(g.masses), "nodes": g.nodes}
+                       for g in geoms],
+        "runs": runs,
+        "totals": totals(runs),
+    }
+
+
+def totals(runs):
+    """Return the number of runs and the predicted core-hours and H100 hours, per stage and in all."""
+    out = {}
+    for s in (*STAGES, "all"):
+        rs = [r for r in runs if s in ("all", r["stage"])]
+        out[s] = {"runs": len(rs), "core_hours": sum(r["predicted"]["core_hours"] for r in rs),
+                  "h100_hours": sum(r["predicted"]["h100_hours"] for r in rs)}
+    return out
+
+
+def dumps(spec):
+    """Return the YAML text of a specification (key order kept)."""
+    head = ("# The frozen specification of the WP1 suite.  Generated by `prod-dmo-nbody suite generate`;\n"
+            "# do not edit by hand.  `prod-dmo-nbody suite check` compares it with what the code builds.\n")
+    return head + yaml.safe_dump(spec, sort_keys=False, width=110)
+
+
+def write(path=DEFAULT_PATH):
+    """Write the specification built by :func:`build` to `path`, atomically, and return its sha256."""
+    path = Path(path)
+    text = dumps(build())
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text)
+    tmp.replace(path)
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def load(path=DEFAULT_PATH):
+    """Return the specification read from `path`; raise ValueError if its format is unknown."""
+    spec = yaml.safe_load(Path(path).read_text())
+    if not isinstance(spec, dict) or spec.get("format") != FORMAT:
+        raise ValueError(f"{path} is not a suite specification of format {FORMAT}")
+    return spec
+
+
+def sha256(path=DEFAULT_PATH):
+    """Return the sha256 of the specification file."""
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def check(path=DEFAULT_PATH):
+    """Return the list of differences between the file at `path` and :func:`build`; empty if they agree."""
+    frozen, built = load(path), yaml.safe_load(dumps(build()))
+    diffs = []
+    for key in sorted(set(frozen) | set(built)):
+        if frozen.get(key) != built.get(key):
+            diffs.append(key)
+    return diffs
+
+
+def run(spec, run_id):
+    """Return the entry of `run_id` in `spec`; raise KeyError naming the run if it is not in the suite."""
+    for r in spec["runs"]:
+        if r["id"] == run_id:
+            return r
+    raise KeyError(f"run {run_id!r} is not in the suite")

@@ -1,1 +1,49 @@
 # prod_dmo_nbody
+
+`prod_dmo_nbody` runs the dark-matter-only N-body suite of WP1 (the halo layer) of the UNCUT project on GRICAD Kraken, and turns each output into the halo and matter statistics that the emulators of the halo layer are trained on.
+The suite is 155 runs: the five ratio geometries at each of 27 flat ΛCDM cosmologies, five absolute geometries at Planck 2015, and the five ratio geometries at Planck rerun with PKDGRAV3 at Σmν = 0, 0.06 and 0.3 eV.
+Each run writes 132 outputs from z = 49 to 0; each output is analysed as it is written and then deleted, and its products are kept.
+
+Version 0.1.0 provides the frozen suite specification (`suite/suite.yaml`) and the site profiles.
+The stages (initial conditions, N-body, per-output analysis, release) follow the phases of `PLAN.md`.
+
+<!-- install-start -->
+## Installation
+
+`prod_dmo_nbody` needs Python ≥ 3.11, NumPy and PyYAML.
+
+```bash
+git clone git@github.com:JohanComparat/prod_dmo_nbody.git
+cd prod_dmo_nbody
+pip install -e ".[dev]"
+```
+
+On the maintainer's laptop the package is installed editable in the shared `dev` environment, and no other environment is created.
+On Kraken, `jobs/build_env.sh` builds the environment `pdn` on each frontend (`kraken-cpu` and `kraken-gpu` have separate homes).
+The external codes (GADGET-4, Rockstar, consistent-trees, PKDGRAV3) are built from source in `$PDN_CODES` by the scripts of `nbody/`.
+
+Every path and account setting is a `PDN_*` environment variable (docs: *Sites and environment variables*).
+On a new machine, copy the template of the account settings and fill it in:
+
+```bash
+cp sites/site.local.sh.example sites/site.local.sh
+```
+<!-- install-end -->
+
+<!-- quickstart-start -->
+## Quick start
+
+```bash
+prod-dmo-nbody site                 # the resolved site profile; required variables that are unset are flagged
+prod-dmo-nbody suite check          # suite/suite.yaml against what the code builds
+prod-dmo-nbody suite show --stage planck
+```
+<!-- quickstart-end -->
+
+## Documentation
+
+The documentation is built with Sphinx from `docs/` (`make docs`) and published on Read the Docs.
+
+## Licence
+
+MIT; see `LICENSE`.

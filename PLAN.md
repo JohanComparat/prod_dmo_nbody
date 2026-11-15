@@ -1,0 +1,64 @@
+# Plan of record
+
+This package runs the WP1 dark-matter-only suite (155 runs, 132 outputs each) on GRICAD Kraken and turns every output into the products the halo-layer emulators are trained on.
+The design, approved on 2026-11-15, is `DESIGN.md`; this file holds the decisions and the Tracker.
+The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_halo_suite.tex`, `11_cosmology_results.tex:755-803`) and from `erc-cog-prop/B1/B1.tex:278-300`.
+
+## Decisions
+
+| ID | Decision | Date | Source |
+|---|---|---|---|
+| D1 | Tracking by a ledger in `$PDN_DATA/ledger` and `prod-dmo-nbody status`; this Tracker for the milestones | 2026-11-15 | user |
+| D2 | Our own stage runner with scheduler adapters (local, OAR; Slurm behind the same interface) | 2026-11-15 | user |
+| D3 | Sphinx documentation on Read the Docs | 2026-11-15 | user |
+| D4 | Package `prod_dmo_nbody`, CLI `prod-dmo-nbody`, variables `PDN_*` | 2026-11-15 | user |
+| D5 | HEALPix mass-shell light-cones in all 155 runs (task viii); I/O and disk measured on the pilot | 2026-11-15 | user |
+| D6 | Full Rockstar catalogues kept for the ten GADGET-4 Planck runs; products only elsewhere | 2026-11-15 | user |
+| D7 | Product list: the B1 superset (`B1.tex:293-297`), at vir, 200m, 200c and 500c | 2026-11-15 | plan |
+| D8 | Geometries, σ8 and predicted costs frozen from the feasibility study (`tools/import_feasibility.py`) | 2026-11-15 | plan |
+| D9 | Output times computed at Planck and shared by every run | 2026-11-15 | feasibility `wp1feas/runs.py` |
+| D10 | Site defaults live in `prod_dmo_nbody/site.py` only; `sites/<site>.sh` hold the conda bootstrap | 2026-11-15 | implementation |
+
+## Tracker
+
+Last update: 2026-11-15.
+
+### Software phases
+
+| ID | Item | Exit criterion | Status |
+|---|---|---|---|
+| P0 | Repository rules, packaging, CI, docs skeleton, site profiles, suite specification | `make check` and `make docs` pass; suite tables equal paper I | done (2026-11-15, laptop) |
+| P1 | Cosmology and P_lin, run configuration (Config.sh, param.txt, outputs, rockstar.cfg, light-cone), atomic HDF5 store and schemas, analysis kernels with chunk-invariance tests | tier 0 passes, coverage ≥ 85% | open |
+| P2 | Stage runner, ledger, status, local scheduler, fake-code pipeline tests, laptop end-to-end with real codes, light-cones, catalogues and consistent-trees | tiers 1–2 pass on the laptop | open |
+| P3 | Kraken env, deploy and fetch, OAR adapter, certification job, pilot `c00_L2896_N0420` | certificate issued; pilot agrees with the feasibility products; light-cone and catalogue disk measured | open |
+| P4 | Multi-node GADGET-4, Rockstar and analysis; 2-node certification; `c00_L1310_N0882`; absolute boxes in increasing size | multi-node products equal the 1-node run; cost within 1.3× of the model | open |
+| P5 | PKDGRAV3 stage on kraken-gpu | GPU certificate; 0 eV PKDGRAV3 run agrees with its GADGET-4 twin | open |
+| P6 | Release builder, loaders, emulator contract test | release v0.1 of the Planck runs loads into emu_hmf | open |
+
+### Production
+
+| ID | Item | Status |
+|---|---|---|
+| S1 | Planck stage: 10 runs, $1.5\times10^{7}$ core-h | open |
+| S2 | Axial stage: 50 runs, $4.2\times10^{6}$ core-h | open |
+| S3 | Corners stage: 80 runs, $6.6\times10^{6}$ core-h | open |
+| S4 | Neutrino stage: 15 runs, $1.1\times10^{6}$ core-h and 3 480 H100-h | open |
+
+### Milestones of the proposal (M1 = June 2028)
+
+| ID | Item | Due | Status |
+|---|---|---|---|
+| D1.1 | Planck + linear response; particle number of the ratio boxes | M7 | open |
+| MS1 | Simulation products in place | M12 | open |
+| D1.2 | Measurements: dn/dM, b, c at four mass definitions, z ≤ 2, with covariances | M16 | open |
+
+### Open questions and risks
+
+| ID | Item | Status |
+|---|---|---|
+| R1 | Ratio-box mass deficit at 20 particles cancels between cosmologies (feasibility C8, fine 1120³ boxes) | open |
+| R2 | dn/dM converged to 1% above 500 particles | open |
+| R3 | Post-processing one output of the three largest boxes: 56–290 h on one node, so multi-node analysis (P4) | open |
+| R4 | Particle mass of the PKDGRAV3 neutrino runs: Ω_cb or Ω_m at fixed Planck Ω_m (`suite.yaml` carries the Ω_m value) | open |
+| R5 | GADGET-4 `LIGHTCONE_MASSMAPS` links `-lchealpix -lcfitsio`; `dev` has `healpix_cxx` but not `chealpix` (2026-11-15): add `chealpix` (conda-forge) to `~/software/dev_env/environment-dev.yml` and to the Kraken env, after the user agrees to the rebuild | open |
+| R6 | Disk of the Planck catalogues and of the light-cones beyond the costed 1.0 TB | open |

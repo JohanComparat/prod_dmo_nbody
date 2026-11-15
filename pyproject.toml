@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prod_dmo_nbody"
+version = "0.1.0"
+description = "Production pipeline of the WP1 dark-matter-only N-body suite: runs on GRICAD Kraken, per-output halo and matter statistics, releases for emulator training"
+authors = [{ name = "Johan Comparat", email = "jcomparat@lpsc.in2p3.fr" }]
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+keywords = ["cosmology", "N-body", "dark matter haloes", "halo mass function", "halo bias", "emulator"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+# Dependencies are added as the modules that need them land (PLAN.md, phases P1-P6).
+dependencies = [
+    "numpy",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+# mpi4py is linked against the Open MPI that runs GADGET-4; on Kraken it comes from the `pdn` env.
+mpi = ["mpi4py"]
+dev = ["pytest", "pytest-cov", "pytest-xdist", "ruff"]
+docs = ["sphinx>=7", "furo", "myst-parser>=2", "sphinx-copybutton"]
+
+[project.scripts]
+prod-dmo-nbody = "prod_dmo_nbody.cli:main"
+
+[project.urls]
+Documentation = "https://prod-dmo-nbody.readthedocs.io"
+Source = "https://github.com/JohanComparat/prod_dmo_nbody"
+Issues = "https://github.com/JohanComparat/prod_dmo_nbody/issues"
+
+[tool.setuptools.packages.find]
+include = ["prod_dmo_nbody*"]
+
+[tool.setuptools.package-data]
+"prod_dmo_nbody.suite" = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: solves a Boltzmann code or runs for more than a few seconds",
+    "codes: needs the built external codes (GADGET-4, Rockstar, consistent-trees) in $PDN_CODES",
+    "mpi: runs under mpirun with several ranks",
+    "cluster: runs only on GRICAD Kraken, in a job",
+    "gpu: needs a CUDA GPU (PKDGRAV3)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.coverage.run]
+branch = true
+source = ["prod_dmo_nbody"]
+
+[tool.coverage.report]
+# One point below the measured figure, raised as coverage rises (CONTRIBUTING.md).
+fail_under = 85
+show_missing = true
+skip_covered = true
