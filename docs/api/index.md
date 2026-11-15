@@ -6,4 +6,8 @@
 site
 suite
 cosmology
+linear
+config
+io
+analysis
 ```

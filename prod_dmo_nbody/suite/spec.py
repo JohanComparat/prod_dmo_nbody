@@ -18,14 +18,20 @@ from pathlib import Path
 
 import yaml
 
+from prod_dmo_nbody.io import atomic
 from prod_dmo_nbody.suite import design, geometry, outputs, runid
 
 FORMAT = "prod_dmo_nbody.suite/1"
 STAGES = ("planck", "axial", "corners", "neutrinos")
 DEFAULT_PATH = Path(__file__).resolve().parents[2] / "suite" / "suite.yaml"
 
-LIGHTCONE = {"enabled": "all", "kind": "healpix_mass_shells"}
-"""In-run light-cone output: HEALPix mass-shell maps in every run (task viii of WP1)."""
+LIGHTCONE = {"enabled": "all", "kind": "healpix_mass_shells", "nside": 1024, "thickness": 50.0, "z_max": 2.0}
+"""In-run light-cone output: HEALPix mass-shell maps in every run (task viii of WP1).
+
+Shells of ``thickness`` comoving Mpc/h on HEALPix maps of ``nside`` (single precision, 50 MB per shell), out
+to ``z_max`` or to the largest redshift GADGET-4 accepts for the box
+(:func:`~prod_dmo_nbody.config.gadget.lightcone_zmax`).  Provisional until the pilot measures their disk (R6).
+"""
 
 CATALOGUES_FULL = ("c00",)
 """Cosmologies whose GADGET-4 runs keep the full Rockstar catalogues (gzipped) besides the products."""
@@ -119,9 +125,7 @@ def write(path=DEFAULT_PATH):
     """Write the specification built by :func:`build` to `path`, atomically, and return its sha256."""
     path = Path(path)
     text = dumps(build())
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(text)
-    tmp.replace(path)
+    atomic.write_text(path, text)
     return hashlib.sha256(text.encode()).hexdigest()
 
 

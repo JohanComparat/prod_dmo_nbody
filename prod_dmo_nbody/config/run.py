@@ -1,0 +1,166 @@
+"""The configuration of one run: its directories, resources and every input file, from the suite and the site.
+
+:func:`layout` places a run on the site (``$PDN_DATA``, ``$PDN_RESTART``, ``$PDN_SCRATCH``).
+:func:`resources` derives the MPI ranks, memory per rank and snapshot files from the run's nodes and the
+site's node size, and refuses a run whose particles do not fit.
+:func:`files` returns the text of Config.sh, param.txt, outputs.txt, snapnames.txt, rockstar.cfg and
+run.json; :func:`write` writes them atomically into the run's ``config/`` directory.
+The N-GenIC table is the cosmology's (``$PDN_DATA/linear/<cosmology>/ngenic_pk.txt``), written by the
+setup stage with :mod:`~prod_dmo_nbody.linear`.
+
+PKDGRAV3 runs get their files in P5; :func:`files` refuses them until then.
+"""
+
+import json
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from prod_dmo_nbody import __version__
+from prod_dmo_nbody.config import gadget, rockstar
+from prod_dmo_nbody.io.atomic import write_text
+from prod_dmo_nbody.site import SiteError
+from prod_dmo_nbody.suite import geometry, spec
+
+FILES_PER_NODE = 16
+"""Snapshot files written by each node: read in parallel from its local disk by the analysis."""
+ROCKSTAR_PORT = 32001
+HEAD_NODE = "@HEAD_NODE@"
+"""Placeholder of the Rockstar server address in a multi-node run; the job replaces it with its first node."""
+TIME_LIMIT_S = 172800
+"""Placeholder ``TimeLimitCPU`` (48 h); the runner sets it for each job."""
+
+
+@dataclass(frozen=True)
+class Layout:
+    """The directories of one run on a site."""
+
+    run: Path        # $PDN_DATA/runs/<id>: config, products, light-cone, catalogues, logs
+    config: Path
+    products: Path
+    lightcone: Path
+    catalogues: Path
+    logs: Path
+    output: Path     # $PDN_RESTART/<id>: GADGET-4's OutputDir (restart files, mass shells, power spectra)
+    scratch: Path    # $PDN_SCRATCH/<id>: the snapshot files and Rockstar's working files, node-local on Kraken
+    linear: Path     # $PDN_DATA/linear/<cosmology>
+
+
+def layout(site, run):
+    """Return the :class:`Layout` of a run entry of the suite on a resolved site."""
+    data, restart, scratch = site.require("PDN_DATA", "PDN_RESTART", "PDN_SCRATCH")
+    base = data / "runs" / run["id"]
+    return Layout(run=base, config=base / "config", products=base / "products", lightcone=base / "lightcone",
+                  catalogues=base / "catalogues", logs=base / "logs", output=restart / run["id"],
+                  scratch=scratch / run["id"], linear=data / "linear" / run["cosmology"])
+
+
+@dataclass(frozen=True)
+class Resources:
+    """MPI ranks, memory and files of one run."""
+
+    nodes: int
+    cores_per_node: int
+    ranks: int
+    max_mem_mb: int
+    n_files: int
+    max_files_io: int
+    rockstar_per_node: int
+
+
+def resources(site, run, geom):
+    """Return the :class:`Resources` of a run; raise SiteError if its particles do not fit in its nodes.
+
+    ``MaxMemSize`` is the node memory divided by its cores, in MB of 10^6 bytes (3 500 MB on a Kraken node,
+    as in the feasibility runs).
+    """
+    cores, mem_gb = site.require("PDN_CORES_PER_NODE", "PDN_MEM_PER_NODE_GB")
+    nodes = int(run["nodes"])
+    need = geom.memory_bytes()
+    have = nodes * mem_gb * 1e9
+    if need > have:
+        raise SiteError(f"run {run['id']} needs {need / 1e9:.1f} GB ({geometry.BYTES_PER_PARTICLE} B per particle) "
+                        f"and its {nodes} node(s) of site {site.name} have {have / 1e9:.1f} GB")
+    n_files = min(nodes * FILES_PER_NODE, nodes * cores)
+    return Resources(nodes=nodes, cores_per_node=cores, ranks=nodes * cores, max_mem_mb=int(mem_gb * 1000 / cores),
+                     n_files=n_files, max_files_io=n_files, rockstar_per_node=rockstar.writers_per_node(cores))
+
+
+def _find(items, key, value):
+    for x in items:
+        if x[key] == value:
+            return x
+    raise KeyError(f"{value!r} is not in the suite")
+
+
+def lightcone_settings(suite, cosmo, geom):
+    """Return the mass-shell settings of a run (nside, thickness, z_max), or None if the suite has none."""
+    lc = suite["policies"]["lightcone"]
+    if lc.get("enabled") != "all":
+        return None
+    return {"nside": lc["nside"], "thickness": lc["thickness"],
+            "z_max": gadget.lightcone_zmax(geom["box"], cosmo["omega_m"], lc["thickness"], lc["z_max"])}
+
+
+def files(suite, run_id, site, suite_sha256):
+    """Return {file name: text} of the configuration of one GADGET-4 run.
+
+    Parameters
+    ----------
+    suite : dict
+        The suite specification (:func:`prod_dmo_nbody.suite.spec.load`).
+    run_id : str
+        A run of the suite.
+    site : prod_dmo_nbody.site.Site
+        The resolved site the run is configured for.
+    suite_sha256 : str
+        sha256 of the specification file, recorded in run.json.
+    """
+    run = spec.run(suite, run_id)
+    if run["code"] != "gadget4":
+        raise NotImplementedError(f"run {run_id}: the {run['code']} configuration comes with phase P5")
+    cosmo = _find(suite["cosmologies"], "id", run["cosmology"])
+    g = _find(suite["geometries"], "name", run["geometry"])
+    geom = next(x for x in geometry.geometries() if x.name == g["name"])
+    lay = layout(site, run)
+    res = resources(site, run, geom)
+    out = suite["outputs"]
+    a_out = out["a"]
+    soft = g["eps"] / 1000.0  # kpc/h to Mpc/h
+    lc = lightcone_settings(suite, cosmo, g)
+
+    config_sh = gadget.config_sh(g["N"], g["pmgrid"], ngenic=True, lightcone=lc is not None)
+    par = gadget.params(
+        run_id=run_id, box=g["box"], n=g["N"], seed=suite["seed"], omega_m=cosmo["omega_m"],
+        omega_b=cosmo["omega_b"], h=cosmo["h"], sigma8=cosmo["sigma8"], output_dir=str(lay.output),
+        outputs_file=str(lay.config / "outputs.txt"), pk_file=str(lay.linear / "ngenic_pk.txt"), softening=soft,
+        max_mem_mb=res.max_mem_mb, n_files=res.n_files, max_files_io=res.max_files_io,
+        max_step=out["max_size_timestep"], time_limit_s=TIME_LIMIT_S, lightcone=lc, a_begin=out["a_begin"])
+    cfg = rockstar.rockstar_cfg(
+        inbase=str(lay.output), outbase=str(lay.scratch / "rockstar"), snapnames=str(lay.config / "snapnames.txt"),
+        n_snaps=len(a_out), n_files=res.n_files, softening=soft, nodes=res.nodes, per_node=res.rockstar_per_node,
+        port=ROCKSTAR_PORT, server="127.0.0.1" if res.nodes == 1 else HEAD_NODE,
+        output_format="BOTH" if run["catalogues"] == "full" else "BINARY")
+    meta = {
+        "run": run, "cosmology": cosmo, "geometry": g, "site": site.name, "suite_sha256": suite_sha256,
+        "package_version": __version__, "config_hash": gadget.config_hash(config_sh), "layout": {
+            k: str(v) for k, v in asdict(lay).items()}, "resources": asdict(res), "lightcone": lc,
+        "max_size_timestep_early": out["max_size_timestep_early"],
+    }
+    return {
+        "Config.sh": config_sh,
+        "param.txt": gadget.format_params(par, f"{run_id}: GADGET-4, written by prod_dmo_nbody {__version__}"),
+        "outputs.txt": gadget.outputs_txt(a_out),
+        "outputs_early.txt": gadget.outputs_txt(gadget.early_outputs(a_out, out["max_size_timestep_early"])),
+        "snapnames.txt": rockstar.snapnames(len(a_out)),
+        "rockstar.cfg": cfg,
+        "run.json": json.dumps(meta, indent=1) + "\n",
+    }
+
+
+def write(suite, run_id, site, suite_sha256):
+    """Write the configuration of a run into its ``config/`` directory, atomically, and return the directory."""
+    texts = files(suite, run_id, site, suite_sha256)
+    cfg_dir = layout(site, spec.run(suite, run_id)).config
+    for name, text in texts.items():
+        write_text(cfg_dir / name, text)
+    return cfg_dir

@@ -1,5 +1,21 @@
 # Session log
 
+## 2026-11-15 — dev rebuilt with chealpix, P0 committed, P1 started
+
+**Done.**
+- `chealpix` added to `~/software/dev_env/environment-dev.yml`; `dev` rebuilt (44/44 checks), `prod_dmo_nbody` reinstalled editable (R5 on the laptop).
+- P0 tested (53 tests, slow CAMB test, docs) and committed on branch `production-software` (6fbb16e).
+- P1, not committed yet:
+  - `cosmology` (growth factor, comoving distance), `linear` (CAMB P_lin, N-GenIC table, sigma_8 check);
+  - `config` (Config.sh, param.txt, output lists, rockstar.cfg, run.json; D11–D13), light-cone policy added to `suite/suite.yaml` (sha256 9a852a3b…);
+  - `io` (atomic writes, HDF5 store and schemas, multi-file snapshots and GADGET-4's file-to-node map);
+  - `analysis` (interlaced CIC meshes with folding, spectra, HMF) and `parallel`;
+  - 111 tests, coverage 98.3%, including chunk and rank invariance, the folding identity and a 2-rank `mpirun` test; docs pages *Configuration of a run* and *Product files*.
+
+**Next.**
+- P1, rest of the kernels: Rockstar binary reader, P_hm and P_hh per mass bin, b(k) and the k → 0 fit, concentration, profiles, β^NL, halo statistics, subhaloes, alignments, halo tables (port from `wp1feas/`).
+- Then P2: the setup stage (P_lin tables and config through the CLI), the stage runner and the ledger.
+
 ## 2026-11-15 — repository set-up and suite specification (P0)
 
 **Done.**

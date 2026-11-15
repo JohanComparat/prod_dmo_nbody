@@ -1,0 +1,79 @@
+"""MPI helpers with a serial path: every function takes ``comm=None`` and then does nothing beyond the serial case.
+
+The analysis is written as sums over particles: each rank adds the particles of its own snapshot
+files into its own meshes and histograms, and the partial sums are combined by :func:`reduce_sum`
+(to one rank, which then transforms them) or :func:`allreduce_sum` (to every rank).
+The reductions go in pieces of :data:`CHUNK` elements, below the 2^31 count limit of MPI-3 calls.
+mpi4py is imported only when a communicator is used, so the serial path needs no MPI.
+"""
+
+CHUNK = 1 << 27
+"""Elements reduced per MPI call (1 GiB of float64)."""
+
+
+def world():
+    """Return ``MPI.COMM_WORLD`` if mpi4py is importable and there is more than one rank, else None."""
+    try:
+        from mpi4py import MPI
+    except ImportError:
+        return None
+    comm = MPI.COMM_WORLD
+    return comm if comm.Get_size() > 1 else None
+
+
+def rank_size(comm=None):
+    """Return (rank, size) of `comm`, (0, 1) without one."""
+    return (0, 1) if comm is None else (comm.Get_rank(), comm.Get_size())
+
+
+def share(n, comm=None):
+    """Return the indices of the `n` items (snapshot files, halo chunks) this rank handles: rank, rank + size, ..."""
+    rank, size = rank_size(comm)
+    return list(range(rank, n, size))
+
+
+def _pieces(arr):
+    if not arr.flags.c_contiguous:
+        raise ValueError("the MPI reductions need a C-contiguous array")
+    flat = arr.reshape(-1)
+    for i0 in range(0, flat.size, CHUNK):
+        yield flat[i0 : i0 + CHUNK]
+
+
+def reduce_sum(arr, comm=None, root=0):
+    """Sum `arr` over the ranks into the copy of rank `root`, in place, and return it.
+
+    The other ranks' copies are left as they were; use :func:`allreduce_sum` when every rank needs the sum.
+    """
+    if comm is None:
+        return arr
+    from mpi4py import MPI
+
+    for piece in _pieces(arr):
+        if comm.Get_rank() == root:
+            comm.Reduce(MPI.IN_PLACE, piece, op=MPI.SUM, root=root)
+        else:
+            comm.Reduce(piece, None, op=MPI.SUM, root=root)
+    return arr
+
+
+def allreduce_sum(arr, comm=None):
+    """Sum `arr` over the ranks, in place on every rank, and return it."""
+    if comm is None:
+        return arr
+    from mpi4py import MPI
+
+    for piece in _pieces(arr):
+        comm.Allreduce(MPI.IN_PLACE, piece, op=MPI.SUM)
+    return arr
+
+
+def sum_scalar(x, comm=None):
+    """Return the sum of a Python number over the ranks."""
+    return x if comm is None else comm.allreduce(x)
+
+
+def bcast(obj, comm=None, root=0):
+    """Return `obj` of rank `root` on every rank."""
+    return obj if comm is None else comm.bcast(obj, root=root)
+

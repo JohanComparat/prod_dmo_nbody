@@ -18,6 +18,9 @@ The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_hal
 | D8 | Geometries, σ8 and predicted costs frozen from the feasibility study (`tools/import_feasibility.py`) | 2026-11-15 | plan |
 | D9 | Output times computed at Planck and shared by every run | 2026-11-15 | feasibility `wp1feas/runs.py` |
 | D10 | Site defaults live in `prod_dmo_nbody/site.py` only; `sites/<site>.sh` hold the conda bootstrap | 2026-11-15 | implementation |
+| D11 | Mass shells of 50 Mpc/h at $N_{\rm side}=1024$ out to $z=2$, capped by GADGET-4's 1 000 box replicas ($z=0.59$–0.61 in the 262 Mpc/h boxes); provisional until the pilot measures their disk (R6) | 2026-11-15 | implementation |
+| D12 | GADGET-4's `OutputDir` on `$PDN_RESTART`, each `snapdir_NNN` a link to the node-local `$PDN_SCRATCH`; 16 snapshot files per node | 2026-11-15 | implementation |
+| D13 | N-GenIC's `Sigma8` is the $\sigma_8$ of the CAMB spectrum solved from $A_{\rm s}$, so the renormalisation is the identity; setup refuses a departure above $10^{-3}$ from the frozen $\sigma_8$ | 2026-11-15 | implementation |
 
 ## Tracker
 
@@ -27,8 +30,8 @@ Last update: 2026-11-15.
 
 | ID | Item | Exit criterion | Status |
 |---|---|---|---|
-| P0 | Repository rules, packaging, CI, docs skeleton, site profiles, suite specification | `make check` and `make docs` pass; suite tables equal paper I | done (2026-11-15, laptop) |
-| P1 | Cosmology and P_lin, run configuration (Config.sh, param.txt, outputs, rockstar.cfg, light-cone), atomic HDF5 store and schemas, analysis kernels with chunk-invariance tests | tier 0 passes, coverage ≥ 85% | open |
+| P0 | Repository rules, packaging, CI, docs skeleton, site profiles, suite specification | `make check` and `make docs` pass; suite tables equal paper I | done (2026-11-15, laptop; commit 6fbb16e) |
+| P1 | Cosmology and P_lin, run configuration (Config.sh, param.txt, outputs, rockstar.cfg, light-cone), atomic HDF5 store and schemas, analysis kernels with chunk-invariance tests | tier 0 passes, coverage ≥ 85% | running |
 | P2 | Stage runner, ledger, status, local scheduler, fake-code pipeline tests, laptop end-to-end with real codes, light-cones, catalogues and consistent-trees | tiers 1–2 pass on the laptop | open |
 | P3 | Kraken env, deploy and fetch, OAR adapter, certification job, pilot `c00_L2896_N0420` | certificate issued; pilot agrees with the feasibility products; light-cone and catalogue disk measured | open |
 | P4 | Multi-node GADGET-4, Rockstar and analysis; 2-node certification; `c00_L1310_N0882`; absolute boxes in increasing size | multi-node products equal the 1-node run; cost within 1.3× of the model | open |
@@ -60,5 +63,6 @@ Last update: 2026-11-15.
 | R2 | dn/dM converged to 1% above 500 particles | open |
 | R3 | Post-processing one output of the three largest boxes: 56–290 h on one node, so multi-node analysis (P4) | open |
 | R4 | Particle mass of the PKDGRAV3 neutrino runs: Ω_cb or Ω_m at fixed Planck Ω_m (`suite.yaml` carries the Ω_m value) | open |
-| R5 | GADGET-4 `LIGHTCONE_MASSMAPS` links `-lchealpix -lcfitsio`; `dev` has `healpix_cxx` but not `chealpix` (2026-11-15): add `chealpix` (conda-forge) to `~/software/dev_env/environment-dev.yml` and to the Kraken env, after the user agrees to the rebuild | open |
+| R5 | GADGET-4 `LIGHTCONE_MASSMAPS` links `-lchealpix -lcfitsio`: `chealpix` added to `~/software/dev_env/environment-dev.yml` and `dev` rebuilt (2026-11-15); the Kraken env `pdn` gets it in P3 | done on the laptop (2026-11-15) |
+| R7 | The `snapdir_NNN` links of D12 and the file-to-node map hold on several nodes (certification, tier 3) | open |
 | R6 | Disk of the Planck catalogues and of the light-cones beyond the costed 1.0 TB | open |

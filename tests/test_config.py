@@ -1,0 +1,142 @@
+import json
+import math
+
+import numpy as np
+import pytest
+
+from prod_dmo_nbody import cosmology
+from prod_dmo_nbody.config import gadget, rockstar, run
+from prod_dmo_nbody.site import SiteError, resolve
+from prod_dmo_nbody.suite import spec
+
+
+@pytest.fixture(scope="module")
+def suite():
+    return spec.load()
+
+
+def kraken(tmp_path=None):
+    env = {"HOME": "/home/u", "USER": "u", "PDN_SITE": "kraken-cpu", "PDN_PROJECT": "proj"}
+    if tmp_path is not None:
+        env.update(PDN_DATA=str(tmp_path / "data"), PDN_SCRATCH=str(tmp_path / "scratch"))
+    return resolve(env=env)
+
+
+def test_config_sh_options():
+    text = gadget.config_sh(420, 840)
+    lines = text.splitlines()
+    assert lines[:3] == ["LEAN", "PERIODIC", "SELFGRAVITY"]
+    for opt in ("PMGRID=840", "NGENIC=420", "NGENIC_2LPT", "CREATE_GRID", "LIGHTCONE", "LIGHTCONE_MASSMAPS",
+                "POWERSPEC_ON_OUTPUT", "IDS_64BIT"):
+        assert opt in lines
+    bare = gadget.config_sh(420, 840, ngenic=False, lightcone=False).splitlines()
+    assert "NGENIC=420" not in bare and "LIGHTCONE" not in bare
+    assert gadget.config_hash(text) != gadget.config_hash(gadget.config_sh(1764, 3528))
+    assert len(gadget.config_hash(text)) == 12
+
+
+def test_params_round_trip_and_set_param():
+    p = gadget.params(run_id="r", box=262.0, n=64, seed=7272, omega_m=0.3, omega_b=0.05, h=0.7, sigma8=0.8,
+                      output_dir="/o", outputs_file="/o/outputs.txt", pk_file="/l/ngenic_pk.txt", softening=0.1024,
+                      max_mem_mb=3500, n_files=16, max_files_io=16, max_step=0.006, time_limit_s=100,
+                      lightcone={"nside": 1024, "thickness": 50.0, "z_max": 0.61})
+    text = gadget.format_params(p, "r: test")
+    back = gadget.read_params(text)
+    assert text.startswith("%  r: test\n")
+    assert float(back["Omega0"]) + float(back["OmegaLambda"]) == pytest.approx(1.0, abs=1e-12)
+    assert back["Sigma8"] == "0.8" and back["Seed"] == "7272" and back["NumFilesPerSnapshot"] == "16"
+    assert back["SofteningComovingClass0"] == "0.1024" and back["LightConeMassMapMaxRedshift"] == "0.61"
+    assert back["InitCondFile"] == "/o/dummy"
+    new = gadget.set_param(text, "TimeLimitCPU", 3600)
+    assert gadget.read_params(new)["TimeLimitCPU"] == "3600"
+    with pytest.raises(ValueError, match="the parameter file has 0 lines for TimeMaxx, expected 1"):
+        gadget.set_param(text, "TimeMaxx", 1)
+    with pytest.raises(ValueError, match="has 2 lines for Seed"):
+        gadget.set_param(text + "Seed 1\n", "Seed", 2)
+    ic = gadget.params(run_id="r", box=1, n=8, seed=1, omega_m=0.3, omega_b=0.05, h=0.7, sigma8=0.8, output_dir="/o",
+                       outputs_file="x", pk_file="y", softening=0.01, max_mem_mb=1, n_files=2, max_files_io=2,
+                       max_step=0.01, time_limit_s=1, ic_file="/ic/ics")
+    assert ic["InitCondFile"] == "/ic/ics" and "Seed" not in ic and "LightConeMassMapsNside" not in ic
+
+
+def test_output_lists(suite):
+    a = suite["outputs"]["a"]
+    assert gadget.outputs_txt(a).splitlines()[:2] == ["0.020000", "0.166667"]
+    early = gadget.early_outputs(a, 0.025)
+    assert list(early[:2]) == a[:2]
+    assert np.diff(np.log(early[1:])).min() >= 0.025
+
+
+def test_lightcone_zmax_respects_gadget_replica_limit():
+    for box in (262.0, 484.0, 828.0):
+        z = gadget.lightcone_zmax(box, 0.3089, 50.0, 5.0)
+        chi = cosmology.comoving_distance(z)[0] + 50.0
+        assert 4 * math.pi / 3 * chi**3 <= gadget.MAX_BOX_REPLICAS * box**3
+        chi_next = cosmology.comoving_distance(z + 0.02)[0] + 50.0
+        assert 4 * math.pi / 3 * chi_next**3 > gadget.MAX_BOX_REPLICAS * box**3
+        assert round(z, 2) == z
+    assert gadget.lightcone_zmax(2896.0, 0.3089, 50.0, 2.0) == 2.0
+
+
+def test_rockstar_cfg():
+    cfg = rockstar.rockstar_cfg(inbase="/o", outbase="/s/rockstar", snapnames="/c/snapnames.txt", n_snaps=132,
+                                n_files=48, softening=0.003713, nodes=3, per_node=64, port=32001, server="@HEAD_NODE@")
+    lines = dict(line.split(" = ", 1) for line in cfg.splitlines())
+    assert lines["NUM_WRITERS"] == "192" and lines["NUM_BLOCKS"] == "48" and lines["NUM_SNAPS"] == "132"
+    assert lines["FORCE_RES"] == "0.003713" and lines["PARALLEL_IO_SERVER_ADDRESS"] == '"@HEAD_NODE@"'
+    assert [lines[f"MASS_DEFINITION{i}"] for i in ("", "2", "3", "4")] == ['"vir"', '"200b"', '"200c"', '"500c"']
+    with pytest.raises(ValueError, match="unknown Rockstar output format 'HDF5'"):
+        rockstar.rockstar_cfg(inbase="", outbase="", snapnames="", n_snaps=1, n_files=1, softening=1, nodes=1,
+                              per_node=1, port=1, output_format="HDF5")
+    assert rockstar.snapnames(3) == "000\n001\n002\n"
+    assert rockstar.writers_per_node(192) == 64 and rockstar.writers_per_node(12) == 12
+
+
+def test_pilot_run_files_on_kraken(suite):
+    f = run.files(suite, "c00_L2896_N0420", kraken(), "abc")
+    par = gadget.read_params(f["param.txt"])
+    meta = json.loads(f["run.json"])
+    assert meta["resources"] == {"nodes": 1, "cores_per_node": 192, "ranks": 192, "max_mem_mb": 3500, "n_files": 16,
+                                 "max_files_io": 16, "rockstar_per_node": 64}
+    box = meta["geometry"]["box"]
+    assert par["BoxSize"] == str(box) and par["NSample"] == "420" and par["MaxMemSize"] == "3500"
+    assert float(par["SofteningComovingClass0"]) == pytest.approx(box / 420 / 40, rel=1e-5)
+    assert float(par["Sigma8"]) == suite["cosmologies"][0]["sigma8"]
+    assert par["OutputDir"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/restart/c00_L2896_N0420"
+    assert par["PowerSpectrumFile"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/ngenic_pk.txt"
+    assert par["MaxSizeTimestep"] == "0.006" and par["LightConeMassMapMaxRedshift"] == "2.0"
+    assert "PMGRID=840" in f["Config.sh"] and meta["config_hash"] == gadget.config_hash(f["Config.sh"])
+    assert 'OUTPUT_FORMAT = "BOTH"' in f["rockstar.cfg"] and '"127.0.0.1"' in f["rockstar.cfg"]
+    assert len(f["outputs.txt"].splitlines()) == 132 and meta["suite_sha256"] == "abc"
+
+
+def test_multinode_and_non_planck_runs(suite):
+    f = run.files(suite, "c13_L0262_N1764", kraken(), "abc")
+    meta = json.loads(f["run.json"])
+    assert meta["resources"]["ranks"] == 576 and meta["resources"]["n_files"] == 48
+    assert '"@HEAD_NODE@"' in f["rockstar.cfg"] and 'OUTPUT_FORMAT = "BINARY"' in f["rockstar.cfg"]
+    assert meta["lightcone"]["z_max"] == 0.59
+    assert gadget.read_params(f["param.txt"])["Omega0"] == str(meta["cosmology"]["omega_m"])
+
+
+def test_refusals(suite):
+    small = resolve(env={"HOME": "/h", "USER": "u", "PDN_SITE": "laptop", "PDN_CORES_PER_NODE": "8",
+                         "PDN_MEM_PER_NODE_GB": "16"})
+    with pytest.raises(SiteError, match=r"run c00_L2896_N0420 needs 18.5 GB \(250 B per particle\) and its 1 node\(s\) "
+                                        r"of site laptop have 16.0 GB"):
+        run.files(suite, "c00_L2896_N0420", small, "x")
+    with pytest.raises(NotImplementedError, match="the pkdgrav3 configuration comes with phase P5"):
+        run.files(suite, "c00_L2896_N0420_pkd000", kraken(), "x")
+    with pytest.raises(KeyError, match="not in the suite"):
+        run.files(suite, "c99_L2896_N0420", kraken(), "x")
+
+
+def test_write_puts_every_file_in_the_config_directory(suite, tmp_path):
+    site = kraken(tmp_path)
+    d = run.write(suite, "c00_L2896_N0420", site, "abc")
+    assert d == tmp_path / "data" / "runs" / "c00_L2896_N0420" / "config"
+    assert sorted(p.name for p in d.iterdir()) == ["Config.sh", "outputs.txt", "outputs_early.txt", "param.txt",
+                                                   "rockstar.cfg", "run.json", "snapnames.txt"]
+    lay = run.layout(site, spec.run(suite, "c00_L2896_N0420"))
+    assert lay.scratch == tmp_path / "scratch" / "c00_L2896_N0420"
+    assert lay.output == tmp_path / "data" / "restart" / "c00_L2896_N0420"

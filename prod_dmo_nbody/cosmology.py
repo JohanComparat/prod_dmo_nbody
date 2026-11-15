@@ -6,6 +6,7 @@ code reaches.  The fiducial cosmology is the Planck 2015 cosmology of Uchuu.
 """
 
 import numpy as np
+from scipy.special import hyp2f1
 
 # Planck 2015 as in Uchuu (Ishiyama et al. 2021), the fiducial c00 of the suite.
 H = 0.6774
@@ -65,3 +66,43 @@ def scale_factor(t_gyr, omega_m=OMEGA_M, h=H):
     x = np.sinh(1.5 * h0 * np.sqrt(omega_l) * np.asarray(t_gyr, float))
     return (x / np.sqrt(omega_l / omega_m)) ** (2.0 / 3.0)
 
+
+C_KM_S = 299792.458
+"""Speed of light, in km/s."""
+
+
+def hubble_e(a, omega_m=OMEGA_M):
+    """Return E(a) = H(a) / H0 of a flat Lambda-CDM universe without radiation."""
+    a = np.asarray(a, float)
+    return np.sqrt(omega_m / a**3 + 1.0 - omega_m)
+
+
+def growth_factor(a, omega_m=OMEGA_M):
+    """Return the linear growth factor D(a) of a flat Lambda-CDM universe without radiation, with D(1) = 1.
+
+    This is the closed form D(a) proportional to a 2F1(1/3, 1; 11/6; -a^3 Omega_L / Omega_m) of the growing mode
+    (equivalent to Heath 1977, Eq. 13).
+    """
+    def g(x):
+        return x * hyp2f1(1.0 / 3.0, 1.0, 11.0 / 6.0, -(x**3) * (1.0 - omega_m) / omega_m)
+
+    return g(np.asarray(a, float)) / g(1.0)
+
+
+def comoving_distance(z, omega_m=OMEGA_M):
+    """Return the comoving distance to redshift `z`, in Mpc/h, of a flat Lambda-CDM universe without radiation.
+
+    This is (c / H0) times the integral from 0 to z of dz' / E(z'); GADGET-4 places its light-cone shells with the
+    same relation (``Driftfac.get_comoving_distance``).
+    """
+    z = np.atleast_1d(np.asarray(z, float))
+    zz = np.linspace(0.0, max(float(z.max()), 1e-6), 40001)
+    f = 1.0 / hubble_e(1.0 / (1.0 + zz), omega_m)
+    cum = np.concatenate([[0.0], np.cumsum(0.5 * (f[1:] + f[:-1]) * np.diff(zz))])
+    return C_KM_S / 100.0 * np.interp(z, zz, cum)
+
+
+def redshift_at_distance(chi, omega_m=OMEGA_M, z_max=20.0):
+    """Return the redshift at comoving distance `chi` (Mpc/h), the inverse of :func:`comoving_distance`."""
+    zz = np.linspace(0.0, z_max, 40001)
+    return np.interp(np.asarray(chi, float), comoving_distance(zz, omega_m), zz)

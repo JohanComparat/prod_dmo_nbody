@@ -175,6 +175,9 @@ policies:
   lightcone:
     enabled: all
     kind: healpix_mass_shells
+    nside: 1024
+    thickness: 50.0
+    z_max: 2.0
   catalogues:
     full:
     - c00

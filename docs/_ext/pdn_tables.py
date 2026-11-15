@@ -6,11 +6,15 @@ hand-typed copy:
   _generated/suite_cosmologies.md  the 27 cosmologies
   _generated/suite_stages.md       runs and predicted cost per stage
   _generated/sites.md              the PDN_* variables and their default on each site
+  _generated/products_schema.md    the groups and datasets of a product file
+  _generated/suite_lightcone.md    the depth of the mass shells of each geometry
 """
 
 from pathlib import Path
 
 from prod_dmo_nbody import site
+from prod_dmo_nbody.config import gadget
+from prod_dmo_nbody.io import schema
 from prod_dmo_nbody.suite import spec
 from prod_dmo_nbody.suite.geometry import Geometry
 
@@ -70,12 +74,36 @@ def sites_table():
     return _table(["Variable", "Meaning", *site.SITES], rows)
 
 
+def products_table():
+    """Return the table of product groups and datasets as Markdown."""
+    rows = []
+    for g in schema.SCHEMAS:
+        for name, f in g.fields.items():
+            rows.append([f"`{g.pattern}`", f"`{name}`", f"`{f.units}`", ", ".join(f.dims),
+                         "yes" if f.allow_nan else "no"])
+    return _table(["Group", "Dataset", "Units", "Dimensions", "NaN allowed"], rows)
+
+
+def lightcone_table(s):
+    """Return the depth of the mass shells of each geometry, at Planck, as Markdown."""
+    lc = s["policies"]["lightcone"]
+    om = s["cosmologies"][0]["omega_m"]
+    rows = []
+    for g in s["geometries"]:
+        z = gadget.lightcone_zmax(g["box"], om, lc["thickness"], lc["z_max"])
+        rows.append([g["name"], f"{g['box']:.1f}", f"{z:.2f}"])
+    return _table(["Geometry", "$L$ [Mpc/h]", "$z_{\\max}$ of the shells"], rows)
+
+
 def write_all(outdir):
     """Write every generated table into `outdir`."""
     outdir = Path(outdir)
     outdir.mkdir(exist_ok=True)
-    tables = suite_tables(spec.load())
+    s = spec.load()
+    tables = suite_tables(s)
     tables["sites"] = sites_table()
+    tables["products_schema"] = products_table()
+    tables["suite_lightcone"] = lightcone_table(s)
     for stem, text in tables.items():
         (outdir / f"{stem}.md").write_text(text)
 
