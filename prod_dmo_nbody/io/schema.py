@@ -99,6 +99,51 @@ SCHEMAS = (
             ("c50", "1"), ("c84", "1"))},
     }, ("mass_definition", "estimator", "particle_mass", "min_haloes"),
         "concentration c = R_Delta / r_s of the distinct haloes per mass bin; NaN in a bin with too few haloes"),
+    GroupSchema("bnl/{mdef}", {
+        "nu_edges": Field("1", ("nu_edge",)),
+        "n_halos": Field("1", ("nu",), "i"),
+        **{k: Field(u, ("nu",), allow_nan=True) for k, u in (
+            ("nu_mean", "1"), ("mass_mean", "Msun/h"), ("r_mean", "Mpc/h"), ("shot_noise", "(Mpc/h)^3"),
+            ("b_auto", "1"), ("b_auto_err", "1"), ("b_ic", "1"), ("b_ic_err", "1"), ("b_hm", "1"), ("b_hm_err", "1"))},
+        "p_hh": Field("(Mpc/h)^3", ("nu", "nu", "k"), allow_nan=True),
+        "beta": Field("1", ("nu", "nu", "k"), allow_nan=True),
+        "beta_err": Field("1", ("nu", "nu", "k"), allow_nan=True),
+        "p_hm": Field("(Mpc/h)^3", ("nu", "k"), allow_nan=True),
+        "p_hl": Field("(Mpc/h)^3", ("nu", "k_low"), allow_nan=True),
+        "k": Field("h/Mpc", ("k",)),
+        "n_modes": Field("1", ("k",)),
+        "p_lin": Field("(Mpc/h)^3", ("k",)),
+        "p_lin_box": Field("(Mpc/h)^3", ("k",), allow_nan=True),
+        "p_mm": Field("(Mpc/h)^3", ("k",)),
+        "p_ll": Field("(Mpc/h)^3", ("k_low",)),
+    }, ("mass_definition", "estimator", "delta_c", "k_bias", "ng", "min_particles", "n_low"),
+        "beyond-linear halo bias of Mead & Verde (2021) in bins of peak height, with the halo cross spectra and "
+        "three large-scale bias estimators; NaN in an empty bin"),
+    GroupSchema("bnl/sigma", {
+        "r": Field("Mpc/h", ("r",)),
+        "sigma": Field("1", ("r",)),
+    }, ("growth", "delta_c"), "top-hat sigma(R) of P_lin at the output, for a rescaling of nu"),
+    GroupSchema("halotable/table", {
+        **{k: Field(u, ("halo",)) for k, u in (
+            ("M200m", "Msun/h"), ("M200c", "Msun/h"), ("M500c", "Msun/h"), ("Mvir", "Msun/h"), ("Mvir_all", "Msun/h"),
+            ("Rvir", "Mpc/h"), ("rs", "Mpc/h"), ("Xoff", "Mpc/h"), ("Voff", "km/s"), ("spin", "1"),
+            ("spin_bullock", "1"), ("T_U", "1"), ("b_to_a", "1"), ("c_to_a", "1"), ("Vmax", "km/s"), ("Vrms", "km/s"),
+            ("weight", "1"))},
+        "id": Field("1", ("halo",), "i"),
+    }, ("min_particles", "n_per_bin", "seed", "n_hosts"),
+        "distinct haloes above 100 particles of M200m, at most 2 000 per 0.1 dex drawn at random, with their weights"),
+    GroupSchema("halotable/mc/{mdef}", {
+        "counts": Field("1", ("log10m", "log10c"), "i"),
+        "log10m_edges": Field("log10(Msun/h)", ("log10m_edge",)),
+        "log10c_edges": Field("1", ("log10c_edge",)),
+    }, ("mass_definition", "min_particles"), "N(log10 M, log10 c) of the distinct haloes above 50 particles"),
+    GroupSchema("halotable/mxs/{mdef}", {
+        "counts": Field("1", ("log10m", "log10xoff", "log10spin"), "i"),
+        "log10m_edges": Field("log10(Msun/h)", ("log10m_edge",)),
+        "log10xoff_edges": Field("1", ("log10xoff_edge",)),
+        "log10spin_edges": Field("1", ("log10spin_edge",)),
+    }, ("mass_definition", "min_particles"),
+        "N(log10 M, log10 X_off/R_vir, log10 lambda) of the distinct haloes above 50 particles"),
     GroupSchema("hmf/{mdef}", {
         "mass_edges": Field("Msun/h", ("mass_edge",)),
         "counts": Field("1", ("mass",), "i"),

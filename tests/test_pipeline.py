@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 
+import numpy as np
 import pytest
 from conftest import FAKES, RUN, fake_solver
 
@@ -40,9 +41,12 @@ def test_run_to_the_end_then_rerun(tiny):
     assert all(store.check(f) == [] for f in files)
     attrs, groups = store.read(files[-1])
     assert attrs["run_id"] == RUN and attrs["output"] == 5 and attrs["a"] == pytest.approx(1.0)
-    halo = ("hmf", "spectra/hm", "spectra/hh", "bias", "conc")
-    assert {g.path for g in groups} == {"spectra/mm", "spectra/modes"} | {
+    halo = ("hmf", "spectra/hm", "spectra/hh", "bias", "conc", "bnl", "halotable/mc")
+    tables = {"halotable/table", "halotable/mxs/vir", "halotable/mxs/200m"}
+    assert {g.path for g in groups} == {"spectra/mm", "spectra/modes", "bnl/sigma"} | tables | {
         f"{grp}/{m}" for grp in halo for m in ("vir", "200m", "200c", "500c")}
+    bn = next(g for g in groups if g.path == "bnl/200m")
+    assert bn.attrs["n_low"] > 0 and np.isfinite(bn.data["p_lin_box"].data).all()
     assert {g.path for g in store.read(files[0])[1]} == {"spectra/mm", "spectra/modes"}
     assert sorted(p.name for p in lay.catalogues.glob("out_*")) == sorted(f"out_{k}.list.gz" for k in range(1, n_out))
     assert [p.name for p in (lay.catalogues / "trees").iterdir()] == ["tree_0_0_0.dat.gz"]
@@ -67,6 +71,7 @@ def test_run_to_the_end_then_rerun(tiny):
 
 def test_chain_of_jobs_by_deadline(tiny, monkeypatch):
     monkeypatch.setenv("FAKE_STEP_S", "0.02")
+    monkeypatch.setattr(Nbody, "output_wall_s", lambda self, n=3: 0.0)  # the reserve is reserve_s alone
     pace = Pace(reserve_s=0.5, min_part_s=0.3, post_margin_s=0.05, poll_s=0.05, poll_early_s=0.02)
     ctx, out = run_all(tiny, deadline=time.time() + 3.0, pace=pace, chunk=50)
     assert out["nbody"]["state"] == "stopped" and "finalise" not in out

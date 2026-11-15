@@ -77,6 +77,8 @@ def test_products_of_a_poisson_output(tmp_path):
     expect = ["spectra/mm", "spectra/modes"]
     for m in ("vir", "200m", "200c", "500c"):
         expect += [f"hmf/{m}", f"spectra/hm/{m}", f"spectra/hh/{m}", f"bias/{m}", f"conc/{m}"]
+    expect += ["halotable/table"] + [f"halotable/mc/{m}" for m in ("vir", "200m", "200c", "500c")]
+    expect += ["halotable/mxs/vir", "halotable/mxs/200m"]
     assert list(by) == expect
     hm = by["spectra/hm/vir"]
     assert hm.data["n_halos"].data.tolist() == [3] and hm.data["pk"].data.shape == (1, len(hm.data["k"].data))
@@ -201,3 +203,28 @@ def test_adaptive_bins_hold_200_haloes():
     few = bias.adaptive_edges(m[:150], 1e12)
     assert len(few) == 2 and np.histogram(m[:150], few)[0].tolist() == [np.sum(m[:150] >= few[0])]
     assert bias.adaptive_edges(np.array([5e11]), 1e12).tolist() == [1e12]
+
+
+def test_halo_table():
+    from prod_dmo_nbody.analysis import halotable
+
+    rng = np.random.default_rng(9)
+    n = 6000
+    m = 10 ** rng.uniform(12.01, 12.09, n)  # one bin of 0.1 dex: 2 000 kept of 6 000
+    h = {c: np.ones(n) for c in rockstar.COLUMNS}
+    h.update({"ID": np.arange(n), "M200b": m, "Mvir": m, "M200c": 0.8 * m, "M500c": 0.5 * m, "Rvir": np.full(n, 300.0),
+              "Rs": np.full(n, 30.0), "Xoff": np.full(n, 30.0), "Spin": np.full(n, 0.03)})
+    gs = halotable.groups(h, 1.0, 0.3089, 1e9, halotable.seed("c00_L0100_N0016", 5))
+    mc = [f"halotable/mc/{x}" for x in ("vir", "200m", "200c", "500c")]
+    assert [g.path for g in gs] == ["halotable/table", *mc, "halotable/mxs/vir", "halotable/mxs/200m"]
+    assert all(g.problems() == [] for g in gs)
+    tab = gs[0].data
+    assert len(tab["id"].data) == 2000 and np.all(tab["weight"].data == 3.0)
+    assert len(np.unique(tab["id"].data)) == 2000
+    assert tab["Rvir"].data[0] == pytest.approx(0.3) and tab["rs"].data[0] == pytest.approx(0.03)
+    assert gs[1].data["counts"].data.sum() == n and gs[5].data["counts"].data.sum() == n
+    again = halotable.groups(h, 1.0, 0.3089, 1e9, halotable.seed("c00_L0100_N0016", 5))[0].data["id"].data
+    np.testing.assert_array_equal(again, tab["id"].data)
+    assert halotable.seed("a", 1) != halotable.seed("a", 2)
+    keep, w = halotable.sample(np.array([5e10, 2e11]), 1e9, 0)
+    assert keep.tolist() == [1] and w.tolist() == [1.0]

@@ -37,12 +37,13 @@ import numpy as np
 
 from prod_dmo_nbody import codes as codes_mod
 from prod_dmo_nbody import timing
-from prod_dmo_nbody.analysis import output
+from prod_dmo_nbody.analysis import halotable, output
 from prod_dmo_nbody.config import gadget, rockstar
 from prod_dmo_nbody.io import rockstar as rockstar_io
 from prod_dmo_nbody.io import snapshots, store
 from prod_dmo_nbody.io.atomic import write_text
 from prod_dmo_nbody.ledger import output_item
+from prod_dmo_nbody.stages import setup as setup_stage
 
 STAGE = "nbody"
 CHUNK = 10
@@ -191,6 +192,17 @@ class Nbody:
                 if int(p.name[4:-5]) <= k:
                     p.unlink()
 
+    def initial_field(self):
+        """Return output 0 for beta^NL: its scale factor, matter modes and matter spectrum (None if not written)."""
+        path = self.ctx.layout.products / "out_000.h5"
+        if not path.exists():
+            return None
+        attrs, groups = store.read(path)
+        by = {g.path: g for g in groups}
+        return {"a": attrs["a"], "index": by["spectra/modes"].data["index"].data,
+                "delta": by["spectra/modes"].data["delta"].data, "k": by["spectra/mm"].data["k"].data,
+                "pk": by["spectra/mm"].data["pk"].data}
+
     def analyse_output(self, k):
         """Analyse output `k` (Rockstar, products) and delete its snapshot; return True on success."""
         ctx, lay = self.ctx, self.ctx.layout
@@ -208,8 +220,10 @@ class Nbody:
                     snapshots.add_rockstar_header(f)
                 catalogue, rep = self.rockstar(k)
                 info["rockstar_wall_s"] = rep["clients"].get("wall_time_s")
+            extra = {"plin": setup_stage.read_plin(ctx), "initial": self.initial_field()} if k >= 1 else {}
             groups, pinfo = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
-                                            catalogue=catalogue, omega_m=ctx.cosmo["omega_m"])
+                                            catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
+                                            table_seed=halotable.seed(ctx.id, k), **extra)
             path = lay.products / f"out_{k:03d}.h5"
             store.write(path, output.root_attrs(ctx.id, k, a, ctx.suite_sha256, ctx.code_version()), groups)
         except Exception as err:  # the snapshot stays for the next attempt

@@ -26,9 +26,12 @@
 - P1b started: `analysis.bias` (P_hm, P_hh at four mass definitions in adaptive bins of ≥ 200 haloes, as the user asked, b0 + b2 k² fit to k ≤ 0.08 h/Mpc), `analysis.conc` (c = R_Δ/r_s statistics per bin), `cosmology.radius`; schemas `bias/<mdef>` and `conc/<mdef>`; in the products of every output with haloes.
 - `make check`: 154 tests, coverage 97.4%; `make check-codes` passes (51 s).
 
+- Adaptive mass bins of ≥ 200 haloes (D17, the user's choice); committed and pushed (2be6cfd).
+- `analysis.bnl` (β^NL, D18) using the products of output 0 for the initial field; `analysis.halotable`; 159 tests, coverage 97.6%; `make check-codes` passes. Not committed yet.
+
 **Next.**
-- Commit the merger trees and the first P1b kernels.
-- P1b, the kernels that use the initial field grown to the output (the modes of output 0): β^NL, quadratic and tidal bias, secondary bias, alignments; then profiles, subhaloes and the halo tables (`wp1feas/bnl.py`, `halostats.py`, `profiles.py`, `halotable.py`).
+- Commit β^NL and the halo tables once the user agrees.
+- P1b, the rest: quadratic and tidal bias, secondary bias, subhaloes and alignments (`wp1feas/halostats.py`), then the stacked profiles (`wp1feas/profiles.py`, the one kernel that needs the particles again).
 - Then P3.
 - P1b, the halo kernels; then P3 (Kraken env, OAR adapter, certify, pilot).
 

@@ -22,7 +22,7 @@ from scipy.spatial import cKDTree
 MASS_COLUMNS = {"vir": "Mvir", "200m": "M200b", "200c": "M200c", "500c": "M500c"}
 """The column of each mass definition (Rockstar's ``200b`` is 200 times the mean matter density)."""
 
-COLUMNS = ("ID", "DescID", "Mvir", "Vmax", "Vrms", "Rvir", "Rs", "Np", "X", "Y", "Z", "VX", "VY", "VZ",
+COLUMNS = ("ID", "DescID", "Mvir", "Mvir_all", "Vmax", "Vrms", "Rvir", "Rs", "Np", "X", "Y", "Z", "VX", "VY", "VZ",
            "M200b", "M200c", "M500c", "Spin", "spin_bullock", "Xoff", "Voff", "b_to_a", "c_to_a",
            "A[x]", "A[y]", "A[z]", "T/|U|")
 """The columns read by default."""
