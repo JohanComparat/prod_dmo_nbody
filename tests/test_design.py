@@ -40,6 +40,7 @@ def test_fixed_parameters_and_ln10as():
     assert design.design()[0]["ln10A_s"] == pytest.approx(design.LN10AS_PLANCK)
 
 
+@pytest.mark.paper
 @pytest.mark.skipif(not APPENDIX.exists(), reason=f"paper not found at {APPENDIX} (set PDN_PAPER_REPO)")
 def test_design_matches_the_paper_table():
     rows = re.findall(r"^(c\d\d) & (\w+) & ([\d.]+) & ([\d.]+) & ([\d.]+) & ([\d.]+) & ([\d.]+) & ([\d.]+) &",

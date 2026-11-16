@@ -33,7 +33,7 @@ def test_time_v_report(tmp_path, monkeypatch):
 
 
 def test_provenance(tmp_path, monkeypatch):
-    assert re.match(r"^[0-9a-f]{40}(-dirty)?$", provenance.git_hash())
+    assert re.match(r"^[0-9a-f]{40}(-dirty|-deployed)?$", provenance.git_hash())  # -deployed on the cluster
     assert provenance.git_hash(tmp_path) == "unknown"
     (tmp_path / "DEPLOYED_FROM").write_text("abc123 2026-11-15\n")
     assert provenance.git_hash(tmp_path) == "abc123-deployed"

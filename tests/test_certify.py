@@ -53,7 +53,8 @@ def test_a_certificate(laptop, tmp_path):
     assert cert["codes"] == {"rockstar-galaxies": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
                              "gravitational_consistency": None}
     pytest_cmd = fake.calls[0]
-    assert pytest_cmd[1:4] == ["-m", "pytest", "-q"] and pytest_cmd[pytest_cmd.index("-m", 2) + 1] == certify.MARKERS
+    assert pytest_cmd[1:5] == ["-m", "pytest", "-q", "-rs"]
+    assert pytest_cmd[pytest_cmd.index("-m", 2) + 1] == certify.MARKERS
 
 
 def test_refusals(laptop, tmp_path, monkeypatch):

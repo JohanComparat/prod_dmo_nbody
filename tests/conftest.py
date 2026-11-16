@@ -1,5 +1,10 @@
-"""Shared fixtures: a small suite of 100 Mpc/h test runs on a laptop site under a temporary PDN_DATA."""
+"""Shared fixtures: a small suite of 100 Mpc/h test runs on a laptop site under a temporary PDN_DATA.
 
+Every test runs as on a laptop: the ``PDN_*`` variables of the caller (a job on Kraken exports all of them) are
+removed, except ``PDN_CODES`` (where the external codes are) and ``PDN_PAPER_REPO``, and ``PDN_SITE`` is laptop.
+"""
+
+import os
 import sys
 from pathlib import Path
 
@@ -25,6 +30,18 @@ def fake_solver(cosmo):
     return LinearPower(k, pk, float(sigma_r(k, pk, 8.0)[0]), "fake")
 
 
+KEEP = ("PDN_CODES", "PDN_PAPER_REPO")
+
+
+@pytest.fixture(autouse=True)
+def laptop_site(monkeypatch):
+    """Remove the caller's PDN_* variables but KEEP, and run as the laptop site."""
+    for k in list(os.environ):
+        if k.startswith("PDN_") and k not in KEEP:
+            monkeypatch.delenv(k)
+    monkeypatch.setenv("PDN_SITE", "laptop")
+
+
 @pytest.fixture
 def tiny(tmp_path):
     """Return a namespace with the test suite file, the site, a context factory and the fake codes."""
@@ -32,7 +49,7 @@ def tiny(tmp_path):
     class Tiny:
         suite_path = tmp_path / "tests.yaml"
         env = {"HOME": str(tmp_path), "USER": "u", "PDN_SITE": "laptop", "PDN_DATA": str(tmp_path / "data"),
-               "PDN_CORES_PER_NODE": "4", "PDN_MEM_PER_NODE_GB": "8"}
+               "PDN_CORES_PER_NODE": "4", "PDN_MEM_PER_NODE_GB": "8", "PDN_CODES": str(tmp_path / "codes")}
         site = resolve(env=env)
         ctrees = FAKES / "ctrees"
         codes = Codes(gadget=(sys.executable, str(FAKES / "fake_gadget.py")),

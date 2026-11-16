@@ -3,8 +3,8 @@
 :func:`certify` runs, from the copy this package runs from:
 
 * the suite check (``suite/suite.yaml`` equal to what the code builds);
-* the tests of tiers 0-2 (``pytest -m "not slow and not cluster and not gpu"``): the unit tests, the pipeline with
-  fake codes, the MPI tests and the run with the real GADGET-4 and Rockstar;
+* the tests of tiers 0-2 (:data:`MARKERS`): the unit tests, the pipeline with fake codes, the MPI tests and the
+  run with the real GADGET-4 and Rockstar;
 
 and, if the suite agrees and every test passed with none skipped, writes ``$PDN_DATA/certificates/<hash>.json``
 with the git hash, the host, the versions of the env and the checksums of the external codes.
@@ -27,8 +27,9 @@ from prod_dmo_nbody.io.atomic import write_json
 from prod_dmo_nbody.submit import certificate
 from prod_dmo_nbody.suite import spec
 
-MARKERS = "not slow and not cluster and not gpu"
-"""The tests of a certificate: tiers 0-2."""
+MARKERS = "not slow and not cluster and not gpu and not paper"
+"""The tests of a certificate: tiers 0-2, without the comparison with the paper's tables (``suite/suite.yaml`` carries
+them, and the suite check compares it with the code)."""
 PACKAGES = ("numpy", "scipy", "h5py", "numba", "camb", "mpi4py", "pyyaml", "astropy", "colossus")
 """Python packages whose versions the certificate records."""
 
@@ -85,7 +86,7 @@ def run_tests(root=provenance.ROOT, markers=MARKERS, run=subprocess.run):
     with tempfile.TemporaryDirectory() as tmp:
         report = Path(tmp) / "junit.xml"
         t0 = time.time()
-        rc = run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", markers,
+        rc = run([sys.executable, "-m", "pytest", "-q", "-rs", "-p", "no:cacheprovider", "-m", markers,
                   f"--junitxml={report}", "tests"], cwd=root).returncode
         wall = time.time() - t0
         if not report.exists():
