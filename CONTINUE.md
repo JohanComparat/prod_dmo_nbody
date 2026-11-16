@@ -1,5 +1,21 @@
 # Session log
 
+## 2026-11-16 — certification on Kraken, GADGET-4's listener ranks, an overnight run on the laptop
+
+**Done.**
+- Committed 286feef (P4, P6, gates, folds) and pushed `main` and `production-software`; deployed; certificate of 286feef on one node (job 1718866, 208 tests, kraken-c12).
+- The 2-node certification (job 1718867) hung in Rockstar until its walltime: GADGET-4 sets aside the last rank of each node for communication on several nodes (`main.cc`) and lowered `NumFilesPerSnapshot` from 32 to 30, so Rockstar's readers 30 and 31 found no file, reader 15 found its file on the other node, and the server waited for ever after `Network IO Failure`.
+- D29 (branch `ghost-ranks`, e98c02a): files per node over the compute ranks, `NUMBER_OF_MPI_LISTENERS_PER_NODE` = ⌈cores/64⌉ in Config.sh above 1 (3 on 192 cores, which one listener would have stopped at start), the inventory refuses a file count or a file place Rockstar cannot read, and Rockstar is stopped on a client gone or `[Error]`. The fake GADGET-4 plays the listeners.
+- Certificates of e98c02a: one node (job 1719136, 210 tests, kraken-c1) and two nodes (job 1719137, 212 tests, kraken-c12 and kraken-c24, the real-code run through Rockstar on both).
+- Releases: a halo spectrum of an output without haloes rebinned to a wrong shape (found by a 32^3 dry run of the laptop validation); fixed in 318451a.
+- Laptop validation started at 19:30: `c00_L0500_N0256` (500 Mpc/h, 256^3, all 132 outputs, 24 ranks) with the real codes, then release v0.1 and a comparison with emu_hmf and emu_pk; driver and summary in `~/data/prod_dmo_nbody_validation/` (`run_validation.sh`, `check_validation.py`, `L0500_N0256.log`, `L0500_N0256/summary.json`). GADGET-4 took 29.5 s per step at z = 30.
+- `test_chain_of_jobs_by_deadline` fails while the laptop is loaded by that run (also on the unchanged tree): its 6 s deadline.
+
+**Next.**
+- Read `~/data/prod_dmo_nbody_validation/L0500_N0256/summary.json`; then merge `ghost-ranks` into `production-software` and `main` (kept apart while the run imports the working tree), `make check` on an idle laptop, push on the user's go.
+- Release v0.1 of the Planck runs, after the suite is settled (D22).
+- `/var/tmp/<user>/pdn_*` of job 1718867 may remain on kraken-c1 and kraken-c12.
+
 ## 2026-11-16 — runs on several nodes (P4), releases (P6) and gates
 
 **Done.**
