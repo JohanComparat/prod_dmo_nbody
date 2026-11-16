@@ -27,10 +27,11 @@ The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_hal
 | D17 | Halo spectra, bias and concentrations in adaptive mass bins of at least 200 haloes, built from slices of 0.05 dex from the most massive halo down to 50 particles, per mass definition and output (feasibility `halo_samples`); the HMF keeps fixed bins of 0.1 dex | 2026-11-15 | user |
 | D18 | β^NL keeps the feasibility's fixed bins of peak height (0.3 to 5.1 in steps of 0.2), so that the bins of every output and run coincide and merge with count weights | 2026-11-15 | implementation |
 | D19 | The halo statistics (quadratic, tidal and secondary bias, subhaloes, alignments) bin the distinct haloes in M200m with the edges of `bias/200m` (D17) instead of the feasibility's fixed 0.25 dex; the secondary bias uses adaptive bins of at least 800 haloes, so that each quartile holds 200 (the feasibility's 4 N_MIN); the halo modes of every bin are kept at $|k|\le0.12$ h/Mpc, as in the feasibility | 2026-11-15 | implementation |
+| D20 | The halo profiles keep the feasibility's selection (above 1 000 particles of M200m, at most 1 000 per 0.1 dex), its 40 shells of r/R200m from 0.01 to 5 and its seed (CRC32 of `<run>_<NNN>`), so that its samples are reproduced; the centres are stored in float64, since the float32 centres of the feasibility move particles across the innermost shell edges (518 of 29 400 shells of `res_L25_N256` output 58 by up to 5 particles) | 2026-11-16 | implementation |
 
 ## Tracker
 
-Last update: 2026-11-15.
+Last update: 2026-11-16.
 
 ### Software phases
 
@@ -38,7 +39,7 @@ Last update: 2026-11-15.
 |---|---|---|---|
 | P0 | Repository rules, packaging, CI, docs skeleton, site profiles, suite specification | `make check` and `make docs` pass; suite tables equal paper I | done (2026-11-15, laptop; commit 6fbb16e) |
 | P1 | Cosmology and P_lin, run configuration (Config.sh, param.txt, outputs, rockstar.cfg, light-cone), atomic HDF5 store and schemas, matter spectra and HMF with chunk-invariance tests | tier 0 passes, coverage ≥ 85% | done (2026-11-15, laptop; commit 953c682) |
-| P1b | Halo kernels ported from `wp1feas/`: P_hm and P_hh per mass bin, b(k) and the k → 0 fit, concentration, profiles, β^NL, halo statistics, subhaloes, alignments, halo tables | each in the products of the tier-1 and tier-2 runs, chunk-invariant | running (spectra, bias, concentration, β^NL, halo tables, halo statistics, subhaloes, alignments done; profiles open) |
+| P1b | Halo kernels ported from `wp1feas/`: P_hm and P_hh per mass bin, b(k) and the k → 0 fit, concentration, profiles, β^NL, halo statistics, subhaloes, alignments, halo tables | each in the products of the tier-1 and tier-2 runs, chunk-invariant | done (2026-11-16, laptop; tiers 1–2) |
 | P2 | Stage runner, ledger, status, local scheduler, fake-code pipeline tests, laptop end-to-end with real codes, light-cones, catalogues and consistent-trees | tiers 1–2 pass on the laptop | done (2026-11-15, laptop; tiers 1–2) |
 | P3 | Kraken env, deploy and fetch, OAR adapter, certification job, pilot `c00_L2896_N0420` | certificate issued; pilot agrees with the feasibility products; light-cone and catalogue disk measured | open |
 | P4 | Multi-node GADGET-4, Rockstar and analysis; 2-node certification; `c00_L1310_N0882`; absolute boxes in increasing size | multi-node products equal the 1-node run; cost within 1.3× of the model | open |

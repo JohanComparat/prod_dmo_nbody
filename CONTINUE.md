@@ -1,5 +1,27 @@
 # Session log
 
+## 2026-11-16 — halo profiles (P1b done)
+
+**Done.**
+- Halo statistics committed and pushed (98d62b8).
+- `analysis.profiles`, ported from `wp1feas/profiles.py`: particle counts and velocity sums in 40 shells of r/R200m from 0.01 to 5 for up to 1 000 distinct haloes per 0.1 dex above 1 000 particles (group `profiles/200m`, D20).
+  - Accumulated chunk by chunk in the pass over the particles and summed over the ranks; rank 0 reads the catalogue before the pass, sends the sample, and reuses the catalogue for the other halo products.
+  - Velocities read only in the blocks of 2^20 rows that hold a particle near a sampled halo (`io.snapshots.Rows`, `iter_chunks(..., lazy=...)`).
+  - A sparse cell list over the particles kept replaces the feasibility's dense one (8 GB at 1 024 cells per side).
+- Comparison with the feasibility on `res_L25_N256`, output 58 (`tools/compare_profiles.py`, `$PDN_DATA/validation/profiles_res_L25_N256_058.json`):
+  - the same 735 haloes sampled from the catalogue with the same seed;
+  - every count, every inner count and the float32 velocity sums identical; median M(<R200m)/M200m 1.0155 and σ_3D inside R200m 109.43 km/s in both;
+  - with the float32 centres the feasibility stores, 518 of 29 400 shells differ by up to 5 particles, hence the float64 centres (D20);
+  - 77% of the particles of that 25 Mpc/h box lie in a cell near a sampled halo; 2.3–3.4 s on 8 threads.
+- Tests: shell counts and velocity sums exact, chunk invariance over 2, 7 and 16 pieces, two MPI ranks equal to one, the kernels as plain Python, the profiles in the products of an output against a brute-force count.
+- `make check`: 176 tests, coverage 97.8%; `make check-codes` passes; docs build with `-W`.
+- P1b done.
+- Not committed yet.
+
+**Next.**
+- Commit the profiles once the user agrees.
+- P3: the Kraken env (`jobs/build_env.sh`), deploy and fetch, the OAR adapter, `prod-dmo-nbody certify`, then the pilot `c00_L2896_N0420` (disk of `halostats/modes`, R9, and of the profiles measured there).
+
 ## 2026-11-15 — halo statistics, subhaloes and alignments (P1b)
 
 **Done.**

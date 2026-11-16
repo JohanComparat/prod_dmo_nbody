@@ -26,6 +26,9 @@ The halo statistics (`halostats/*`, `subhalos` and `alignments`) bin the distinc
 The quadratic, tidal and secondary bias and the alignments use the matter modes of output 0 grown to the output.
 They are NaN when output 0 has no product file, and in boxes with fewer than 10 independent modes at $|k|\le0.12$ h/Mpc, such as the 100 Mpc/h test boxes, which have 9.
 We do not use b2 of `halostats/bias2` yet: in the feasibility study it was degenerate with b1 on N-body haloes, so `halostats/modes` keeps the halo modes of every bin at $|k|\le0.12$ h/Mpc for a later estimator.
+`profiles/200m` keeps one row per sampled halo: the distinct haloes above 1 000 particles of $M_{\rm 200m}$, at most 1 000 per 0.1 dex drawn at random with the seed of the run and output.
+Each row holds the particle counts in 40 logarithmic shells of $r/R_{\rm 200m}$ from 0.01 to 5, the count inside 0.01 $R_{\rm 200m}$, and the sums of the radial velocity, of its square and of the square of the tangential velocity per shell, in physical km/s relative to the halo's velocity, without the Hubble flow.
+A stacked profile in any bin of mass is the sum of the rows of its haloes, and the counts times `particle_mass` give $M(<r)$ for a refit of the concentration at any mass definition whose radius lies between 0.01 and 5 $R_{\rm 200m}$.
 
 ## Reading a file
 

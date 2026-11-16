@@ -79,7 +79,8 @@ def test_products_of_a_poisson_output(tmp_path):
         expect += [f"hmf/{m}", f"spectra/hm/{m}", f"spectra/hh/{m}", f"bias/{m}", f"conc/{m}"]
     expect += ["halotable/table"] + [f"halotable/mc/{m}" for m in ("vir", "200m", "200c", "500c")]
     expect += ["halotable/mxs/vir", "halotable/mxs/200m"]
-    expect += ["halostats/bias2", "halostats/modes", "halostats/secondary", "subhalos", "alignments"]
+    expect += ["halostats/bias2", "halostats/modes", "halostats/secondary", "subhalos", "alignments",
+               "profiles/200m"]
     assert list(by) == expect
     hm = by["spectra/hm/vir"]
     assert hm.data["n_halos"].data.tolist() == [3] and hm.data["pk"].data.shape == (1, len(hm.data["k"].data))

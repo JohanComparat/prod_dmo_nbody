@@ -12,9 +12,11 @@ sums the meshes over the MPI ranks (each rank reads its share of the files), and
   modes and the spectrum of output 0 when given;
 * ``halotable/...``, the halo properties (:mod:`~prod_dmo_nbody.analysis.halotable`);
 * ``halostats/...``, ``subhalos`` and ``alignments`` (:mod:`~prod_dmo_nbody.analysis.halostats`), whose
-  quadratic, tidal and secondary bias and alignments use the modes of output 0 when given.
+  quadratic, tidal and secondary bias and alignments use the modes of output 0 when given;
+* ``profiles/200m``, the density and velocity profiles of a sample of the distinct haloes
+  (:mod:`~prod_dmo_nbody.analysis.profiles`), accumulated in the same pass over the particles.
 
-The stacked profiles are added to the same list when their kernel is ported.
+Rank 0 reads the catalogue before that pass and sends the sample of the profiles to the other ranks.
 """
 
 import time
@@ -22,7 +24,7 @@ import time
 import numpy as np
 
 from prod_dmo_nbody import cosmology, parallel
-from prod_dmo_nbody.analysis import bias, bnl, conc, halostats, halotable, hmf, spectra
+from prod_dmo_nbody.analysis import bias, bnl, conc, halostats, halotable, hmf, profiles, spectra
 from prod_dmo_nbody.analysis.mesh import Mesh
 from prod_dmo_nbody.io import rockstar, snapshots
 from prod_dmo_nbody.io.schema import FORMAT, MASS_DEFINITIONS
@@ -98,7 +100,7 @@ def halo_groups(catalogue, box, particle_mass, edges=hmf.MASS_EDGES):
 
 
 def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.OMEGA_M, plin=None, initial=None,
-             table_seed=0, folds=FOLDS, ng=None, comm=None, workers=None):
+             table_seed=0, profile_seed=0, folds=FOLDS, ng=None, comm=None, workers=None):
     """Return (groups, info) of one output; groups is None on the ranks other than 0.
 
     Parameters
@@ -122,6 +124,8 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
         ``k`` and ``pk`` of its matter spectrum.
     table_seed : int
         Seed of the random draw of the halo table (:func:`prod_dmo_nbody.analysis.halotable.seed`).
+    profile_seed : int
+        Seed of the random draw of the haloes profiled (:func:`prod_dmo_nbody.analysis.profiles.seed`).
     folds : tuple of int
         Folding factors of the meshes.
     ng : int, optional
@@ -135,15 +139,29 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
     ng = mesh_size(n) if ng is None else int(ng)
     rank, _ = parallel.rank_size(comm)
     meshes = [Mesh(box, ng, f) for f in folds]
+    prof = None
+    if catalogue is not None:
+        cat = None
+        if rank == 0:
+            hosts, subs = read_catalogue(catalogue, box)
+            a = rockstar.scale_factor(catalogue)
+            cat = (a, *profiles.sample(hosts, a, omega_m, particle_mass, profile_seed))
+        a, chosen, n_above = parallel.bcast(cat, comm)
+        prof = profiles.Profiles(box, a, chosen)
+    lazy = ("Velocities",) if prof is not None and len(prof) else ()
     n_read = 0
     for i in parallel.share(len(files), comm):
-        for chunk in snapshots.iter_chunks([files[i]], ("Coordinates",)):
+        for chunk in snapshots.iter_chunks([files[i]], ("Coordinates",), lazy=lazy):
             pos = np.asarray(chunk["Coordinates"], np.float64)
             for m in meshes:
                 m.add(pos)
+            if lazy:
+                prof.add(pos, chunk["Velocities"])
             n_read += len(pos)
     for m in meshes:
         m.reduce(comm)
+    if prof is not None:
+        prof.reduce(comm)
     n_read = parallel.sum_scalar(n_read, comm)
     if n_read != n**3:
         raise ValueError(f"the snapshot holds {n_read} particles, the run {n}^3 = {n**3}")
@@ -158,10 +176,8 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
         if m.fold == 1:
             groups.append(spectra.modes_group(*spectra.low_modes(d, box, ng, kmax), kmax, ng))
             if catalogue is not None:  # the halo spectra cross the unfolded matter modes
-                hosts, subs = read_catalogue(catalogue, box)
                 pos, rs = hosts["pos"], 1e-3 * hosts["Rs"]
                 masses = {m: rockstar.masses(hosts, m) for m in MASS_DEFINITIONS}
-                a = rockstar.scale_factor(catalogue)
                 info["n_distinct_haloes"] = len(pos)
                 for mdef in MASS_DEFINITIONS:
                     counts, msum = hmf.histogram(masses[mdef])
@@ -174,6 +190,8 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
                 hgroups += halotable.groups(hosts, a, omega_m, particle_mass, table_seed)
                 hgroups += halostats.groups(hosts, subs, box=box, a=a, omega_m=omega_m, particle_mass=particle_mass,
                                             d_m=d, initial=initial, workers=workers)
+                hgroups.append(prof.group(n_above, profile_seed, particle_mass))
+                info.update(n_profiles=len(prof), profiles_wall_s=prof.wall_s)
                 if plin is not None:
                     hgroups += bnl.products(box=box, n_run=n, a=a, omega_m=omega_m, particle_mass=particle_mass,
                                             pos=pos, masses=masses, d_m=d, plin=plin, initial=initial,

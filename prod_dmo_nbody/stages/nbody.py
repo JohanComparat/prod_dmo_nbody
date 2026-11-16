@@ -37,7 +37,7 @@ import numpy as np
 
 from prod_dmo_nbody import codes as codes_mod
 from prod_dmo_nbody import timing
-from prod_dmo_nbody.analysis import halotable, output
+from prod_dmo_nbody.analysis import halotable, output, profiles
 from prod_dmo_nbody.config import gadget, rockstar
 from prod_dmo_nbody.io import rockstar as rockstar_io
 from prod_dmo_nbody.io import snapshots, store
@@ -226,7 +226,8 @@ class Nbody:
             extra = {"plin": setup_stage.read_plin(ctx), "initial": self.initial_field()} if k >= 1 else {}
             groups, pinfo = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
                                             catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
-                                            table_seed=halotable.seed(ctx.id, k), **extra)
+                                            table_seed=halotable.seed(ctx.id, k),
+                                            profile_seed=profiles.seed(ctx.id, k), **extra)
             path = lay.products / f"out_{k:03d}.h5"
             store.write(path, output.root_attrs(ctx.id, k, a, ctx.suite_sha256, ctx.code_version()), groups)
         except Exception as err:  # the snapshot stays for the next attempt

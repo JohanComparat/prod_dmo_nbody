@@ -43,7 +43,7 @@ def test_run_to_the_end_then_rerun(tiny):
     assert attrs["run_id"] == RUN and attrs["output"] == 5 and attrs["a"] == pytest.approx(1.0)
     halo = ("hmf", "spectra/hm", "spectra/hh", "bias", "conc", "bnl", "halotable/mc")
     tables = {"halotable/table", "halotable/mxs/vir", "halotable/mxs/200m", "halostats/bias2", "halostats/modes",
-              "halostats/secondary", "subhalos", "alignments"}
+              "halostats/secondary", "subhalos", "alignments", "profiles/200m"}
     assert {g.path for g in groups} == {"spectra/mm", "spectra/modes", "bnl/sigma"} | tables | {
         f"{grp}/{m}" for grp in halo for m in ("vir", "200m", "200c", "500c")}
     bn = next(g for g in groups if g.path == "bnl/200m")

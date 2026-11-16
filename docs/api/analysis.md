@@ -48,6 +48,12 @@
 .. automodule:: prod_dmo_nbody.analysis.halostats
 ```
 
+## `profiles`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.analysis.profiles
+```
+
 ## `output`
 
 ```{eval-rst}

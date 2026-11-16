@@ -5,7 +5,7 @@ GADGET-4 gives file i to a contiguous group of MPI tasks whose first task writes
 (``IO_Def::distribute_file``); with ranks placed on the nodes in order, :func:`writer_node` returns the
 node of that task, so that the analysis reads every file from the local disk it was written to.
 :func:`iter_chunks` reads the particles of a set of files in chunks of bounded size, the unit the meshes
-and histograms accumulate.
+and histograms accumulate; a dataset needed for a few particles only comes as :class:`Rows`, read on demand.
 :func:`add_rockstar_header` adds what Rockstar's AREPO reader expects to a file's header (port of the
 feasibility study, ``wp1feas/snapshots.py``).
 :func:`write_snapshot` writes a multi-file snapshot in the same layout, for the tests and the fake codes.
@@ -20,6 +20,8 @@ import numpy as np
 NTYPES_ROCKSTAR = 6
 CHUNK = 16_777_216
 """Particles read at once (about 400 MB of positions and velocities in float32, with indices)."""
+BLOCK = 1 << 20
+"""Rows of a :class:`Rows` read at once by a sparse selection."""
 
 
 def file_master(i, n_files, n_tasks):
@@ -82,16 +84,52 @@ def check_complete(files):
     return total
 
 
-def iter_chunks(files, fields=("Coordinates",), chunk=CHUNK):
-    """Yield dictionaries of the requested PartType1 datasets, `chunk` particles at most at a time, over `files`."""
+class Rows:
+    """Rows ``start:stop`` of one dataset of an open file, read on demand.
+
+    :meth:`take` reads only the blocks of :data:`BLOCK` rows that hold a selected row, so that a sparse selection
+    (the particles near the haloes of :mod:`~prod_dmo_nbody.analysis.profiles`) costs less than the whole chunk.
+    """
+
+    def __init__(self, dataset, start, stop):
+        self.dataset, self.start, self.stop = dataset, int(start), int(stop)
+
+    def __len__(self):
+        return self.stop - self.start
+
+    def take(self, mask, block=None):
+        """Return the rows where `mask` (one boolean per row) is True."""
+        mask = np.asarray(mask, bool)
+        if len(mask) != len(self):
+            raise ValueError(f"a mask of {len(mask)} rows for {len(self)} rows")
+        block = BLOCK if block is None else int(block)
+        parts = []
+        for i in range(0, len(mask), block):
+            m = mask[i : i + block]
+            if m.any():
+                parts.append(self.dataset[self.start + i : self.start + i + len(m)][m])
+        if not parts:
+            return np.zeros((0,) + self.dataset.shape[1:], self.dataset.dtype)
+        return np.concatenate(parts)
+
+
+def iter_chunks(files, fields=("Coordinates",), chunk=CHUNK, lazy=()):
+    """Yield dictionaries of PartType1 datasets, `chunk` particles at most at a time, over `files`.
+
+    The datasets of `fields` are read; those of `lazy` are given as :class:`Rows` of the same particles, valid
+    until the next chunk is requested.
+    """
+    names = tuple(fields) + tuple(lazy)
     for p in files:
         with h5py.File(p, "r") as f:
             if "PartType1" not in f:
                 continue
             g = f["PartType1"]
-            n = g[fields[0]].shape[0]
+            n = g[names[0]].shape[0]
             for i0 in range(0, n, chunk):
-                yield {k: g[k][i0 : i0 + chunk] for k in fields}
+                out = {k: g[k][i0 : i0 + chunk] for k in fields}
+                out.update({k: Rows(g[k], i0, min(i0 + chunk, n)) for k in lazy})
+                yield out
 
 
 def add_rockstar_header(path):
