@@ -24,6 +24,9 @@ def run_stages(ctx, stages, codes=None, deadline=None, chunk=None, pace=None, bu
                ctrees=None):
     """Run `stages` of a run in order, under its lock; return {stage: ledger record}.
 
+    `codes` is the :class:`~prod_dmo_nbody.codes.Codes` of the nbody stage, or a function returning it, called
+    when that stage starts: the executables are found from the ``Config.sh`` that setup writes.
+
     On SIGTERM or SIGUSR2 every code of the job is ended, the stage running is recorded ``stopped`` and the
     lock released before :class:`Terminated` propagates.
     """
@@ -42,7 +45,7 @@ def run_stages(ctx, stages, codes=None, deadline=None, chunk=None, pace=None, bu
                         rec = setup.run(ctx, build=build, **kw)
                     elif stage == "nbody":
                         kw = {k: v for k, v in (("chunk", chunk), ("pace", pace)) if v is not None}
-                        rec = nbody.Nbody(ctx, codes, deadline=deadline, **kw).run()
+                        rec = nbody.Nbody(ctx, codes() if callable(codes) else codes, deadline=deadline, **kw).run()
                     elif stage == "finalise":
                         rec = finalise.run(ctx, ctrees=ctrees)
                     else:

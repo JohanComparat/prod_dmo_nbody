@@ -107,7 +107,8 @@ def _run(args):
     ctx = _context(args)
     stages = STAGES if args.stage == "all" else (args.stage,)
     deadline = args.deadline or (time.time() + 3600.0 * args.walltime_h if args.walltime_h else None)
-    codes = _codes(args, ctx) if "nbody" in stages and ctx.ledger.state(ctx.id, "nbody") != "done" else None
+    # found when nbody starts, from the Config.sh that setup writes
+    codes = (lambda: _codes(args, ctx)) if "nbody" in stages and ctx.ledger.state(ctx.id, "nbody") != "done" else None
     pace = Pace(**{k: getattr(args, k) for k in ("reserve_s", "min_part_s", "post_margin_s", "poll_s")
                    if getattr(args, k) is not None})
     out = run_stages(ctx, stages, codes=codes, deadline=deadline, chunk=args.chunk, pace=pace,

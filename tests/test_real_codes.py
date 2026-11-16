@@ -29,7 +29,7 @@ def env(tmp_path, monkeypatch):
 def test_a_run_with_the_real_codes(env, capsys):
     tmp, suite = env
     s = ["--suite", str(suite)]
-    assert cli.main(["setup", RUN, *s]) == 0
+    # setup inside `run --stage all`, as in a job: the executables are found after it writes Config.sh
     rc = cli.main(["run", RUN, *s, "--stage", "all", "--chunk", "2", "--poll-s", "0.5",
                    "--mpi-extra=--bind-to none --oversubscribe"])
     out = capsys.readouterr().out
