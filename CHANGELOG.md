@@ -31,6 +31,7 @@
 - `prod-dmo-nbody submit` (`prod_dmo_nbody.submit`): one or two chained parts of a run; refused for a run of the frozen suite without a certificate of the deployed hash, and beside a job of the same run that waits or runs, except with `--next`.
 - `jobs/deploy.sh` and `jobs/fetch.sh`: the committed tree to `~/software/prod_dmo_nbody` on the frontend, and the ledger, logs and what the runs keep back to the laptop.
 - On Kraken the jobs use the existing env `dev-full` and run this package from its deployed copy through `PYTHONPATH`; `jobs/run_part.sh` takes the cores of the job's cpuset.
+- `prod-dmo-nbody certify` (`prod_dmo_nbody.certify`, `jobs/certify.sh`): the suite check and the tests of tiers 0–2 in a job, then `$PDN_DATA/certificates/<hash>.json` with the host, the versions of the env and the checksums of Rockstar and consistent-trees; refused for a tree with changes, a failed test or a skipped one; `--submit` queues the job from the frontend.
 - `run --stage all` finds the GADGET-4 and Rockstar executables when the nbody stage starts, after setup has written `Config.sh`; before, a job that began with setup stopped on the missing file.
 - The adaptive mass bins no longer leave an empty bin at the bottom when no halo lies between the last full bin and 50 particles.
 - Merger trees: finalise runs consistent-trees on the kept catalogues of a run (`prod_dmo_nbody.config.ctrees`, a port of Rockstar's `gen_merger_cfg.pl`) and keeps the trees and hlists, gzipped.

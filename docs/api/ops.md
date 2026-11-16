@@ -45,6 +45,12 @@
 .. automodule:: prod_dmo_nbody.submit
 ```
 
+## `prod_dmo_nbody.certify`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.certify
+```
+
 ## `prod_dmo_nbody.timing` and `prod_dmo_nbody.provenance`
 
 ```{eval-rst}

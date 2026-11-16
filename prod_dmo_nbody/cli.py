@@ -10,6 +10,7 @@
     prod-dmo-nbody status [--all]          what is done and what remains, from the ledger
     prod-dmo-nbody next [--stage S]        the runs ready for a job, in the suite's order
     prod-dmo-nbody submit RUN              queue the jobs of a run with the site's scheduler (OAR on Kraken)
+    prod-dmo-nbody certify [--submit]      the tests of tiers 0-2 and the certificate of the code (in a job)
     prod-dmo-nbody ledger RUN              the ledger records of a run
     prod-dmo-nbody version
 """
@@ -165,6 +166,28 @@ def _submit(args):
     return 0
 
 
+def _certify(args):
+    from prod_dmo_nbody import provenance, sched
+    from prod_dmo_nbody.certify import CertifyError, certify
+
+    s = site.resolve()
+    if args.submit:
+        scheduler = sched.get(s.get("PDN_SCHEDULER"), s, gpu=s.name == "kraken-gpu")
+        log = s.require("PDN_DATA") / "logs" / "pdn_certify"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        job = scheduler.submit(provenance.ROOT / "jobs" / "certify.sh", [], name="pdn_certify", nodes=1,
+                               walltime_h=args.walltime_h, log=log, cores=args.cores)
+        print(f"pdn_certify: job {job.id} {job.state}")
+        return 0
+    try:
+        path = certify(s)
+    except CertifyError as err:
+        print(f"not certified: {err}", file=sys.stderr)
+        return 1
+    print(f"certified: {path}")
+    return 0
+
+
 def _ledger(args):
     from prod_dmo_nbody.ledger import Ledger
 
@@ -239,6 +262,12 @@ def parser():
     psb.add_argument("--run-options", default="", help="further options of `run`, for example '--chunk 2'")
     psb.add_argument("--print", action="store_true", help="print the commands instead of submitting (OAR)")
     psb.set_defaults(func=_submit)
+
+    pc = sub.add_parser("certify", help="run the tests of tiers 0-2 and write the certificate of the code")
+    pc.add_argument("--submit", action="store_true", help="queue the certification job instead (frontend)")
+    pc.add_argument("--cores", type=int, default=16, help="--submit: cores of the job (default 16)")
+    pc.add_argument("--walltime-h", type=float, default=1.0, help="--submit: walltime in hours (default 1)")
+    pc.set_defaults(func=_certify)
 
     pl = sub.add_parser("ledger", help="the ledger records of a run")
     pl.add_argument("run")

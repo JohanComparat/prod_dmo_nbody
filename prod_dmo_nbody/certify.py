@@ -1,0 +1,117 @@
+"""The certificate of a deployed code: the tests passed on the cluster, in a job, before any production run.
+
+:func:`certify` runs, from the copy this package runs from:
+
+* the suite check (``suite/suite.yaml`` equal to what the code builds);
+* the tests of tiers 0-2 (``pytest -m "not slow and not cluster and not gpu"``): the unit tests, the pipeline with
+  fake codes, the MPI tests and the run with the real GADGET-4 and Rockstar;
+
+and, if the suite agrees and every test passed with none skipped, writes ``$PDN_DATA/certificates/<hash>.json``
+with the git hash, the host, the versions of the env and the checksums of the external codes.
+A tree with uncommitted changes, or without a hash, is refused.
+:func:`prod_dmo_nbody.submit.submit` refuses a run of the frozen suite without the certificate of the code.
+"""
+
+import hashlib
+import importlib.metadata
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from prod_dmo_nbody import build, provenance
+from prod_dmo_nbody.io.atomic import write_json
+from prod_dmo_nbody.submit import certificate
+from prod_dmo_nbody.suite import spec
+
+MARKERS = "not slow and not cluster and not gpu"
+"""The tests of a certificate: tiers 0-2."""
+PACKAGES = ("numpy", "scipy", "h5py", "numba", "camb", "mpi4py", "pyyaml", "astropy", "colossus")
+"""Python packages whose versions the certificate records."""
+
+
+class CertifyError(RuntimeError):
+    """The code was not certified, and why."""
+
+
+def sha256(path):
+    """Return the sha256 of a file."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def environment(site, run=subprocess.run):
+    """Return the env of the certificate: Python, the conda env, the package versions and ``mpirun --version``."""
+    versions = {}
+    for name in PACKAGES:
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            versions[name] = None
+    try:
+        out = run([site.get("PDN_MPIRUN") or "mpirun", "--version"], capture_output=True, text=True)
+        mpi = (out.stdout or "").strip().splitlines()[0] if out.returncode == 0 and out.stdout else None
+    except OSError:
+        mpi = None
+    return {"python": sys.version.split()[0], "conda_env": site.get("PDN_ENV"),
+            "conda_prefix": os.environ.get("CONDA_PREFIX"), "packages": versions, "mpirun": mpi}
+
+
+def codes(site):
+    """Return the sha256 of the Rockstar and consistent-trees executables in ``PDN_CODES``."""
+    root = site.require("PDN_CODES")
+    exes = {"rockstar-galaxies": build.rockstar_exe(root),
+            "gravitational_consistency": build.ctrees_dir(root) / "gravitational_consistency"}
+    return {k: sha256(p) if p.exists() else None for k, p in exes.items()}
+
+
+def junit_counts(path):
+    """Return the tests, failures, errors and skipped tests of a JUnit XML report, and the names skipped."""
+    root = ET.parse(path).getroot()
+    suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
+    counts = {k: sum(int(s.get(k, 0)) for s in suites) for k in ("tests", "failures", "errors", "skipped")}
+    skipped = [f"{c.get('classname')}::{c.get('name')}" for c in root.iter("testcase") if c.find("skipped") is not None]
+    return counts, skipped
+
+
+def run_tests(root=provenance.ROOT, markers=MARKERS, run=subprocess.run):
+    """Run the tests of `markers` from the checkout `root`; return (exit status, counts, skipped, wall time in s)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        report = Path(tmp) / "junit.xml"
+        t0 = time.time()
+        rc = run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", markers,
+                  f"--junitxml={report}", "tests"], cwd=root).returncode
+        wall = time.time() - t0
+        if not report.exists():
+            raise CertifyError(f"pytest wrote no report (exit {rc})")
+        counts, skipped = junit_counts(report)
+    return rc, counts, skipped, wall
+
+
+def certify(site, git_hash=None, run=subprocess.run, suite_path=spec.DEFAULT_PATH):
+    """Run the checks and write the certificate of the code; return its path, or raise CertifyError."""
+    git_hash = git_hash or provenance.git_hash()
+    if git_hash.endswith("-dirty") or git_hash == "unknown":
+        raise CertifyError(f"the code is at {git_hash}: only a committed, deployed hash is certified")
+    diffs = spec.check(suite_path)
+    if diffs:
+        raise CertifyError(f"{suite_path} differs from the code in: {', '.join(diffs)}")
+    rc, counts, skipped, wall = run_tests(run=run)
+    if rc != 0 or counts["failures"] or counts["errors"]:
+        raise CertifyError(f"tests failed (exit {rc}): {counts['failures']} failures, {counts['errors']} errors "
+                           f"of {counts['tests']}")
+    if skipped:
+        raise CertifyError(f"{len(skipped)} tests skipped, which a certificate does not allow: {', '.join(skipped)}")
+    path = certificate(site.require("PDN_DATA"), git_hash)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_json(path, {"git_hash": git_hash.removesuffix("-deployed"), "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                      "site": site.name, "host": provenance.host(), "markers": MARKERS, "tests": counts,
+                      "tests_wall_s": wall, "suite_sha256": spec.sha256(suite_path),
+                      "environment": environment(site, run), "codes": codes(site)})
+    return path
