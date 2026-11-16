@@ -102,6 +102,18 @@ def test_failed_rockstar_keeps_the_snapshot_then_the_next_job_recovers(tiny, mon
     assert out["finalise"]["state"] == "done" and ctx.ledger.get(RUN, "output_003")["attempts"] == 2
 
 
+def test_a_snapshot_with_other_files_than_configured_fails_before_rockstar(tiny, monkeypatch):
+    """GADGET-4 lowers NumFilesPerSnapshot to its compute ranks; Rockstar would then wait for files that do not
+    exist (job 1718867), so the inventory refuses the snapshot first."""
+    ctx = tiny.ctx()
+    monkeypatch.setenv("FAKE_FILES", "1")
+    _, out = run_all(tiny, ctx)
+    rec = ctx.ledger.get(RUN, "output_000")
+    assert out["nbody"]["state"] == "failed"
+    assert rec["state"] == "failed" and rec["info"]["error"] == \
+        f"RuntimeError: snapshot 0 has 1 files and the configuration {ctx.resources.n_files}"
+
+
 def test_gadget_crash_fails_the_stage(tiny, monkeypatch):
     monkeypatch.setenv("FAKE_CRASH_AFTER", "2")
     _, out = run_all(tiny)

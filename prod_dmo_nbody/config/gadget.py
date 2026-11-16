@@ -37,7 +37,7 @@ UNIT_LENGTH_CM = 3.085678e24
 UNIT_MASS_G = 1.989e43
 
 
-def config_sh(n, pmgrid, ngenic=True, lightcone=True):
+def config_sh(n, pmgrid, ngenic=True, lightcone=True, listeners=0):
     """Return the text of Config.sh for an n^3 run.
 
     Parameters
@@ -50,8 +50,13 @@ def config_sh(n, pmgrid, ngenic=True, lightcone=True):
         Create the initial conditions with N-GenIC (2LPT) at start; False reads ``InitCondFile``.
     lightcone : bool
         Write the HEALPix mass shells.
+    listeners : int
+        Ranks per node set aside for communication on several nodes (:func:`prod_dmo_nbody.config.run.listeners`);
+        above 1, ``NUMBER_OF_MPI_LISTENERS_PER_NODE``, whose default is 1.
     """
     lines = list(BASE_OPTIONS) + [f"PMGRID={pmgrid}"]
+    if listeners > 1:
+        lines += [f"NUMBER_OF_MPI_LISTENERS_PER_NODE={int(listeners)}"]
     if ngenic:
         lines += [f"NGENIC={n}", "NGENIC_2LPT", "CREATE_GRID"]
     if lightcone:

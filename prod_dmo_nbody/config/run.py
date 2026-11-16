@@ -22,7 +22,9 @@ from prod_dmo_nbody.site import SiteError
 from prod_dmo_nbody.suite import geometry, spec
 
 FILES_PER_NODE = 16
-"""Snapshot files written by each node: read in parallel from its local disk by the analysis."""
+"""Most snapshot files written by each node: read in parallel from its local disk by the analysis."""
+SHARED_MEMORY_RANKS = 64
+"""Most ranks of one shared-memory island of GADGET-4 (``MAX_NUMBER_OF_RANKS_WITH_SHARED_MEMORY``, its default)."""
 ROCKSTAR_PORT = 32001
 HEAD_NODE = "@HEAD_NODE@"
 """Placeholder of the Rockstar server address in a multi-node run; the job replaces it with its first node."""
@@ -67,6 +69,24 @@ class Resources:
     n_files: int
     max_files_io: int
     rockstar_per_node: int
+    listeners: int
+    compute_per_node: int
+
+
+def listeners(cores, nodes):
+    """Return the ranks per node that GADGET-4 sets aside for communication: none on one node, otherwise one for
+    each island of at most :data:`SHARED_MEMORY_RANKS` ranks (``main.cc``; ``02_running.md`` of its documentation).
+    """
+    return 0 if int(nodes) == 1 else -(-int(cores) // SHARED_MEMORY_RANKS)
+
+
+def files_per_node(compute):
+    """Return the snapshot files of each node: :data:`FILES_PER_NODE`, or one per compute rank on a smaller node.
+
+    The same number on every node keeps each file on the node of its Rockstar reader
+    (:func:`prod_dmo_nbody.nodes.check_locality`).
+    """
+    return min(FILES_PER_NODE, int(compute))
 
 
 def resources(site, run, geom):
@@ -85,9 +105,14 @@ def resources(site, run, geom):
     if need > have:
         raise SiteError(f"run {run['id']} needs {need / 1e9:.1f} GB ({geometry.BYTES_PER_PARTICLE} B per particle) "
                         f"and its {nodes} node(s) of site {site.name} have {have / 1e9:.1f} GB")
-    n_files = min(nodes * FILES_PER_NODE, nodes * cores)
+    lis = listeners(cores, nodes)
+    compute = cores - lis
+    if compute < 1:
+        raise SiteError(f"run {run['id']}: {cores} cores per node leave no rank to compute beside {lis} listener(s)")
+    n_files = nodes * files_per_node(compute)
     return Resources(nodes=nodes, cores_per_node=cores, ranks=nodes * cores, max_mem_mb=int(mem_gb * 1000 / cores),
-                     n_files=n_files, max_files_io=n_files, rockstar_per_node=rockstar.writers_per_node(cores, nodes))
+                     n_files=n_files, max_files_io=n_files, rockstar_per_node=rockstar.writers_per_node(cores, nodes),
+                     listeners=lis, compute_per_node=compute)
 
 
 def _find(items, key, value):
@@ -132,7 +157,7 @@ def files(suite, run_id, site, suite_sha256):
     soft = g["eps"] / 1000.0  # kpc/h to Mpc/h
     lc = lightcone_settings(suite, cosmo, g)
 
-    config_sh = gadget.config_sh(g["N"], g["pmgrid"], ngenic=True, lightcone=lc is not None)
+    config_sh = gadget.config_sh(g["N"], g["pmgrid"], ngenic=True, lightcone=lc is not None, listeners=res.listeners)
     par = gadget.params(
         run_id=run_id, box=g["box"], n=g["N"], seed=suite["seed"], omega_m=cosmo["omega_m"],
         omega_b=cosmo["omega_b"], h=cosmo["h"], sigma8=cosmo["sigma8"], output_dir=str(lay.output),

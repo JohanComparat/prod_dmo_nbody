@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+- Runs on several nodes count GADGET-4's listener ranks, one per island of at most 64 ranks of a node: the snapshot files are min(16, compute ranks) per node, `NUMBER_OF_MPI_LISTENERS_PER_NODE` goes into Config.sh above 1, and the file-to-node map counts compute ranks; the inventory refuses a snapshot whose number of files differs from the configuration or with a file away from its Rockstar reader; Rockstar's server and clients are stopped on a line of a client gone or of a fatal error.
+- Releases: a halo spectrum of an output without haloes rebins to an empty table.
 - The folds of the spectra follow the geometry: P_mm to 4 times the Nyquist frequency of the particles (at most 300 h/Mpc), the halo-matter and halo spectra and b(k), now folded with the matter, to that frequency (at most 10 h/Mpc); `spectra/mm` stores `kmax` and `k_nyquist_particles`, the halo spectra `kmax`.
 - Releases add the matter and halo spectra on the k grid of `emu_pk` (`pk_mm.h5`, `pk_hm_<mdef>.h5`, `pk_hh_<mdef>.h5`, group `table`), and `prod_dmo_nbody.load.load_spectra` cuts them at a multiple of the particles' Nyquist frequency.
 - Gates (`prod_dmo_nbody.gates`): the scratch disk before GADGET-4; on every output after the first, the growth of the largest scales from output 0 against linear theory and the mass function at 200m against Tinker08; a physics failure records the output and the stage `failed-gate`, which no later job clears. `tools/calibrate_gates.py` measures both on the runs of the feasibility study. The fake GADGET-4 writes a Zel'dovich field that grows as linear theory.

@@ -100,7 +100,16 @@ def wait(proc):
 
 def terminate_all(grace_s=30.0):
     """Send SIGTERM to the process group of every code still running, then SIGKILL after `grace_s` seconds."""
-    procs = [p for p in _CHILDREN if p.poll() is None]
+    n = stop(list(_CHILDREN), grace_s)
+    for p in list(_CHILDREN):
+        wait(p)
+    return n
+
+
+def stop(procs, grace_s=30.0):
+    """Send SIGTERM to the process groups of `procs` still running, then SIGKILL after `grace_s` seconds; return how
+    many were running."""
+    procs = [p for p in procs if p.poll() is None]
     for p in procs:
         try:
             os.killpg(p.pid, signal.SIGTERM)
@@ -116,8 +125,6 @@ def terminate_all(grace_s=30.0):
             except ProcessLookupError:
                 pass
             p.wait()
-    for p in list(_CHILDREN):
-        wait(p)
     return len(procs)
 
 
@@ -130,13 +137,42 @@ def run_checked(cmd, cwd, log, what):
         raise RuntimeError(f"{what} failed (exit {rc}); see {log}: {tail}")
 
 
+ROCKSTAR_FATAL = ("Network IO Failure", "[Error]")
+"""Marks of a Rockstar line after which the run never ends: a peer gone (``recv`` returning 0 or less in
+``inet/socket.c``, a reader or writer that died) or a fatal error; none appears in the 217 Rockstar logs of the
+feasibility study's runs."""
+
+
+class _Watch:
+    """The lines a log has gained since the last look."""
+
+    def __init__(self, path):
+        self.path, self.pos = Path(path), 0
+
+    def fatal(self):
+        """Return the first new line with a mark of :data:`ROCKSTAR_FATAL`, or None."""
+        try:
+            with open(self.path, "rb") as fh:
+                fh.seek(self.pos)
+                chunk = fh.read()
+        except FileNotFoundError:
+            return None
+        cut = chunk.rfind(b"\n") + 1
+        self.pos += cut
+        for line in chunk[:cut].decode(errors="replace").splitlines():
+            if any(m in line for m in ROCKSTAR_FATAL):
+                return line.strip()
+        return None
+
+
 def run_rockstar(codes, cfg, outbase, logs, poll_s=0.5):
     """Run the Rockstar server on `cfg` and its clients; return their ``time -v`` reports.
 
     With ``codes.nodes``, the clients start once on each node of the job (forking their readers and
     writers there), unbound; the server stays on this node.
-    Raise RuntimeError if the server stops before writing ``auto-rockstar.cfg`` or if either ends with an
-    error, naming the log to read.
+    Raise RuntimeError if the server stops before writing ``auto-rockstar.cfg``, if either ends with an error, or
+    if a log shows a line of :data:`ROCKSTAR_FATAL` (both are then stopped: Rockstar waits for ever on a client
+    gone), naming the log to read.
     """
     outbase, logs = Path(outbase), Path(logs)
     outbase.mkdir(parents=True, exist_ok=True)
@@ -154,6 +190,18 @@ def run_rockstar(codes, cfg, outbase, logs, poll_s=0.5):
         client_cmd = codes.nodes.command(client_cmd)
     client = spawn(client_cmd, outbase, logs / "rockstar_clients.log",
                    logs / "rockstar_clients.time")
+    watches = (_Watch(logs / "rockstar_server.log"), _Watch(logs / "rockstar_clients.log"))
+    while client.poll() is None or server.poll() is None:
+        line = next((x for w in watches if (x := w.fatal())), None)
+        if line or client.poll() or server.poll():
+            stop((client, server))
+            wait(client)
+            wait(server)
+            why = f"stopped on {line!r}" if line else \
+                f"failed (clients exit {client.returncode}, server exit {server.returncode})"
+            raise RuntimeError(f"Rockstar {why}; see {logs / 'rockstar_clients.log'} and "
+                               f"{logs / 'rockstar_server.log'}")
+        time.sleep(poll_s)
     rc_client = wait(client)
     rc_server = wait(server)
     if rc_client or rc_server:

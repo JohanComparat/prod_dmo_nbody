@@ -43,9 +43,11 @@ def file_master(i, n_files, n_tasks):
     return master
 
 
-def writer_node(i, n_files, n_tasks, cores_per_node):
-    """Return the node that writes file `i`, for ranks placed on the nodes in order (``mpirun`` by slot)."""
-    return file_master(i, n_files, n_tasks) // cores_per_node
+def writer_node(i, n_files, n_tasks, ranks_per_node):
+    """Return the node that writes file `i` of `n_files` written by `n_tasks` ranks, `ranks_per_node` on each node
+    in order (``mpirun`` by slot); on several nodes these are GADGET-4's compute ranks, its listeners left out.
+    """
+    return file_master(i, n_files, n_tasks) // ranks_per_node
 
 
 def snapshot_dir(output_dir, num):

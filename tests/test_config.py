@@ -30,6 +30,10 @@ def test_config_sh_options():
     bare = gadget.config_sh(420, 840, ngenic=False, lightcone=False).splitlines()
     assert "NGENIC=420" not in bare and "LIGHTCONE" not in bare
     assert gadget.config_hash(text) != gadget.config_hash(gadget.config_sh(1764, 3528))
+    assert gadget.config_sh(420, 840, listeners=1) == text
+    assert "NUMBER_OF_MPI_LISTENERS_PER_NODE=3" in gadget.config_sh(420, 840, listeners=3).splitlines()
+    assert [run.listeners(c, n) for c, n in ((192, 1), (192, 2), (64, 2), (65, 2), (16, 51))] == [0, 3, 1, 2, 1]
+    assert [run.files_per_node(c) for c in (189, 15, 3)] == [16, 15, 3]
     assert len(gadget.config_hash(text)) == 12
 
 
@@ -110,7 +114,8 @@ def test_pilot_run_files_on_kraken(suite):
     par = gadget.read_params(f["param.txt"])
     meta = json.loads(f["run.json"])
     assert meta["resources"] == {"nodes": 1, "cores_per_node": 192, "ranks": 192, "max_mem_mb": 3500, "n_files": 16,
-                                 "max_files_io": 16, "rockstar_per_node": 64}
+                                 "max_files_io": 16, "rockstar_per_node": 64, "listeners": 0, "compute_per_node": 192}
+    assert "NUMBER_OF_MPI_LISTENERS_PER_NODE" not in f["Config.sh"]
     box = meta["geometry"]["box"]
     assert par["BoxSize"] == str(box) and par["NSample"] == "420" and par["MaxMemSize"] == "3500"
     assert float(par["SofteningComovingClass0"]) == pytest.approx(box / 420 / 40, rel=1e-5)
@@ -127,6 +132,9 @@ def test_multinode_and_non_planck_runs(suite):
     f = run.files(suite, "c13_L0262_N1764", kraken(), "abc")
     meta = json.loads(f["run.json"])
     assert meta["resources"]["ranks"] == 576 and meta["resources"]["n_files"] == 48
+    # GADGET-4 needs a listener per island of at most 64 ranks on several nodes (main.cc): 3 of 192, 189 compute
+    assert meta["resources"]["listeners"] == 3 and meta["resources"]["compute_per_node"] == 189
+    assert "NUMBER_OF_MPI_LISTENERS_PER_NODE=3" in f["Config.sh"].splitlines()
     assert '"@HEAD_NODE@"' in f["rockstar.cfg"] and 'OUTPUT_FORMAT = "BINARY"' in f["rockstar.cfg"]
     assert meta["lightcone"]["z_max"] == 0.52
     assert gadget.read_params(f["param.txt"])["Omega0"] == str(meta["cosmology"]["omega_m"])
@@ -138,6 +146,11 @@ def test_refusals(suite):
     with pytest.raises(SiteError, match=r"run c00_L2896_N0420 needs 18.5 GB \(250 B per particle\) and its 1 node\(s\) "
                                         r"of site laptop have 16.0 GB"):
         run.files(suite, "c00_L2896_N0420", small, "x")
+    one = resolve(env={"HOME": "/h", "USER": "u", "PDN_SITE": "laptop", "PDN_CORES_PER_NODE": "1",
+                       "PDN_MEM_PER_NODE_GB": "672"})
+    with pytest.raises(SiteError, match=r"run c13_L0262_N1764: 1 cores per node leave no rank to compute beside 1 "
+                                        r"listener\(s\)"):
+        run.files(suite, "c13_L0262_N1764", one, "x")
     with pytest.raises(NotImplementedError, match="the pkdgrav3 configuration comes with phase P5"):
         run.files(suite, "c00_L2896_N0420_pkd000", kraken(), "x")
     with pytest.raises(KeyError, match="not in the suite"):

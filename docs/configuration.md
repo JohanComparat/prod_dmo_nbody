@@ -22,7 +22,9 @@ The N-GenIC table of a cosmology is `$PDN_DATA/linear/<cosmology>/ngenic_pk.txt`
 
 The ranks are the run's nodes times the cores of a node, and `MaxMemSize` is the node memory divided by its cores (3 500 MB on a Kraken node).
 A run whose particles need more than its nodes hold, at 250 B per particle, is refused with the memory it needs and the memory it has.
-Each node writes 16 files of every snapshot, and GADGET-4 gives file $i$ to a block of consecutive ranks (`IO_Def::distribute_file`); with the ranks placed on the nodes in order, files $16k$ to $16k+15$ are on node $k$, and the analysis reads them there (`prod_dmo_nbody.io.snapshots.writer_node`).
+On several nodes, GADGET-4 sets aside the last rank of each shared-memory island to serve the communication of the others, one island per node up to 64 ranks (`main.cc`; *Running the code* in its documentation); `prod_dmo_nbody.config.run.listeners` gives their number, 3 on a node of 192 cores, which `Config.sh` sets as `NUMBER_OF_MPI_LISTENERS_PER_NODE` above 1.
+The other ranks, the compute ranks, write the files: GADGET-4 lowers `NumFilesPerSnapshot` to their number.
+Each node writes 16 files of every snapshot, or one per compute rank on a smaller node, and GADGET-4 gives file $i$ to a block of consecutive compute ranks (`IO_Def::distribute_file`); with the ranks placed on the nodes in order and the same number of files on every node, files $16k$ to $16k+15$ are on node $k$, and the analysis reads them there (`prod_dmo_nbody.io.snapshots.writer_node`).
 Rockstar forks 64 writers per node; on several nodes its server is the first node of the job, whose address the job writes in place of `@HEAD_NODE@`.
 
 ## Input files

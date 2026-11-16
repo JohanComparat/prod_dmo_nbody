@@ -35,15 +35,15 @@ def test_rockstar_order_is_that_of_the_address_text(tmp_path):
 
 def test_locality(monkeypatch):
     assert [nodes.reader_node(b, 32, 2) for b in (0, 15, 16, 31)] == [0, 0, 1, 1]
-    # GADGET-4's groups of ranks agree with Rockstar's readers whenever each node holds as many files
-    for n_nodes in (2, 3, 7):
-        for cores in (1, 8, 12, 20, 33, 192):
-            nodes.check_locality(n_nodes * min(16, cores), n_nodes, cores)
+    # GADGET-4's groups of compute ranks agree with Rockstar's readers whenever each node holds as many files
+    for n_nodes in (2, 3, 7, 51):
+        for compute in (1, 8, 12, 15, 20, 33, 189, 191):
+            nodes.check_locality(n_nodes * min(16, compute), n_nodes, compute)
     with pytest.raises(nodes.NodeError, match="16 snapshot files on 3 nodes: Rockstar needs the same number"):
         nodes.reader_node(0, 16, 3)
     monkeypatch.setattr(nodes.snapshots, "writer_node", lambda i, n_files, ranks, cores: 0)
     with pytest.raises(nodes.NodeError, match=r"snapshot file 16 of 32 is written on node 0 and read by Rockstar on "
-                                              r"node 1 \(2 nodes of 192 cores\)"):
+                                              r"node 1 \(2 nodes of 192 compute ranks\)"):
         nodes.check_locality(32, 2, 192)
 
 
@@ -94,7 +94,8 @@ def two_nodes(tmp_path):
 
 def test_launcher_of_a_run(two_nodes, tmp_path, monkeypatch):
     ctx, _, _ = two_nodes
-    assert ctx.resources.nodes == 2 and ctx.resources.n_files == 8
+    # one listener rank of GADGET-4 on each node leaves 3 compute ranks of 4, so 3 files per node
+    assert ctx.resources.nodes == 2 and ctx.resources.listeners == 1 and ctx.resources.n_files == 6
     nodefile = tmp_path / "nodefile"
     nodefile.write_text("kraken-c9\n" * 4 + "kraken-c10\n" * 4)
     monkeypatch.delenv("OAR_NODEFILE", raising=False)

@@ -48,6 +48,7 @@ import numpy as np
 
 from prod_dmo_nbody import codes as codes_mod
 from prod_dmo_nbody import gates, timing
+from prod_dmo_nbody import nodes as nodes_mod
 from prod_dmo_nbody.analysis import halotable, output, profiles
 from prod_dmo_nbody.config import gadget, rockstar
 from prod_dmo_nbody.config import run as run_config
@@ -254,10 +255,16 @@ class Nbody:
 
         On several nodes, the inventory of every node's files is written to ``inventory_<NNN>.json`` in
         ``OutputDir`` for :mod:`~prod_dmo_nbody.stages.analyse`.
+        Raise RuntimeError if the snapshot has another number of files than the run's configuration (as when
+        GADGET-4 lowers ``NumFilesPerSnapshot`` to its compute ranks), or if a file lies on another node than the
+        one whose Rockstar reader reads it.
         """
+        want = self.ctx.resources.n_files
         if self.nodes is None:
             files = snapshots.snapshot_files(self.snapdir(k))
             snapshots.check_complete(files)
+            if len(files) != want:
+                raise RuntimeError(f"snapshot {k} has {len(files)} files and the configuration {want}")
             if k >= 1:
                 for f in files:
                     snapshots.add_rockstar_header(f)
@@ -267,7 +274,16 @@ class Nbody:
         if self.nodes.hostfile is not None:
             args += ["--hostfile", self.nodes.hostfile]
         self.on_nodes("prod_dmo_nbody.nodeops", args, f"inventory_{k:03d}")
-        return json.loads(out.read_text())["a"]
+        inv = json.loads(out.read_text())
+        if inv["n_files"] != want:
+            raise RuntimeError(f"snapshot {k} has {inv['n_files']} files and the configuration {want}: "
+                               "Rockstar would read files that do not exist")
+        n_nodes = len(self.nodes.nodes)
+        away = sorted(int(name.split(".")[-2]) for name, f in inv["files"].items()
+                      if f["node"] != nodes_mod.reader_node(int(name.split(".")[-2]), want, n_nodes))
+        if away:
+            raise RuntimeError(f"files {away} of snapshot {k} lie on another node than their Rockstar reader")
+        return inv["a"]
 
     def products(self, k, a, catalogue):
         """Compute and write the products of output `k`; return (path, info)."""

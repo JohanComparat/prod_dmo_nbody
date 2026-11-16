@@ -44,14 +44,14 @@ A snapshot that GADGET-4 writes again after a resume, its restart files being ol
 
 A run on several nodes writes each snapshot file to the local disk of the node that writes it, so every step that touches the files runs on every node.
 The job's nodes come from `OAR_NODEFILE` (or `PDN_NODEFILE`), and `prod_dmo_nbody.nodes` writes them to `$PDN_RESTART/<run>/hostfile` in the order in which Rockstar's server sorts its readers: by the text of their IP address.
-GADGET-4 places its ranks on the hosts of that file in order and writes file $i$ on the node of its first writing rank; Rockstar's reader $r$ reads block $r$, and each node forks as many readers as it holds files.
+GADGET-4 places its ranks on the hosts of that file in order, sets aside one listener rank per island of at most 64 ranks on each node, and writes file $i$ on the node of its first writing compute rank; Rockstar's reader $r$ reads block $r$, and each node forks as many readers as it holds files.
 In that order every file is read on the node that wrote it, and the stage refuses a run in which one would not be.
 Every program reaches the other nodes through `mpirun` with that hostfile, `PDN_MPI_AGENT` (`oarsh` on Kraken) and the job's environment exported.
 
 For each output, the nbody stage then:
 
-1. lists the files of the snapshot on every node and gives them Rockstar's header (`prod_dmo_nbody.nodeops inventory`, one rank per node), and refuses a snapshot whose files do not hold every particle once;
-2. runs Rockstar's server on the job's first node and one client per node, each forking its readers and writers there;
+1. lists the files of the snapshot on every node and gives them Rockstar's header (`prod_dmo_nbody.nodeops inventory`, one rank per node), and refuses a snapshot whose files do not hold every particle once, whose number of files differs from the configuration, or with a file on another node than its Rockstar reader;
+2. runs Rockstar's server on the job's first node and one client per node, each forking its readers and writers there, and stops both on a line of a client gone or of a fatal error, after which Rockstar would wait for ever;
 3. computes the products with one rank per node (`prod_dmo_nbody.stages.analyse`): each rank reads the files on its own disk, the meshes and histograms are summed over the ranks, and rank 0 transforms them and writes the product file;
 4. deletes the snapshot files on every node (`prod_dmo_nbody.nodeops delete`).
 

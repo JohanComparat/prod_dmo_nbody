@@ -32,13 +32,13 @@ import numpy as np
 from prod_dmo_nbody import nodes
 from prod_dmo_nbody.io import snapshots
 hostfile, local = sys.argv[1], Path(sys.argv[2])
-n, n_files, cores = (int(x) for x in sys.argv[3:6])
+n, n_files, compute = (int(x) for x in sys.argv[3:6])
 me, n_nodes = nodes.my_node(hostfile), len(nodes.read_hostfile(hostfile))
 pos = np.random.default_rng(11).uniform(0.0, 100.0, (n**3, 3))
 paths = snapshots.write_snapshot(local, 0, 0.02, 100.0, 1e11, pos, np.zeros_like(pos), np.arange(n**3), n_files, 0.3,
                                  0.7)
 for i, p in enumerate(paths):
-    if snapshots.writer_node(i, n_files, n_nodes * cores, cores) != me:
+    if snapshots.writer_node(i, n_files, n_nodes * compute, compute) != me:
         p.unlink()
 '''
 
@@ -77,7 +77,7 @@ def test_products_of_files_on_every_node_equal_those_of_one_rank(job):
     script = work / "write.py"
     script.write_text(WRITE)
     run = codes.run_checked
-    run(lau.command([sys.executable, script, lau.hostfile, local, ctx.n, res.n_files, res.cores_per_node]), work,
+    run(lau.command([sys.executable, script, lau.hostfile, local, ctx.n, res.n_files, res.compute_per_node]), work,
         work / "write.log", "writing the snapshot")
     inv_path = work / "inventory_000.json"
     run(lau.command([sys.executable, "-m", "mpi4py", "-m", "prod_dmo_nbody.nodeops", "inventory", f"{RUN}/snapdir_000",

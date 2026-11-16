@@ -11,9 +11,13 @@ approximation), so that the large scales grow as linear theory, and the log line
 It reads the stop file every FAKE_SYNC_EVERY steps, stops at 0.85 TimeLimitCPU, and writes its restart files
 on every stop, and one mass shell (mapsdir_NNN) per output after the first.
 FAKE_SKIP=<a> drops the output at that a; FAKE_CRASH_AFTER=<k> exits 1 after snapshot k; FAKE_STALL_AFTER=<k>
-keeps the displacement of snapshot k in the snapshots after it, as a run whose structure stops growing.
-FAKE_NODE_SCRATCH=<dir0>:<dir1>:... and FAKE_CORES=<cores per node> play a run on several nodes: file i goes to
-``<dir_j>/<run>/snapdir_NNN``, j the node of its first writing rank, as GADGET-4 writes to node-local disks.
+keeps the displacement of snapshot k in the snapshots after it, as a run whose structure stops growing;
+FAKE_FILES=<n> writes n files per snapshot whatever NumFilesPerSnapshot says.
+FAKE_NODE_SCRATCH=<dir0>:<dir1>:... and FAKE_CORES=<cores per node> play a run on several nodes as GADGET-4 does
+(``main.cc``, ``allvars.cc``): the last rank of each island of a node is a listener (NUMBER_OF_MPI_LISTENERS_PER_NODE
+islands, 1 unless the Config.sh beside the parameter file sets it), an island above 64 ranks ends the run, the files
+are capped at the compute ranks, and file i goes to ``<dir_j>/<run>/snapdir_NNN``, j the node of its first writing
+compute rank, as GADGET-4 writes to node-local disks.
 """
 
 import json
@@ -50,6 +54,21 @@ skip = float(os.environ["FAKE_SKIP"]) if os.environ.get("FAKE_SKIP") else None
 crash = int(os.environ["FAKE_CRASH_AFTER"]) if os.environ.get("FAKE_CRASH_AFTER") else None
 node_dirs = os.environ["FAKE_NODE_SCRATCH"].split(os.pathsep) if os.environ.get("FAKE_NODE_SCRATCH") else None
 stall = int(os.environ["FAKE_STALL_AFTER"]) if os.environ.get("FAKE_STALL_AFTER") else None
+n_files = int(os.environ.get("FAKE_FILES", n_files))
+if node_dirs:
+    cfg = Path(sys.argv[1]).parent / "Config.sh"
+    opts = dict(x.split("=", 1) for x in cfg.read_text().split() if "=" in x) if cfg.exists() else {}
+    islands = int(opts.get("NUMBER_OF_MPI_LISTENERS_PER_NODE", 1))
+    cores = int(os.environ["FAKE_CORES"])
+    if -(-cores // islands) > 64:
+        print(f"We have shared memory islands with {-(-cores // islands)} MPI ranks, which is larger than  "
+              "MAX_NUMBER_OF_RANKS_WITH_SHARED_MEMORY=64", flush=True)
+        sys.exit(1)
+    compute = cores - islands
+    if compute * len(node_dirs) < n_files:
+        print(f"WARNING: Number of processors less than 'NumFilesPerSnapshot={n_files}' - reducing this to "
+              f"NumFilesPerSnapshot={compute * len(node_dirs)}", flush=True)
+        n_files = compute * len(node_dirs)
 
 
 def displacement(seed=7, rms_cells=0.2):
@@ -87,9 +106,8 @@ def snapshot(a):
     paths = write_snapshot(d, k, a, box, cosmology.particle_mass(box, n, omega_m), pos, np.zeros_like(pos),
                            np.arange(n**3), n_files, omega_m, h)
     if node_dirs:  # each file to the disk of the node that writes it
-        cores = int(os.environ["FAKE_CORES"])
         for i, p in enumerate(paths):
-            node = writer_node(i, n_files, cores * len(node_dirs), cores)
+            node = writer_node(i, n_files, compute * len(node_dirs), compute)
             dest = Path(node_dirs[node]) / out.name / d.name
             dest.mkdir(parents=True, exist_ok=True)
             if dest.resolve() != p.parent.resolve():

@@ -77,8 +77,21 @@ def test_run_rockstar_refusals(tmp_path):
         codes.run_rockstar(srv, "cfg", tmp_path / "rs", tmp_path / "logs", poll_s=0.01)
     script = 'if [ "$(basename "$2")" = auto-rockstar.cfg ]; then exit 1; fi; touch auto-rockstar.cfg'
     cli = codes.Codes(gadget=(), rockstar=("sh", "-c", script, "x"))
-    with pytest.raises(RuntimeError, match=r"Rockstar failed \(clients exit 1, server exit 0\)"):
+    with pytest.raises(RuntimeError, match=r"Rockstar failed \(clients exit 1, server exit (0|-15)\)"):
         codes.run_rockstar(cli, "cfg", tmp_path / "rs", tmp_path / "logs", poll_s=0.01)
+
+
+def test_run_rockstar_stops_on_a_client_gone(tmp_path):
+    """A reader that dies leaves the server and the other clients waiting for ever (job 1718867): the line
+    Rockstar prints then stops both within a poll."""
+    script = ('if [ "$(basename "$2")" = auto-rockstar.cfg ]; then sleep 60; fi; touch auto-rockstar.cfg; '
+              'echo "[Warning] Network IO Failure (PID 7): Connection reset by peer"; sleep 60')
+    hang = codes.Codes(gadget=(), rockstar=("sh", "-c", script, "x"))
+    t0 = time.time()
+    with pytest.raises(RuntimeError, match=r"Rockstar stopped on '\[Warning\] Network IO Failure \(PID 7\): "
+                                           r"Connection reset by peer'; see .*rockstar_clients.log"):
+        codes.run_rockstar(hang, "cfg", tmp_path / "rs", tmp_path / "logs", poll_s=0.01)
+    assert time.time() - t0 < 30.0 and not codes._CHILDREN
 
 
 def test_builds(tmp_path):

@@ -5,8 +5,10 @@ Three programs read those files: Rockstar's readers, the products of an output
 (:mod:`prod_dmo_nbody.stages.analyse`) and the operations on the snapshot files (:mod:`prod_dmo_nbody.nodeops`).
 Each finds its files on its own disk only if every program numbers the nodes in the same way:
 
-* GADGET-4 places its ranks on the hosts of the hostfile in order, so file i is written on node
-  :func:`~prod_dmo_nbody.io.snapshots.writer_node` of i;
+* GADGET-4 places its ranks on the hosts of the hostfile in order and sets aside the last rank of each
+  shared-memory island to serve communication (``main.cc``; :func:`~prod_dmo_nbody.config.run.listeners` per
+  node); its files are written by the other ranks, the compute ranks, numbered node by node, so file i is written
+  on node :func:`~prod_dmo_nbody.io.snapshots.writer_node` of i over the compute ranks;
 * Rockstar's server sorts its readers by the text of their IP address (``strcmp``, ``sort_clients`` in
   ``server.c``) and gives reader r block r, since ``NUM_READERS`` defaults to ``NUM_BLOCKS``; each node forks
   ``NUM_READERS / nodes`` readers (``client.c``), so block b is read on the node at position
@@ -69,15 +71,18 @@ def reader_node(block, n_blocks, n_nodes):
     return block // (n_blocks // n_nodes)
 
 
-def check_locality(n_files, n_nodes, cores_per_node):
-    """Raise NodeError unless every snapshot file is read by Rockstar on the node that wrote it."""
-    ranks = n_nodes * cores_per_node
+def check_locality(n_files, n_nodes, compute_per_node):
+    """Raise NodeError unless every snapshot file is read by Rockstar on the node that wrote it.
+
+    `compute_per_node` is the ranks of a node that write files: its cores less GADGET-4's listeners.
+    """
+    ranks = n_nodes * compute_per_node
     for i in range(n_files):
-        w = snapshots.writer_node(i, n_files, ranks, cores_per_node)
+        w = snapshots.writer_node(i, n_files, ranks, compute_per_node)
         r = reader_node(i, n_files, n_nodes)
         if w != r:
             raise NodeError(f"snapshot file {i} of {n_files} is written on node {w} and read by Rockstar on node {r} "
-                            f"({n_nodes} nodes of {cores_per_node} cores)")
+                            f"({n_nodes} nodes of {compute_per_node} compute ranks)")
 
 
 def write_hostfile(path, nodes):
@@ -202,7 +207,7 @@ def launcher(ctx, nodefile=None, extra=(), resolve=socket.gethostbyname):
         raise NodeError(f"{ctx.id} needs {res.cores_per_node} cores per node; the job has fewer on "
                         f"{', '.join(short_of)}")
     nodes = [Node(n.host, n.address, res.cores_per_node) for n in nodes]
-    check_locality(res.n_files, res.nodes, res.cores_per_node)
+    check_locality(res.n_files, res.nodes, res.compute_per_node)
     hostfile = write_hostfile(ctx.layout.output / "hostfile", nodes)
     return Launcher(ctx.site.require("PDN_MPIRUN"), tuple(nodes), hostfile, ctx.site.get("PDN_MPI_AGENT"),
                     tuple(extra))
