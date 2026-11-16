@@ -27,6 +27,11 @@
 - Halo profiles (`prod_dmo_nbody.analysis.profiles`, ported from the feasibility study): particle counts and radial and tangential velocity sums in 40 shells of r/R_200m from 0.01 to 5, for up to 1 000 distinct haloes per 0.1 dex above 1 000 particles, accumulated chunk by chunk in the pass over the particles and summed over the MPI ranks; rank 0 reads the catalogue before that pass.
 - `prod_dmo_nbody.io.snapshots.Rows`: a dataset of a chunk read on demand, in blocks of 2^20 rows, for the velocities of the particles near a profiled halo.
 - `tools/compare_profiles.py` runs the profiles on an output of the feasibility study and writes the comparison to `$PDN_DATA/validation/`.
+- The OAR scheduler (`prod_dmo_nbody.sched.oar`): `oarsub` with the project, the CPU or GPU constraint, `--checkpoint 300` and the job's variables on its command line, a share of the node's memory for a job on part of a node, and `oarstat`.
+- `prod-dmo-nbody submit` (`prod_dmo_nbody.submit`): one or two chained parts of a run; refused for a run of the frozen suite without a certificate of the deployed hash, and beside a job of the same run that waits or runs, except with `--next`.
+- `jobs/deploy.sh` and `jobs/fetch.sh`: the committed tree to `~/software/prod_dmo_nbody` on the frontend, and the ledger, logs and what the runs keep back to the laptop.
+- On Kraken the jobs use the existing env `dev-full` and run this package from its deployed copy through `PYTHONPATH`; `jobs/run_part.sh` takes the cores of the job's cpuset.
+- `run --stage all` finds the GADGET-4 and Rockstar executables when the nbody stage starts, after setup has written `Config.sh`; before, a job that began with setup stopped on the missing file.
 - The adaptive mass bins no longer leave an empty bin at the bottom when no halo lies between the last full bin and 50 particles.
 - Merger trees: finalise runs consistent-trees on the kept catalogues of a run (`prod_dmo_nbody.config.ctrees`, a port of Rockstar's `gen_merger_cfg.pl`) and keeps the trees and hlists, gzipped.
 - Finalise moves GADGET-4's diagnostics (`cpu.txt`, `info.txt`, `powerspecs/`) to `logs/gadget/` and removes `OutputDir`.

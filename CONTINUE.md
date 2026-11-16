@@ -1,5 +1,26 @@
 # Session log
 
+## 2026-11-16 — Kraken set-up and a first test run (P3)
+
+**Done.**
+- Halo profiles committed and pushed (befaabd).
+- What was on Kraken already, and is reused (D21):
+  - the env `dev-full` on both frontends (camb 1.6.6, mpi4py 4.1.2, pytest-cov, gcc 15.3, Open MPI 5.0.11, FFTW, GSL, HDF5, CHEALPix, cfitsio); no env `pdn` is built;
+  - GADGET-4, rockstar-galaxies and consistent-trees in `~/software/nbody_codes`, with sources identical to the laptop's commits (md5 of the tracked files); the Rockstar build links the HDF5 of the feasibility env `wp1feas`, which stays.
+- New: `sched.oar` (OAR adapter), `submit` (`prod-dmo-nbody submit`), `jobs/deploy.sh`, `jobs/fetch.sh`; `jobs/_env.sh` puts the deployed copy on `PYTHONPATH`; `jobs/run_part.sh` takes the cores of the cpuset; the Kraken sites default to `dev-full`.
+- Bug: `run --stage all` read `Config.sh` before setup wrote it (the real-code test ran setup apart and hid it). The executables are now found when nbody starts, and the real-code test goes through `run --stage all` alone.
+- Kraken, `c00_L0100_N0016` (16^3 particles, 100 Mpc/h, 6 outputs) on 8 cores of `kraken-c1`, job 1714379, code 01bdf7d:
+  - setup 18 s (CAMB and the GADGET-4 build `gadget4-8094e9e4b26c`), the six outputs analysed in 4–10 s each, finalise 0.9 s;
+  - 109 s from start to stop after 40 s in the queue: 0.24 core-hours (the first job, 1714377, stopped at once on the bug above);
+  - 6 product files valid against their schemas, 5 gzipped catalogues, the light-cone shells, 19 MB in all; no restart files left.
+- Local commits e52a16d, 3adca43 and 01bdf7d are not pushed.
+- `make check`: 181 tests, coverage 97.9%; `make check-codes` passes; docs build with `-W`.
+
+**Next.**
+- Push once the user agrees.
+- `prod-dmo-nbody certify`: tiers 0–2 in a job and the certificate of the deployed hash.
+- The pilot `c00_L2896_N0420` (1 node, 1 136 core-hours predicted), compared with the feasibility products of the same seed.
+
 ## 2026-11-16 — halo profiles (P1b done)
 
 **Done.**
