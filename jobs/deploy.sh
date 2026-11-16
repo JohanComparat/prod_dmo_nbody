@@ -23,7 +23,7 @@ SSH=(ssh -o ControlMaster=auto -o "ControlPath=$CM" -o ControlPersist=4h)
 live="$("${SSH[@]}" "$HOST" 'oarstat -u -J 2>/dev/null || echo "{}"' 2>/dev/null | python3 -c '
 import json, sys
 d = json.load(sys.stdin) or {}
-print(" ".join(f"{v[\"id\"]}:{v[\"name\"]}" for v in d.values()
+print(" ".join(str(v["id"]) + ":" + v["name"] for v in d.values()
                if (v.get("name") or "").startswith("pdn_") and v.get("state") not in ("Terminated", "Error")))')"
 [[ -z "$live" ]] || { echo "deploy: jobs of this package on $HOST ($live): refused" >&2; exit 1; }
 
