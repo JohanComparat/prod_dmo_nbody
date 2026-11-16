@@ -82,10 +82,10 @@ def test_environment_without_mpirun(laptop):
 def test_certify_command(tmp_path, monkeypatch, capsys):
     for k, v in {"PDN_SITE": "laptop", "PDN_DATA": str(tmp_path / "data")}.items():
         monkeypatch.setenv(k, v)
-    monkeypatch.setattr(certify, "certify", lambda s: tmp_path / "data" / "certificates" / "h.json")
+    monkeypatch.setattr(certify, "certify", lambda s, nodes=1: tmp_path / "data" / "certificates" / "h.json")
     assert cli.main(["certify"]) == 0 and capsys.readouterr().out.startswith("certified: ")
 
-    def refuse(s):
+    def refuse(s, nodes=1):
         raise certify.CertifyError("tests failed")
 
     monkeypatch.setattr(certify, "certify", refuse)
@@ -100,4 +100,26 @@ def test_certify_command(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sched, "get", lambda name, s, gpu=False: OAR(kraken, run=fake_oar))
     assert cli.main(["certify", "--submit", "--cores", "16"]) == 0
     assert capsys.readouterr().out == "pdn_certify: job 42 waiting\n"
-    assert calls[0][6] == "/nodes=1/core=16,walltime=01:00:00" and re.search(r"jobs/certify\.sh$", calls[0][-1])
+    assert calls[0][6] == "/nodes=1/core=16,walltime=01:00:00" and re.search(r"jobs/certify\.sh --nodes 1$",
+                                                                               calls[0][-1])
+    assert cli.main(["certify", "--submit", "--cores", "16", "--nodes", "2"]) == 0
+    assert calls[1][6] == "/nodes=2/core=16,walltime=01:00:00" and calls[1][-1].endswith("certify.sh --nodes 2")
+
+
+def test_a_certificate_on_two_nodes(laptop, tmp_path):
+    nodefile = tmp_path / "nodefile"
+    nodefile.write_text("kraken-c3\nkraken-c3\n")
+    env = {"OAR_NODEFILE": str(nodefile)}
+    with pytest.raises(certify.CertifyError, match=r"a certificate on 2 nodes needs a job on 2 nodes; this job has 1 "
+                                                   r"\(kraken-c3\)"):
+        certify.certify(laptop, git_hash="abc", run=FakeRun(), nodes=2, env=env)
+    with pytest.raises(certify.CertifyError, match=r"this job has 0 \(no node file\)"):
+        certify.certify(laptop, git_hash="abc", run=FakeRun(), nodes=2, env={})
+    nodefile.write_text("kraken-c3\nkraken-c4\n")
+    fake = FakeRun()
+    path = certify.certify(laptop, git_hash="abc", run=fake, nodes=2, env=env)
+    assert path.name == "abc.multinode.json"
+    cert = json.loads(path.read_text())
+    assert cert["nodes"] == 2 and cert["hosts"] == ["kraken-c3", "kraken-c4"]
+    assert cert["markers"] == certify.MARKERS_NODES
+    assert fake.calls[0][fake.calls[0].index("-m", 2) + 1] == "not slow and not gpu and not paper and not emu"

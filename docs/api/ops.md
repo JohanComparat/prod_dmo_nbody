@@ -30,6 +30,19 @@
 .. automodule:: prod_dmo_nbody.build
 ```
 
+## `prod_dmo_nbody.gates`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.gates
+```
+
+## `prod_dmo_nbody.nodes` and `prod_dmo_nbody.nodeops`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.nodes
+.. automodule:: prod_dmo_nbody.nodeops
+```
+
 ## `prod_dmo_nbody.sched`
 
 ```{eval-rst}

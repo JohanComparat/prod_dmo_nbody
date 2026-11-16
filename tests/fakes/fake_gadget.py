@@ -3,13 +3,17 @@
     python fake_gadget.py param.txt [1]      # 1: continue from OutputDir/restartfiles
 
 It reads the parameter file, steps in ln a (one step every FAKE_STEP_S seconds) and writes, like GADGET-4,
-multi-file HDF5 snapshots ``OutputDir/snapdir_NNN/snapshot_NNN.i.hdf5`` of NSample^3 particles placed at
-random, numbered on from its restart files, and the log lines the nbody stage reads: "SNAPSHOT: writing
-snapshot file #k @ time a", "SNAPSHOT: done with writing snapshot", "stop-file detected", "reaching
-time-limit", "Final time=... Simulation ends".
+multi-file HDF5 snapshots ``OutputDir/snapdir_NNN/snapshot_NNN.i.hdf5`` of NSample^3 particles, numbered on from
+its restart files: a lattice displaced by D(a) times a fixed Gaussian displacement field (the Zel'dovich
+approximation), so that the large scales grow as linear theory, and the log lines the nbody stage reads:
+"SNAPSHOT: writing snapshot file #k @ time a", "SNAPSHOT: done with writing snapshot", "stop-file detected",
+"reaching time-limit", "Final time=... Simulation ends".
 It reads the stop file every FAKE_SYNC_EVERY steps, stops at 0.85 TimeLimitCPU, and writes its restart files
 on every stop, and one mass shell (mapsdir_NNN) per output after the first.
-FAKE_SKIP=<a> drops the output at that a; FAKE_CRASH_AFTER=<k> exits 1 after snapshot k.
+FAKE_SKIP=<a> drops the output at that a; FAKE_CRASH_AFTER=<k> exits 1 after snapshot k; FAKE_STALL_AFTER=<k>
+keeps the displacement of snapshot k in the snapshots after it, as a run whose structure stops growing.
+FAKE_NODE_SCRATCH=<dir0>:<dir1>:... and FAKE_CORES=<cores per node> play a run on several nodes: file i goes to
+``<dir_j>/<run>/snapdir_NNN``, j the node of its first writing rank, as GADGET-4 writes to node-local disks.
 """
 
 import json
@@ -22,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 from prod_dmo_nbody import cosmology
-from prod_dmo_nbody.io.snapshots import snapshot_dir, write_snapshot
+from prod_dmo_nbody.io.snapshots import snapshot_dir, write_snapshot, writer_node
 
 param = {}
 for line in Path(sys.argv[1]).read_text().splitlines():
@@ -44,6 +48,25 @@ step_s = float(os.environ.get("FAKE_STEP_S", "0.002"))
 sync_every = int(os.environ.get("FAKE_SYNC_EVERY", "1"))
 skip = float(os.environ["FAKE_SKIP"]) if os.environ.get("FAKE_SKIP") else None
 crash = int(os.environ["FAKE_CRASH_AFTER"]) if os.environ.get("FAKE_CRASH_AFTER") else None
+node_dirs = os.environ["FAKE_NODE_SCRATCH"].split(os.pathsep) if os.environ.get("FAKE_NODE_SCRATCH") else None
+stall = int(os.environ["FAKE_STALL_AFTER"]) if os.environ.get("FAKE_STALL_AFTER") else None
+
+
+def displacement(seed=7, rms_cells=0.2):
+    """Return the lattice and a Gaussian displacement field, of rms `rms_cells` cells, smooth above 4 cells."""
+    f = np.fft.fftfreq(n) * n
+    kx, ky, kz = np.meshgrid(f, f, np.fft.rfftfreq(n) * n, indexing="ij")
+    k2 = kx**2 + ky**2 + kz**2
+    k2[0, 0, 0] = 1.0
+    dk = np.fft.rfftn(np.random.default_rng(seed).standard_normal((n, n, n))) * np.exp(-k2 / (n / 4.0) ** 2) / k2
+    psi = np.stack([np.fft.irfftn(1j * kk * dk, s=(n, n, n)) for kk in (kx, ky, kz)], axis=-1).reshape(-1, 3)
+    psi *= rms_cells * (box / n) / psi.std()
+    i = np.arange(n)
+    q = np.stack(np.meshgrid(i, i, i, indexing="ij"), axis=-1).reshape(-1, 3) * (box / n)
+    return q, psi
+
+
+lattice, psi = displacement()
 t0 = time.time()
 
 
@@ -55,10 +78,22 @@ def snapshot(a):
     print(f"\nSNAPSHOT: writing snapshot file #{k} @ time {a:g} ... ", flush=True)
     d = snapshot_dir(out, k)
     d.mkdir(parents=True, exist_ok=True)  # GADGET-4's rank 0: mkdir, an existing directory or link is fine
-    rng = np.random.default_rng(1000 + k)
-    pos = rng.uniform(0.0, box, (n**3, 3))
-    write_snapshot(d, k, a, box, cosmology.particle_mass(box, n, omega_m), pos, np.zeros_like(pos),
-                   np.arange(n**3), n_files, omega_m, h)
+    growth = float(cosmology.growth_factor(a, omega_m))
+    if stall is not None and k == stall:
+        state["stall_d"] = growth  # kept in the restart files
+    if stall is not None and k > stall:
+        growth = state["stall_d"]
+    pos = lattice + growth * psi
+    paths = write_snapshot(d, k, a, box, cosmology.particle_mass(box, n, omega_m), pos, np.zeros_like(pos),
+                           np.arange(n**3), n_files, omega_m, h)
+    if node_dirs:  # each file to the disk of the node that writes it
+        cores = int(os.environ["FAKE_CORES"])
+        for i, p in enumerate(paths):
+            node = writer_node(i, n_files, cores * len(node_dirs), cores)
+            dest = Path(node_dirs[node]) / out.name / d.name
+            dest.mkdir(parents=True, exist_ok=True)
+            if dest.resolve() != p.parent.resolve():
+                p.replace(dest / p.name)
     print("SNAPSHOT: done with writing snapshot.  Took 0.1 sec", flush=True)
     if "LightConeMassMapsNside" in param and k >= 1:  # one mass shell completed per output
         maps = out / f"mapsdir_{k - 1:03d}"

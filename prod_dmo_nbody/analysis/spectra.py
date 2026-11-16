@@ -6,7 +6,7 @@ modes with ``i + 1/2 <= |q| < i + 3/2``, up to the Nyquist frequency, and the rf
 0 < q_z < ng/2 count twice (the full sphere).
 The sums run in numba over the mesh, without storing ``|k|``, so the memory is that of the modes.
 :func:`combine` joins the spectra of increasing foldings: each fold contributes the shells with
-k <= kmax_fraction k_Nyq(fold) above the last k kept from the fold before.
+k <= kmax_fraction k_Nyq(fold) above the last k kept from the fold before, up to a largest k if given.
 :func:`low_modes` returns the modes with ``0 < |k| <= kmax``, kept to build the linear modes of the run.
 """
 
@@ -91,16 +91,16 @@ def shells(d1, box, ng, fold=1, d2=None):
     return Spectrum(kf * s[2] / n, s[0] / n / box**3, n, np.full(nbins, fold, dtype=np.int32))
 
 
-def combine(spectra, box, ng, kmax_fraction=KMAX_FRACTION):
+def combine(spectra, box, ng, kmax_fraction=KMAX_FRACTION, kmax=np.inf):
     """Join the spectra of increasing foldings into one :class:`Spectrum`.
 
     Fold f contributes the shells with k <= kmax_fraction pi ng f / L whose k exceeds the largest k kept from
-    the folds before it; the first fold contributes from its first shell.
+    the folds before it; the first fold contributes from its first shell; no shell beyond `kmax` (h/Mpc) is kept.
     """
     parts, kmax_prev = [], 0.0
     for sp in sorted(spectra, key=lambda s: int(s.fold[0])):
         knyq = np.pi * ng * int(sp.fold[0]) / box
-        sel = (sp.k <= kmax_fraction * knyq) & (sp.k > kmax_prev)
+        sel = (sp.k <= kmax_fraction * knyq) & (sp.k > kmax_prev) & (sp.k <= kmax)
         parts.append(Spectrum(sp.k[sel], sp.pk[sel], sp.n_modes[sel], sp.fold[sel]))
         if sel.any():
             kmax_prev = float(sp.k[sel].max())
@@ -127,10 +127,12 @@ def low_modes(d, box, ng, kmax):
 ESTIMATOR = "CIC, interlaced, window-divided; shells of width fold k_f"
 
 
-def matter_group(sp, box, ng, n_particles, kmax_fraction=KMAX_FRACTION):
+def matter_group(sp, box, ng, n_particles, kmax_fraction=KMAX_FRACTION, kmax=np.inf):
     """Return the product group ``spectra/mm`` of a combined matter :class:`Spectrum`.
 
     The attribute ``shot_noise`` is V / N_particles, in (Mpc/h)^3; it is not subtracted from ``pk``.
+    ``kmax`` is the largest k measured and ``k_nyquist_particles`` pi N^(1/3) / L, the Nyquist frequency of the
+    particles, in h/Mpc.
     """
     return Group("spectra/mm", {
         "k": Column(sp.k, "h/Mpc", "mode-weighted mean |k| of the shell"),
@@ -138,7 +140,8 @@ def matter_group(sp, box, ng, n_particles, kmax_fraction=KMAX_FRACTION):
         "n_modes": Column(sp.n_modes, "1", "modes in the shell, full sphere"),
         "fold": Column(sp.fold, "1", "folding factor of the mesh the shell comes from"),
     }, {"estimator": ESTIMATOR, "ng": int(ng), "folds": sorted({int(f) for f in sp.fold}),
-        "kmax_fraction": float(kmax_fraction), "shot_noise": box**3 / float(n_particles)})
+        "kmax_fraction": float(kmax_fraction), "shot_noise": box**3 / float(n_particles), "kmax": float(kmax),
+        "k_nyquist_particles": float(np.pi * round(n_particles ** (1.0 / 3.0)) / box)})
 
 
 def modes_group(idx, delta, kmax, ng):

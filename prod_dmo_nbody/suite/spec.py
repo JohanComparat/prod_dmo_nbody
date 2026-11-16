@@ -159,11 +159,11 @@ TEST_NSIDE = 64
 """HEALPix resolution of the mass shells of the test runs: 49 152 pixels, 197 kB per shell in float32."""
 
 
-def test_suite(base, boxes=TEST_BOXES, every=1, cosmology="c00"):
+def test_suite(base, boxes=TEST_BOXES, every=1, cosmology="c00", nodes=1):
     """Return a small suite, in the format of ``suite.yaml``, for the laptop tests of the pipeline.
 
     Its runs take cosmology `cosmology`, the seed and the policies of `base` (the frozen suite), in the boxes
-    `boxes` on one node each, with the catalogues kept and HEALPix shells at :data:`TEST_NSIDE`.
+    `boxes` on `nodes` nodes each, with the catalogues kept and HEALPix shells at :data:`TEST_NSIDE`.
     The outputs are every `every`-th of `base`, the first two and the last always kept; the timestep stays
     that of `base`, which the thinned list allows.
     """
@@ -175,15 +175,16 @@ def test_suite(base, boxes=TEST_BOXES, every=1, cosmology="c00"):
         name = f"L{round(box):04d}_N{int(n):04d}"
         geoms.append({"name": name, "set": "test", "box": float(box), "N": int(n),
                       "eps": 1000.0 * box / n * geometry.SOFTENING_FRACTION, "pmgrid": 2 * int(n),
-                      "min_particles": 20, "masses": [], "nodes": 1})
+                      "min_particles": 20, "masses": [], "nodes": int(nodes)})
         runs.append({"id": runid.make(c["id"], name), "cosmology": c["id"], "geometry": name, "code": "gadget4",
-                     "m_nu_eV": 0.0, "stage": "planck", "nodes": 1,
+                     "m_nu_eV": 0.0, "stage": "planck", "nodes": int(nodes),
                      "particle_mass": float(cosmology_mod.particle_mass(box, n, c["omega_m"])),
                      "catalogues": "full", "lightcone": True, "predicted": {"core_hours": 0.0, "h100_hours": 0.0},
                      "priority": len(runs)})
     out = dict(base["outputs"], n=len(keep), a=[a[i] for i in keep])
     policies = dict(base["policies"], lightcone=dict(base["policies"]["lightcone"], nside=TEST_NSIDE))
-    return {"format": FORMAT, "sources": {"test_suite": {"base": "suite/suite.yaml", "every": int(every)}},
+    source = {"base": "suite/suite.yaml", "every": int(every), **({"nodes": int(nodes)} if nodes != 1 else {})}
+    return {"format": FORMAT, "sources": {"test_suite": source},
             "seed": base["seed"], "conventions": base["conventions"], "outputs": out, "policies": policies,
             "cosmologies": [c], "geometries": geoms, "runs": runs, "totals": totals(runs)}
 

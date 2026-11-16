@@ -11,6 +11,8 @@
     prod-dmo-nbody next [--stage S]        the runs ready for a job, in the suite's order
     prod-dmo-nbody submit RUN              queue the jobs of a run with the site's scheduler (OAR on Kraken)
     prod-dmo-nbody certify [--submit]      the tests of tiers 0-2 and the certificate of the code (in a job)
+    prod-dmo-nbody release build VERSION   gather the products of the finished runs for emulator training
+    prod-dmo-nbody release list            the releases built
     prod-dmo-nbody ledger RUN              the ledger records of a run
     prod-dmo-nbody version
 """
@@ -46,7 +48,8 @@ def _suite(args):
         print(f"wrote {args.path}  sha256 {digest}")
         return 0
     if args.action == "tests":
-        write_text(args.path, spec.dumps(spec.test_suite(spec.load(spec.DEFAULT_PATH), every=args.every)))
+        write_text(args.path, spec.dumps(spec.test_suite(spec.load(spec.DEFAULT_PATH), every=args.every,
+                                                         nodes=args.nodes)))
         print(f"wrote {args.path}  sha256 {spec.sha256(args.path)}")
         return 0
     if args.action == "check":
@@ -86,19 +89,24 @@ def _setup(args):
 
 
 def _codes(args, ctx):
-    from prod_dmo_nbody import build, codes
+    from prod_dmo_nbody import build, codes, nodes
 
+    launcher = nodes.launcher(ctx)  # None on one node; on several, the hostfile is written
     if args.gadget_cmd:
         gadget = tuple(shlex.split(args.gadget_cmd))
     else:
         config_sh = (ctx.layout.config / "Config.sh").read_text()
         exe = build.require(build.gadget_exe(ctx.site.require("PDN_CODES"), config_sh),
                             "gadget4/build.sh (prod-dmo-nbody setup)")
-        gadget = codes.mpi_prefix(ctx.site.require("PDN_MPIRUN"), ctx.resources.ranks, exe,
-                                  shlex.split(args.mpi_extra))
+        if launcher is None:
+            gadget = codes.mpi_prefix(ctx.site.require("PDN_MPIRUN"), ctx.resources.ranks, exe,
+                                      shlex.split(args.mpi_extra))
+        else:
+            gadget = tuple(launcher.command([*shlex.split(args.mpi_extra), exe], ctx.resources.cores_per_node,
+                                            bind=True))
     rockstar = tuple(shlex.split(args.rockstar_cmd)) if args.rockstar_cmd else (
         str(build.require(build.rockstar_exe(ctx.site.require("PDN_CODES")), "rockstar/build.sh")),)
-    return codes.Codes(gadget=gadget, rockstar=rockstar)
+    return codes.Codes(gadget=gadget, rockstar=rockstar, nodes=launcher)
 
 
 def _run(args):
@@ -175,16 +183,39 @@ def _certify(args):
         scheduler = sched.get(s.get("PDN_SCHEDULER"), s, gpu=s.name == "kraken-gpu")
         log = s.require("PDN_DATA") / "logs" / "pdn_certify"
         log.parent.mkdir(parents=True, exist_ok=True)
-        job = scheduler.submit(provenance.ROOT / "jobs" / "certify.sh", [], name="pdn_certify", nodes=1,
-                               walltime_h=args.walltime_h, log=log, cores=args.cores)
+        job = scheduler.submit(provenance.ROOT / "jobs" / "certify.sh", ["--nodes", str(args.nodes)],
+                               name="pdn_certify", nodes=args.nodes, walltime_h=args.walltime_h, log=log,
+                               cores=args.cores)
         print(f"pdn_certify: job {job.id} {job.state}")
         return 0
     try:
-        path = certify(s)
+        path = certify(s, nodes=args.nodes)
     except CertifyError as err:
         print(f"not certified: {err}", file=sys.stderr)
         return 1
     print(f"certified: {path}")
+    return 0
+
+
+def _release(args):
+    from prod_dmo_nbody import load, release
+
+    data = site.resolve().require("PDN_DATA")
+    if args.action == "list":
+        for v in load.releases(data):
+            m = load.manifest(v, data)
+            print(f"{v}  {len(m['runs'])} runs  built {m['built']}  ({m['code_version']})")
+        return 0
+    if not args.version:
+        print("release build: give the version, for example v0.1", file=sys.stderr)
+        return 2
+    try:
+        dest = release.build(args.version, data, suite_path=args.suite, stage=args.stage)
+    except release.ReleaseError as err:
+        print(f"release not built: {err}", file=sys.stderr)
+        return 1
+    m = load.manifest(dest)
+    print(f"{dest}: {len(m['runs'])} runs, {len(m['inputs'])} product files, {len(m['files'])} files")
     return 0
 
 
@@ -215,6 +246,7 @@ def parser():
     pu.add_argument("--path", default=spec.DEFAULT_PATH, help="the specification file (default: suite/suite.yaml)")
     pu.add_argument("--stage", choices=spec.STAGES, help="show: only the runs of this stage")
     pu.add_argument("--every", type=int, default=1, help="tests: keep every n-th output of the suite")
+    pu.add_argument("--nodes", type=int, default=1, help="tests: nodes of each run (default 1)")
     pu.set_defaults(func=_suite)
 
     def run_arg(q):
@@ -265,9 +297,17 @@ def parser():
 
     pc = sub.add_parser("certify", help="run the tests of tiers 0-2 and write the certificate of the code")
     pc.add_argument("--submit", action="store_true", help="queue the certification job instead (frontend)")
-    pc.add_argument("--cores", type=int, default=16, help="--submit: cores of the job (default 16)")
+    pc.add_argument("--cores", type=int, default=16, help="--submit: cores of the job on each node (default 16)")
+    pc.add_argument("--nodes", type=int, default=1, help="nodes of the job; above 1, the multi-node certificate")
     pc.add_argument("--walltime-h", type=float, default=1.0, help="--submit: walltime in hours (default 1)")
     pc.set_defaults(func=_certify)
+
+    prl = sub.add_parser("release", help="build or list the releases for emulator training")
+    prl.add_argument("action", choices=("build", "list"))
+    prl.add_argument("version", nargs="?", help="build: the version, v<MAJOR>.<MINOR>")
+    prl.add_argument("--suite", default=spec.DEFAULT_PATH)
+    prl.add_argument("--stage", choices=spec.STAGES, help="build: only the runs of this stage")
+    prl.set_defaults(func=_release)
 
     pl = sub.add_parser("ledger", help="the ledger records of a run")
     pl.add_argument("run")

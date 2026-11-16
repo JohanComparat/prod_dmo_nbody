@@ -6,7 +6,8 @@ of a run, each after the one before, as job ``pdn_<run>`` with its output in
 It refuses:
 
 * a run of the frozen suite (``suite/suite.yaml``) without a certificate of the code's git hash in
-  ``$PDN_DATA/certificates/<hash>.json``, or from a tree with changes; a run of another specification, such as
+  ``$PDN_DATA/certificates/<hash>.json`` (and, for a run on several nodes, the certificate of a job on several
+  nodes, ``<hash>.multinode.json``), or from a tree with changes; a run of another specification, such as
   the test suite of ``prod-dmo-nbody suite tests``, needs none;
 * a run that already has a job waiting or running, except with ``next``, which queues one part after the
   running job.
@@ -30,9 +31,11 @@ def job_name(run_id):
     return f"pdn_{run_id}"
 
 
-def certificate(data, git_hash):
-    """Return the path of the certificate of a git hash in the data directory `data`."""
-    return Path(data) / "certificates" / f"{git_hash.removesuffix('-deployed')}.json"
+def certificate(data, git_hash, multinode=False):
+    """Return the path of the certificate of a git hash in the data directory `data` (of a job on several nodes,
+    with `multinode`)."""
+    suffix = ".multinode.json" if multinode else ".json"
+    return Path(data) / "certificates" / f"{git_hash.removesuffix('-deployed')}{suffix}"
 
 
 def submit(run_id, *, site, scheduler, suite_path=spec.DEFAULT_PATH, walltime_h=None, parts=1, cores=None,
@@ -70,6 +73,10 @@ def submit(run_id, *, site, scheduler, suite_path=spec.DEFAULT_PATH, walltime_h=
         cert = certificate(data, git_hash)
         if not cert.exists():
             raise SubmitError(f"{run_id}: no certificate of {git_hash} ({cert}); certify the deployed code first")
+        multi = certificate(data, git_hash, multinode=True)
+        if int(run["nodes"]) > 1 and not multi.exists():
+            raise SubmitError(f"{run_id} runs on {run['nodes']} nodes: no certificate of {git_hash} on several "
+                              f"nodes ({multi}); run `prod-dmo-nbody certify --submit --nodes 2` first")
     walltime_h = float(walltime_h if walltime_h is not None else site.require("PDN_MAX_WALLTIME_H"))
     if not 1 <= int(parts) <= MAX_CHAIN:
         raise SubmitError(f"{run_id}: {parts} parts; between 1 and {MAX_CHAIN} are queued at a time")

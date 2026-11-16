@@ -5,9 +5,12 @@
 * the suite check (``suite/suite.yaml`` equal to what the code builds);
 * the tests of tiers 0-2 (:data:`MARKERS`): the unit tests, the pipeline with fake codes, the MPI tests and the
   run with the real GADGET-4 and Rockstar;
+* in a job on several nodes, also the tests marked ``cluster`` (:data:`MARKERS_NODES`): the products of a
+  snapshot spread over the nodes' disks against those of one rank, and a run with the real codes on the nodes;
 
 and, if the suite agrees and every test passed with none skipped, writes ``$PDN_DATA/certificates/<hash>.json``
-with the git hash, the host, the versions of the env and the checksums of the external codes.
+(``<hash>.multinode.json`` on several nodes) with the git hash, the host, the versions of the env and the
+checksums of the external codes.
 A tree with uncommitted changes, or without a hash, is refused.
 :func:`prod_dmo_nbody.submit.submit` refuses a run of the frozen suite without the certificate of the code.
 """
@@ -27,9 +30,12 @@ from prod_dmo_nbody.io.atomic import write_json
 from prod_dmo_nbody.submit import certificate
 from prod_dmo_nbody.suite import spec
 
-MARKERS = "not slow and not cluster and not gpu and not paper"
+MARKERS = "not slow and not cluster and not gpu and not paper and not emu"
 """The tests of a certificate: tiers 0-2, without the comparison with the paper's tables (``suite/suite.yaml`` carries
-them, and the suite check compares it with the code)."""
+them, and the suite check compares it with the code) and without the contract with the emulators, whose packages
+the cluster's env need not hold."""
+MARKERS_NODES = "not slow and not gpu and not paper and not emu"
+"""The tests of a certificate on several nodes: those of :data:`MARKERS` and the tests marked ``cluster``."""
 PACKAGES = ("numpy", "scipy", "h5py", "numba", "camb", "mpi4py", "pyyaml", "astropy", "colossus")
 """Python packages whose versions the certificate records."""
 
@@ -95,24 +101,42 @@ def run_tests(root=provenance.ROOT, markers=MARKERS, run=subprocess.run):
     return rc, counts, skipped, wall
 
 
-def certify(site, git_hash=None, run=subprocess.run, suite_path=spec.DEFAULT_PATH):
-    """Run the checks and write the certificate of the code; return its path, or raise CertifyError."""
+def job_hosts(env=None):
+    """Return the hosts of this job, from ``PDN_NODEFILE`` or ``OAR_NODEFILE``, in file order (empty without)."""
+    env = os.environ if env is None else env
+    path = env.get("PDN_NODEFILE") or env.get("OAR_NODEFILE")
+    if not path or not Path(path).exists():
+        return []
+    return list(dict.fromkeys(Path(path).read_text().split()))
+
+
+def certify(site, git_hash=None, run=subprocess.run, suite_path=spec.DEFAULT_PATH, nodes=1, env=None):
+    """Run the checks and write the certificate of the code; return its path, or raise CertifyError.
+
+    With `nodes` above 1, the job must have that many nodes, and the tests marked ``cluster`` run too.
+    """
     git_hash = git_hash or provenance.git_hash()
     if git_hash.endswith("-dirty") or git_hash == "unknown":
         raise CertifyError(f"the code is at {git_hash}: only a committed, deployed hash is certified")
+    hosts = job_hosts(env)
+    if nodes > 1 and len(hosts) != nodes:
+        raise CertifyError(f"a certificate on {nodes} nodes needs a job on {nodes} nodes; this job has "
+                           f"{len(hosts)} ({', '.join(hosts) or 'no node file'})")
     diffs = spec.check(suite_path)
     if diffs:
         raise CertifyError(f"{suite_path} differs from the code in: {', '.join(diffs)}")
-    rc, counts, skipped, wall = run_tests(run=run)
+    markers = MARKERS_NODES if nodes > 1 else MARKERS
+    rc, counts, skipped, wall = run_tests(markers=markers, run=run)
     if rc != 0 or counts["failures"] or counts["errors"]:
         raise CertifyError(f"tests failed (exit {rc}): {counts['failures']} failures, {counts['errors']} errors "
                            f"of {counts['tests']}")
     if skipped:
         raise CertifyError(f"{len(skipped)} tests skipped, which a certificate does not allow: {', '.join(skipped)}")
-    path = certificate(site.require("PDN_DATA"), git_hash)
+    path = certificate(site.require("PDN_DATA"), git_hash, multinode=nodes > 1)
     path.parent.mkdir(parents=True, exist_ok=True)
     write_json(path, {"git_hash": git_hash.removesuffix("-deployed"), "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                      "site": site.name, "host": provenance.host(), "markers": MARKERS, "tests": counts,
+                      "site": site.name, "host": provenance.host(), "nodes": nodes, "hosts": hosts,
+                      "markers": markers, "tests": counts,
                       "tests_wall_s": wall, "suite_sha256": spec.sha256(suite_path),
                       "environment": environment(site, run), "codes": codes(site)})
     return path

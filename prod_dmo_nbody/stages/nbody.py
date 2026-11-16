@@ -12,6 +12,10 @@ Its outputs are then analysed one at a time, in order (:meth:`Nbody.analyse_outp
    Rockstar has linked output k, into ``catalogues/``.
 
 GADGET-4 then continues from its restart files.
+Before the snapshot is deleted, every output after the first passes the physics gates of
+:mod:`prod_dmo_nbody.gates` (the growth of the largest scales, the mass function); an output that fails one is
+recorded ``failed-gate``, keeps its snapshot and ends the stage ``failed-gate``, which no later job clears.
+Before GADGET-4 runs, the disk gate checks that the scratch disk holds the snapshots of a part.
 An output that fails keeps its snapshot, is recorded ``failed`` in the ledger and stops the stage: Rockstar
 links each output to the one before, and GADGET-4 waits rather than fill the disk.
 With a deadline (the end of the job), each part's ``TimeLimitCPU`` makes GADGET-4 stop early enough for the
@@ -22,13 +26,20 @@ The first part runs with the early ``MaxSizeTimestep`` and the shorter output li
 where nothing is analysed; the parts after it take the run's own step.
 A snapshot that GADGET-4 writes again after a resume (its restart files are older than its last output) is
 deleted unread.
+On several nodes (``codes.nodes``, a :class:`~prod_dmo_nbody.nodes.Launcher`), each snapshot file lies on the
+disk of the node that wrote it, so what touches the files runs on every node: the scratch directories are
+created and the files listed, given Rockstar's header and deleted by :mod:`prod_dmo_nbody.nodeops`, Rockstar's
+clients start on every node with the server on this one, and the products are computed by
+:mod:`prod_dmo_nbody.stages.analyse`, each rank reading the files of its own node.
 Ported from the feasibility study (``wp1feas/onthefly.py``, ``run_chunks``), with the ledger in place of
 ``onthefly.json``, multi-file snapshots on the node-local disk (D12) and the light-cone shells.
 """
 
 import gzip
 import hashlib
+import json
 import shutil
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -36,9 +47,10 @@ from pathlib import Path
 import numpy as np
 
 from prod_dmo_nbody import codes as codes_mod
-from prod_dmo_nbody import timing
+from prod_dmo_nbody import gates, timing
 from prod_dmo_nbody.analysis import halotable, output, profiles
 from prod_dmo_nbody.config import gadget, rockstar
+from prod_dmo_nbody.config import run as run_config
 from prod_dmo_nbody.io import rockstar as rockstar_io
 from prod_dmo_nbody.io import snapshots, store
 from prod_dmo_nbody.io.atomic import write_text
@@ -74,6 +86,21 @@ def sha256(path):
     return h.hexdigest()
 
 
+def initial_field(ctx):
+    """Return output 0 of a run for beta^NL and the halo statistics: its scale factor, matter modes and spectrum.
+
+    None if output 0 has no product file.
+    """
+    path = ctx.layout.products / "out_000.h5"
+    if not path.exists():
+        return None
+    attrs, groups = store.read(path)
+    by = {g.path: g for g in groups}
+    return {"a": attrs["a"], "index": by["spectra/modes"].data["index"].data,
+            "delta": by["spectra/modes"].data["delta"].data, "k": by["spectra/mm"].data["k"].data,
+            "pk": by["spectra/mm"].data["pk"].data}
+
+
 class Nbody:
     """The nbody stage of one run.
 
@@ -93,6 +120,7 @@ class Nbody:
 
     def __init__(self, ctx, codes, chunk=CHUNK, deadline=None, pace=Pace()):
         self.ctx, self.codes, self.chunk, self.deadline, self.pace = ctx, codes, int(chunk), deadline, pace
+        self.nodes = codes.nodes if codes is not None else None
         lay = ctx.layout
         self.work = lay.output
         self.param = self.work / "param.txt"
@@ -119,13 +147,22 @@ class Nbody:
         if lay.scratch.resolve() == self.work.resolve():
             return
         done = set(self.ctx.ledger.outputs(self.ctx.id, "done"))
-        for k in range(self.ctx.n_outputs):
+        todo = [k for k in range(self.ctx.n_outputs) if k not in done]
+        for k in todo:
             link = self.snapdir(k)
-            if k in done or link.is_symlink() or link.exists():
+            if link.is_symlink() or link.exists():
                 continue
             target = lay.scratch / link.name
             target.mkdir(parents=True, exist_ok=True)
             link.symlink_to(target)
+        if self.nodes is not None and todo:  # the targets of the links, on the disk of every node
+            self.on_nodes("prod_dmo_nbody.nodeops", ["mkdir", *(f"{self.ctx.id}/snapdir_{k:03d}" for k in todo)],
+                          "mkdir")
+
+    def on_nodes(self, module, args, name, per_node=1):
+        """Run the module `module` of this package with `args` on `per_node` ranks of every node of the job."""
+        cmd = self.nodes.command([sys.executable, "-m", "mpi4py", "-m", module, *map(str, args)], per_node)
+        codes_mod.run_checked(cmd, self.work, self.logs / "nodes" / f"{name}.log", f"{module} {args[0]}")
 
     def gadget_logs(self):
         """Return the logs of the parts of GADGET-4, oldest first."""
@@ -154,12 +191,25 @@ class Nbody:
         done = self.done()
         return sorted(ready - done), sorted(ready & done)
 
-    def failed(self):
-        """Return {output: error} of the outputs recorded failed."""
-        return {k: r["info"].get("error", "") for k, r in self.ctx.ledger.outputs(self.ctx.id, "failed").items()}
+    def failed(self, state="failed"):
+        """Return {output: error} of the outputs recorded `state` (failed, or failed-gate)."""
+        return {k: r["info"].get("error", "") for k, r in self.ctx.ledger.outputs(self.ctx.id, state).items()}
+
+    def physics_gates(self, k, path):
+        """Return the verdicts of the physics gates on the product file `path` of output `k`."""
+        attrs, groups = store.read(path)
+        attrs0, groups0 = store.read(self.ctx.layout.products / "out_000.h5")
+        return gates.physics(groups, groups0, attrs["a"], attrs0["a"], self.ctx.cosmo, setup_stage.read_plin(self.ctx))
 
     def delete_snapshot(self, k):
         """Delete the files of snapshot `k` (the link and its empty target stay); return the bytes freed."""
+        if self.nodes is not None:
+            out = self.work / f"deleted_{k:03d}.json"
+            self.on_nodes("prod_dmo_nbody.nodeops", ["delete", f"{self.ctx.id}/snapdir_{k:03d}", "--out", out],
+                          f"delete_{k:03d}")
+            freed = json.loads(out.read_text())["bytes"]
+            out.unlink()
+            return freed
         d = self.snapdir(k)
         freed = 0
         for p in d.glob("snapshot_*.hdf5"):
@@ -174,7 +224,10 @@ class Nbody:
         names = lay.rockstar / f"snapnames_{k:03d}.txt"
         write_text(names, rockstar.snapnames(k + 1))
         cfg = lay.rockstar / "rockstar_snap.cfg"
-        write_text(cfg, rockstar.snapshot_cfg((lay.config / "rockstar.cfg").read_text(), k, names))
+        text = rockstar.snapshot_cfg((lay.config / "rockstar.cfg").read_text(), k, names)
+        if self.nodes is not None:  # the server listens on this node
+            text = text.replace(run_config.HEAD_NODE, self.nodes.head_address())
+        write_text(cfg, text)
         rep = codes_mod.run_rockstar(self.codes, cfg, lay.rockstar, self.logs / "rockstar" / f"{k:03d}")
         names.unlink()
         return rockstar_io.out_list(lay.rockstar, k), rep
@@ -193,49 +246,86 @@ class Nbody:
                     p.unlink()
 
     def initial_field(self):
-        """Return output 0 for beta^NL and the halo statistics: its scale factor, matter modes and spectrum.
+        """Return output 0 for beta^NL and the halo statistics (:func:`initial_field`)."""
+        return initial_field(self.ctx)
 
-        None if output 0 has no product file.
+    def inventory(self, k):
+        """Check that snapshot `k` is complete and give its files Rockstar's header; return its scale factor.
+
+        On several nodes, the inventory of every node's files is written to ``inventory_<NNN>.json`` in
+        ``OutputDir`` for :mod:`~prod_dmo_nbody.stages.analyse`.
         """
-        path = self.ctx.layout.products / "out_000.h5"
-        if not path.exists():
-            return None
-        attrs, groups = store.read(path)
-        by = {g.path: g for g in groups}
-        return {"a": attrs["a"], "index": by["spectra/modes"].data["index"].data,
-                "delta": by["spectra/modes"].data["delta"].data, "k": by["spectra/mm"].data["k"].data,
-                "pk": by["spectra/mm"].data["pk"].data}
+        if self.nodes is None:
+            files = snapshots.snapshot_files(self.snapdir(k))
+            snapshots.check_complete(files)
+            if k >= 1:
+                for f in files:
+                    snapshots.add_rockstar_header(f)
+            return float(snapshots.header(files[0])["Time"])
+        out = self.work / f"inventory_{k:03d}.json"
+        args = ["inventory", f"{self.ctx.id}/snapdir_{k:03d}", "--out", out]
+        if self.nodes.hostfile is not None:
+            args += ["--hostfile", self.nodes.hostfile]
+        self.on_nodes("prod_dmo_nbody.nodeops", args, f"inventory_{k:03d}")
+        return json.loads(out.read_text())["a"]
+
+    def products(self, k, a, catalogue):
+        """Compute and write the products of output `k`; return (path, info)."""
+        ctx, lay = self.ctx, self.ctx.layout
+        if self.nodes is not None:
+            info_path = self.work / f"products_{k:03d}.json"
+            inv = self.work / f"inventory_{k:03d}.json"
+            args = [ctx.id, k, "--suite", ctx.suite_path.resolve(), "--inventory", inv, "--info", info_path,
+                    *(["--catalogue", catalogue] if catalogue is not None else [])]
+            self.on_nodes("prod_dmo_nbody.stages.analyse", args, f"products_{k:03d}")
+            out = json.loads(info_path.read_text())
+            info_path.unlink()
+            inv.unlink()
+            return Path(out["product"]), out["info"]
+        files = snapshots.snapshot_files(self.snapdir(k))
+        extra = {"plin": setup_stage.read_plin(ctx), "initial": self.initial_field()} if k >= 1 else {}
+        groups, pinfo = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
+                                        catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
+                                        table_seed=halotable.seed(ctx.id, k),
+                                        profile_seed=profiles.seed(ctx.id, k), **extra)
+        path = lay.products / f"out_{k:03d}.h5"
+        store.write(path, output.root_attrs(ctx.id, k, a, ctx.suite_sha256, ctx.code_version()), groups)
+        return path, pinfo
 
     def analyse_output(self, k):
         """Analyse output `k` (Rockstar, products) and delete its snapshot; return True on success."""
-        ctx, lay = self.ctx, self.ctx.layout
+        ctx = self.ctx
         item = output_item(k)
         ctx.ledger.start(ctx.id, item)
         t0 = time.time()
         info = {}
         try:
-            files = snapshots.snapshot_files(self.snapdir(k))
-            snapshots.check_complete(files)
-            a = float(snapshots.header(files[0])["Time"])
+            a = self.inventory(k)
             catalogue = None
             if k >= 1:
-                for f in files:
-                    snapshots.add_rockstar_header(f)
                 catalogue, rep = self.rockstar(k)
                 info["rockstar_wall_s"] = rep["clients"].get("wall_time_s")
-            extra = {"plin": setup_stage.read_plin(ctx), "initial": self.initial_field()} if k >= 1 else {}
-            groups, pinfo = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
-                                            catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
-                                            table_seed=halotable.seed(ctx.id, k),
-                                            profile_seed=profiles.seed(ctx.id, k), **extra)
-            path = lay.products / f"out_{k:03d}.h5"
-            store.write(path, output.root_attrs(ctx.id, k, a, ctx.suite_sha256, ctx.code_version()), groups)
+            path, pinfo = self.products(k, a, catalogue)
+            verdicts = self.physics_gates(k, path) if k >= 1 else []
         except Exception as err:  # the snapshot stays for the next attempt
             ctx.ledger.finish(ctx.id, item, "failed", error=f"{type(err).__name__}: {err}", wall_s=time.time() - t0)
             return False
+        if verdicts:
+            info["gates"] = [v.as_dict() for v in verdicts]
+        bad = [v for v in verdicts if v.passed is False]
+        if bad:  # the snapshot stays, for a look at what went wrong
+            error = "; ".join(f"{v.gate} gate: {v.value if v.value is None else round(v.value, 4)} against 1 "
+                              f"within {v.limit if v.limit is None else round(v.limit, 4)} ({v.detail})" for v in bad)
+            ctx.ledger.finish(ctx.id, item, "failed-gate", error=error, wall_s=time.time() - t0, product=str(path),
+                              **info)
+            return False
         if k >= 1:
             self.tidy_catalogues(k)
-        freed = self.delete_snapshot(k)
+        try:
+            freed = self.delete_snapshot(k)
+        except RuntimeError as err:  # the products are written again by the next attempt
+            ctx.ledger.finish(ctx.id, item, "failed", error=f"deleting the snapshot: {err}", wall_s=time.time() - t0)
+            return False
         ctx.ledger.finish(ctx.id, item, "done", a=a, wall_s=time.time() - t0, snapshot_bytes=freed,
                           product=str(path), product_bytes=path.stat().st_size, sha256=sha256(path),
                           **info, **pinfo)
@@ -315,12 +405,18 @@ class Nbody:
         ctx = self.ctx
         if ctx.ledger.state(ctx.id, STAGE) == "done":
             return ctx.ledger.get(ctx.id, STAGE)
+        if self.failed("failed-gate"):  # a physics failure: no job goes on with the run
+            return ctx.ledger.finish(ctx.id, STAGE, "failed-gate",
+                                     error=f"outputs failed a physics gate: {self.failed('failed-gate')}")
         ctx.ledger.start(ctx.id, STAGE, chunk=self.chunk, deadline=self.deadline)
         self.prepare()
         n_done_start = len(self.done())
         post_s = self.analyse_pending()
         parts, state, error = [], None, None
-        while not self.failed():
+        room = gates.disk(ctx, self.chunk)
+        if not room.passed and not self.failed("failed-gate"):
+            state, error = "failed", f"disk gate: {room.detail}"
+        while state is None and not self.failed() and not self.failed("failed-gate"):
             if self.pending()[0]:  # outputs left by the deadline: the next job goes on
                 state = "stopped"
                 break
@@ -344,7 +440,9 @@ class Nbody:
                 tail = " | ".join(Path(part["log"]).read_text(errors="replace").strip().splitlines()[-4:])
                 state, error = "failed", f"GADGET-4 stopped without a reason in part {part['part']}: {tail}"
                 break
-        if state is None and self.failed():
+        if self.failed("failed-gate"):
+            state, error = "failed-gate", f"outputs failed a physics gate: {self.failed('failed-gate')}"
+        elif state is None and self.failed():
             state, error = "failed", f"outputs failed: {self.failed()}"
         if state == "stopped" and not parts and len(self.done()) == n_done_start:
             state = "failed"
@@ -356,7 +454,8 @@ class Nbody:
             else:
                 state = "done"
         cpu = sum(p["time_v"].get("cpu_time_s", 0.0) for p in parts)
-        info = {"parts": parts, "post_s": post_s, "gadget_cpu_s": cpu, "n_done": len(self.done())}
+        info = {"parts": parts, "post_s": post_s, "gadget_cpu_s": cpu, "n_done": len(self.done()),
+                "disk_gate": room.as_dict()}
         if error:
             info["error"] = error
         return ctx.ledger.finish(ctx.id, STAGE, state, **info)

@@ -8,11 +8,13 @@ hand-typed copy:
   _generated/sites.md              the PDN_* variables and their default on each site
   _generated/products_schema.md    the groups and datasets of a product file
   _generated/suite_lightcone.md    the depth of the mass shells of each geometry
+  _generated/suite_folds.md        the mesh, the largest k and the folds of the spectra of each geometry
 """
 
 from pathlib import Path
 
 from prod_dmo_nbody import site
+from prod_dmo_nbody.analysis import output
 from prod_dmo_nbody.config import gadget
 from prod_dmo_nbody.io import schema
 from prod_dmo_nbody.suite import spec
@@ -95,6 +97,20 @@ def lightcone_table(s):
     return _table(["Geometry", "$L$ [Mpc/h]", "$z_{\\max}$ of the shells"], rows)
 
 
+def folds_table(s):
+    """Return the mesh, the reach and the folds of the matter and halo spectra of each geometry, as Markdown."""
+    rows = []
+    for g in s["geometries"]:
+        box, n = g["box"], g["N"]
+        ng = output.mesh_size(n)
+        km, kh = output.kmax_matter(box, n), output.kmax_halo(box, n)
+        rows.append([g["name"], ng, f"{output.k_nyquist_particles(box, n):.3g}", f"{km:.3g}",
+                     ", ".join(map(str, output.folds_for(box, ng, km))), f"{kh:.3g}",
+                     ", ".join(map(str, output.folds_for(box, ng, kh)))])
+    return _table(["Geometry", "Mesh", r"$k_{\rm Nyq}$ of the particles", r"$P_{\rm mm}$ to", "Folds",
+                   "Halo spectra to", "Folds"], rows)
+
+
 def write_all(outdir):
     """Write every generated table into `outdir`."""
     outdir = Path(outdir)
@@ -104,6 +120,7 @@ def write_all(outdir):
     tables["sites"] = sites_table()
     tables["products_schema"] = products_table()
     tables["suite_lightcone"] = lightcone_table(s)
+    tables["suite_folds"] = folds_table(s)
     for stem, text in tables.items():
         (outdir / f"{stem}.md").write_text(text)
 

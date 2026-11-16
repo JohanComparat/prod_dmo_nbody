@@ -1,13 +1,14 @@
 """The products of one output: what the nbody stage computes from a snapshot and its halo catalogue.
 
-:func:`products` streams the particles of the snapshot files in chunks onto the meshes of :data:`FOLDS`,
+:func:`products` streams the particles of the snapshot files in chunks onto the folded meshes of :func:`folds_for`,
 sums the meshes over the MPI ranks (each rank reads its share of the files), and returns, on rank 0:
 
-* ``spectra/mm``, the matter power spectrum joined over the foldings;
+* ``spectra/mm``, the matter power spectrum joined over the foldings up to :func:`kmax_matter`;
 * ``spectra/modes``, the matter modes with ``|k| <= kmax`` of :func:`k_modes`;
 * for the distinct haloes of the catalogue, when there is one (every output but the initial conditions), at the
-  four mass definitions: ``hmf/<mdef>``, ``spectra/hm/<mdef>``, ``spectra/hh/<mdef>`` and ``bias/<mdef>`` on the
-  unfolded mesh (:mod:`~prod_dmo_nbody.analysis.bias`), and ``conc/<mdef>`` (:mod:`~prod_dmo_nbody.analysis.conc`);
+  four mass definitions: ``hmf/<mdef>``, ``spectra/hm/<mdef>``, ``spectra/hh/<mdef>`` and ``bias/<mdef>``, the
+  halo spectra joined over the foldings up to :func:`kmax_halo` (:mod:`~prod_dmo_nbody.analysis.bias`), and
+  ``conc/<mdef>`` (:mod:`~prod_dmo_nbody.analysis.conc`);
 * with P_lin given, ``bnl/<mdef>`` and ``bnl/sigma`` (:mod:`~prod_dmo_nbody.analysis.bnl`), which also use the
   modes and the spectrum of output 0 when given;
 * ``halotable/...``, the halo properties (:mod:`~prod_dmo_nbody.analysis.halotable`);
@@ -29,8 +30,15 @@ from prod_dmo_nbody.analysis.mesh import Mesh
 from prod_dmo_nbody.io import rockstar, snapshots
 from prod_dmo_nbody.io.schema import FORMAT, MASS_DEFINITIONS
 
-FOLDS = (1, 4, 16)
-"""Folding factors of the meshes (Jenkins et al. 1998); fold 16 reaches 8 times the Nyquist frequency of fold 1."""
+FOLD_STEP = 4
+"""Ratio of consecutive folding factors of the meshes (Jenkins et al. 1998): 1, 4, 16, 64, ..."""
+K_MAX = 300.0
+"""Largest k of any spectrum, in h/Mpc: the top of the k grid of emu_pk (``emu_pk.grid.K_MAX``)."""
+NYQUIST_FACTOR = 4.0
+"""The matter spectrum is measured to this multiple of the Nyquist frequency of the particles; a loader cuts it
+lower, the frequency being stored."""
+K_MAX_HALO = 10.0
+"""Largest k of the halo spectra, in h/Mpc: the top of the range emu_pk is trusted in."""
 NG_MAX = 1024
 """Largest mesh side on one rank (2 x 1024^3 doubles, 17 GB per fold); the distributed mesh of P4 lifts it."""
 K_MODES, K_MODES_SMALL, K_MODES_LARGE = 0.5, 1.0, 0.2
@@ -41,6 +49,31 @@ SMALL_BOX, LARGE_BOX = 500.0, 2000.0
 def mesh_size(n):
     """Return the mesh side for a run of n^3 particles: n, at most :data:`NG_MAX`."""
     return min(int(n), NG_MAX)
+
+
+def k_nyquist_particles(box, n):
+    """Return the Nyquist frequency of n^3 particles in a box of side `box` (Mpc/h): pi n / box, in h/Mpc."""
+    return np.pi * int(n) / float(box)
+
+
+def kmax_matter(box, n):
+    """Return the largest k of the matter spectrum: :data:`NYQUIST_FACTOR` times the particles' Nyquist frequency,
+    at most :data:`K_MAX`."""
+    return min(K_MAX, NYQUIST_FACTOR * k_nyquist_particles(box, n))
+
+
+def kmax_halo(box, n):
+    """Return the largest k of the halo spectra: the particles' Nyquist frequency, at most :data:`K_MAX_HALO`."""
+    return min(K_MAX_HALO, k_nyquist_particles(box, n))
+
+
+def folds_for(box, ng, kmax, kmax_fraction=spectra.KMAX_FRACTION):
+    """Return the folding factors 1, 4, 16, ... of an ng^3 mesh in a box of side `box` (Mpc/h) whose last fold
+    reaches `kmax` (h/Mpc) within `kmax_fraction` of its Nyquist frequency."""
+    folds = [1]
+    while kmax_fraction * np.pi * int(ng) * folds[-1] / float(box) < kmax:
+        folds.append(folds[-1] * FOLD_STEP)
+    return tuple(folds)
 
 
 def k_modes(box, ng):
@@ -100,13 +133,14 @@ def halo_groups(catalogue, box, particle_mass, edges=hmf.MASS_EDGES):
 
 
 def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.OMEGA_M, plin=None, initial=None,
-             table_seed=0, profile_seed=0, folds=FOLDS, ng=None, comm=None, workers=None):
+             table_seed=0, profile_seed=0, folds=None, ng=None, comm=None, workers=None, own_files=False):
     """Return (groups, info) of one output; groups is None on the ranks other than 0.
 
     Parameters
     ----------
     files : list of path-like
-        The files of the snapshot (:func:`~prod_dmo_nbody.io.snapshots.snapshot_files`).
+        The files of the snapshot (:func:`~prod_dmo_nbody.io.snapshots.snapshot_files`), shared among the ranks;
+        with `own_files`, the files this rank reads (those on its node, :mod:`~prod_dmo_nbody.stages.analyse`).
     box : float
         Side of the box, in Mpc/h.
     n : int
@@ -126,17 +160,23 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
         Seed of the random draw of the halo table (:func:`prod_dmo_nbody.analysis.halotable.seed`).
     profile_seed : int
         Seed of the random draw of the haloes profiled (:func:`prod_dmo_nbody.analysis.profiles.seed`).
-    folds : tuple of int
-        Folding factors of the meshes.
+    folds : tuple of int, optional
+        Folding factors of the meshes; by default those reaching :func:`kmax_matter` (:func:`folds_for`).
+        The halo spectra take those of them that reach :func:`kmax_halo`.
     ng : int, optional
         Mesh side; :func:`mesh_size` of `n` by default.
     comm : mpi4py communicator, optional
         The ranks that share the files; None runs serially.
     workers : int, optional
         Threads of the FFTs.
+    own_files : bool
+        `files` are this rank's own share.
     """
     t0 = time.time()
     ng = mesh_size(n) if ng is None else int(ng)
+    k_mm, k_h = kmax_matter(box, n), kmax_halo(box, n)
+    folds = folds_for(box, ng, k_mm) if folds is None else tuple(folds)
+    halo_folds = tuple(f for f in folds if f <= max(folds_for(box, ng, k_h)))
     rank, _ = parallel.rank_size(comm)
     meshes = [Mesh(box, ng, f) for f in folds]
     prof = None
@@ -150,7 +190,7 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
         prof = profiles.Profiles(box, a, chosen)
     lazy = ("Velocities",) if prof is not None and len(prof) else ()
     n_read = 0
-    for i in parallel.share(len(files), comm):
+    for i in range(len(files)) if own_files else parallel.share(len(files), comm):
         for chunk in snapshots.iter_chunks([files[i]], ("Coordinates",), lazy=lazy):
             pos = np.asarray(chunk["Coordinates"], np.float64)
             for m in meshes:
@@ -168,25 +208,31 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
     if rank != 0:
         return None, {}
     sps, kmax = [], k_modes(box, ng)
-    groups, hgroups, info = [], [], {"n_particles": n_read, "ng": ng, "folds": list(folds), "kmax_modes": kmax}
+    groups, hgroups, info = [], [], {"n_particles": n_read, "ng": ng, "folds": list(folds),
+                                     "halo_folds": list(halo_folds), "kmax_modes": kmax}
+    if catalogue is not None:
+        pos, rs = hosts["pos"], 1e-3 * hosts["Rs"]
+        masses = {md: rockstar.masses(hosts, md) for md in MASS_DEFINITIONS}
+        edges = {md: bias.adaptive_edges(masses[md], bias.MIN_PARTICLES * particle_mass) for md in MASS_DEFINITIONS}
+        hres = {md: [] for md in MASS_DEFINITIONS}
+        info["n_distinct_haloes"] = len(pos)
     for m in sorted(meshes, key=lambda m: m.fold):
         d = m.modes(workers)
         sps.append(spectra.shells(d, box, ng, m.fold))
         m.rho = None
+        if catalogue is not None and m.fold in halo_folds:  # the haloes on the mesh of the same folding
+            for mdef in MASS_DEFINITIONS:
+                hres[mdef].append(bias.halo_spectra(d, box, ng, pos, masses[mdef], edges[mdef], workers=workers,
+                                                    fold=m.fold))
         if m.fold == 1:
             groups.append(spectra.modes_group(*spectra.low_modes(d, box, ng, kmax), kmax, ng))
-            if catalogue is not None:  # the halo spectra cross the unfolded matter modes
-                pos, rs = hosts["pos"], 1e-3 * hosts["Rs"]
-                masses = {m: rockstar.masses(hosts, m) for m in MASS_DEFINITIONS}
-                info["n_distinct_haloes"] = len(pos)
+            if catalogue is not None:
                 for mdef in MASS_DEFINITIONS:
                     counts, msum = hmf.histogram(masses[mdef])
                     hgroups.append(hmf.group(mdef, counts, msum, hmf.MASS_EDGES, box**3, particle_mass))
-                    edges = bias.adaptive_edges(masses[mdef], bias.MIN_PARTICLES * particle_mass)
-                    res = bias.halo_spectra(d, box, ng, pos, masses[mdef], edges, workers=workers)
-                    hgroups += bias.groups(mdef, res, edges, ng=ng)
                     c = conc.concentrations(masses[mdef], rs, mdef, a, omega_m)
-                    hgroups.append(conc.group(mdef, conc.statistics(masses[mdef], c, edges), particle_mass, edges))
+                    hgroups.append(conc.group(mdef, conc.statistics(masses[mdef], c, edges[mdef]), particle_mass,
+                                              edges[mdef]))
                 hgroups += halotable.groups(hosts, a, omega_m, particle_mass, table_seed)
                 hgroups += halostats.groups(hosts, subs, box=box, a=a, omega_m=omega_m, particle_mass=particle_mass,
                                             d_m=d, initial=initial, workers=workers)
@@ -197,7 +243,10 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
                                             pos=pos, masses=masses, d_m=d, plin=plin, initial=initial,
                                             workers=workers)
         del d
-    groups.insert(0, spectra.matter_group(spectra.combine(sps, box, ng), box, ng, n_read))
+    if catalogue is not None:
+        for mdef in MASS_DEFINITIONS:
+            hgroups += bias.groups(mdef, bias.join(hres[mdef], k_h), edges[mdef], ng=ng, kmax=k_h)
+    groups.insert(0, spectra.matter_group(spectra.combine(sps, box, ng, kmax=k_mm), box, ng, n_read, kmax=k_mm))
     groups += hgroups
     info["products_wall_s"] = time.time() - t0
     return groups, info

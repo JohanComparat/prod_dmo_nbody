@@ -1,0 +1,88 @@
+"""The products of one output of a run on several nodes, computed by MPI ranks on every node.
+
+    python -m mpi4py -m prod_dmo_nbody.stages.analyse <run> <output> --suite S --inventory J --info I
+        [--catalogue C]
+
+The nbody stage starts this program with :class:`~prod_dmo_nbody.nodes.Launcher` once the snapshot files of the
+output are listed (:func:`prod_dmo_nbody.nodeops.inventory`, written to `J`) and Rockstar has run.
+Each rank reads the files on its own node's disk (``PDN_SCRATCH``), shared among the ranks of that node, and
+:func:`prod_dmo_nbody.analysis.output.products` sums the meshes and histograms over all ranks.
+Rank 0 then writes ``products/out_<NNN>.h5`` and, to `I`, what the ledger records of the products.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from prod_dmo_nbody import nodes, parallel
+from prod_dmo_nbody.io.atomic import write_json
+
+
+def own_files(inv, node, local_dir, comm=None):
+    """Return the files of the inventory `inv` on node `node` that this rank reads, under `local_dir`.
+
+    The ranks of one node share its files in turn: the i-th rank of the node reads files i, i + n, ...
+    """
+    names = [name for name, f in inv["files"].items() if f["node"] == node]
+    if comm is None:
+        return [Path(local_dir) / n for n in names]
+    sub = comm.Split(node, comm.Get_rank())
+    mine = names[sub.Get_rank():: sub.Get_size()]
+    sub.Free()
+    return [Path(local_dir) / n for n in mine]
+
+
+def analyse(ctx, k, inv, catalogue=None, comm=None, node=0, local_dir=None):
+    """Compute and, on rank 0, write the products of output `k`; return (product path, info) on rank 0, else None.
+
+    `local_dir` is the snapshot's directory on this node's disk, ``$PDN_SCRATCH/<run>/snapdir_<NNN>`` by
+    default.
+    """
+    from prod_dmo_nbody.analysis import halotable, output, profiles
+    from prod_dmo_nbody.io import store
+    from prod_dmo_nbody.stages import setup as setup_stage
+    from prod_dmo_nbody.stages.nbody import initial_field
+
+    rank, _ = parallel.rank_size(comm)
+    local_dir = local_dir or ctx.layout.scratch / f"snapdir_{k:03d}"
+    files = own_files(inv, node, local_dir, comm)
+    extra = {}
+    if k >= 1 and rank == 0:  # P_lin and output 0 are read where the halo products are computed
+        extra = {"plin": setup_stage.read_plin(ctx), "initial": initial_field(ctx)}
+    groups, info = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
+                                   catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
+                                   table_seed=halotable.seed(ctx.id, k), profile_seed=profiles.seed(ctx.id, k),
+                                   comm=comm, own_files=True, **extra)
+    if rank != 0:
+        return None
+    path = ctx.layout.products / f"out_{k:03d}.h5"
+    store.write(path, output.root_attrs(ctx.id, k, inv["a"], ctx.suite_sha256, ctx.code_version()), groups)
+    info["ranks"] = parallel.rank_size(comm)[1]
+    return path, info
+
+
+def main(argv=None):
+    """Compute the products of one output on the ranks of the job; rank 0 writes them and the info."""
+    from prod_dmo_nbody.stages.context import Context
+
+    p = argparse.ArgumentParser(prog="python -m mpi4py -m prod_dmo_nbody.stages.analyse")
+    p.add_argument("run")
+    p.add_argument("output", type=int)
+    p.add_argument("--suite", required=True)
+    p.add_argument("--inventory", required=True, help="the JSON of prod_dmo_nbody.nodeops inventory")
+    p.add_argument("--info", required=True, help="the JSON written by rank 0: product path and info")
+    p.add_argument("--catalogue", help="Rockstar's out_<k>.list of the output")
+    args = p.parse_args(argv)
+    comm = parallel.world()
+    ctx = Context.load(args.run, suite_path=args.suite)
+    inv = json.loads(Path(args.inventory).read_text())
+    node = nodes.my_node(ctx.layout.output / "hostfile")
+    out = analyse(ctx, args.output, inv, args.catalogue, comm, node)
+    if out is not None:
+        write_json(args.info, {"product": str(out[0]), "info": out[1]})
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

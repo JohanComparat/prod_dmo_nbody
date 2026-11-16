@@ -33,6 +33,14 @@ If the suite agrees and every test passes with none skipped, it writes `$PDN_DAT
 A failed or skipped test, a tree with changes or a suite that differs from the code leaves no certificate, and the job's log in `$PDN_DATA/logs/` gives the reason.
 Each deploy of a new hash needs its own certificate.
 
+A run on several nodes also needs the certificate of a job on several nodes:
+
+```bash
+python -m prod_dmo_nbody.cli certify --submit --nodes 2 --cores 16    # 16 cores on each of two nodes for 1 h
+```
+
+It adds the tests marked `cluster` (*Testing*) and writes `$PDN_DATA/certificates/<hash>.multinode.json`.
+
 ## Submit
 
 ```bash
@@ -46,7 +54,7 @@ OAR 3.0.3 starts a job whose anterior is itself still waiting, so no more than t
 A part that finds the run finished ends at once, and a part that finds it unfinished resumes from the restart files.
 `submit` refuses:
 
-* a run of the frozen suite without the certificate of the deployed hash, or from a tree with changes;
+* a run of the frozen suite without the certificate of the deployed hash (and, on several nodes, without its certificate on several nodes), or from a tree with changes;
 * a run that already has a job waiting or running, except with `--next`;
 * a walltime beyond `PDN_MAX_WALLTIME_H`.
 
@@ -75,3 +83,12 @@ jobs/fetch.sh <run>        # one run
 
 The ledger, the logs, the certificates and what each run keeps (products, catalogues, trees, light-cone shells, configuration, provenance and manifest) come back to `$PDN_DATA/<host>/`; snapshots, restart files and scratch stay on Kraken.
 `PDN_DATA=$PDN_DATA/<host> prod-dmo-nbody status` then reads the fetched ledger.
+
+## Release
+
+```bash
+prod-dmo-nbody release build v0.1 --stage planck     # the finished Planck runs
+prod-dmo-nbody release list
+```
+
+A release gathers the products of the finished runs into the tables of *Using the outputs*, in `$PDN_DATA/releases/<version>/`; it is built where the products are, on the cluster or on the laptop after a fetch.

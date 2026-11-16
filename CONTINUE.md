@@ -1,5 +1,23 @@
 # Session log
 
+## 2026-11-16 — runs on several nodes (P4), releases (P6) and gates
+
+**Done.**
+- Rockstar's server sorts its readers by the text of their IP address and gives reader r block r (`server.c`); GADGET-4 writes file i on the node of its first writing rank. A hostfile sorted by address makes both agree (D23), checked over 2–7 nodes of 1–192 cores; no Rockstar patch.
+- `prod_dmo_nbody.nodes` (node file, order, hostfile, launcher), `prod_dmo_nbody.nodeops` (mkdir, inventory with Rockstar's header, delete, remove; one rank per node), `prod_dmo_nbody.stages.analyse` (products from each node's disk); the nbody stage runs them on several nodes, Rockstar's clients on every node (D24).
+- Tests on the laptop with two fake nodes (one process per node, its own scratch): node operations under `mpirun`, and a 16^3 run on two nodes whose products equal the run on one at every output (`tests/test_nodes.py`).
+- `certify --nodes 2` and the tests marked `cluster` (`tests/test_cluster.py`: products of files on both nodes against one rank; a 32^3 run on both nodes with the real codes); `submit` requires `<hash>.multinode.json` for a run on several nodes (D26); OAR `/nodes=N/core=C`.
+- Releases: `prod-dmo-nbody release build|list`, `prod_dmo_nbody.load`; the table of the mass function feeds `emu_hmf.HmfCorrection().fsigma` (marker `emu`); two builds of the same products give the same bytes (D25).
+- Documentation: *Using the outputs*, *On several nodes*, the multi-node certificate and releases in *Running on Kraken*.
+- Gates (tier 4, D27): disk before GADGET-4; growth of the largest scales and the HMF against Tinker08 on every output; `failed-gate` kept until a decision. Calibrated on three feasibility runs (`tools/calibrate_gates.py`): growth within 0.65% (first three shells) and 1.2% (the gate's ratio), HMF medians 0.902–1.078. The real-code 16^3 run gives growth ratios 0.995–1.018.
+- Spectra to large k (D28, the user's choice): folds per geometry, P_mm to min(300, 4 k_Nyq) h/Mpc (folds to 64 in the boxes of 261–1 317 Mpc/h), the halo spectra folded too, to min(10, k_Nyq); the suite's folds are a generated table of *Product files*. One halo bin on a 512^3 mesh takes 1.6 s on the laptop with 8 threads at every fold, so each halo fold adds the halo spectra's cost again: to be timed on the first 1 024^3 run (`products_wall_s` in the ledger).
+- Releases put the spectra on emu_pk's k grid; `load.load_spectra`; contract tests with `emu_pk.grid` and `emu_hmf.box` (marker `emu`).
+- `make check`: 212 tests, coverage 97.7%; `make check-codes` passes; docs build with `-W`. Nothing committed, deployed or submitted.
+
+**Next.**
+- With the user's go: commit, deploy, and the 2-node certification job (`certify --submit --nodes 2 --cores 16`, two nodes of 16 cores for at most 1 h). Open MPI 5's `--prtemca plm_ssh_agent oarsh` and `--prefix` are first tried there.
+- Release v0.1 of the Planck runs, once the suite is settled (D22).
+
 ## 2026-11-16 — suite on hold, documentation, merge into main
 
 **Done.**

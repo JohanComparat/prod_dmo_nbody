@@ -61,6 +61,7 @@ markers = [
     "cluster: runs only on GRICAD Kraken, in a job",
     "gpu: needs a CUDA GPU (PKDGRAV3)",
     "paper: reads the LaTeX source of paper I (a laptop test; the frozen suite.yaml carries its tables)",
+    "emu: needs the emulator packages (emu_hmf), a contract test on the laptop",
 ]
 
 [tool.ruff]

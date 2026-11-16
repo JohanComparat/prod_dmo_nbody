@@ -42,6 +42,7 @@ prod-dmo-nbody next                 # the runs ready for a job, in the suite's o
 prod-dmo-nbody setup c00_L2896_N0420                 # P_lin, config/ and the GADGET-4 build
 prod-dmo-nbody run c00_L2896_N0420 --stage all --walltime-h 48
 prod-dmo-nbody status               # what is done and what remains, from the ledger
+prod-dmo-nbody release build v0.1   # the tables for emulator training, from the finished runs
 ```
 
 A run of the laptop test suite exercises the same stages in a few minutes:

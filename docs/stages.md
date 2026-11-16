@@ -35,8 +35,27 @@ The first part runs with the early `MaxSizeTimestep` (0.025 in $\ln a$) and `out
 GADGET-4 writes the light-cone mass shells in `OutputDir/mapsdir_NNN` as the light-cone crosses them.
 
 An output that fails keeps its snapshot, is recorded `failed`, and ends the stage `failed`: Rockstar links each output to the one before, so the next output cannot go ahead of it.
+Every output after the first also passes the physics gates (*Testing*, tier 4) before its snapshot is deleted; an output that fails one is recorded `failed-gate`, and the stage ends `failed-gate`, which no later job clears.
+Before GADGET-4 runs, the stage checks that the scratch disk holds the snapshots of a part.
 The next job retries it.
 A snapshot that GADGET-4 writes again after a resume, its restart files being older than its last output, is deleted unread.
+
+## On several nodes
+
+A run on several nodes writes each snapshot file to the local disk of the node that writes it, so every step that touches the files runs on every node.
+The job's nodes come from `OAR_NODEFILE` (or `PDN_NODEFILE`), and `prod_dmo_nbody.nodes` writes them to `$PDN_RESTART/<run>/hostfile` in the order in which Rockstar's server sorts its readers: by the text of their IP address.
+GADGET-4 places its ranks on the hosts of that file in order and writes file $i$ on the node of its first writing rank; Rockstar's reader $r$ reads block $r$, and each node forks as many readers as it holds files.
+In that order every file is read on the node that wrote it, and the stage refuses a run in which one would not be.
+Every program reaches the other nodes through `mpirun` with that hostfile, `PDN_MPI_AGENT` (`oarsh` on Kraken) and the job's environment exported.
+
+For each output, the nbody stage then:
+
+1. lists the files of the snapshot on every node and gives them Rockstar's header (`prod_dmo_nbody.nodeops inventory`, one rank per node), and refuses a snapshot whose files do not hold every particle once;
+2. runs Rockstar's server on the job's first node and one client per node, each forking its readers and writers there;
+3. computes the products with one rank per node (`prod_dmo_nbody.stages.analyse`): each rank reads the files on its own disk, the meshes and histograms are summed over the ranks, and rank 0 transforms them and writes the product file;
+4. deletes the snapshot files on every node (`prod_dmo_nbody.nodeops delete`).
+
+The products of a run on several nodes equal those of the same particles on one node to round-off (`tests/test_nodes.py`, two nodes played by two processes; `tests/test_cluster.py`, two nodes of the cluster).
 
 ## Finalise
 

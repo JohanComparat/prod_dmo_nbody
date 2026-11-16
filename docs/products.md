@@ -16,8 +16,16 @@ The file is written to a temporary name and renamed once complete, so a file und
 ```{include} _generated/products_schema.md
 ```
 
-The spectra are measured on cloud-in-cell meshes, interlaced and divided by the window, over foldings 1, 4 and 16 of the box; each fold contributes the shells up to half its Nyquist frequency.
-They are not corrected for shot noise; `spectra/mm` carries $V/N_{\rm p}$ as `shot_noise`, and the halo spectra carry the value of each mass bin.
+The spectra are measured on cloud-in-cell meshes of side $\min(N, 1024)$, interlaced and divided by the window, over foldings 1, 4, 16, 64, ... of the box (Jenkins et al. 1998); each fold contributes the shells up to half its Nyquist frequency beyond those of the fold before.
+The folds of each geometry are the fewest that reach the largest $k$ of the spectrum: for the matter, four times the Nyquist frequency of the particles, $k_{\rm Nyq} = \pi N / L$, at most 300 h/Mpc, the top of the $k$ grid of `emu_pk`; for the haloes, $k_{\rm Nyq}$, at most 10 h/Mpc, the top of the range `emu_pk` is trusted in.
+The halo fields are painted on the folded meshes of the matter and crossed with them fold by fold.
+Beyond $k_{\rm Nyq}$ the matter spectrum carries the discreteness of the particles; `spectra/mm` stores `k_nyquist_particles` and `kmax`, and the loaders cut at a multiple of the former (*Using the outputs*).
+The spectra are not corrected for shot noise; `spectra/mm` carries $V/N_{\rm p}$ as `shot_noise`, and the halo spectra carry the value of each mass bin.
+
+```{include} _generated/suite_folds.md
+```
+
+β^NL keeps its own mesh, of Nyquist frequency 3 h/Mpc where the particles and a side of 512 allow, as in Mead & Verde (2021), and its spectra stop at 1.5 h/Mpc.
 The halo mass function counts the distinct haloes in bins of 0.1 dex, with the Poisson error.
 
 The halo spectra, the bias and the concentrations use bins of $M_\Delta$ that hold at least 200 distinct haloes each, built from slices of 0.05 dex down to 50 particles; their edges differ from output to output and are stored in each group.

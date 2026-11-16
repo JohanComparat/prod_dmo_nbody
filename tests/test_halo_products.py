@@ -76,13 +76,25 @@ def test_products_of_a_poisson_output(tmp_path):
     by = {g.path: g for g in groups}
     expect = ["spectra/mm", "spectra/modes"]
     for m in ("vir", "200m", "200c", "500c"):
-        expect += [f"hmf/{m}", f"spectra/hm/{m}", f"spectra/hh/{m}", f"bias/{m}", f"conc/{m}"]
+        expect += [f"hmf/{m}", f"conc/{m}"]
     expect += ["halotable/table"] + [f"halotable/mc/{m}" for m in ("vir", "200m", "200c", "500c")]
     expect += ["halotable/mxs/vir", "halotable/mxs/200m"]
     expect += ["halostats/bias2", "halostats/modes", "halostats/secondary", "subhalos", "alignments",
                "profiles/200m"]
+    for m in ("vir", "200m", "200c", "500c"):
+        expect += [f"spectra/hm/{m}", f"spectra/hh/{m}", f"bias/{m}"]
     assert list(by) == expect
+    # 16^3 particles in 100 Mpc/h: k_Nyq = 0.503 h/Mpc; P_mm to 4 k_Nyq over folds 1, 4, 16; the haloes to k_Nyq
+    k_nyq = np.pi * 16 / 100.0
+    assert info["folds"] == [1, 4, 16] and info["halo_folds"] == [1, 4]
+    mm = by["spectra/mm"]
+    assert mm.attrs["kmax"] == pytest.approx(4 * k_nyq) and mm.attrs["k_nyquist_particles"] == pytest.approx(k_nyq)
+    assert 0.5 * np.pi * 16 * 4 / 100 < mm.data["k"].data.max() <= 4 * k_nyq
+    assert set(mm.data["fold"].data) == {1, 4, 16}
     hm = by["spectra/hm/vir"]
+    assert list(hm.attrs["folds"]) == [1, 4] and hm.attrs["kmax"] == pytest.approx(k_nyq)
+    assert 0.5 * np.pi * 16 / 100 < hm.data["k"].data.max() <= k_nyq and set(hm.data["fold"].data) == {1, 4}
+    assert np.all(np.diff(hm.data["k"].data) > 0)
     assert hm.data["n_halos"].data.tolist() == [3] and hm.data["pk"].data.shape == (1, len(hm.data["k"].data))
     assert hm.data["mass_edges"].data[0] == pytest.approx(50 * m_p, rel=0.12)
     assert np.isnan(by["bias/vir"].data["b0"].data).all()  # one shell below k = 0.08 h/Mpc in a 100 Mpc/h box
@@ -144,6 +156,29 @@ def test_bias_of_the_matter_itself_is_one():
     gs = bias.groups("200m", res, edges, ng=ng)
     assert [g.path for g in gs] == ["spectra/hm/200m", "spectra/hh/200m", "bias/200m"]
     assert all(g.problems() == [] for g in gs)
+    # on a folded mesh too, and joined over the folds
+    d_4 = Mesh(box, ng, 4).add(pos).modes()
+    res4 = bias.halo_spectra(d_4, box, ng, pos, np.full(len(pos), 2e12), edges, fold=4)
+    joined = bias.join([res4, res], kmax=2.0)
+    np.testing.assert_allclose(joined["p_hm"][b], joined["p_mm"], rtol=1e-12)
+    assert joined["folds"] == [1, 4] and np.all(np.diff(joined["k"]) > 0) and joined["k"].max() <= 2.0
+    assert joined["k"].max() > 0.5 * np.pi * ng / box and set(joined["fold"]) == {1, 4}
+    assert joined["p_hh"].shape == (2, len(joined["k"]))
+    gj = bias.groups("200m", joined, edges, ng=ng, kmax=2.0)
+    assert gj[0].attrs["folds"] == [1, 4] and all(g.problems() == [] for g in gj)
+
+
+def test_folds_of_the_suite():
+    from prod_dmo_nbody.analysis import output
+
+    # L0261_N5145: 4 k_Nyq = 248 h/Mpc needs fold 64 of a 1024^3 mesh; the haloes reach 10 h/Mpc with fold 4
+    assert output.kmax_matter(261.0, 5145) == pytest.approx(4 * np.pi * 5145 / 261)
+    assert output.folds_for(261.0, 1024, output.kmax_matter(261.0, 5145)) == (1, 4, 16, 64)
+    assert output.kmax_halo(261.0, 5145) == 10.0 and output.folds_for(261.0, 1024, 10.0) == (1, 4)
+    # L2896_N0420: k_Nyq = 0.456 h/Mpc
+    assert output.folds_for(2896.0, 420, output.kmax_matter(2896.0, 420)) == (1, 4, 16)
+    assert output.folds_for(2896.0, 420, output.kmax_halo(2896.0, 420)) == (1, 4)
+    assert output.kmax_matter(10.0, 4096) == 300.0
 
 
 def test_fit_of_b0_and_b2():

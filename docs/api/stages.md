@@ -22,6 +22,12 @@
 .. automodule:: prod_dmo_nbody.stages.nbody
 ```
 
+## `analyse`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.stages.analyse
+```
+
 ## `finalise`
 
 ```{eval-rst}

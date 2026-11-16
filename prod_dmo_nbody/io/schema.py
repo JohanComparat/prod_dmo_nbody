@@ -56,7 +56,7 @@ _SPECTRUM = {
     "n_modes": Field("1", ("k",)),
     "fold": Field("1", ("k",), "i"),
 }
-_SPECTRUM_ATTRS = ("estimator", "ng", "folds", "kmax_fraction", "shot_noise")
+_SPECTRUM_ATTRS = ("estimator", "ng", "folds", "kmax_fraction", "shot_noise", "kmax", "k_nyquist_particles")
 _HALO_SPECTRUM = {
     "k": Field("h/Mpc", ("k",)),
     "n_modes": Field("1", ("k",)),
@@ -70,9 +70,11 @@ _HALO_SPECTRUM = {
 SCHEMAS = (
     GroupSchema("spectra/mm", _SPECTRUM, _SPECTRUM_ATTRS,
                 "matter auto-spectrum, shot noise not subtracted (attribute shot_noise = V / N_particles)"),
-    GroupSchema("spectra/hm/{mdef}", _HALO_SPECTRUM, ("mass_definition", "estimator", "ng", "folds", "kmax_fraction"),
+    GroupSchema("spectra/hm/{mdef}", _HALO_SPECTRUM, ("mass_definition", "estimator", "ng", "folds", "kmax_fraction",
+                                                      "kmax"),
                 "halo-matter cross-spectrum per halo mass bin; NaN in a bin without haloes"),
-    GroupSchema("spectra/hh/{mdef}", _HALO_SPECTRUM, ("mass_definition", "estimator", "ng", "folds", "kmax_fraction"),
+    GroupSchema("spectra/hh/{mdef}", _HALO_SPECTRUM, ("mass_definition", "estimator", "ng", "folds", "kmax_fraction",
+                                                      "kmax"),
                 "halo auto-spectrum per halo mass bin, shot noise not subtracted; NaN in a bin without haloes"),
     GroupSchema("spectra/modes", {
         "index": Field("1", ("mode", "xyz"), "i"),

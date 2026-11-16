@@ -1,10 +1,11 @@
 """Halo-matter and halo-halo spectra per halo mass bin, and the large-scale bias with its k -> 0 limit.
 
 The mass bins are those of :func:`adaptive_edges`, at least 200 haloes each.
-The distinct haloes of each mass bin are painted on an unfolded mesh like the matter
+The distinct haloes of each mass bin are painted like the matter on each folded mesh of the output
 (:class:`~prod_dmo_nbody.analysis.mesh.Mesh`), and their modes are crossed with the matter modes of the
-same mesh, shell by shell up to ``kmax_fraction`` of the Nyquist frequency:
+same mesh, shell by shell up to ``kmax_fraction`` of its Nyquist frequency:
 ``P_hm = Re(delta_h delta_m^*) / V`` and ``P_hh = |delta_h|^2 / V``, the latter with its shot noise V / N.
+:func:`join` joins the folds as :func:`~prod_dmo_nbody.analysis.spectra.combine` joins those of the matter.
 The bias of a bin is b(k) = P_hm / P_mm, the estimator of the feasibility study, without the matter shot noise
 subtracted (a field started from a lattice has far less noise than Poisson on large scales).
 :func:`fit_b0` fits b(k) = b0 + b2 k^2 over the shells with 0 < k <= :data:`KFIT`, weighting each shell by its
@@ -58,16 +59,16 @@ KFIT = 0.08
 """Largest k of the fit of b0 + b2 k^2, in h/Mpc (feasibility ``K_BIAS``)."""
 MIN_SHELLS = 4
 """Fewest shells for a fit; a bin with fewer gets NaN."""
-ESTIMATOR = "CIC, interlaced, window-divided, unfolded mesh; b(k) = P_hm / P_mm, b0 + b2 k^2 fit to k <= kfit"
+ESTIMATOR = "CIC, interlaced, window-divided, folded meshes joined; b(k) = P_hm / P_mm, b0 + b2 k^2 fit to k <= kfit"
 
 
-def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FRACTION, workers=None):
-    """Return the shell spectra of the matter modes `d_m` and of the haloes of each mass bin.
+def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FRACTION, workers=None, fold=1):
+    """Return the shell spectra of the matter modes `d_m` and of the haloes of each mass bin, on one folded mesh.
 
     Parameters
     ----------
     d_m : numpy.ndarray
-        Matter modes of the unfolded ng^3 mesh (:meth:`~prod_dmo_nbody.analysis.mesh.Mesh.modes`).
+        Matter modes of the ng^3 mesh of folding `fold` (:meth:`~prod_dmo_nbody.analysis.mesh.Mesh.modes`).
     box : float
         Side of the box, in Mpc/h.
     ng : int
@@ -82,6 +83,8 @@ def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FR
         Shells kept, as a fraction of the Nyquist frequency.
     workers : int, optional
         Threads of the FFTs.
+    fold : int
+        Folding factor of the meshes.
 
     Returns
     -------
@@ -89,8 +92,8 @@ def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FR
         ``k``, ``n_modes`` and ``p_mm`` per shell; ``n_halos``, ``mean_mass`` and ``shot_noise`` per bin;
         ``p_hm`` and ``p_hh`` per bin and shell, NaN in a bin without haloes.
     """
-    sp = spectra.shells(d_m, box, ng)
-    keep = sp.k <= kmax_fraction * np.pi * ng / box
+    sp = spectra.shells(d_m, box, ng, fold)
+    keep = sp.k <= kmax_fraction * np.pi * ng * fold / box
     nb, nk = len(edges) - 1, int(keep.sum())
     p_hm, p_hh = np.full((nb, nk), np.nan), np.full((nb, nk), np.nan)
     which = np.digitize(masses, edges) - 1
@@ -99,13 +102,33 @@ def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FR
     for b in np.flatnonzero(n_halos):
         sel = which == b
         mean_mass[b] = float(np.mean(masses[sel]))
-        d_h = Mesh(box, ng).add(np.asarray(pos[sel], np.float64)).modes(workers)
-        p_hm[b] = spectra.shells(d_h, box, ng, d2=d_m).pk[keep]
-        p_hh[b] = spectra.shells(d_h, box, ng).pk[keep]
+        d_h = Mesh(box, ng, fold).add(np.asarray(pos[sel], np.float64)).modes(workers)
+        p_hm[b] = spectra.shells(d_h, box, ng, fold, d2=d_m).pk[keep]
+        p_hh[b] = spectra.shells(d_h, box, ng, fold).pk[keep]
     with np.errstate(divide="ignore"):
         shot = np.where(n_halos > 0, box**3 / np.maximum(n_halos, 1), np.nan)
     return {"k": sp.k[keep], "n_modes": sp.n_modes[keep], "fold": sp.fold[keep], "p_mm": sp.pk[keep],
-            "n_halos": n_halos, "mean_mass": mean_mass, "shot_noise": shot, "p_hm": p_hm, "p_hh": p_hh}
+            "n_halos": n_halos, "mean_mass": mean_mass, "shot_noise": shot, "p_hm": p_hm, "p_hh": p_hh,
+            "folding": int(fold)}
+
+
+def join(results, kmax=np.inf):
+    """Join the :func:`halo_spectra` of increasing foldings: each fold adds its shells beyond those of the fold
+    before, up to `kmax` (h/Mpc)."""
+    parts, kprev = [], 0.0
+    for r in sorted(results, key=lambda r: r["folding"]):
+        sel = (r["k"] > kprev) & (r["k"] <= kmax)
+        parts.append((r, sel))
+        if sel.any():
+            kprev = float(r["k"][sel].max())
+    first = parts[0][0]
+    out = {q: first[q] for q in ("n_halos", "mean_mass", "shot_noise")}
+    for q in ("k", "n_modes", "fold", "p_mm"):
+        out[q] = np.concatenate([r[q][sel] for r, sel in parts])
+    for q in ("p_hm", "p_hh"):
+        out[q] = np.concatenate([r[q][:, sel] for r, sel in parts], axis=1)
+    out["folds"] = [r["folding"] for r, _ in parts]
+    return out
 
 
 def fit_b0(k, n_modes, p_mm, p_hm, p_hh, kfit=KFIT, min_shells=MIN_SHELLS):
@@ -129,20 +152,21 @@ def fit_b0(k, n_modes, p_mm, p_hm, p_hh, kfit=KFIT, min_shells=MIN_SHELLS):
     return float(p[0]), float(np.sqrt(cov[0, 0])), float(p[1]), float(np.sqrt(cov[1, 1])), chi2, len(kk)
 
 
-def groups(mdef, res, edges, kfit=KFIT, kmax_fraction=spectra.KMAX_FRACTION, ng=None):
+def groups(mdef, res, edges, kfit=KFIT, kmax_fraction=spectra.KMAX_FRACTION, ng=None, kmax=np.inf):
     """Return the product groups ``spectra/hm/<mdef>``, ``spectra/hh/<mdef>`` and ``bias/<mdef>`` of
-    :func:`halo_spectra`."""
+    :func:`halo_spectra` or :func:`join`; `kmax` is the largest k measured, in h/Mpc."""
     nb = len(edges) - 1
     fits = np.array([fit_b0(res["k"], res["n_modes"], res["p_mm"], res["p_hm"][b], res["p_hh"][b], kfit)
                      for b in range(nb)]).reshape(nb, 6)
     common = {"k": Column(res["k"], "h/Mpc", "mode-weighted mean |k| of the shell"),
               "n_modes": Column(res["n_modes"], "1", "modes in the shell, full sphere"),
-              "fold": Column(res["fold"], "1", "folding factor of the mesh (unfolded)"),
+              "fold": Column(res["fold"], "1", "folding factor of the mesh the shell comes from"),
               "mass_edges": Column(np.asarray(edges, float), "Msun/h", f"bin edges in M_{mdef}"),
               "n_halos": Column(res["n_halos"], "1", "distinct haloes per bin"),
               "shot_noise": Column(res["shot_noise"], "(Mpc/h)^3", "V / N of the bin")}
-    attrs = {"mass_definition": mdef, "estimator": ESTIMATOR, "ng": int(ng or 0), "folds": [1],
-             "kmax_fraction": float(kmax_fraction)}
+    attrs = {"mass_definition": mdef, "estimator": ESTIMATOR, "ng": int(ng or 0),
+             "folds": list(res.get("folds", [res.get("folding", 1)])), "kmax_fraction": float(kmax_fraction),
+             "kmax": float(kmax)}
     hm = Group(f"spectra/hm/{mdef}", {**common, "pk": Column(res["p_hm"], "(Mpc/h)^3",
                                                              "halo-matter cross-spectrum")}, dict(attrs))
     hh = Group(f"spectra/hh/{mdef}", {**common, "pk": Column(res["p_hh"], "(Mpc/h)^3",

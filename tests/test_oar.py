@@ -56,8 +56,8 @@ def test_walltime_and_command_line():
     assert shlex.split(whole[-1]) == ["env", "PDN_WALLTIME_H=48", "bash", "s.sh"]
     with pytest.raises(ValueError, match="49 h is beyond the longest walltime, 48.0 h"):
         oar.command("s.sh", [], name="n", nodes=1, walltime_h=49, log="l")
-    with pytest.raises(ValueError, match=r"part of a node \(8 cores\) needs 1 node, not 2"):
-        oar.command("s.sh", [], name="n", nodes=2, walltime_h=1, log="l", cores=8)
+    two = oar.command("s.sh", [], name="n", nodes=2, walltime_h=1, log="l", cores=16)
+    assert two[6] == "/nodes=2/core=16,walltime=01:00:00" and "PDN_CORES_PER_NODE=16" in two[-1]
     with pytest.raises(ValueError, match="200 cores on a node of 192"):
         oar.command("s.sh", [], name="n", nodes=1, walltime_h=1, log="l", cores=200)
     gpu = OAR(site.resolve(KRAKEN, hostname="kraken-gpu"), gpu=True, run=FakeOAR())
@@ -131,6 +131,12 @@ def test_production_runs_need_a_certificate(tmp_path):
     cert.write_text("{}")
     (job,) = submit(run, site=s, scheduler=oar, git_hash="abc-deployed")
     assert job.id == "100" and oar._run.calls[1][6] == "/nodes=1,walltime=48:00:00"
+    with pytest.raises(SubmitError, match=r"c00_L0484_N1512 runs on 2 nodes: no certificate of abc-deployed on several "
+                                          r"nodes \(.*certificates/abc.multinode.json\)"):
+        submit("c00_L0484_N1512", site=s, scheduler=oar, git_hash="abc-deployed")
+    certificate(tmp_path / "data", "abc", multinode=True).write_text("{}")
+    (job,) = submit("c00_L0484_N1512", site=s, scheduler=oar, git_hash="abc-deployed")
+    assert oar._run.calls[-1][6] == "/nodes=2,walltime=48:00:00"
     with pytest.raises(KeyError):
         submit("c99_L0001_N0001", site=s, scheduler=oar, suite_path=spec.DEFAULT_PATH, git_hash="abc")
 

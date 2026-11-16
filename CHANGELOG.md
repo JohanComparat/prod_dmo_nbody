@@ -2,6 +2,14 @@
 
 ## 0.1.0 (unreleased)
 
+- The folds of the spectra follow the geometry: P_mm to 4 times the Nyquist frequency of the particles (at most 300 h/Mpc), the halo-matter and halo spectra and b(k), now folded with the matter, to that frequency (at most 10 h/Mpc); `spectra/mm` stores `kmax` and `k_nyquist_particles`, the halo spectra `kmax`.
+- Releases add the matter and halo spectra on the k grid of `emu_pk` (`pk_mm.h5`, `pk_hm_<mdef>.h5`, `pk_hh_<mdef>.h5`, group `table`), and `prod_dmo_nbody.load.load_spectra` cuts them at a multiple of the particles' Nyquist frequency.
+- Gates (`prod_dmo_nbody.gates`): the scratch disk before GADGET-4; on every output after the first, the growth of the largest scales from output 0 against linear theory and the mass function at 200m against Tinker08; a physics failure records the output and the stage `failed-gate`, which no later job clears. `tools/calibrate_gates.py` measures both on the runs of the feasibility study. The fake GADGET-4 writes a Zel'dovich field that grows as linear theory.
+- Runs on several nodes (`prod_dmo_nbody.nodes`): the hostfile of the job's nodes in the order of Rockstar's readers, so that every snapshot file is read on the node that wrote it, and `mpirun` over those nodes with `PDN_MPI_AGENT` (`oarsh` on Kraken) and the job's environment; GADGET-4 starts from that hostfile.
+- `prod_dmo_nbody.nodeops`: the snapshot files of every node listed, checked, given Rockstar's header and deleted by one rank per node; `prod_dmo_nbody.stages.analyse`: the products of an output computed by one rank per node from its own disk; Rockstar's clients start on every node, the server on the job's first node.
+- `prod-dmo-nbody certify --nodes 2`: a certificate of a job on two nodes, adding the tests marked `cluster`, which `submit` requires for a run on several nodes; OAR jobs on part of several nodes (`/nodes=N/core=C`); `prod-dmo-nbody suite tests --nodes`.
+- Releases (`prod_dmo_nbody.release`, `prod-dmo-nbody release build` and `list`): the products of the finished runs, the mass function as a table with θ in the order of `emu_hmf`, σ(M), ν and f(σ), and the other groups per output; `prod_dmo_nbody.load`: `load_training_set`, `ratio_pairs`, `stacked` and `run_products`.
+- Documentation: *Using the outputs*; runs on several nodes in *Stages of a run*; the multi-node certificate and releases in *Running on Kraken*.
 - Documentation: *Running on Kraken* (deploy, certify, submit, monitor, fetch); tier 3 of *Testing* as built; the set of runs is under revision, and no production run is submitted until the feasibility study has settled it.
 - The suite specification: the 27 cosmologies of the face-centred central composite design, the ten box geometries and the 132 output times, frozen in `suite/suite.yaml` (155 runs, $2.66\times10^{7}$ core-hours and 3 480 H100 hours predicted).
 - `prod-dmo-nbody suite generate`, `check` and `show`.

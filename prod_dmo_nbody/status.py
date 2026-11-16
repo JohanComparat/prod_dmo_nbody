@@ -28,7 +28,8 @@ def row(suite, run, ledger, now=None):
     items = ledger.items(run["id"])
     n_out = len(suite["outputs"]["a"])
     done = sum(1 for k, r in items.items() if k.startswith("output_") and r["state"] == "done")
-    failed = sorted(int(k[7:]) for k, r in items.items() if k.startswith("output_") and r["state"] == "failed")
+    failed = sorted(int(k[7:]) for k, r in items.items()
+                    if k.startswith("output_") and r["state"] in ("failed", "failed-gate"))
     states = {s: items[s]["state"] if s in items else PENDING for s in STAGES}
     newest = min((_age_s(r, now) for r in items.values()), default=float("inf"))
     stale = any(st == "running" for st in states.values()) and newest > STALE_S

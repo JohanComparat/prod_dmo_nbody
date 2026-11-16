@@ -7,6 +7,7 @@ import pytest
 
 from prod_dmo_nbody import build, cli, site
 from prod_dmo_nbody.io import rockstar, store
+from prod_dmo_nbody.ledger import Ledger
 
 pytestmark = pytest.mark.codes
 
@@ -50,3 +51,7 @@ def test_a_run_with_the_real_codes(env, capsys):
     assert not (tmp / "data" / "restart" / RUN).exists()
     assert (run / "logs" / "gadget" / "info.txt").exists() and (run / "logs" / "gadget" / "powerspecs").is_dir()
     assert os.listdir(tmp / "data" / "scratch") == []
+    recs = Ledger(tmp / "data" / "ledger").outputs(RUN, "done")
+    growth = [g for r in recs.values() for g in r["info"].get("gates", []) if g["gate"] == "growth"]
+    print("growth gate:", [(round(g["value"], 4), round(g["limit"], 4)) for g in growth])
+    assert len(growth) == 5 and all(g["passed"] for g in growth)

@@ -6,8 +6,8 @@ OAR sends SIGUSR2 :data:`CHECKPOINT_S` seconds before the walltime (``--checkpoi
 their codes and release the run's lock, since at the walltime itself OAR kills without a signal.
 A job runs its script with ``PDN_WALLTIME_H`` and any variables given, set on the command line of the job,
 since OAR does not pass the environment of the submission.
-A job on part of a node (``cores``) also gets ``PDN_CORES_PER_NODE`` and its share of
-``PDN_MEM_PER_NODE_GB``, because GADGET-4 allocates its ``MaxMemSize`` per rank at start-up.
+A job on part of each of its nodes (``cores``, OAR's ``/nodes=N/core=C``) also gets ``PDN_CORES_PER_NODE`` and its
+share of ``PDN_MEM_PER_NODE_GB``, because GADGET-4 allocates its ``MaxMemSize`` per rank at start-up.
 
 The compute nodes have neither ``oarsub`` nor ``oarstat``: a job cannot submit its successor, so the parts of a
 run are queued from the frontend, each after the one before (``-a``).
@@ -61,13 +61,11 @@ class OAR(Scheduler):
             raise ValueError(f"job {name}: {walltime_h} h is beyond the longest walltime, {self.max_walltime_h} h")
         job_env = {"PDN_WALLTIME_H": f"{float(walltime_h):g}", **(env or {})}
         if cores is not None:
-            if int(nodes) != 1:
-                raise ValueError(f"job {name}: part of a node ({cores} cores) needs 1 node, not {nodes}")
             if not 0 < int(cores) <= self.cores_per_node:
                 raise ValueError(f"job {name}: {cores} cores on a node of {self.cores_per_node}")
             job_env.setdefault("PDN_CORES_PER_NODE", str(int(cores)))
             job_env.setdefault("PDN_MEM_PER_NODE_GB", f"{self.mem_gb * int(cores) / self.cores_per_node:.1f}")
-            res = f"/nodes=1/core={int(cores)}"
+            res = f"/nodes={int(nodes)}/core={int(cores)}"
         else:
             res = f"/nodes={int(nodes)}"
         body = " ".join(["env", *(f"{k}={shlex.quote(str(v))}" for k, v in job_env.items()), "bash",
@@ -84,8 +82,8 @@ class OAR(Scheduler):
         """Submit `script` with `args` as job `name`; return the Job, waiting.
 
         `log` is the stem of the job's output, ``<log>.<job id>.out`` and ``.err``; `after` the id of the job
-        this one starts after; `env` variables set for the script; `cores`, part of one node instead of
-        `nodes` whole nodes.
+        this one starts after; `env` variables set for the script; `cores`, the cores of each of the `nodes`
+        nodes instead of whole nodes.
         """
         cmd = self.command(script, args, name=name, nodes=nodes, walltime_h=walltime_h, log=log, after=after,
                            env=env, cores=cores)

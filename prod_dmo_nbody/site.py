@@ -68,6 +68,8 @@ VARIABLES = (
     Var("PDN_MAX_WALLTIME_H", "longest walltime of one job, in hours",
         {"kraken-cpu": "48", "kraken-gpu": "48"}, KRAKEN, "float"),
     Var("PDN_MPIRUN", "MPI launcher", dict.fromkeys(SITES, "mpirun"), SITES),
+    Var("PDN_MPI_AGENT", "program with which mpirun starts its daemons on the other nodes of a job",
+        {"kraken-cpu": "oarsh", "kraken-gpu": "oarsh"}),
     Var("PDN_SSH_HOST", "ssh alias of the cluster frontend, for deploy and fetch from a laptop; no default"),
 )
 """Every variable, in resolution order."""
