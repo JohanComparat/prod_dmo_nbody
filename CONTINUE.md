@@ -13,11 +13,14 @@
   - setup 18 s (CAMB and the GADGET-4 build `gadget4-8094e9e4b26c`), the six outputs analysed in 4–10 s each, finalise 0.9 s;
   - 109 s from start to stop after 40 s in the queue: 0.24 core-hours (the first job, 1714377, stopped at once on the bug above);
   - 6 product files valid against their schemas, 5 gzipped catalogues, the light-cone shells, 19 MB in all; no restart files left.
-- Local commits e52a16d, 3adca43 and 01bdf7d are not pushed.
+- All pushed (f2508b8) and deployed; the two other test runs on 8 cores of `kraken-c1` each:
+  - `c00_L0100_N0032`, job 1714382: 158 s, 0.35 core-hours; 115 distinct haloes at z = 0; 23 MB kept;
+  - `c00_L0100_N0064`, job 1714383: 449 s, 1.00 core-hours; 955 distinct haloes at z = 0, 4 of them profiled (above 1 000 particles); 31 MB kept;
+  - in both, 6 product files valid against their schemas, 5 catalogues, 10 light-cone shell directories, no restart files left;
+  - the three test runs took 1.6 core-hours in all.
 - `make check`: 181 tests, coverage 97.9%; `make check-codes` passes; docs build with `-W`.
 
 **Next.**
-- Push once the user agrees.
 - `prod-dmo-nbody certify`: tiers 0–2 in a job and the certificate of the deployed hash.
 - The pilot `c00_L2896_N0420` (1 node, 1 136 core-hours predicted), compared with the feasibility products of the same seed.
 
