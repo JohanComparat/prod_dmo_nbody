@@ -9,8 +9,8 @@ Every test asserts a number, an identity or a refusal message.
 | 0 | laptop, CI | units, kernels, configuration, store, ledger, lock, status | `make check` |
 | 1 | laptop | the stages with stand-ins for GADGET-4 and Rockstar | `make check` |
 | 2 | laptop | the stages with the real codes on 100 Mpc/h boxes of $16^3$ to $64^3$ particles | `make check-codes` |
-| 3 | Kraken, in a job | tiers 0 to 2, then a run on two nodes (phase P3) | `prod-dmo-nbody certify` |
-| 4 | every production run | physics gates before, during and after the run (phase P3) | in the stages |
+| 3 | Kraken, in a job | the suite check and tiers 0 to 2; a run on two nodes is added in phase P4 | `prod-dmo-nbody certify` |
+| 4 | every production run | physics gates before, during and after the run (phases P3 and P4) | in the stages |
 
 ## Tier 0
 
@@ -37,3 +37,11 @@ The scenarios, ported from the feasibility study's job tests, run a $16^3$ run o
 
 `prod-dmo-nbody suite tests --path <file>` writes a suite of three runs at Planck in 100 Mpc/h boxes, with HEALPix shells at $N_{\rm side}=64$.
 `prod-dmo-nbody setup` and `prod-dmo-nbody run --stage all` then run them with GADGET-4 and Rockstar on the laptop.
+
+## Tier 3
+
+`prod-dmo-nbody certify` runs the suite check and the tests of tiers 0 to 2 (marker expression `not slow and not cluster and not gpu and not paper`) from the deployed copy, in a job on a compute node.
+The tests run as on a laptop whatever `PDN_*` variables the job exports, except `PDN_CODES` and `PDN_PAPER_REPO`, so tier 2 uses the external codes of the cluster and its own scratch directories.
+The comparison with the tables of paper I (marker `paper`) is left out, since the paper is not on the cluster and the suite check compares `suite/suite.yaml`, which carries those tables, with the code.
+A certificate, `$PDN_DATA/certificates/<hash>.json`, is written only when every test passes and none is skipped; `prod-dmo-nbody submit` refuses a run of the frozen suite without the certificate of the deployed hash.
+The steps on Kraken are in *Running on Kraken*.

@@ -24,6 +24,7 @@ configuration
 stages
 products
 testing
+runbook
 ```
 
 ```{toctree}

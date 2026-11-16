@@ -4,8 +4,9 @@
 The suite is 155 runs: the five ratio geometries at each of 27 flat ΛCDM cosmologies, five absolute geometries at Planck 2015, and the five ratio geometries at Planck rerun with PKDGRAV3 at Σmν = 0, 0.06 and 0.3 eV.
 Each run writes 132 outputs from z = 49 to 0; each output is analysed as it is written and then deleted, and its products are kept.
 
-Version 0.1.0 provides the frozen suite specification (`suite/suite.yaml`) and the site profiles.
-The stages (initial conditions, N-body, per-output analysis, release) follow the phases of `PLAN.md`.
+Version 0.1.0 provides the suite specification (`suite/suite.yaml`), the site profiles, the stages of a run (setup, N-body with each output analysed and deleted, finalise), the per-output products, the ledger and `status`, and the OAR scheduler, deployment and certification on Kraken.
+The multi-node runs, the PKDGRAV3 stage and the releases for emulator training follow the phases of `PLAN.md`.
+The set of runs is under revision, and no production run is submitted until the feasibility study has settled it.
 
 <!-- install-start -->
 ## Installation
@@ -50,6 +51,8 @@ prod-dmo-nbody suite tests --path $PDN_DATA/tests.yaml --every 11
 prod-dmo-nbody setup c00_L0100_N0032 --suite $PDN_DATA/tests.yaml
 prod-dmo-nbody run c00_L0100_N0032 --suite $PDN_DATA/tests.yaml --stage all --mpi-extra="--bind-to none"
 ```
+
+On Kraken, `jobs/deploy.sh` sends the committed tree from the laptop, `prod-dmo-nbody certify --submit` certifies it in a job, and `prod-dmo-nbody submit <run>` queues the run (docs: *Running on Kraken*).
 <!-- quickstart-end -->
 
 ## Documentation

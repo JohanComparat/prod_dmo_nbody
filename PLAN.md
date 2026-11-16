@@ -29,6 +29,7 @@ The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_hal
 | D19 | The halo statistics (quadratic, tidal and secondary bias, subhaloes, alignments) bin the distinct haloes in M200m with the edges of `bias/200m` (D17) instead of the feasibility's fixed 0.25 dex; the secondary bias uses adaptive bins of at least 800 haloes, so that each quartile holds 200 (the feasibility's 4 N_MIN); the halo modes of every bin are kept at $|k|\le0.12$ h/Mpc, as in the feasibility | 2026-11-15 | implementation |
 | D20 | The halo profiles keep the feasibility's selection (above 1 000 particles of M200m, at most 1 000 per 0.1 dex), its 40 shells of r/R200m from 0.01 to 5 and its seed (CRC32 of `<run>_<NNN>`), so that its samples are reproduced; the centres are stored in float64, since the float32 centres of the feasibility move particles across the innermost shell edges (518 of 29 400 shells of `res_L25_N256` output 58 by up to 5 particles) | 2026-11-16 | implementation |
 | D21 | On Kraken the jobs use the existing env `dev-full` (built from `~/software/dev_env` on both frontends: camb 1.6.6, mpi4py 4.1.2, gcc 15.3, Open MPI 5.0.11, FFTW, GSL, HDF5, CHEALPix) instead of a new env `pdn`, and the codes already in `~/software/nbody_codes` (sources identical to the laptop's commits; the Rockstar build links the HDF5 of the feasibility env `wp1feas`, which stays); this package runs from the copy of `jobs/deploy.sh` through `PYTHONPATH`, not installed | 2026-11-16 | user |
+| D22 | No job of the suite is submitted, the pilot included, until the WP1 feasibility study has settled the set of simulations computed; `suite/suite.yaml` is then generated again from the revised design (a change to the code, deployed and certified again) | 2026-11-16 | user |
 
 ## Tracker
 
@@ -42,10 +43,11 @@ Last update: 2026-11-16.
 | P1 | Cosmology and P_lin, run configuration (Config.sh, param.txt, outputs, rockstar.cfg, light-cone), atomic HDF5 store and schemas, matter spectra and HMF with chunk-invariance tests | tier 0 passes, coverage ≥ 85% | done (2026-11-15, laptop; commit 953c682) |
 | P1b | Halo kernels ported from `wp1feas/`: P_hm and P_hh per mass bin, b(k) and the k → 0 fit, concentration, profiles, β^NL, halo statistics, subhaloes, alignments, halo tables | each in the products of the tier-1 and tier-2 runs, chunk-invariant | done (2026-11-16, laptop; tiers 1–2) |
 | P2 | Stage runner, ledger, status, local scheduler, fake-code pipeline tests, laptop end-to-end with real codes, light-cones, catalogues and consistent-trees | tiers 1–2 pass on the laptop | done (2026-11-15, laptop; tiers 1–2) |
-| P3 | Kraken env, deploy and fetch, OAR adapter, certification job, pilot `c00_L2896_N0420` | certificate issued; pilot agrees with the feasibility products; light-cone and catalogue disk measured | running (env, deploy, OAR adapter, submit done; the three test runs done on Kraken, 2026-11-16; certificate of 9096b39 issued on kraken-c29, 2026-11-16; pilot open) |
+| P3 | Kraken env, deploy and fetch, OAR adapter, certification job, pilot `c00_L2896_N0420` | certificate issued; pilot agrees with the feasibility products; light-cone and catalogue disk measured | running (env, deploy, OAR adapter, submit done; the three test runs done on Kraken, 2026-11-16; certificate of 9096b39 issued on kraken-c29, 2026-11-16; pilot waits for the revised suite, D22) |
 | P4 | Multi-node GADGET-4, Rockstar and analysis; 2-node certification; `c00_L1310_N0882`; absolute boxes in increasing size | multi-node products equal the 1-node run; cost within 1.3× of the model | open |
 | P5 | PKDGRAV3 stage on kraken-gpu | GPU certificate; 0 eV PKDGRAV3 run agrees with its GADGET-4 twin | open |
 | P6 | Release builder, loaders, emulator contract test | release v0.1 of the Planck runs loads into emu_hmf | open |
+| M0 | `production-software` merged into `main` | P0–P2 and the Kraken set-up of P3 on `main` | done (2026-11-16, laptop) |
 
 ### Production
 

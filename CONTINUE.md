@@ -1,5 +1,20 @@
 # Session log
 
+## 2026-11-16 — suite on hold, documentation, merge into main
+
+**Done.**
+- The user is revising which boxes are run: no job of the suite, the pilot included, is submitted until the WP1 feasibility study has settled the set of simulations (D22). The pilot `c00_L2896_N0420` was not submitted.
+- Documentation:
+  - new page *Running on Kraken* (`docs/runbook.md`): deploy, certify, submit, monitor, fetch;
+  - *Testing*: tier 3 as built (suite check and tiers 0–2; the two-node run moves to P4);
+  - *The suite*: a revised suite is deployed and certified again; the set of runs is under revision;
+  - README: what version 0.1.0 provides, and the Kraken commands.
+- `production-software` merged into `main` (fast-forward).
+
+**Next.**
+- When the feasibility study has settled the set of runs: revise `suite/design.py` and the geometries, `prod-dmo-nbody suite generate`, record the decision in `PLAN.md`, deploy, certify, then the first run of the revised suite.
+- Meanwhile, work that does not depend on the set of runs: the two-node certification and multi-node analysis (P4), the release builder and loaders (P6).
+
 ## 2026-11-16 — Kraken set-up and a first test run (P3)
 
 **Done.**
