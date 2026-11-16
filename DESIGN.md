@@ -7,15 +7,17 @@ It uses GADGET-4 on the CPU nodes and PKDGRAV3 on the H100 nodes for the neutrin
 Haloes are found with Rockstar on every output, and a set of products is kept in place of the particles.
 The suite is fixed by `ggah_mod_technical_paper/sections/23_appendix_halo_suite.tex` and `11_cosmology_results.tex:755-803`:
 - 27 flat ΛCDM cosmologies (c00 Planck15/Uchuu, c01–c10 axial, c11–c26 corners over Ωm, Ωb, h, ns, As);
-- five ratio boxes per cosmology (20 particles at M_min) and five absolute boxes at Planck (500 particles);
-- the five Planck ratio boxes rerun with PKDGRAV3 at Σmν = 0, 0.06 and 0.3 eV;
-- 155 runs in all, each with 132 outputs from z = 49 to 0, analysed as they are written and then deleted;
-- 2.7×10⁷ core-hours and 3 480 H100 hours.
+- nine ratio boxes per cosmology (20 particles at the lower edge of a window for dn/dM and b, 2 000 for c) and eight reference boxes at Planck (500 for dn/dM, 200 for b, 2 000 for c), every box from fixed amplitudes;
+- the nine Planck ratio boxes rerun with PKDGRAV3 at Σmν = 0, 0.06 and 0.3 eV;
+- 278 runs in all, each with 132 outputs from z = 49 to 0, analysed as they are written and then deleted;
+- 4.7×10⁷ core-hours and 5 430 H100 hours.
+
+These are the boxes of the amended suite (16 November 2026, `PLAN.md` D23; feasibility `docs/24_suite_errors.md`, `results/73_suite_amended_tables.json`), which replaced ten geometries and 155 runs that missed the tolerance on b.
 
 The feasibility study (`cog-prop-wp1-feasibilty`) proved the chain on Kraken, on single-node boxes.
 It left these open:
 - multi-file snapshots, since I/O was 60 % of the cost at 16–38 MB/s on /bettik;
-- multi-node GADGET-4 and multi-node analysis, since one output of the three largest boxes takes 56–290 h on one node;
+- multi-node GADGET-4 and multi-node analysis, since one output of the reference boxes of 252–1 679 Mpc/h takes 48–330 h on one node;
 - OAR chains deeper than two jobs;
 - a release format for emulator training.
 
@@ -27,8 +29,8 @@ It is one installable package with a stage runner, site profiles driven by envir
 - Orchestration: our own stage runner with scheduler adapters (local and OAR; Slurm behind the same interface).
 - Docs: Sphinx on ReadTheDocs, as for ggah_mod.
 - The package is named `prod_dmo_nbody`, with the CLI `prod-dmo-nbody` and the environment prefix `PDN_`.
-- Light-cones: HEALPix mass-shell maps written in-run in all 155 runs. This adds an I/O and disk line beyond the costed budget, measured on the pilot.
-- Catalogues: the full Rockstar `out_*.list` files, gzipped, are kept for the ten Planck runs (c00: five absolute and five ratio boxes). The other runs keep products only.
+- Light-cones: HEALPix mass-shell maps written in-run in all 278 runs. This adds an I/O and disk line beyond the costed budget, measured on the pilot.
+- Catalogues: the full Rockstar `out_*.list` files, gzipped, are kept for the 17 Planck runs (c00: eight reference and nine ratio boxes). The other runs keep products only.
 - Product list: the B1 superset (`B1.tex:293-297`), already timed in the feasibility study: P_mm, P_hm and P_hh, linear modes, dn/dM, b, c and β^NL at vir, 200m, 200c and 500c, stacked density and velocity profiles, b2 and bs2, subhalo and alignment statistics, and halo property tables.
 
 ## 1. Repository rules (copied from ggah_mod and the feasibility repo)
@@ -230,7 +232,7 @@ $PDN_DATA/
 - **Ledger:** each stage and each output writes `$PDN_DATA/ledger/<run_id>/<stage>[_<NNN>].json`. A record holds: state (`pending`, `running`, `done`, `failed`, `failed-gate`), start and end, host, job id, git hash, core-hours, wall time, peak RSS (`/usr/bin/time -v`) and bytes kept.
 - **`prod-dmo-nbody status`:**
   - aggregates the ledger against `suite.yaml`, per run: outputs done out of 132, core-hours used against predicted, last job, state;
-  - aggregates per stage and overall: runs done, core-hours and H100-hours burnt against 2.7×10⁷ and 3 480, disk against budget;
+  - aggregates per stage and overall: runs done, core-hours and H100-hours burnt against 4.7×10⁷ and 5 430, disk against budget;
   - flags anomalies: a heartbeat older than 10 min, a cost above 1.3× predicted.
   - `--write` produces `status.json` and `docs/status.md`.
 - `prod-dmo-nbody next` lists the runs ready to submit, in stage order: Planck, then axial, then corners and neutrinos.
@@ -271,7 +273,7 @@ Pages:
 | P1 | Port and test cosmology, config, store, schema, analysis kernels, with chunk-invariance tests | tier 0 passes, coverage ≥ 85 % |
 | P2 | Stage runner, ledger, status, local scheduler, fake-code pipeline, laptop end-to-end with real codes, light-cones and Planck catalogues + consistent-trees | tiers 1–2 pass on the laptop |
 | P3 | Kraken env, deploy and fetch, OAR adapter, certify job; pilot `c00_L2896_N0420` (≈1.1×10³ core-h), compared with the feasibility products from the same seed | certificate issued; pilot products agree with feasibility; light-cone and catalogue disk measured |
-| P4 | Multi-node: 2-node certification, then `c00_L1310_N0882`, then the absolute boxes in increasing size | multi-node products match the 1-node run; cost within 1.3× of the model |
+| P4 | Multi-node: 2-node certification, then the two-node ratio boxes, then the reference boxes in increasing size | multi-node products match the 1-node run; cost within 1.3× of the model |
 | P5 | PKDGRAV3 stage on kraken-gpu (node-local run directory, converters `snapshots.pkdgrav_to_arepo`) | GPU certificate; the 0 eV PKDGRAV3 run matches its GADGET-4 twin |
 | P6 | Release builder, loaders, emulator contract test, data docs | release v0.1 of the Planck runs loads into emu_hmf |
 
@@ -298,7 +300,7 @@ Ported modules are reorganised for streaming and MPI. `products.process` (`produ
 
 ## Notes for the user (from reading the sources)
 
-- The light-cone and Planck-catalogue choices add disk and I/O beyond the costed 2.7×10⁷ core-hours and 1.0 TB. The pilot (P3) measures both, and the proposal's budget line may need updating.
+- The light-cone and Planck-catalogue choices add disk and I/O beyond the costed 4.7×10⁷ core-hours and 0.86 TB. The pilot (P3) measures both, and the proposal's budget line may need updating.
 - The 0 eV PKDGRAV3 runs are kept, so there are 15 neutrino runs (`23_appendix_halo_suite.tex:9`). B2 lists only 0.06 and 0.3 eV.
 - emu_hmf has no 200c weights today. The release provides all four definitions anyway.
 - B1 cites GADGET-2 (Springel 2005) for GADGET-4 and gives Rockstar as ApJ 763, 18; the paper uses SpringelPakmorZier 2021 and ApJ 762, 109.

@@ -32,6 +32,11 @@ def _sci(x, digits=2):
     return f"${m}\\times10^{{{int(e)}}}$"
 
 
+def _windows(masses):
+    """Return the windows a geometry serves: per quantity, the first and last centre of log10 M200m."""
+    return "; ".join(f"{m['quantity']} {m['log10M'][0]:.2f}–{m['log10M'][1]:.2f}" for m in masses)
+
+
 def suite_tables(s):
     """Return the three suite tables as Markdown, keyed by file stem."""
     planck = s["cosmologies"][0]["omega_m"]
@@ -45,10 +50,11 @@ def suite_tables(s):
                         tuple(g["masses"]), g["nodes"])
         nruns = sum(1 for r in s["runs"] if r["geometry"] == g["name"])
         geo_rows.append([g["name"], g["set"], f"{g['box']:.1f}", f"${g['N']}^3$", _sci(geom.particle_mass(planck)),
-                         f"{g['eps']:.1f}", _sci(geom.mass_min(planck)), ", ".join(f"{m:g}" for m in g["masses"]),
+                         f"{g['eps']:.1f}", _sci(geom.mass_min(planck)), _windows(g["masses"]),
                          g["nodes"], nruns, _sci(ch[g["name"]])])
     geo = _table(["Geometry", "Set", "$L$ [Mpc/h]", "$N$", "$m_p$ [Msun/h]", "$\\epsilon$ [kpc/h]",
-                  "$M_{\\min}$ [Msun/h]", "windows $\\log_{10}M$", "Nodes", "Runs", "Core-h per run (Planck)"],
+                  "$M_{\\min}$ [Msun/h]", "windows served, $\\log_{10}M_{200{\\rm m}}$", "Nodes", "Runs",
+                  "Core-h per run (Planck)"],
                  geo_rows)
     cos = _table(["ID", "Stage", "$\\Omega_{\\rm m}$", "$\\Omega_{\\rm b}$", "$h$", "$n_{\\rm s}$",
                   "$10^9A_{\\rm s}$", "$\\sigma_8$"],

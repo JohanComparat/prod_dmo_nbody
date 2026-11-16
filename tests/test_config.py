@@ -27,6 +27,8 @@ def test_config_sh_options():
     for opt in ("PMGRID=840", "NGENIC=420", "NGENIC_2LPT", "CREATE_GRID", "LIGHTCONE", "LIGHTCONE_MASSMAPS",
                 "POWERSPEC_ON_OUTPUT", "IDS_64BIT"):
         assert opt in lines
+    assert "NGENIC_FIX_MODE_AMPLITUDES" not in text
+    assert "NGENIC_FIX_MODE_AMPLITUDES" in gadget.config_sh(420, 840, fixed_amplitudes=True)
     bare = gadget.config_sh(420, 840, ngenic=False, lightcone=False).splitlines()
     assert "NGENIC=420" not in bare and "LIGHTCONE" not in bare
     assert gadget.config_hash(text) != gadget.config_hash(gadget.config_sh(1764, 3528))
@@ -106,50 +108,51 @@ def test_rockstar_cfg():
 
 
 def test_pilot_run_files_on_kraken(suite):
-    f = run.files(suite, "c00_L2896_N0420", kraken(), "abc")
+    f = run.files(suite, "c00_L1334_N0315", kraken(), "abc")
     par = gadget.read_params(f["param.txt"])
     meta = json.loads(f["run.json"])
     assert meta["resources"] == {"nodes": 1, "cores_per_node": 192, "ranks": 192, "max_mem_mb": 3500, "n_files": 16,
                                  "max_files_io": 16, "rockstar_per_node": 64}
     box = meta["geometry"]["box"]
-    assert par["BoxSize"] == str(box) and par["NSample"] == "420" and par["MaxMemSize"] == "3500"
-    assert float(par["SofteningComovingClass0"]) == pytest.approx(box / 420 / 40, rel=1e-5)
+    assert par["BoxSize"] == str(box) and par["NSample"] == "315" and par["MaxMemSize"] == "3500"
+    assert float(par["SofteningComovingClass0"]) == pytest.approx(box / 315 / 40, rel=1e-5)
     assert float(par["Sigma8"]) == suite["cosmologies"][0]["sigma8"]
-    assert par["OutputDir"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/restart/c00_L2896_N0420"
+    assert par["OutputDir"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/restart/c00_L1334_N0315"
     assert par["PowerSpectrumFile"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/ngenic_pk.txt"
     assert par["MaxSizeTimestep"] == "0.006" and par["LightConeMassMapMaxRedshift"] == "2.0"
-    assert "PMGRID=840" in f["Config.sh"] and meta["config_hash"] == gadget.config_hash(f["Config.sh"])
+    assert "PMGRID=630" in f["Config.sh"] and "NGENIC_FIX_MODE_AMPLITUDES" in f["Config.sh"]
+    assert meta["config_hash"] == gadget.config_hash(f["Config.sh"])
     assert 'OUTPUT_FORMAT = "BINARY"' in f["rockstar.cfg"] and '"127.0.0.1"' in f["rockstar.cfg"]
     assert len(f["outputs.txt"].splitlines()) == 132 and meta["suite_sha256"] == "abc"
 
 
 def test_multinode_and_non_planck_runs(suite):
-    f = run.files(suite, "c13_L0262_N1764", kraken(), "abc")
+    f = run.files(suite, "c13_L0252_N1701", kraken(), "abc")
     meta = json.loads(f["run.json"])
-    assert meta["resources"]["ranks"] == 576 and meta["resources"]["n_files"] == 48
+    assert meta["resources"]["ranks"] == 384 and meta["resources"]["n_files"] == 32
     assert '"@HEAD_NODE@"' in f["rockstar.cfg"] and 'OUTPUT_FORMAT = "BINARY"' in f["rockstar.cfg"]
-    assert meta["lightcone"]["z_max"] == 0.52
+    assert meta["lightcone"]["z_max"] == 0.49
     assert gadget.read_params(f["param.txt"])["Omega0"] == str(meta["cosmology"]["omega_m"])
 
 
 def test_refusals(suite):
     small = resolve(env={"HOME": "/h", "USER": "u", "PDN_SITE": "laptop", "PDN_CORES_PER_NODE": "8",
-                         "PDN_MEM_PER_NODE_GB": "16"})
-    with pytest.raises(SiteError, match=r"run c00_L2896_N0420 needs 18.5 GB \(250 B per particle\) and its 1 node\(s\) "
-                                        r"of site laptop have 16.0 GB"):
-        run.files(suite, "c00_L2896_N0420", small, "x")
+                         "PDN_MEM_PER_NODE_GB": "4"})
+    with pytest.raises(SiteError, match=r"run c00_L1334_N0315 needs 7.8 GB \(250 B per particle\) and its 1 node\(s\) "
+                                        r"of site laptop have 4.0 GB"):
+        run.files(suite, "c00_L1334_N0315", small, "x")
     with pytest.raises(NotImplementedError, match="the pkdgrav3 configuration comes with phase P5"):
-        run.files(suite, "c00_L2896_N0420_pkd000", kraken(), "x")
+        run.files(suite, "c00_L1334_N0315_pkd000", kraken(), "x")
     with pytest.raises(KeyError, match="not in the suite"):
-        run.files(suite, "c99_L2896_N0420", kraken(), "x")
+        run.files(suite, "c99_L1334_N0315", kraken(), "x")
 
 
 def test_write_puts_every_file_in_the_config_directory(suite, tmp_path):
     site = kraken(tmp_path)
-    d = run.write(suite, "c00_L2896_N0420", site, "abc")
-    assert d == tmp_path / "data" / "runs" / "c00_L2896_N0420" / "config"
+    d = run.write(suite, "c00_L1334_N0315", site, "abc")
+    assert d == tmp_path / "data" / "runs" / "c00_L1334_N0315" / "config"
     assert sorted(p.name for p in d.iterdir()) == ["Config.sh", "outputs.txt", "outputs_early.txt", "param.txt",
                                                    "rockstar.cfg", "run.json", "snapnames.txt"]
-    lay = run.layout(site, spec.run(suite, "c00_L2896_N0420"))
-    assert lay.scratch == tmp_path / "scratch" / "c00_L2896_N0420"
-    assert lay.output == tmp_path / "data" / "restart" / "c00_L2896_N0420"
+    lay = run.layout(site, spec.run(suite, "c00_L1334_N0315"))
+    assert lay.scratch == tmp_path / "scratch" / "c00_L1334_N0315"
+    assert lay.output == tmp_path / "data" / "restart" / "c00_L1334_N0315"

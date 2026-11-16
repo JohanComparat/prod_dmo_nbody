@@ -121,7 +121,7 @@ def test_submission_rules(tmp_path, tests_suite):
 def test_production_runs_need_a_certificate(tmp_path):
     s = kraken(PDN_DATA=str(tmp_path / "data"))
     oar = OAR(s, run=FakeOAR())
-    run = "c00_L2896_N0420"
+    run = "c00_L1334_N0315"
     with pytest.raises(SubmitError, match="the code is at abc-dirty; a production run needs a committed"):
         submit(run, site=s, scheduler=oar, git_hash="abc-dirty")
     with pytest.raises(SubmitError, match=r"no certificate of abc-deployed \(.*certificates/abc.json\)"):

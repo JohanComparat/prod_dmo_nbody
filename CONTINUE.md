@@ -1,5 +1,24 @@
 # Session log
 
+## 2026-11-16 — the suite revised to the amended design (D23), branch `suite-amended`
+
+**Done.**
+- Worked in the worktree `../prod_dmo_nbody_wt_suite`, branch `suite-amended` from e4af588, so that the uncommitted multi-node work on `main` is untouched.
+- The feasibility study adopted the amended suite (its `docs/24_suite_errors.md`, scripts 70, 72 and 73): the ten planned geometries missed the tolerance on b (0.52 against 0.19 per cent).
+- `tools/import_feasibility.py` reads `results/73_suite_amended_tables.json` (block `production`) and `09_kraken_suite.json` (σ8); `feasibility.json` and `suite/suite.yaml` regenerated:
+  - 17 geometries (eight reference, nine ratio), each geometry's windows served for dn/dM, b and c in `masses`;
+  - 278 runs: Planck 17 ($2.76\times10^{7}$ core-h), axial 90 ($6.93\times10^{6}$), corners 144 ($1.11\times10^{7}$), neutrinos 27 ($1.80\times10^{6}$ and 5 434 H100-h); $4.74\times10^{7}$ in all;
+  - largest run `c00_L0574_N5760` on 72 nodes; first run `c00_L1334_N0315`, 529 core-h.
+- Fixed amplitudes: suite policy `initial_conditions`, `NGENIC_FIX_MODE_AMPLITUDES` in Config.sh.
+- Tests moved to the new runs (pilot `c00_L1334_N0315`, two-node `c13_L0252_N1701`, largest `c00_L0574_N5760`) and the paper table of the 17 geometries; 187 passed with the worktree on `PYTHONPATH`; lint and `suite check` pass.
+- README, DESIGN, `docs/suite.md`, PLAN (D23, P3, P4, S1–S4) and CHANGELOG updated.
+
+**Next.**
+- Merge `suite-amended` into `main` after the multi-node work there is committed (the two touch different lines of `suite/spec.py` and of `tests/test_config.py` and `tests/test_oar.py`, where `c00_L2896_N0420` became `c00_L1334_N0315`).
+- The new pilot has no feasibility twin: either compare `c00_L1334_N0315` with a feasibility box rerun at fixed amplitudes, or keep a one-off pilot at the old geometry outside the suite.
+- Check that the GADGET-4 build accepts `NGENIC_FIX_MODE_AMPLITUDES` (`make check-codes`), then deploy and certify again.
+- The PKDGRAV3 stage (P5) needs the fixed amplitudes too.
+
 ## 2026-11-16 — suite on hold, documentation, merge into main
 
 **Done.**

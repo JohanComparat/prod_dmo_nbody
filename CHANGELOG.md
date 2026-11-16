@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased)
 
+- The suite revised (D23): the 17 geometries of the amended suite of the feasibility study, eight reference boxes at Planck and nine ratio boxes at the 27 cosmologies, side a whole Mpc/h and $N$ 7-smooth; 278 runs, $4.74\times10^{7}$ core-hours and 5 434 H100 hours predicted; `tools/import_feasibility.py` reads `results/73_suite_amended_tables.json`.
+- Every run starts from fixed amplitudes: the suite policy `initial_conditions` and `NGENIC_FIX_MODE_AMPLITUDES` in Config.sh.
+- The first run of the suite is `c00_L1334_N0315`.
 - Documentation: *Running on Kraken* (deploy, certify, submit, monitor, fetch); tier 3 of *Testing* as built; the set of runs is under revision, and no production run is submitted until the feasibility study has settled it.
 - The suite specification: the 27 cosmologies of the face-centred central composite design, the ten box geometries and the 132 output times, frozen in `suite/suite.yaml` (155 runs, $2.66\times10^{7}$ core-hours and 3 480 H100 hours predicted).
 - `prod-dmo-nbody suite generate`, `check` and `show`.

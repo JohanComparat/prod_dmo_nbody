@@ -37,7 +37,7 @@ UNIT_LENGTH_CM = 3.085678e24
 UNIT_MASS_G = 1.989e43
 
 
-def config_sh(n, pmgrid, ngenic=True, lightcone=True):
+def config_sh(n, pmgrid, ngenic=True, lightcone=True, fixed_amplitudes=False):
     """Return the text of Config.sh for an n^3 run.
 
     Parameters
@@ -50,10 +50,16 @@ def config_sh(n, pmgrid, ngenic=True, lightcone=True):
         Create the initial conditions with N-GenIC (2LPT) at start; False reads ``InitCondFile``.
     lightcone : bool
         Write the HEALPix mass shells.
+    fixed_amplitudes : bool
+        Set every mode of the initial conditions to the amplitude of the power spectrum, the phases kept random
+        (``NGENIC_FIX_MODE_AMPLITUDES``; Angulo & Pontzen 2016): the suite's choice (feasibility
+        ``docs/24_suite_errors.md``), under which the halo counts of a periodic box scatter as Poisson.
     """
     lines = list(BASE_OPTIONS) + [f"PMGRID={pmgrid}"]
     if ngenic:
         lines += [f"NGENIC={n}", "NGENIC_2LPT", "CREATE_GRID"]
+        if fixed_amplitudes:
+            lines.append("NGENIC_FIX_MODE_AMPLITUDES")
     if lightcone:
         lines += list(LIGHTCONE_OPTIONS)
     return "\n".join(lines) + "\n"
