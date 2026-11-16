@@ -16,7 +16,7 @@
 **Next.**
 - Merge `suite-amended` into `main` after the multi-node work there is committed (the two touch different lines of `suite/spec.py` and of `tests/test_config.py` and `tests/test_oar.py`, where `c00_L2896_N0420` became `c00_L1334_N0315`).
 - The new pilot has no feasibility twin: either compare `c00_L1334_N0315` with a feasibility box rerun at fixed amplitudes, or keep a one-off pilot at the old geometry outside the suite.
-- Check that the GADGET-4 build accepts `NGENIC_FIX_MODE_AMPLITUDES` (`make check-codes`), then deploy and certify again.
+- Deploy and certify again on Kraken. Done on the laptop: `make check-codes` passes on the branch (1 test, 61 s), and the GADGET-4 build with `NGENIC_FIX_MODE_AMPLITUDES` is `gadget4-d6441777bff9`.
 - The PKDGRAV3 stage (P5) needs the fixed amplitudes too.
 
 ## 2026-11-16 — suite on hold, documentation, merge into main
