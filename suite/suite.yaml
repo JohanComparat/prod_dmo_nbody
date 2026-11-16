@@ -3,8 +3,8 @@
 format: prod_dmo_nbody.suite/1
 sources:
   results/73_suite_amended_tables.json:
-    sha256: f417b4ef66fa3205c7f83135bb5242be99fbd3531f4e5bf9d09a497c3e9e4aa2
-    git_hash: e74bb1f2c6d7ddd289d9174d1dfdb503a562e099-dirty
+    sha256: 72f0492e954fc3c6402183dff04b7f962e61787c2c34f038ec8b89f850f03af7
+    git_hash: 19f69e3e15db912a4945348032bcd556118f67d1
   results/09_kraken_suite.json:
     sha256: aba2c786e7611544bb83bdb0d630b62c9f1243df5faa58affa1530a7e012cf2e
     git_hash: 0af79ac653abcb978e88a9f1e099d3cc9fdc0357
