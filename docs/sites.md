@@ -22,6 +22,13 @@ cp sites/site.local.sh.example sites/site.local.sh
 
 The job scripts source `jobs/_env.sh`, which reads `sites/site.local.sh`, then the conda bootstrap of the site (`sites/<site>.sh`), activates the environment and exports every variable resolved by Python.
 
+## Kraken
+
+On both Kraken frontends the jobs use the conda env `dev-full`, which `~/software/build_devfull.sh` builds from `~/software/dev_env`, and the external codes in `~/software/nbody_codes`, the same commits as on the laptop.
+This package is not installed there: `jobs/deploy.sh`, run on the laptop, sends `git archive HEAD` to `~/software/prod_dmo_nbody` with the hash in `DEPLOYED_FROM` and `PDN_PROJECT` in its `sites/site.local.sh`, and `jobs/_env.sh` puts that copy first on `PYTHONPATH`.
+The deploy refuses uncommitted changes and refuses to replace the copy while a job of this package (`pdn_*`) waits or runs.
+On the frontend, `prod-dmo-nbody submit <run>` queues the jobs of a run through OAR (`prod_dmo_nbody.sched.oar`); `jobs/fetch.sh` brings the ledger, the logs and what the runs keep back to `$PDN_DATA/<host>/` on the laptop.
+
 ## A new machine
 
 A new laptop needs nothing: the laptop defaults follow `$HOME`, with the products in `~/data/prod_dmo_nbody`.

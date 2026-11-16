@@ -20,10 +20,11 @@ class Scheduler(ABC):
     name = "base"
 
     @abstractmethod
-    def submit(self, script, args, *, name, nodes, walltime_h, log, after=None, env=None):
+    def submit(self, script, args, *, name, nodes, walltime_h, log, after=None, env=None, cores=None):
         """Submit `script` with `args` as job `name` on `nodes` nodes for `walltime_h` hours; return the Job.
 
-        `after` is the id of a job this one starts after (a chain); `log` receives the output.
+        `after` is the id of a job this one starts after (a chain); `log` receives the output; `env` holds
+        variables set for the script; `cores` asks for part of one node instead of whole nodes.
         """
 
     @abstractmethod

@@ -36,6 +36,13 @@
 .. automodule:: prod_dmo_nbody.sched
 .. automodule:: prod_dmo_nbody.sched.base
 .. automodule:: prod_dmo_nbody.sched.local
+.. automodule:: prod_dmo_nbody.sched.oar
+```
+
+## `prod_dmo_nbody.submit`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.submit
 ```
 
 ## `prod_dmo_nbody.timing` and `prod_dmo_nbody.provenance`

@@ -56,8 +56,11 @@ def test_local_scheduler(tmp_path):
         loc.submit(script, [], name="m", nodes=2, walltime_h=1, log=tmp_path / "m.log")
     with pytest.raises(ValueError, match="runs after an ended job only, not 'oar-7'"):
         loc.submit(script, [], name="m", nodes=1, walltime_h=1, log=tmp_path / "m.log", after="oar-7")
-    with pytest.raises(ValueError, match="scheduler 'oar' is not available yet"):
-        sched.get("oar")
+    with pytest.raises(ValueError, match="scheduler 'slurm' is not available: local or oar"):
+        sched.get("slurm")
+    (tmp_path / "cores.sh").write_text('echo "$PDN_CORES_PER_NODE"\n')
+    job = loc.submit(tmp_path / "cores.sh", [], name="c", nodes=1, walltime_h=1, log=tmp_path / "c.log", cores=3)
+    assert job.exit_status == 0 and (tmp_path / "c.log").read_text() == "3\n"
 
 
 def test_test_suite():

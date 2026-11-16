@@ -15,16 +15,18 @@ class Local(Scheduler):
     def __init__(self):
         self._jobs = []
 
-    def submit(self, script, args, *, name, nodes, walltime_h, log, after=None, env=None):
+    def submit(self, script, args, *, name, nodes, walltime_h, log, after=None, env=None, cores=None):
         """Run the job now and return it ended; ``PDN_WALLTIME_H`` tells the script its walltime.
 
-        `nodes` must be 1 and `after`, if given, a job that has ended.
+        `nodes` must be 1 and `after`, if given, a job that has ended; `cores` sets ``PDN_CORES_PER_NODE``.
         """
         if int(nodes) != 1:
             raise ValueError(f"job {name}: the local scheduler runs one node, not {nodes}")
         if after is not None and not any(j.id == after and j.state == "ended" for j in self._jobs):
             raise ValueError(f"job {name}: the local scheduler runs after an ended job only, not {after!r}")
         full_env = {**os.environ, **(env or {}), "PDN_WALLTIME_H": str(walltime_h)}
+        if cores is not None:
+            full_env["PDN_CORES_PER_NODE"] = str(int(cores))
         Path(log).parent.mkdir(parents=True, exist_ok=True)
         with open(log, "w") as fh:
             rc = subprocess.run(["bash", str(script), *map(str, args)], stdout=fh, stderr=subprocess.STDOUT,

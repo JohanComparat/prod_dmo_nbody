@@ -10,6 +10,8 @@ _PDN_JOBS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # The checkout this file belongs to, not a fixed path: a second checkout must not drive the first.
 PDN_REPO="${PDN_REPO:-$(dirname "${_PDN_JOBS}")}"
 export PDN_REPO
+# This checkout's package first: the deployed copy on Kraken is not installed in the env.
+export PYTHONPATH="${PDN_REPO}${PYTHONPATH:+:${PYTHONPATH}}"
 
 # The site, from the host name; prod_dmo_nbody.site.detect applies the same rule (tested).
 pdn_detect_site () {

@@ -52,7 +52,7 @@ VARIABLES = (
     Var("PDN_CONDA", "conda installation used by the job scripts",
         {"laptop": "{HOME}/software/miniforge3", "kraken-cpu": "{HOME}/miniforge3",
          "kraken-gpu": "{HOME}/miniforge3"}, SITES, "path"),
-    Var("PDN_ENV", "conda environment name", {"laptop": "dev", "kraken-cpu": "pdn", "kraken-gpu": "pdn"},
+    Var("PDN_ENV", "conda environment name", {"laptop": "dev", "kraken-cpu": "dev-full", "kraken-gpu": "dev-full"},
         SITES),
     Var("PDN_SCHEDULER", "batch scheduler: local, oar or slurm",
         {"laptop": "local", "generic": "local", "kraken-cpu": "oar", "kraken-gpu": "oar"}, SITES),

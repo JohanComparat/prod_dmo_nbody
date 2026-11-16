@@ -19,7 +19,7 @@ pip install -e ".[dev]"
 ```
 
 On the maintainer's laptop the package is installed editable in the shared `dev` environment, and no other environment is created.
-On Kraken, `jobs/build_env.sh` builds the environment `pdn` on each frontend (`kraken-cpu` and `kraken-gpu` have separate homes).
+On Kraken, the jobs use the env `dev-full`, built from `~/software/dev_env` on each frontend (`kraken-cpu` and `kraken-gpu` have separate homes), and run this package from the copy that `jobs/deploy.sh` sends, through `PYTHONPATH`.
 The external codes (GADGET-4, Rockstar, consistent-trees, PKDGRAV3) are built from source in `$PDN_CODES` by the scripts of `nbody/`.
 
 Every path and account setting is a `PDN_*` environment variable (docs: *Sites and environment variables*).

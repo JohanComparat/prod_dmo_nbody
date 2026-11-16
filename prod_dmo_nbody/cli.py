@@ -9,6 +9,7 @@
     prod-dmo-nbody run RUN --stage S       run a stage (setup, nbody, finalise or all) under the run's lock
     prod-dmo-nbody status [--all]          what is done and what remains, from the ledger
     prod-dmo-nbody next [--stage S]        the runs ready for a job, in the suite's order
+    prod-dmo-nbody submit RUN              queue the jobs of a run with the site's scheduler (OAR on Kraken)
     prod-dmo-nbody ledger RUN              the ledger records of a run
     prod-dmo-nbody version
 """
@@ -145,6 +146,24 @@ def _next(args):
     return 0
 
 
+def _submit(args):
+    from prod_dmo_nbody import sched
+    from prod_dmo_nbody.submit import SubmitError, submit
+
+    s = site.resolve()
+    scheduler = sched.get(s.get("PDN_SCHEDULER"), s, gpu=s.name == "kraken-gpu")
+    try:
+        out = submit(args.run, site=s, scheduler=scheduler, suite_path=args.suite, walltime_h=args.walltime_h,
+                     parts=args.parts, cores=args.cores, next_part=args.next, extra=shlex.split(args.run_options),
+                     dry=args.print)
+    except SubmitError as err:
+        print(err, file=sys.stderr)
+        return 1
+    for item in out:
+        print(shlex.join(item) if args.print else f"{item.name}: job {item.id} {item.state}")
+    return 0
+
+
 def _ledger(args):
     from prod_dmo_nbody.ledger import Ledger
 
@@ -209,6 +228,16 @@ def parser():
     pn.add_argument("--stage", choices=spec.STAGES)
     pn.add_argument("-n", type=int, default=10, help="how many (default 10)")
     pn.set_defaults(func=_next)
+
+    psb = sub.add_parser("submit", help="queue the jobs of a run with the site's scheduler")
+    run_arg(psb)
+    psb.add_argument("--walltime-h", type=float, help="walltime of each part, in hours (default PDN_MAX_WALLTIME_H)")
+    psb.add_argument("--parts", type=int, default=1, help="parts queued one after the other (1 or 2)")
+    psb.add_argument("--cores", type=int, help="part of one node, for the test runs")
+    psb.add_argument("--next", action="store_true", help="queue one part after the run's running job")
+    psb.add_argument("--run-options", default="", help="further options of `run`, for example '--chunk 2'")
+    psb.add_argument("--print", action="store_true", help="print the commands instead of submitting (OAR)")
+    psb.set_defaults(func=_submit)
 
     pl = sub.add_parser("ledger", help="the ledger records of a run")
     pl.add_argument("run")
