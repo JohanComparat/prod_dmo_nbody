@@ -20,8 +20,14 @@
   - the three test runs took 1.6 core-hours in all.
 - `make check`: 181 tests, coverage 97.9%; `make check-codes` passes; docs build with `-W`.
 
+- Certification (`prod_dmo_nbody.certify`, `jobs/certify.sh`, `prod-dmo-nbody certify [--submit]`):
+  - rehearsed on the laptop: 184 tests in 2 min 15 s, certificate of 33a89e8;
+  - first Kraken job (1714926) refused: 3 failures and 1 skip, all from the cluster environment: the job's `PDN_*` variables reached the tests (Kraken's scratch in the real-code test; the real GADGET-4 build of the morning's test run found by the pipeline test), `test_provenance` did not accept `-deployed`, and the paper-table test skips without the paper;
+  - fixed (autouse fixture `laptop_site`, the `tiny` fixture's own `PDN_CODES`, marker `paper`) and checked on the laptop under Kraken-like variables (183 passed);
+  - second job (1714943) on 16 cores of kraken-c29: 183 passed, 0 skipped, 211 s; certificate `$PDN_DATA/certificates/9096b3987c7dd772c37d5e95ecefaa0e95fa878f.json` (dev-full: Python 3.12.15, numpy 2.4.6, camb 1.6.6, mpi4py 4.1.2, Open MPI 5.0.11).
+- The pilot submission (`submit c00_L2896_N0420 --walltime-h 12 --parts 2`, 1 136 core-hours predicted) waits for the user's explicit go.
+
 **Next.**
-- `prod-dmo-nbody certify`: tiers 0–2 in a job and the certificate of the deployed hash.
 - The pilot `c00_L2896_N0420` (1 node, 1 136 core-hours predicted), compared with the feasibility products of the same seed.
 
 ## 2026-11-16 — halo profiles (P1b done)
