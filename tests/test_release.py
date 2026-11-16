@@ -32,6 +32,8 @@ def test_rebin():
     assert two.shape == (2, 3) and np.all(two[0] == 1.0) and np.all(np.isnan(two[1]))
     empty, n0 = release.rebin(np.array([0.1]), np.array([1.0]), np.array([1.0]), grid)
     assert np.isnan(empty[1]) and n0[1] == 0
+    none, n1 = release.rebin(k, np.zeros((0, 5)), np.ones(5), grid)  # a halo spectrum of an output without haloes
+    assert none.shape == (0, 3) and n1.tolist() == [2.0, 1.0, 2.0]
     assert release.k_grid()[0] == 1e-4 and release.k_grid()[-1] == pytest.approx(300.0) and len(release.k_grid()) == 411
 
 

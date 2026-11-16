@@ -86,7 +86,9 @@ def rebin(k, pk, n_modes, grid=None):
     ok = (idx >= 0) & (idx < len(grid))
     n = np.bincount(idx[ok], weights=n_modes[ok], minlength=len(grid))
     pk2 = np.atleast_2d(pk)
-    s = np.array([np.bincount(idx[ok], weights=n_modes[ok] * row[ok], minlength=len(grid)) for row in pk2])
+    s = np.zeros((len(pk2), len(grid)))
+    for i, row in enumerate(pk2):
+        s[i] = np.bincount(idx[ok], weights=n_modes[ok] * row[ok], minlength=len(grid))
     with np.errstate(invalid="ignore", divide="ignore"):
         out = np.where(n > 0, s / n, np.nan)
     return (out[0] if np.ndim(pk) == 1 else out), n
