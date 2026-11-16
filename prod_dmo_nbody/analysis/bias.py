@@ -4,7 +4,7 @@ The mass bins are those of :func:`adaptive_edges`, at least 200 haloes each.
 The distinct haloes of each mass bin are painted on an unfolded mesh like the matter
 (:class:`~prod_dmo_nbody.analysis.mesh.Mesh`), and their modes are crossed with the matter modes of the
 same mesh, shell by shell up to ``kmax_fraction`` of the Nyquist frequency:
-P_hm = Re(delta_h delta_m^*) / V and P_hh = |delta_h|^2 / V, the latter with its shot noise V / N.
+``P_hm = Re(delta_h delta_m^*) / V`` and ``P_hh = |delta_h|^2 / V``, the latter with its shot noise V / N.
 The bias of a bin is b(k) = P_hm / P_mm, the estimator of the feasibility study, without the matter shot noise
 subtracted (a field started from a lattice has far less noise than Poisson on large scales).
 :func:`fit_b0` fits b(k) = b0 + b2 k^2 over the shells with 0 < k <= :data:`KFIT`, weighting each shell by its
@@ -30,9 +30,10 @@ def adaptive_edges(masses, m_min, n_per_bin=N_PER_BIN, dlog=DLOG):
     """Return the edges (Msun/h, increasing) of mass bins holding at least `n_per_bin` haloes each.
 
     Slices of `dlog` dex run down from the most massive halo to `m_min`; consecutive slices are merged from the
-    top until a bin holds `n_per_bin` haloes, and a remainder at the bottom joins the bin above it (feasibility,
-    ``wp1feas/products.py``, ``halo_samples``).  With fewer than `n_per_bin` haloes in all there is one bin;
-    without a halo above `m_min` the result is the single edge `m_min` (no bin).
+    top until a bin holds `n_per_bin` haloes, and the slices below the last full bin, with or without haloes, join
+    it (feasibility, ``wp1feas/products.py``, ``halo_samples``).
+    With fewer than `n_per_bin` haloes in all there is one bin; without a halo above `m_min` the result is the
+    single edge `m_min` (no bin).
     """
     lm = np.log10(np.asarray(masses, float)[np.asarray(masses) >= m_min])
     bottom = np.log10(m_min)
@@ -49,7 +50,7 @@ def adaptive_edges(masses, m_min, n_per_bin=N_PER_BIN, dlog=DLOG):
         acc += counts[j]
         if acc >= n_per_bin:
             b, acc = b + 1, 0
-    if acc and b > 0:  # a remainder below the last full bin joins it
+    if b > 0:  # a remainder below the last full bin joins it, empty slices too
         bin_of[bin_of == b] = b - 1
     starts = [0] + [j for j in range(1, n_sl) if bin_of[j] != bin_of[j - 1]]
     return 10.0 ** np.array([slice_edges[n_sl], *slice_edges[starts][::-1]])

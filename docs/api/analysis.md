@@ -18,6 +18,36 @@
 .. automodule:: prod_dmo_nbody.analysis.hmf
 ```
 
+## `bias`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.analysis.bias
+```
+
+## `conc`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.analysis.conc
+```
+
+## `bnl`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.analysis.bnl
+```
+
+## `halotable`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.analysis.halotable
+```
+
+## `halostats`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.analysis.halostats
+```
+
 ## `output`
 
 ```{eval-rst}

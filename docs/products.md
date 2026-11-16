@@ -20,6 +20,13 @@ The spectra are measured on cloud-in-cell meshes, interlaced and divided by the 
 They are not corrected for shot noise; `spectra/mm` carries $V/N_{\rm p}$ as `shot_noise`, and the halo spectra carry the value of each mass bin.
 The halo mass function counts the distinct haloes in bins of 0.1 dex, with the Poisson error.
 
+The halo spectra, the bias and the concentrations use bins of $M_\Delta$ that hold at least 200 distinct haloes each, built from slices of 0.05 dex down to 50 particles; their edges differ from output to output and are stored in each group.
+β^NL uses 24 fixed bins of peak height from 0.3 to 5.1, the same in every output and run.
+The halo statistics (`halostats/*`, `subhalos` and `alignments`) bin the distinct haloes in $M_{\rm 200m}$ with the edges of `bias/200m`; the secondary bias uses bins of at least 800 haloes, so that each quartile holds 200.
+The quadratic, tidal and secondary bias and the alignments use the matter modes of output 0 grown to the output.
+They are NaN when output 0 has no product file, and in boxes with fewer than 10 independent modes at $|k|\le0.12$ h/Mpc, such as the 100 Mpc/h test boxes, which have 9.
+We do not use b2 of `halostats/bias2` yet: in the feasibility study it was degenerate with b1 on N-body haloes, so `halostats/modes` keeps the halo modes of every bin at $|k|\le0.12$ h/Mpc for a later estimator.
+
 ## Reading a file
 
 The files need only h5py:

@@ -42,7 +42,8 @@ def test_run_to_the_end_then_rerun(tiny):
     attrs, groups = store.read(files[-1])
     assert attrs["run_id"] == RUN and attrs["output"] == 5 and attrs["a"] == pytest.approx(1.0)
     halo = ("hmf", "spectra/hm", "spectra/hh", "bias", "conc", "bnl", "halotable/mc")
-    tables = {"halotable/table", "halotable/mxs/vir", "halotable/mxs/200m"}
+    tables = {"halotable/table", "halotable/mxs/vir", "halotable/mxs/200m", "halostats/bias2", "halostats/modes",
+              "halostats/secondary", "subhalos", "alignments"}
     assert {g.path for g in groups} == {"spectra/mm", "spectra/modes", "bnl/sigma"} | tables | {
         f"{grp}/{m}" for grp in halo for m in ("vir", "200m", "200c", "500c")}
     bn = next(g for g in groups if g.path == "bnl/200m")
@@ -73,7 +74,8 @@ def test_chain_of_jobs_by_deadline(tiny, monkeypatch):
     monkeypatch.setenv("FAKE_STEP_S", "0.02")
     monkeypatch.setattr(Nbody, "output_wall_s", lambda self, n=3: 0.0)  # the reserve is reserve_s alone
     pace = Pace(reserve_s=0.5, min_part_s=0.3, post_margin_s=0.05, poll_s=0.05, poll_early_s=0.02)
-    ctx, out = run_all(tiny, deadline=time.time() + 3.0, pace=pace, chunk=50)
+    ctx, _ = run_all(tiny, stages=("setup",))  # the deadline counts from the start of the nbody stage
+    ctx, out = run_all(tiny, ctx, deadline=time.time() + 6.0, pace=pace, chunk=50, stages=("nbody", "finalise"))
     assert out["nbody"]["state"] == "stopped" and "finalise" not in out
     assert out["nbody"]["info"]["parts"][-1]["stop"] == "time-limit"
     done_first = out["nbody"]["info"]["n_done"]

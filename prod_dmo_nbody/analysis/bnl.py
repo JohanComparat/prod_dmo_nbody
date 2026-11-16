@@ -51,9 +51,9 @@ def mesh_size(box, n_run, kmax=KMAX):
 
 
 class SphereModes:
-    """The rfft modes 0 < |q| with rint(|q|) <= nsh of an ng^3 mesh: complete shells of width k_f up to k_Ny / 2.
+    """The rfft modes ``0 < |q|`` with ``rint(|q|) <= nsh`` of an ng^3 mesh: complete shells of width k_f to k_Ny / 2.
 
-    Shell i holds rint(|q|) = i + 1, as :func:`prod_dmo_nbody.analysis.spectra.shells`, so that the shells and their
+    Shell i holds ``rint(|q|) = i + 1``, as :func:`prod_dmo_nbody.analysis.spectra.shells`, so that the shells and their
     mean k coincide with those of any mesh of the same box; a mode with q_z > 0 counts twice.
     """
 
@@ -85,18 +85,7 @@ class SphereModes:
 
     def from_list(self, index, delta):
         """Return the modes of the sphere from a list of modes (integer wavevectors, values); 0 where absent."""
-        index = np.asarray(index, np.int64)
-        n = 2 * max(self.nsh, int(np.abs(index).max(initial=0))) + 3
-        key = lambda q: ((q[:, 0] % n) * n + q[:, 1] % n) * n + q[:, 2]  # noqa: E731
-        k_in = key(index)
-        order = np.argsort(k_in)
-        k_sorted = k_in[order]
-        want = key(self.q)
-        j = np.minimum(np.searchsorted(k_sorted, want), max(len(k_sorted) - 1, 0))
-        hit = (k_sorted[j] == want) if len(k_sorted) else np.zeros(len(want), bool)
-        out = np.zeros(len(self.q), complex)
-        out[hit] = np.asarray(delta)[order[j[hit]]]
-        return out, int(hit.sum())
+        return lookup(index, delta, self.q)
 
     def power(self, a, b=None, shells=None):
         """Return Re(a b^*) / V averaged over each shell (the first `shells` only, if given)."""
@@ -106,8 +95,27 @@ class SphereModes:
         return (s / self.n_modes / self.box**3)[:n]
 
     def average(self, f_of_k):
-        """Return the mode-weighted average of f(|k|) over each shell."""
+        """Return the mode-weighted average of ``f(|k|)`` over each shell."""
         return np.bincount(self.shell, weights=self.weight * f_of_k(self.kabs), minlength=self.nsh) / self.n_modes
+
+
+def lookup(index, delta, q):
+    """Return the values of the listed modes (integer wavevectors `index`, values `delta`) at the wavevectors `q`.
+
+    A wavevector of `q` absent from the list gets 0; the second value returned is the number found.
+    """
+    index, q = np.asarray(index, np.int64).reshape(-1, 3), np.asarray(q, np.int64).reshape(-1, 3)
+    n = 2 * max(int(np.abs(q).max(initial=0)), int(np.abs(index).max(initial=0))) + 3
+    key = lambda v: ((v[:, 0] % n) * n + v[:, 1] % n) * n + v[:, 2]  # noqa: E731
+    k_in = key(index)
+    order = np.argsort(k_in)
+    k_sorted = k_in[order]
+    want = key(q)
+    j = np.minimum(np.searchsorted(k_sorted, want), max(len(k_sorted) - 1, 0))
+    hit = (k_sorted[j] == want) if len(k_sorted) else np.zeros(len(want), bool)
+    out = np.zeros(len(q), complex)
+    out[hit] = np.asarray(delta)[order[j[hit]]]
+    return out, int(hit.sum())
 
 
 def bias_auto(p_ii, shot, plin_box, n_modes, low):
@@ -122,7 +130,7 @@ def bias_auto(p_ii, shot, plin_box, n_modes, low):
 
 
 def bias_cross(h, x, w, mask):
-    """Return b = sum w Re(h x^*) / sum w |x|^2 over the modes `mask`, and the error of that regression."""
+    """Return ``b = sum w Re(h x^*) / sum w |x|^2`` over the modes `mask`, and the error of that regression."""
     hx = h[mask].real * x[mask].real + h[mask].imag * x[mask].imag
     den = (w[mask] * np.abs(x[mask]) ** 2).sum()
     if den <= 0:

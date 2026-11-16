@@ -79,6 +79,7 @@ def test_products_of_a_poisson_output(tmp_path):
         expect += [f"hmf/{m}", f"spectra/hm/{m}", f"spectra/hh/{m}", f"bias/{m}", f"conc/{m}"]
     expect += ["halotable/table"] + [f"halotable/mc/{m}" for m in ("vir", "200m", "200c", "500c")]
     expect += ["halotable/mxs/vir", "halotable/mxs/200m"]
+    expect += ["halostats/bias2", "halostats/modes", "halostats/secondary", "subhalos", "alignments"]
     assert list(by) == expect
     hm = by["spectra/hm/vir"]
     assert hm.data["n_halos"].data.tolist() == [3] and hm.data["pk"].data.shape == (1, len(hm.data["k"].data))
@@ -203,6 +204,9 @@ def test_adaptive_bins_hold_200_haloes():
     few = bias.adaptive_edges(m[:150], 1e12)
     assert len(few) == 2 and np.histogram(m[:150], few)[0].tolist() == [np.sum(m[:150] >= few[0])]
     assert bias.adaptive_edges(np.array([5e11]), 1e12).tolist() == [1e12]
+    # haloes far above m_min: the empty slices below the last full bin join it, so no bin is empty
+    high = bias.adaptive_edges(m * 100, 1e12)
+    assert 1e12 <= high[0] < 1e12 * 10**0.05 and np.histogram(m * 100, high)[0].min() >= 200
 
 
 def test_halo_table():

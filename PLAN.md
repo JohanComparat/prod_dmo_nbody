@@ -26,6 +26,7 @@ The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_hal
 | D16 | Products of an output on meshes of side $N$, at most 1 024 on one rank until the distributed mesh of P4, folded by 1, 4 and 16; matter modes to 1.0, 0.5 and 0.2 h/Mpc below 500, between 500 and 2 000, and above 2 000 Mpc/h (feasibility) | 2026-11-15 | implementation |
 | D17 | Halo spectra, bias and concentrations in adaptive mass bins of at least 200 haloes, built from slices of 0.05 dex from the most massive halo down to 50 particles, per mass definition and output (feasibility `halo_samples`); the HMF keeps fixed bins of 0.1 dex | 2026-11-15 | user |
 | D18 | β^NL keeps the feasibility's fixed bins of peak height (0.3 to 5.1 in steps of 0.2), so that the bins of every output and run coincide and merge with count weights | 2026-11-15 | implementation |
+| D19 | The halo statistics (quadratic, tidal and secondary bias, subhaloes, alignments) bin the distinct haloes in M200m with the edges of `bias/200m` (D17) instead of the feasibility's fixed 0.25 dex; the secondary bias uses adaptive bins of at least 800 haloes, so that each quartile holds 200 (the feasibility's 4 N_MIN); the halo modes of every bin are kept at $|k|\le0.12$ h/Mpc, as in the feasibility | 2026-11-15 | implementation |
 
 ## Tracker
 
@@ -37,7 +38,7 @@ Last update: 2026-11-15.
 |---|---|---|---|
 | P0 | Repository rules, packaging, CI, docs skeleton, site profiles, suite specification | `make check` and `make docs` pass; suite tables equal paper I | done (2026-11-15, laptop; commit 6fbb16e) |
 | P1 | Cosmology and P_lin, run configuration (Config.sh, param.txt, outputs, rockstar.cfg, light-cone), atomic HDF5 store and schemas, matter spectra and HMF with chunk-invariance tests | tier 0 passes, coverage ≥ 85% | done (2026-11-15, laptop; commit 953c682) |
-| P1b | Halo kernels ported from `wp1feas/`: P_hm and P_hh per mass bin, b(k) and the k → 0 fit, concentration, profiles, β^NL, halo statistics, subhaloes, alignments, halo tables | each in the products of the tier-1 and tier-2 runs, chunk-invariant | running (spectra, bias, concentration, β^NL, halo tables done) |
+| P1b | Halo kernels ported from `wp1feas/`: P_hm and P_hh per mass bin, b(k) and the k → 0 fit, concentration, profiles, β^NL, halo statistics, subhaloes, alignments, halo tables | each in the products of the tier-1 and tier-2 runs, chunk-invariant | running (spectra, bias, concentration, β^NL, halo tables, halo statistics, subhaloes, alignments done; profiles open) |
 | P2 | Stage runner, ledger, status, local scheduler, fake-code pipeline tests, laptop end-to-end with real codes, light-cones, catalogues and consistent-trees | tiers 1–2 pass on the laptop | done (2026-11-15, laptop; tiers 1–2) |
 | P3 | Kraken env, deploy and fetch, OAR adapter, certification job, pilot `c00_L2896_N0420` | certificate issued; pilot agrees with the feasibility products; light-cone and catalogue disk measured | open |
 | P4 | Multi-node GADGET-4, Rockstar and analysis; 2-node certification; `c00_L1310_N0882`; absolute boxes in increasing size | multi-node products equal the 1-node run; cost within 1.3× of the model | open |
@@ -73,3 +74,4 @@ Last update: 2026-11-15.
 | R7 | The `snapdir_NNN` links of D12 and the file-to-node map hold on several nodes (certification, tier 3) | open |
 | R6 | Disk of the Planck catalogues and of the light-cones beyond the costed 1.0 TB | open |
 | R8 | GADGET-4 exits with status 0 when it refuses a setting (the light-cone replicas, D14): the nbody stage fails a part that ends without one of GADGET-4's own stop messages, quoting its log | done (2026-11-15, laptop) |
+| R9 | Disk of `halostats/modes`: one row of modes per bin of D19, and the adaptive bins of a large-N box outnumber the feasibility's 0.25-dex bins; measured on the pilot | open |

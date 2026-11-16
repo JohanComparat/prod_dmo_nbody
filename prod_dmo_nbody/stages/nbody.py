@@ -193,7 +193,10 @@ class Nbody:
                     p.unlink()
 
     def initial_field(self):
-        """Return output 0 for beta^NL: its scale factor, matter modes and matter spectrum (None if not written)."""
+        """Return output 0 for beta^NL and the halo statistics: its scale factor, matter modes and spectrum.
+
+        None if output 0 has no product file.
+        """
         path = self.ctx.layout.products / "out_000.h5"
         if not path.exists():
             return None

@@ -1,5 +1,25 @@
 # Session log
 
+## 2026-11-15 — halo statistics, subhaloes and alignments (P1b)
+
+**Done.**
+- β^NL and the halo tables committed and pushed (573a730).
+- `analysis.halostats`, ported from `wp1feas/halostats.py`: quadratic and tidal bias with the halo modes kept, secondary bias of five properties, subhalo counts, alignments with the tidal field; in the products of every output with haloes (groups `halostats/bias2`, `halostats/modes`, `halostats/secondary`, `subhalos`, `alignments`); bins of `bias/200m` and of at least 800 haloes for the quartiles (D19).
+- `io.rockstar.ultimate_hosts` and `analysis.output.read_catalogue` (subhaloes and their distinct halo).
+- Bug in the committed `bias.adaptive_edges`: an empty bottom bin when no halo lies between the last full bin and 50 particles; fixed and tested.
+- The deadline test of the pipeline ran the setup inside its 3 s; setup now runs first and the deadline is 6 s.
+- Comparison with the feasibility on `bias_L500_N256_fp`, output 1 (`tools/compare_halostats.py`, `$PDN_DATA/validation/halostats_bias_L500_N256_fp.json`), with its 0.25-dex bins:
+  - matter, initial and halo modes equal to those it kept to $1.2\times10^{-7}$; haloes per bin, shapes per bin (194 in all) and the 308 subhalo counts identical;
+  - b_K at 5 Mpc/h $-0.6186$ and $-0.8256$ and ⟨(a·v₁)²⟩ 0.549 and 0.610, equal to $10^{-6}$;
+  - b1, b2, bs2 and the secondary bias differ from `halostats_001.npz` because that file (2026-10-26) predates the modes remade to 1 h/Mpc (2026-10-28): redone from its own halo modes and the current modes, b1 at 5 Mpc/h is 1.960, 2.305, 2.733, 3.476 and 4.292, against 1.961, 2.310, 2.736, 3.471 and 4.287 here (the rest is 24 modes at the edge of $k = 0.12$ h/Mpc that the feasibility left out).
+- `make check`: 168 tests, coverage 97.7%; `make check-codes` passes; docs build with `-W` (the API page now lists bias, conc, bnl, halotable and halostats).
+- Not committed yet.
+
+**Next.**
+- Commit the halo statistics once the user agrees.
+- P1b, the last kernel: the stacked density and velocity profiles (`wp1feas/profiles.py`), which need the particles in the products pass.
+- Then P3 (Kraken env, OAR adapter, certify, pilot `c00_L2896_N0420`).
+
 ## 2026-11-15 — P1 committed and pushed, P2: stages, ledger, lock, status, fake and real codes
 
 **Done.**

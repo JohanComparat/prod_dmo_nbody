@@ -6,7 +6,8 @@ Masses are in Msun/h, ``Rvir`` and ``Rs`` in comoving kpc/h, positions in comovi
 physical km/s.
 The masses at the four mass definitions of the products are the columns of :data:`MASS_COLUMNS`.
 The catalogue holds hosts and subhaloes alike; :func:`flag_hosts` marks the distinct haloes with Rockstar's
-own rule (a halo inside the virial radius of a more massive one is a subhalo).
+own rule (a halo inside the virial radius of a more massive one is a subhalo), and :func:`ultimate_hosts` gives
+each subhalo its distinct halo.
 A catalogue may be gzipped (``out_<k>.list.gz``) once kept.
 Ported from the feasibility study (``wp1feas/hlist.py``, ``wp1feas/halos.py``, ``wp1feas/products.py``).
 """
@@ -98,6 +99,32 @@ def flag_hosts(pos, rvir, mass, box):
         near = np.asarray(near, dtype=np.int64)
         host[near[rank[near] > rank[i]]] = False
     return host
+
+
+def ultimate_hosts(pos, rvir, mass, box):
+    """Return the index of the distinct halo that holds each halo, -1 for a distinct halo.
+
+    Going down in mass, a halo not yet inside a more massive one is distinct; the haloes inside its virial radius
+    not yet assigned take its distinct halo (itself if it is distinct).
+    The distinct haloes are those of :func:`flag_hosts`; the arguments are the same.
+    """
+    n = len(mass)
+    up = np.full(n, -2, dtype=np.int64)
+    if n == 0:
+        return up
+    order = np.argsort(-np.asarray(mass), kind="stable")
+    rank = np.empty(n, dtype=np.int64)
+    rank[order] = np.arange(n)
+    wrapped = np.mod(pos, box)
+    tree = cKDTree(wrapped, boxsize=box)
+    for i, near in zip(order, tree.query_ball_point(wrapped[order], np.asarray(rvir)[order]), strict=True):
+        if up[i] == -2:
+            up[i] = -1
+        root = i if up[i] == -1 else up[i]
+        near = np.asarray(near, dtype=np.int64)
+        near = near[(rank[near] > rank[i]) & (up[near] == -2)]
+        up[near] = root
+    return up
 
 
 def masses(cat, mdef):
