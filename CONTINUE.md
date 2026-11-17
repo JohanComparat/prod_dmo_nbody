@@ -1,5 +1,18 @@
 # Session log
 
+## 2026-11-17 — validation page of the 200 Mpc/h laptop run
+
+**Done.**
+- `c00_L0200_N0256` (200 Mpc/h, 256^3, 132 outputs, 24 ranks, code 90901bd) ran on the laptop in 9 h 55 min: all gates passed; haloes above 500 particles from 2.0e13 Msun/h.
+- `tools/validation_page.py` writes `docs/validation/c00_L0200_N0256.md`, its 23 figures and `docs/validation/c00_L0200_N0256.json` (every number quoted); `docs/Makefile` (`make html`, `make validation`, `make clean`).
+- Precision against the requirement (`results/70_suite_errors.json` of the feasibility study): measured errors over the design formulas 1.01 for dn/dM, 0.89 for c, 3.2 for b (the 500 Mpc/h run).
+- The fit b0 + b2 k^2 to k <= 0.08 h/Mpc needs 4 shells, so boxes below 314 Mpc/h have no b0 (the 262 Mpc/h pilot box and the 261 Mpc/h absolute box included); the page shows instead the large-scale bias from P_hm / P_mm over k <= 0.1 h/Mpc, and from P_hh, whose error is 1.13-2.11 times larger (median 1.29).
+- Mass function against Tinker08, Comparat17, Despali16, Seppi20 and the CSST emulator at four mass definitions; concentration against the relations of ggah_mod and the c distribution of Seppi21; profiles against NFW and Einasto; beta^NL against Mead & Verde (2021); literature curves on the other products.
+
+**Next.**
+- Adapt the bias fit to boxes below 314 Mpc/h before the pilot.
+- Check the error of b0 (3.2 times the design formula) against the scatter between boxes.
+
 ## 2026-11-17 — the laptop validation run
 
 **Done.**

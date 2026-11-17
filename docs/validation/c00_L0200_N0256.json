@@ -1,0 +1,650 @@
+{
+ "run": "c00_L0200_N0256",
+ "box": 200.0,
+ "N": 256,
+ "particle_mass": 40879752988.81531,
+ "outputs": 132,
+ "precision": {
+  "L200, 256^3": {
+   "z": 0.24804637416363384,
+   "output": 100,
+   "box": 200.0,
+   "particle_mass": 40879752988.81531,
+   "log10M": [
+    10.0,
+    10.25,
+    10.5,
+    10.75,
+    11.0,
+    11.25,
+    11.5,
+    11.75,
+    12.0,
+    12.25,
+    12.5,
+    12.75,
+    13.0,
+    13.25,
+    13.5,
+    13.75,
+    14.0,
+    14.25,
+    14.5,
+    14.75,
+    15.0,
+    15.25,
+    15.5
+   ],
+   "measured": {
+    "dn/dM": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     3.7164707312358316,
+     5.965499862718936,
+     7.9808688446762215,
+     15.430334996209192,
+     23.570226039551585,
+     null,
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "c": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     2.993576164305014,
+     2.993576164305014,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "predicted": {
+    "dn/dM": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     3.6718695755563733,
+     5.315482536667289,
+     8.116247888057211,
+     13.37618884266929,
+     24.578384047805198,
+     null,
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     4.011085086003808,
+     4.693152466204427,
+     5.521351514847179,
+     6.6013881910141015,
+     8.152973742233739,
+     10.651886923251928,
+     15.227214228544113,
+     null,
+     null,
+     null
+    ],
+    "c": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     2.7225771329242834,
+     4.3810041455482835,
+     7.855188735926067,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  "L500, 256^3": {
+   "z": 0.24804637416363384,
+   "output": 100,
+   "box": 500.0,
+   "particle_mass": 638746140450.2391,
+   "log10M": [
+    10.0,
+    10.25,
+    10.5,
+    10.75,
+    11.0,
+    11.25,
+    11.5,
+    11.75,
+    12.0,
+    12.25,
+    12.5,
+    12.75,
+    13.0,
+    13.25,
+    13.5,
+    13.75,
+    14.0,
+    14.25,
+    14.5,
+    14.75,
+    15.0,
+    15.25,
+    15.5
+   ],
+   "measured": {
+    "dn/dM": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     15.07556722888818,
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     7.267353327934899,
+     13.195534504057296,
+     null,
+     null,
+     null
+    ],
+    "c": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "predicted": {
+    "dn/dM": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     13.335826058932629,
+     null,
+     null
+    ],
+    "b": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     2.5983337533145514,
+     3.7144014937495036,
+     6.087534913935641,
+     null,
+     null
+    ],
+    "c": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  }
+ },
+ "measured_over_formula": {
+  "L200, 256^3 dn/dM": [
+   0.958981924674432,
+   1.0121467156612447,
+   1.1535673709231207,
+   5
+  ],
+  "L200, 256^3 b": null,
+  "L200, 256^3 c": [
+   0.6833082245190086,
+   0.8914229559230178,
+   1.0995376873270268,
+   2
+  ],
+  "L500, 256^3 dn/dM": [
+   1.130456198383769,
+   1.130456198383769,
+   1.130456198383769,
+   1
+  ],
+  "L500, 256^3 b": [
+   2.7969283463544032,
+   3.174730756940749,
+   3.552533167527095,
+   2
+  ],
+  "L500, 256^3 c": null
+ },
+ "suite_summary": {
+  "planned: b galaxy hosts": {
+   "worst_total_percent": 0.5204224041135085,
+   "tolerance_percent": [
+    0.193,
+    0.451
+   ],
+   "meets_tolerance": false
+  },
+  "planned: dn/dM galaxy hosts": {
+   "worst_total_percent": 0.13105783625941853,
+   "tolerance_percent": [
+    0.157,
+    0.662
+   ],
+   "meets_tolerance": true
+  },
+  "planned: dn/dM clusters": {
+   "worst_total_percent": 2.7691279131588384,
+   "tolerance_percent": [
+    0.615,
+    2.83
+   ],
+   "meets_tolerance": false
+  },
+  "planned: c": {
+   "worst_total_percent": 1.0350825361184872,
+   "tolerance_percent": [
+    0.983,
+    4.23
+   ],
+   "meets_tolerance": false
+  },
+  "amended: b galaxy hosts": {
+   "worst_total_percent": 0.17258009702335572,
+   "tolerance_percent": [
+    0.193,
+    0.451
+   ],
+   "meets_tolerance": true
+  },
+  "amended: dn/dM galaxy hosts": {
+   "worst_total_percent": 0.11225420753024279,
+   "tolerance_percent": [
+    0.157,
+    0.662
+   ],
+   "meets_tolerance": true
+  },
+  "amended: dn/dM clusters": {
+   "worst_total_percent": 0.5270096834563729,
+   "tolerance_percent": [
+    0.615,
+    2.83
+   ],
+   "meets_tolerance": true
+  },
+  "amended: c": {
+   "worst_total_percent": 0.5927628557961697,
+   "tolerance_percent": [
+    0.983,
+    4.23
+   ],
+   "meets_tolerance": true
+  }
+ },
+ "code_version": "prod_dmo_nbody 0.1.0 (90901bd4bea1630a33d715603389bf853144c061)",
+ "csst_median_ratio": {
+  "L200, 256^3 | 200m / RockstarM200m | >= 100 particles | z = 0.00": [
+   0.9463211357413432,
+   13
+  ],
+  "L200, 256^3 | 200m / RockstarM200m | >= 100 particles | z = 0.50": [
+   0.949912606745696,
+   11
+  ],
+  "L200, 256^3 | 200m / RockstarM200m | >= 100 particles | z = 1.00": [
+   0.935608731762901,
+   9
+  ],
+  "L200, 256^3 | 200m / RockstarM200m | >= 100 particles | z = 2.00": [
+   0.9217906835966407,
+   4
+  ],
+  "L200, 256^3 | 200m / RockstarM200m | >= 500 particles | z = 0.00": [
+   0.9321944989971473,
+   6
+  ],
+  "L200, 256^3 | 200m / RockstarM200m | >= 500 particles | z = 0.50": [
+   0.9376948621183827,
+   4
+  ],
+  "L200, 256^3 | 200m / RockstarM200m | >= 500 particles | z = 1.00": [
+   0.9482307226649037,
+   2
+  ],
+  "L200, 256^3 | vir / RockstarMvir_bound | >= 100 particles | z = 0.00": [
+   0.9655864823682592,
+   12
+  ],
+  "L200, 256^3 | vir / RockstarMvir_bound | >= 100 particles | z = 0.50": [
+   0.9808523245679996,
+   10
+  ],
+  "L200, 256^3 | vir / RockstarMvir_bound | >= 100 particles | z = 1.00": [
+   0.9654116979578811,
+   8
+  ],
+  "L200, 256^3 | vir / RockstarMvir_bound | >= 100 particles | z = 2.00": [
+   0.9561516654452042,
+   4
+  ],
+  "L200, 256^3 | vir / RockstarMvir_bound | >= 500 particles | z = 0.00": [
+   0.9541018218075632,
+   5
+  ],
+  "L200, 256^3 | vir / RockstarMvir_bound | >= 500 particles | z = 0.50": [
+   0.957453768908261,
+   3
+  ],
+  "L200, 256^3 | vir / RockstarMvir_bound | >= 500 particles | z = 1.00": [
+   0.963754706792579,
+   1
+  ],
+  "L200, 256^3 | vir / RockstarMvir | >= 100 particles | z = 0.00": [
+   0.9398604806531784,
+   12
+  ],
+  "L200, 256^3 | vir / RockstarMvir | >= 100 particles | z = 0.50": [
+   0.9503773274122229,
+   10
+  ],
+  "L200, 256^3 | vir / RockstarMvir | >= 100 particles | z = 1.00": [
+   0.9345019160710097,
+   8
+  ],
+  "L200, 256^3 | vir / RockstarMvir | >= 100 particles | z = 2.00": [
+   0.9280896801362049,
+   4
+  ],
+  "L200, 256^3 | vir / RockstarMvir | >= 500 particles | z = 0.00": [
+   0.9296594642043375,
+   5
+  ],
+  "L200, 256^3 | vir / RockstarMvir | >= 500 particles | z = 0.50": [
+   0.9297295646225637,
+   3
+  ],
+  "L200, 256^3 | vir / RockstarMvir | >= 500 particles | z = 1.00": [
+   0.9289973569887532,
+   1
+  ],
+  "L200, 256^3 | 200c / FoFM200c | >= 100 particles | z = 0.00": [
+   1.0513182567943054,
+   11
+  ],
+  "L200, 256^3 | 200c / FoFM200c | >= 100 particles | z = 0.50": [
+   1.0320238894206066,
+   10
+  ],
+  "L200, 256^3 | 200c / FoFM200c | >= 100 particles | z = 1.00": [
+   0.9973195226728209,
+   8
+  ],
+  "L200, 256^3 | 200c / FoFM200c | >= 100 particles | z = 2.00": [
+   0.9746617826095441,
+   4
+  ],
+  "L200, 256^3 | 200c / FoFM200c | >= 500 particles | z = 0.00": [
+   0.9752353274384016,
+   4
+  ],
+  "L200, 256^3 | 200c / FoFM200c | >= 500 particles | z = 0.50": [
+   1.0371882384724032,
+   3
+  ],
+  "L200, 256^3 | 200c / FoFM200c | >= 500 particles | z = 1.00": [
+   1.054049095579925,
+   1
+  ],
+  "L500, 256^3 | 200m / RockstarM200m | >= 100 particles | z = 0.00": [
+   0.9361008464630414,
+   8
+  ],
+  "L500, 256^3 | 200m / RockstarM200m | >= 100 particles | z = 0.50": [
+   0.9098993859022305,
+   5
+  ],
+  "L500, 256^3 | 200m / RockstarM200m | >= 100 particles | z = 1.00": [
+   0.9108783038057622,
+   2
+  ],
+  "L500, 256^3 | 200m / RockstarM200m | >= 500 particles | z = 0.00": [
+   0.8784190347661432,
+   1
+  ],
+  "L500, 256^3 | vir / RockstarMvir_bound | >= 100 particles | z = 0.00": [
+   0.9641615269824668,
+   7
+  ],
+  "L500, 256^3 | vir / RockstarMvir_bound | >= 100 particles | z = 0.50": [
+   0.9537825978409431,
+   5
+  ],
+  "L500, 256^3 | vir / RockstarMvir_bound | >= 100 particles | z = 1.00": [
+   0.9479575247174206,
+   2
+  ],
+  "L500, 256^3 | vir / RockstarMvir | >= 100 particles | z = 0.00": [
+   0.9375109665799172,
+   7
+  ],
+  "L500, 256^3 | vir / RockstarMvir | >= 100 particles | z = 0.50": [
+   0.9206346421265452,
+   5
+  ],
+  "L500, 256^3 | vir / RockstarMvir | >= 100 particles | z = 1.00": [
+   0.9022870234453071,
+   2
+  ],
+  "L500, 256^3 | 200c / FoFM200c | >= 100 particles | z = 0.00": [
+   0.9708045556600963,
+   6
+  ],
+  "L500, 256^3 | 200c / FoFM200c | >= 100 particles | z = 0.50": [
+   0.9100884990420781,
+   4
+  ],
+  "L500, 256^3 | 200c / FoFM200c | >= 100 particles | z = 1.00": [
+   0.9610354163012081,
+   2
+  ]
+ },
+ "bias_error_hh_over_hm": [
+  1.1276295324278127,
+  1.2864721856078551,
+  2.107826180200165,
+  82
+ ],
+ "bias_outputs_with_a_fit": [
+  0,
+  131
+ ]
+}
