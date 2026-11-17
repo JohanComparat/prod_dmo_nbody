@@ -8,7 +8,7 @@
 - Folds: P_mm with folds 1, 4, 16 to 6.24 h/Mpc of the 6.43 targeted (4 k_Nyq); the halo spectra with folds 1, 4 to 1.56 of 1.61 h/Mpc.
 - Release v0.1 of that run: 34 files from 132 product files; `pk_mm` 131 rows with 99 of the 411 nodes of emu_pk's grid filled; `pk_hm_200m` and `pk_hh_200m` 1 413 rows with 64 nodes.
 - P_mm at k <= 0.05 h/Mpc against the linear P_cb of emu_pk (z <= 5): ratio 1.0016 to 1.0069, median 1.0055.
-- f(σ) at 200m (bins of >= 100 haloes above 100 particles) against emu_hmf: median ratio 0.930 at z = 0, 0.916 over z <= 1.5, falling to 0.78–0.85 at z > 1.25 with one or two bins; against Tinker08 the medians are 0.95–0.99 at z < 0.5. The bins hold 50 to 1 000 particles, where SO masses are not converged; the absolute boxes (500 particles at M_min) will tell whether the offset to emu_hmf is resolution.
+- f(σ) at 200m (bins of >= 100 haloes above 100 particles) against emu_hmf: median ratio 0.930 at z = 0, 0.916 over z <= 1.5, falling to 0.78–0.85 at z > 1.25 with one or two bins; against Tinker08 the medians are 0.95–0.99 at z < 0.5. The bins hold 108 to 698 particles (6.39e11 Msun/h each), where SO masses are not converged; the absolute boxes (500 particles at M_min) will tell whether the offset to emu_hmf is resolution.
 - The products keep each fold on its own k range, so the overlap of folds 1 and 4 is not in the files (the check of `check_validation.py` found none).
 - `ghost-ranks` merged into `production-software` and `main` (c191c19); `make check` 214 passed on the idle laptop; not pushed.
 
