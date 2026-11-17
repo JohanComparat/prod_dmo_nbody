@@ -37,7 +37,7 @@ UNIT_LENGTH_CM = 3.085678e24
 UNIT_MASS_G = 1.989e43
 
 
-def config_sh(n, pmgrid, ngenic=True, lightcone=True, listeners=0):
+def config_sh(n, pmgrid, ngenic=True, lightcone=True, listeners=0, fixed_amplitudes=False):
     """Return the text of Config.sh for an n^3 run.
 
     Parameters
@@ -53,12 +53,18 @@ def config_sh(n, pmgrid, ngenic=True, lightcone=True, listeners=0):
     listeners : int
         Ranks per node set aside for communication on several nodes (:func:`prod_dmo_nbody.config.run.listeners`);
         above 1, ``NUMBER_OF_MPI_LISTENERS_PER_NODE``, whose default is 1.
+    fixed_amplitudes : bool
+        Set every mode of the initial conditions to the amplitude of the power spectrum, the phases kept random
+        (``NGENIC_FIX_MODE_AMPLITUDES``; Angulo & Pontzen 2016): the suite's choice (feasibility
+        ``docs/24_suite_errors.md``), under which the halo counts of a periodic box scatter as Poisson.
     """
     lines = list(BASE_OPTIONS) + [f"PMGRID={pmgrid}"]
     if listeners > 1:
         lines += [f"NUMBER_OF_MPI_LISTENERS_PER_NODE={int(listeners)}"]
     if ngenic:
         lines += [f"NGENIC={n}", "NGENIC_2LPT", "CREATE_GRID"]
+        if fixed_amplitudes:
+            lines.append("NGENIC_FIX_MODE_AMPLITUDES")
     if lightcone:
         lines += list(LIGHTCONE_OPTIONS)
     return "\n".join(lines) + "\n"

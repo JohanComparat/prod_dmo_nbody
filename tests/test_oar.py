@@ -121,7 +121,7 @@ def test_submission_rules(tmp_path, tests_suite):
 def test_production_runs_need_a_certificate(tmp_path):
     s = kraken(PDN_DATA=str(tmp_path / "data"))
     oar = OAR(s, run=FakeOAR())
-    run = "c00_L2896_N0420"
+    run = "c00_L1334_N0315"
     with pytest.raises(SubmitError, match="the code is at abc-dirty; a production run needs a committed"):
         submit(run, site=s, scheduler=oar, git_hash="abc-dirty")
     with pytest.raises(SubmitError, match=r"no certificate of abc-deployed \(.*certificates/abc.json\)"):
@@ -131,11 +131,11 @@ def test_production_runs_need_a_certificate(tmp_path):
     cert.write_text("{}")
     (job,) = submit(run, site=s, scheduler=oar, git_hash="abc-deployed")
     assert job.id == "100" and oar._run.calls[1][6] == "/nodes=1,walltime=48:00:00"
-    with pytest.raises(SubmitError, match=r"c00_L0484_N1512 runs on 2 nodes: no certificate of abc-deployed on several "
+    with pytest.raises(SubmitError, match=r"c00_L0492_N1568 runs on 2 nodes: no certificate of abc-deployed on several "
                                           r"nodes \(.*certificates/abc.multinode.json\)"):
-        submit("c00_L0484_N1512", site=s, scheduler=oar, git_hash="abc-deployed")
+        submit("c00_L0492_N1568", site=s, scheduler=oar, git_hash="abc-deployed")
     certificate(tmp_path / "data", "abc", multinode=True).write_text("{}")
-    (job,) = submit("c00_L0484_N1512", site=s, scheduler=oar, git_hash="abc-deployed")
+    (job,) = submit("c00_L0492_N1568", site=s, scheduler=oar, git_hash="abc-deployed")
     assert oar._run.calls[-1][6] == "/nodes=2,walltime=48:00:00"
     with pytest.raises(KeyError):
         submit("c99_L0001_N0001", site=s, scheduler=oar, suite_path=spec.DEFAULT_PATH, git_hash="abc")

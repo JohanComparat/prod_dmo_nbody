@@ -5,7 +5,7 @@ import pytest
 from prod_dmo_nbody.analysis import hmf
 from prod_dmo_nbody.io import atomic, schema, store
 
-ROOT = {"run_id": "c00_L2896_N0420", "output": 131, "a": 1.0, "z": 0.0, "code_version": "0.1.0", "suite_sha256": "x"}
+ROOT = {"run_id": "c00_L1334_N0315", "output": 131, "a": 1.0, "z": 0.0, "code_version": "0.1.0", "suite_sha256": "x"}
 
 
 def hmf_group(mdef="200m"):

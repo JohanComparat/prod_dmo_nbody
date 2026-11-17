@@ -157,7 +157,9 @@ def files(suite, run_id, site, suite_sha256):
     soft = g["eps"] / 1000.0  # kpc/h to Mpc/h
     lc = lightcone_settings(suite, cosmo, g)
 
-    config_sh = gadget.config_sh(g["N"], g["pmgrid"], ngenic=True, lightcone=lc is not None, listeners=res.listeners)
+    ics = suite["policies"].get("initial_conditions", {})
+    config_sh = gadget.config_sh(g["N"], g["pmgrid"], ngenic=True, lightcone=lc is not None, listeners=res.listeners,
+                                 fixed_amplitudes=bool(ics.get("fixed_amplitudes", False)))
     par = gadget.params(
         run_id=run_id, box=g["box"], n=g["N"], seed=suite["seed"], omega_m=cosmo["omega_m"],
         omega_b=cosmo["omega_b"], h=cosmo["h"], sigma8=cosmo["sigma8"], output_dir=str(lay.output),

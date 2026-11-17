@@ -13,22 +13,22 @@ def test_committed_suite_agrees_with_the_code():
     assert spec.check() == []
 
 
-def test_155_runs_by_stage_with_the_paper_budget(frozen):
+def test_278_runs_by_stage_with_the_paper_budget(frozen):
     t = frozen["totals"]
-    assert [t[s]["runs"] for s in spec.STAGES] == [10, 50, 80, 15]
-    assert t["all"]["runs"] == len(frozen["runs"]) == 155
-    assert t["all"]["core_hours"] == pytest.approx(2.66e7, rel=5e-3)
-    assert t["all"]["h100_hours"] == pytest.approx(3480, abs=1)
+    assert [t[s]["runs"] for s in spec.STAGES] == [17, 90, 144, 27]
+    assert t["all"]["runs"] == len(frozen["runs"]) == 278
+    assert t["all"]["core_hours"] == pytest.approx(4.74e7, rel=5e-3)
+    assert t["all"]["h100_hours"] == pytest.approx(5434, abs=1)
     assert t["all"]["core_hours"] == pytest.approx(geometry.feasibility()["totals"]["core_hours_total"], rel=1e-9)
 
 
 def test_run_ids_are_unique_and_priorities_follow_stage_then_cost(frozen):
     runs = frozen["runs"]
-    assert len({r["id"] for r in runs}) == 155
-    assert [r["priority"] for r in runs] == list(range(155))
+    assert len({r["id"] for r in runs}) == 278
+    assert [r["priority"] for r in runs] == list(range(278))
     keys = [(spec.STAGES.index(r["stage"]), r["predicted"]["core_hours"]) for r in runs]
     assert keys == sorted(keys)
-    assert runs[0]["id"] == "c00_L2896_N0420"  # the pilot
+    assert runs[0]["id"] == "c00_L1334_N0315"  # the pilot
 
 
 def test_every_ratio_geometry_runs_at_every_cosmology(frozen):
@@ -36,8 +36,8 @@ def test_every_ratio_geometry_runs_at_every_cosmology(frozen):
     gadget = [r for r in frozen["runs"] if r["code"] == "gadget4"]
     for g in ratio:
         assert sorted(r["cosmology"] for r in gadget if r["geometry"] == g) == [f"c{i:02d}" for i in range(27)]
-    absolute = [r for r in gadget if r["geometry"] not in ratio]
-    assert len(absolute) == 5 and {r["cosmology"] for r in absolute} == {"c00"}
+    reference = [r for r in gadget if r["geometry"] not in ratio]
+    assert len(reference) == 8 and {r["cosmology"] for r in reference} == {"c00"}
 
 
 def test_neutrino_runs_are_the_planck_ratio_boxes_at_three_masses(frozen):
@@ -49,8 +49,12 @@ def test_neutrino_runs_are_the_planck_ratio_boxes_at_three_masses(frozen):
 def test_policies_lightcones_everywhere_full_catalogues_for_planck_gadget(frozen):
     assert all(r["lightcone"] for r in frozen["runs"])
     full = [r["id"] for r in frozen["runs"] if r["catalogues"] == "full"]
-    assert len(full) == 10
+    assert len(full) == 17
     assert all(r.startswith("c00_") and "_pkd" not in r for r in full)
+
+
+def test_every_run_starts_from_fixed_amplitudes(frozen):
+    assert frozen["policies"]["initial_conditions"] == {"fixed_amplitudes": True, "mirrored_phases": False}
 
 
 def test_outputs_block(frozen):
@@ -78,6 +82,6 @@ def test_load_refuses_another_format(tmp_path):
 
 
 def test_run_lookup(frozen):
-    assert spec.run(frozen, "c00_L0261_N5145")["nodes"] == 51
+    assert spec.run(frozen, "c00_L0574_N5760")["nodes"] == 72
     with pytest.raises(KeyError, match="not in the suite"):
-        spec.run(frozen, "c99_L0261_N5145")
+        spec.run(frozen, "c99_L0574_N5760")
