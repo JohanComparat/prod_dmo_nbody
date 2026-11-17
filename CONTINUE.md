@@ -1,5 +1,17 @@
 # Session log
 
+## 2026-11-17 — first box of the amended plan on Kraken; L369 validation on the laptop
+
+**Done.**
+- `suite-amended` merged with `production-software` on branch `amended-merge` (506fd06; its suite decision renumbered D30); deployed to kraken-cpu.
+- Kraken: certification job 1720506 (one node, 16 cores) queued; `~/pdn_pilot_after_cert.sh` on the frontend waits at most 4 h for the certificate of 506fd06, then runs `submit c00_L1334_N0315 --walltime-h 12` (529 core-h predicted); its log is `~/pdn_pilot_after_cert.log`.
+- Laptop: `c00_L0369_N0256` started at 17:44 (`~/data/prod_dmo_nbody_validation/L0369_N0256.log`).
+
+**Next.**
+- Read `~/pdn_pilot_after_cert.log` and the run's ledger on Kraken; fetch and compare with the plan's cost.
+- Validation page of `c00_L0369_N0256` (`make -C docs validation` with its arguments): b0 fit at 4 shells.
+- Merge `amended-merge` into `production-software` and `main` once the laptop run ends; push on the user's go.
+
 ## 2026-11-17 — validation page of the 200 Mpc/h laptop run
 
 **Done.**
