@@ -1,5 +1,21 @@
 # Session log
 
+## 2026-11-17 — the laptop validation run
+
+**Done.**
+- `c00_L0500_N0256` (500 Mpc/h, 256^3, 132 outputs, 24 ranks, the real codes, code 318451a) went through setup, nbody and finalise in 7 h 20 min (19:30 to 02:50): 14 parts of GADGET-4, 119 core-hours of GADGET-4 CPU; Rockstar 16 s and the products 45 s per output (medians), 2 098 s and 5 167 s in all; 63 662 distinct haloes at z = 0; 3.3 GB of products and 2.2 GB of catalogues kept (`~/data/prod_dmo_nbody_validation/L0500_N0256/summary.json`).
+- Gates: growth on 131 outputs, largest departure 0.025, all passed; the HMF gate applied on 88 outputs (z <= 1.16, 3 to 9 bins), medians against Tinker08 at 200m from 0.934 to 1.067, all passed.
+- Folds: P_mm with folds 1, 4, 16 to 6.24 h/Mpc of the 6.43 targeted (4 k_Nyq); the halo spectra with folds 1, 4 to 1.56 of 1.61 h/Mpc.
+- Release v0.1 of that run: 34 files from 132 product files; `pk_mm` 131 rows with 99 of the 411 nodes of emu_pk's grid filled; `pk_hm_200m` and `pk_hh_200m` 1 413 rows with 64 nodes.
+- P_mm at k <= 0.05 h/Mpc against the linear P_cb of emu_pk (z <= 5): ratio 1.0016 to 1.0069, median 1.0055.
+- f(σ) at 200m (bins of >= 100 haloes above 100 particles) against emu_hmf: median ratio 0.930 at z = 0, 0.916 over z <= 1.5, falling to 0.78–0.85 at z > 1.25 with one or two bins; against Tinker08 the medians are 0.95–0.99 at z < 0.5. The bins hold 50 to 1 000 particles, where SO masses are not converged; the absolute boxes (500 particles at M_min) will tell whether the offset to emu_hmf is resolution.
+- The products keep each fold on its own k range, so the overlap of folds 1 and 4 is not in the files (the check of `check_validation.py` found none).
+- `ghost-ranks` merged into `production-software` and `main` (c191c19); `make check` 214 passed on the idle laptop; not pushed.
+
+**Next.**
+- Push `main` and `production-software` on the user's go.
+- Release v0.1 of the Planck runs, after the suite is settled (D22).
+
 ## 2026-11-16 — certification on Kraken, GADGET-4's listener ranks, an overnight run on the laptop
 
 **Done.**
