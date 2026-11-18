@@ -1,5 +1,19 @@
 # Session log
 
+## 2026-11-18 — cancellation test C8: laptop run, its page, the first Kraken runs
+
+**Done.**
+- Laptop C8 test (`make check-c8`, six runs of 120 Mpc/h, 32³ and 128³ at c00, c02, c10, 2 h 30 min): T3 and T4 passed; T1 and T2 failed on the estimator, not on the initial conditions (the modes of output 0 painted on a mesh of the lattice's size alias with k / k_lattice; a synthetic lattice gives the same scatter), so T1 stops at k = 0.15 h/Mpc and T2 uses the fine box; checked on the run's products, the test not rerun.
+- Page `docs/validation/c8_L0120.md` (`tools/c8_page.py`, `make -C docs c8`): initial modes, mass functions, deficit per particle number, D_c against 1 per cent with the error expected at 480 Mpc/h, cosmology ratios; data copied to `~/data/prod_dmo_nbody_validation/c8_L0120`.
+- 5819792 committed on `amended-merge` (C8 module and tools, caches out of the home, absolute `PDN_REMOTE_REPO`), deployed, certified on one node (job 1721424).
+- Kraken: the three 187³ coarse runs submitted; c00 and c02 failed at once on stale `snapdir_NNN` links of the jobs deleted in the morning (R12, fixed in `Nbody.prepare`, uncommitted); their old-suite setups (no catalogues) and the old c00 fine and c01 directories moved to `$PDN_DATA/attic/2026-11-18_c8_old_suite`; c10 ran and was stopped by the growth gate at output 1, as the initial conditions of all three runs have zero displacement (R11); c00 and c02 resubmitted, then deleted at the same diagnosis.
+- `~/.ssh/config`: one master connection per host (`ControlMaster auto` under `Host *`); a user-level hook and rules keep remote machines free of any mention of the assistant.
+
+**Next.**
+- R11: initial conditions only on Kraken at N = 32, 33 and 187 (a few core-minutes) to tell odd N from the Kraken build; then fix, commit the R12 fix with it, deploy, certify.
+- Decide the box of the C8 test on Kraken (480 Mpc/h gives about 1σ on 1 per cent; 720 Mpc/h about 0.6 per cent for about 3.4 times the core-hours), then the coarse and fine runs.
+- Merge `amended-merge` into `production-software` and `main` on the user's go.
+
 ## 2026-11-18 — certificate of 506fd06 failed; Kraken /home full
 
 **Done.**
