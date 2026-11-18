@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased)
 
+- PKDGRAV3 runs (P5): `prod_dmo_nbody.config.pkdgrav` writes `run.par` (PKDGRAV3's own 2LPT initial conditions from the suite's seed and fixed amplitudes, a CAMB transfer function at Σmν = 0 or a CLASS table of the linear species above, the suite's output times as stages, HEALPix maps of the light-cone to z = 2, checkpoints on a stop only); `prod_dmo_nbody.stages.pkdgrav` runs it in parts with the `STOP` file, `iWallRunTime` and its checkpoints, and rewrites every output in GADGET-4's layout (`prod_dmo_nbody.io.pkdgrav`), so that Rockstar, the products and the gates read it unchanged; finalise keeps the HEALPix maps in `lightcone/healpix/`.
+- `prod-dmo-nbody certify` on kraken-gpu adds the tests marked `gpu` and writes `<hash>.gpu.json`, which `submit` requires for a PKDGRAV3 run; `make check-gpu`; `prod-dmo-nbody suite tests --pkdgrav`; `run --pkdgrav-cmd`; `nbody/pkdgrav3/build.sh` and `nbody/fftw/build.sh`.
+- A PKDGRAV3 run plans 134 B of node memory per particle (the peak RSS of a 512³ run of the feasibility study).
 - The halo table and the profiles keep a halo whose NFW fit by Rockstar failed, with `rs` NaN (one halo of 1.3e14 Msun/h with X_off = 0.57 R_vir stopped output 101 of `c00_L0369_N0256`); the validation page takes the median concentration of the profiles over finite values.
 - Runs on several nodes count GADGET-4's listener ranks, one per island of at most 64 ranks of a node: the snapshot files are min(16, compute ranks) per node, `NUMBER_OF_MPI_LISTENERS_PER_NODE` goes into Config.sh above 1, and the file-to-node map counts compute ranks; the inventory refuses a snapshot whose number of files differs from the configuration or with a file away from its Rockstar reader; Rockstar's server and clients are stopped on a line of a client gone or of a fatal error.
 - Releases: a halo spectrum of an output without haloes rebins to an empty table.

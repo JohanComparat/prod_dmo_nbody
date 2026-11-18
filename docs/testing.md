@@ -40,6 +40,8 @@ The release built from the run's products holds the same bytes when built twice,
 
 `prod-dmo-nbody suite tests --path <file>` writes a suite of three runs at Planck in 100 Mpc/h boxes, with HEALPix shells at $N_{\rm side}=64$.
 `prod-dmo-nbody setup` and `prod-dmo-nbody run --stage all` then run them with GADGET-4 and Rockstar on the laptop.
+With `--pkdgrav`, each box also has its PKDGRAV3 twin at $\Sigma m_\nu=0$; `make check-gpu` runs the tests marked `codes` and `gpu` (`tests/test_pkdgrav_codes.py`): the initial conditions of PKDGRAV3 at $N=33$, a 32³ run through every stage, and the same box with GADGET-4.
+Tier 1 runs the PKDGRAV3 stage with `tests/fakes/fake_pkdgrav.py` (`tests/test_pkdgrav.py`).
 
 ## Tier 3
 

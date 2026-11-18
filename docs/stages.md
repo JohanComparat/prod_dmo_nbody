@@ -40,6 +40,33 @@ Before GADGET-4 runs, the stage checks that the scratch disk holds the snapshots
 The next job retries it.
 A snapshot that GADGET-4 writes again after a resume, its restart files being older than its last output, is deleted unread.
 
+## PKDGRAV3 runs
+
+The 27 neutrino runs (`_pkd000`, `_pkd006`, `_pkd030`) run PKDGRAV3 on one GPU node with the same three stages; `prod_dmo_nbody.stages.pkdgrav` replaces GADGET-4 in the nbody stage and keeps the rest.
+
+Setup writes `config/run.par` (`prod_dmo_nbody.config.pkdgrav`), a Python script that PKDGRAV3 reads, in place of Config.sh and `param.txt`.
+PKDGRAV3 makes its own 2LPT initial conditions at $z=49$ from the suite's seed and fixed amplitudes, and writes them as output 0, as in Part C7 of the feasibility study; N-GenIC is not used, so the odd $N$ of five neutrino geometries (315, 405, 1225, 1701 twice) need nothing more.
+At $\Sigma m_\nu=0$ the linear input is the transfer function $T(k)=\sqrt{P_{\rm lin}(k)/k^{n_s}}$ of the cosmology's CAMB spectrum (`linear/<cosmology>/pkdgrav_tf.txt`), normalised to the frozen $\sigma_8$, with no radiation, so that the run has the background of its GADGET-4 twin.
+At $\Sigma m_\nu>0$ it is a CLASS table with the linear species (photons, massless and massive neutrinos, metric), `linear/<cosmology>/class_mnu<NNN>.hdf5`, which this package does not make; setup refuses the run without it.
+The particles carry the suite's particle mass (`dOmega0` = $\Omega_{\rm m}$ of c00), an open choice (R4 of `PLAN.md`).
+Setup refuses a run whose particles need more than one node's memory at 134 B per particle, the peak RSS of a 512³ PKDGRAV3 run of the feasibility study.
+
+PKDGRAV3 writes one stage of `nSteps`/`dRedTo` per output time of the suite, with base steps of $t(z=0)/100$ and at least one per output (139 base steps in all), so output $k$ is its step `sum(nSteps[:k])`.
+
+| Path | Content |
+|---|---|
+| `$PDN_RESTART/<run>/run.par`, `restart.py` | the working parameter file, and the script that restores the last checkpoint with the wall time of the part |
+| `$PDN_RESTART/<run>/chk/` | the last checkpoint, written when PKDGRAV3 stops |
+| `$PDN_RESTART/<run>/maps/` | one HEALPix map per base step below $z=2$, a file per thread (`snap.<step>.hpb.<thread>`) |
+| `$PDN_SCRATCH/<run>/pkd/snap.<step>` | the outputs, in PKDGRAV3's code units, on the node-local disk |
+
+A part ends when PKDGRAV3 has written its outputs: the stage writes the file `STOP` in `$PDN_RESTART/<run>`, and PKDGRAV3 writes a checkpoint and an output at the step it reached, then ends.
+With a deadline, `iWallRunTime` stops it the same way.
+Before its inventory, each output is rewritten in GADGET-4's layout in `snapdir_NNN` (`prod_dmo_nbody.io.pkdgrav.to_gadget`: positions $(x'+1/2)L$, velocities times $100\,L\sqrt{a}/\sqrt{8\pi/3}$ km/s, IDs from 1), and Rockstar, the products and the gates read it as a GADGET-4 snapshot.
+The outputs written at a stop, at a step that is no output time, and the checkpoints older than the last are deleted.
+PKDGRAV3 prints nothing when it ends, so a part that exits with 0 before the last output is recorded `failed`, its log quoted.
+Finalise moves the maps to `lightcone/healpix/` and PKDGRAV3's parameter files to `logs/pkdgrav3/`.
+
 ## On several nodes
 
 A run on several nodes writes each snapshot file to the local disk of the node that writes it, so every step that touches the files runs on every node.

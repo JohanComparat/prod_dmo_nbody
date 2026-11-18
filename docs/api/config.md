@@ -23,3 +23,9 @@
 ```{eval-rst}
 .. automodule:: prod_dmo_nbody.config.ctrees
 ```
+
+## `pkdgrav`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.config.pkdgrav
+```

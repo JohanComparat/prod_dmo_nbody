@@ -1,5 +1,24 @@
 # Session log
 
+## 2026-11-18 — P5: the PKDGRAV3 stage, on branch `p5-pkdgrav3`
+
+**Done.**
+- Branch `p5-pkdgrav3` from `production-software` (fcd9585), in a worktree; nothing deployed, nothing pushed.
+- `prod_dmo_nbody/config/pkdgrav.py`: `run.par` of a PKDGRAV3 run, ported from the feasibility study (`scripts/05_make_gpu_runs.py`, `scripts/58_make_nu_runs.py`): PKDGRAV3's own 2LPT initial conditions (seed 7272, fixed amplitudes, z = 49, written as output 0), a CAMB transfer function at 0 eV or a CLASS table above, one stage per output time (139 base steps), checkpoints on a stop only, snapshots on the scratch disk, HEALPix maps to z = 2; golden file `tests/data/c00_L1334_N0315_pkd000.run.par`.
+- `config/run.py` hands PKDGRAV3 runs to it (the only change there); `stages/context.py` takes PKDGRAV3's memory, 134 B per particle (feasibility `results/16_pkdgrav3_scale_L500_N512_pkd.json`).
+- `prod_dmo_nbody/stages/pkdgrav.py` (subclass of `Nbody`): parts ended by `STOP` or `iWallRunTime`, restart from the last checkpoint through `restart.py`, outputs at known steps rewritten in GADGET-4's layout (`prod_dmo_nbody/io/pkdgrav.py`) so that Rockstar, the products and the gates run unchanged; stray outputs and old checkpoints deleted; finalise keeps the maps in `lightcone/healpix/`.
+- Checked on the laptop GPU with the existing build (`$PDN_CODES/pkdgrav3/build/pkdgrav3`, feasibility build of 2 November): `STOP` writes a checkpoint and an output at the step reached and exits 0; `msr.restore(<chk>, iWallRunTime=...)` resumes; odd N = 33 works; velocities converted over Zel'dovich 1.0001; particle mass times N³ = dOmega0.
+- Tier 1 (`tests/fakes/fake_pkdgrav.py`, `tests/test_pkdgrav.py`): to the end and again, a chain by wall time, a crash and its recovery, a run ending early, the CLASS table refused when missing, the CLI, the GPU certificate.
+- Tier 2 (`make check-gpu`, `tests/test_pkdgrav_codes.py`, 3 min): 33³ initial conditions; 32³ run through every stage, gates passed; its first shell (k < 0.1 h/Mpc) within 0.6 per cent of linear theory from z = 5 to 0 (0.984 at z = 49); the GADGET-4 twin (same fixed amplitudes, other phases) 0.994 to 0.913.
+- `certify` on kraken-gpu adds the tests marked `gpu` and writes `<hash>.gpu.json`; `submit` requires it for a PKDGRAV3 run; `nbody/pkdgrav3/build.sh` (+ patch) and `nbody/fftw/build.sh` ported, not run here (the build exists).
+- PLAN: P5 running, R4 with the numbers of both conventions, R13 (IC route, memory of the 1701³ boxes, radiation of m000, light-cone maps per step).
+
+**Next.**
+- The user's decisions on R4 and R13 (IC route, m000 with or without radiation), then the CLASS tables of 0.06 and 0.3 eV.
+- Merge `p5-pkdgrav3`; on kraken-gpu: build FFTW and PKDGRAV3 with `PDN_CUDA_ARCH=90` in `$PDN_CODES` (or reuse the feasibility build after checking dcce745f), deploy, `certify --submit`; then `c00_L1334_N0315_pkd000` against `c00_L1334_N0315`.
+- A shared-phase twin: GADGET-4 started from PKDGRAV3's output 0 (the feasibility's C7 twins), to compare halo by halo.
+- OAR resources of a GPU job (`/nodes=1/gpu=1` rather than a whole node).
+
 ## 2026-11-18 — cancellation test C8: laptop run, its page, the first Kraken runs
 
 **Done.**

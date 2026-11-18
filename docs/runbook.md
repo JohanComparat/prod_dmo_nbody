@@ -41,6 +41,17 @@ python -m prod_dmo_nbody.cli certify --submit --nodes 2 --cores 16    # 16 cores
 
 It adds the tests marked `cluster` (*Testing*) and writes `$PDN_DATA/certificates/<hash>.multinode.json`.
 
+A PKDGRAV3 run needs the certificate of a job on a GPU node.
+On the GPU frontend, whose home is not that of `kraken-cpu`, PKDGRAV3 and its FFTW are built once in `$PDN_CODES` (`nbody/fftw/build.sh`, then `nbody/pkdgrav3/build.sh` with `PDN_CUDA_ARCH=90`), and the same command certifies:
+
+```bash
+ssh kraken-gpu
+cd ~/software/prod_dmo_nbody && source jobs/_env.sh && pdn_activate
+python -m prod_dmo_nbody.cli certify --submit
+```
+
+On `kraken-gpu` it adds the tests marked `gpu`, PKDGRAV3 at 32³ and 33³ with its GADGET-4 twin (`make check-gpu` on the laptop), and writes `$PDN_DATA/certificates/<hash>.gpu.json`.
+
 ## Submit
 
 ```bash

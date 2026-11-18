@@ -22,6 +22,12 @@
 .. automodule:: prod_dmo_nbody.stages.nbody
 ```
 
+## `pkdgrav`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.stages.pkdgrav
+```
+
 ## `analyse`
 
 ```{eval-rst}
