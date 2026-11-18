@@ -528,7 +528,7 @@ def figures(run, out, lin):
             s = (d["mass"] >= e[j]) & (d["mass"] <= e[j + 1])
             rho = (d["counts"][s] * at["particle_mass"] / (shell[None] * d["radius"][s, None] ** 3)).mean(0) / rho_m
             a_.loglog(rc, rho * rc**2, color=c, lw=1.6, label=f"M200m {e[j]:.1e}-{e[j + 1]:.1e} ({s.sum()})")
-            cc = float(np.median(d["radius"][s] / d["rs"][s]))
+            cc = float(np.nanmedian(d["radius"][s] / d["rs"][s]))
             nu = 1.686 / float(sigma_of(run, lin, np.array([np.median(d["mass"][s])]), z, "200m")[0])
             alpha = 0.155 + 0.0095 * nu**2
             x = np.geomspace(re[0], re[-1], 200)

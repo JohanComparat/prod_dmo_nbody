@@ -268,3 +268,9 @@ def test_halo_table():
     assert halotable.seed("a", 1) != halotable.seed("a", 2)
     keep, w = halotable.sample(np.array([5e10, 2e11]), 1e9, 0)
     assert keep.tolist() == [1] and w.tolist() == [1.0]
+    # Rockstar's NFW fit failed on a disturbed halo (out_101 of c00_L0369_N0256): the halo stays, rs is NaN
+    h["Rs"][tab["id"].data[0]] = np.nan
+    gs = halotable.groups(h, 1.0, 0.3089, 1e9, halotable.seed("c00_L0100_N0016", 5))
+    assert all(g.problems() == [] for g in gs)
+    assert len(gs[0].data["id"].data) == 2000 and np.isnan(gs[0].data["rs"].data).sum() == 1
+    assert gs[1].data["counts"].data.sum() == n - 1 and gs[5].data["counts"].data.sum() == n

@@ -40,7 +40,7 @@ TABLE = (("M200m", "M200b", "Msun/h", 1.0, "Rockstar's M200b (bound particles)")
          ("Mvir", "Mvir", "Msun/h", 1.0, "Rockstar's Mvir (Bryan & Norman 1998)"),
          ("Mvir_all", "Mvir_all", "Msun/h", 1.0, "Rockstar's Mvir_all (bound and unbound particles)"),
          ("Rvir", "Rvir", "Mpc/h", 1e-3, "comoving R_vir"),
-         ("rs", "Rs", "Mpc/h", 1e-3, "comoving NFW scale radius (Rockstar's fit)"),
+         ("rs", "Rs", "Mpc/h", 1e-3, "comoving NFW scale radius (Rockstar's fit; NaN where it failed)"),
          ("Xoff", "Xoff", "Mpc/h", 1e-3, "offset of the density peak from the centre of mass, comoving"),
          ("Voff", "Voff", "km/s", 1.0, "offset of the peak velocity from the mean velocity"),
          ("spin", "Spin", "1", 1.0, "Peebles spin lambda"),

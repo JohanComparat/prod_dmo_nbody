@@ -128,12 +128,14 @@ SCHEMAS = (
     GroupSchema("halotable/table", {
         **{k: Field(u, ("halo",)) for k, u in (
             ("M200m", "Msun/h"), ("M200c", "Msun/h"), ("M500c", "Msun/h"), ("Mvir", "Msun/h"), ("Mvir_all", "Msun/h"),
-            ("Rvir", "Mpc/h"), ("rs", "Mpc/h"), ("Xoff", "Mpc/h"), ("Voff", "km/s"), ("spin", "1"),
+            ("Rvir", "Mpc/h"), ("Xoff", "Mpc/h"), ("Voff", "km/s"), ("spin", "1"),
             ("spin_bullock", "1"), ("T_U", "1"), ("b_to_a", "1"), ("c_to_a", "1"), ("Vmax", "km/s"), ("Vrms", "km/s"),
             ("weight", "1"))},
+        "rs": Field("Mpc/h", ("halo",), allow_nan=True),
         "id": Field("1", ("halo",), "i"),
     }, ("min_particles", "n_per_bin", "seed", "n_hosts"),
-        "distinct haloes above 100 particles of M200m, at most 2 000 per 0.1 dex drawn at random, with their weights"),
+        "distinct haloes above 100 particles of M200m, at most 2 000 per 0.1 dex drawn at random, with their weights; "
+        "rs is NaN where Rockstar's NFW fit failed"),
     GroupSchema("halotable/mc/{mdef}", {
         "counts": Field("1", ("log10m", "log10c"), "i"),
         "log10m_edges": Field("log10(Msun/h)", ("log10m_edge",)),
@@ -197,7 +199,7 @@ SCHEMAS = (
         "radius": Field("Mpc/h", ("halo",)),
         "pos": Field("Mpc/h", ("halo", "xyz")),
         "vel": Field("km/s", ("halo", "xyz")),
-        "rs": Field("Mpc/h", ("halo",)),
+        "rs": Field("Mpc/h", ("halo",), allow_nan=True),
         "Mvir": Field("Msun/h", ("halo",)),
         "counts": Field("1", ("halo", "r"), "i"),
         "n_inner": Field("1", ("halo",), "i"),

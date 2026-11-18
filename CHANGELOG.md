@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- The halo table and the profiles keep a halo whose NFW fit by Rockstar failed, with `rs` NaN (one halo of 1.3e14 Msun/h with X_off = 0.57 R_vir stopped output 101 of `c00_L0369_N0256`); the validation page takes the median concentration of the profiles over finite values.
 - Runs on several nodes count GADGET-4's listener ranks, one per island of at most 64 ranks of a node: the snapshot files are min(16, compute ranks) per node, `NUMBER_OF_MPI_LISTENERS_PER_NODE` goes into Config.sh above 1, and the file-to-node map counts compute ranks; the inventory refuses a snapshot whose number of files differs from the configuration or with a file away from its Rockstar reader; Rockstar's server and clients are stopped on a line of a client gone or of a fatal error.
 - Releases: a halo spectrum of an output without haloes rebins to an empty table.
 - The folds of the spectra follow the geometry: P_mm to 4 times the Nyquist frequency of the particles (at most 300 h/Mpc), the halo-matter and halo spectra and b(k), now folded with the matter, to that frequency (at most 10 h/Mpc); `spectra/mm` stores `kmax` and `k_nyquist_particles`, the halo spectra `kmax`.
