@@ -1,5 +1,19 @@
 # Session log
 
+## 2026-11-18 — R11 found (odd N in N-GenIC), bias by every method, C8 resubmitted
+
+**Done.**
+- R11: GADGET-4's N-GenIC leaves column N/2 of the phases and of the seed table unset on an odd grid; on Kraken the uninitialised values were NaN (187³: `Maximum displacement: 0` on 16 and 32 ranks, rebuilt binary too), on the laptop finite. Config.sh now refuses an odd N; C8 at 188³ and 752³ (`tools/make_c8_suite.py` default). R13: 151 of the 278 runs of the frozen suite have an odd N.
+- D32: `bias/<mdef>` holds five methods under their names (`analysis.bias.METHODS`, `mean_bias`, schema `BIAS_METHODS`); `tools/validation_page.py` reads `b_fit_hm`.
+- 94c8b75 committed on `production-software`, deployed, certification job 1721869; the three C8 coarse runs are submitted once it is certified (background watcher).
+- The invalid zero-displacement C8 directories moved to `$PDN_DATA/attic/2026-11-18_c8_old_suite` (`*_zero_ics`); the misplaced test restart directories to `$PDN_DATA/r11/data/restart_misplaced`.
+- P5 started in parallel on branch `p5-pkdgrav3` (laptop only).
+
+**Next.**
+- Read the three coarse runs; submit the three fine runs (752³, one node, two parts of 30 h).
+- R13: regenerate `suite.yaml` with even N on the user's go (D33), then the pilot.
+- Review and merge the P5 branch.
+
 ## 2026-11-18 — cancellation test C8: laptop run, its page, the first Kraken runs
 
 **Done.**
