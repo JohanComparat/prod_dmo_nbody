@@ -33,6 +33,9 @@ source "${PDN_REPO}/sites/${PDN_SITE}.sh"
 
 # Single-threaded numerical libraries unless a stage asks for more.
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+# No byte-code next to the code: the deployed copy may sit on a full file system (the Kraken /home was full on
+# 18 November 2026, which failed a certificate and a run on numba's cache).
+export PYTHONDONTWRITEBYTECODE=1
 
 # Cores of this node: nproc honours OMP_NUM_THREADS, so it is unset for the count.
 pdn_cores () {
@@ -54,4 +57,13 @@ pdn_activate () {
 # Every PDN_* variable, resolved and validated by Python.
 pdn_export () {
     eval "$(python -m prod_dmo_nbody.cli site --shell)"
+    pdn_caches
+}
+
+# The caches of the codes in $PDN_CACHE (default $PDN_DATA/cache), never in the home: numba's compiled kernels,
+# matplotlib's configuration, and the shared directories of the tests on several nodes.
+pdn_caches () {
+    export PDN_CACHE="${PDN_CACHE:-${PDN_DATA:?pdn_caches needs PDN_DATA}/cache}"
+    export NUMBA_CACHE_DIR="${PDN_CACHE}/numba" MPLCONFIGDIR="${PDN_CACHE}/matplotlib"
+    mkdir -p "${NUMBA_CACHE_DIR}" "${MPLCONFIGDIR}"
 }

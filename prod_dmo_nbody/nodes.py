@@ -29,7 +29,8 @@ from pathlib import Path
 from prod_dmo_nbody.io import snapshots
 
 EXPORT = ("PATH", "LD_LIBRARY_PATH", "PYTHONPATH", "CONDA_PREFIX", "OMP_NUM_THREADS", "NUMBA_NUM_THREADS",
-          "NUMBA_CACHE_DIR", "HDF5_USE_FILE_LOCKING", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
+          "NUMBA_CACHE_DIR", "HDF5_USE_FILE_LOCKING", "PYTHONDONTWRITEBYTECODE", "MPLCONFIGDIR", "OPENBLAS_NUM_THREADS",
+          "MKL_NUM_THREADS")
 """Variables of the job exported to the ranks on the other nodes, with every ``PDN_*`` variable set."""
 
 

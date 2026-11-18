@@ -26,6 +26,18 @@ def test_bash_env_detects_the_same_site_as_python(host):
     assert out.stdout.strip().splitlines()[-1] == site.detect(host)
 
 
+def test_job_caches_stay_out_of_the_home(tmp_path):
+    """A job writes no byte-code and keeps numba's and matplotlib's caches under $PDN_DATA/cache: the Kraken /home
+    was full on 18 November 2026 and a run died on numba's cache next to the deployed code."""
+    env_sh = shlex.quote(str(REPO / "jobs" / "_env.sh"))
+    script = (f"PDN_HOSTNAME=mylaptop; source {env_sh}; PDN_DATA={tmp_path}; pdn_caches; "
+              "echo $PYTHONDONTWRITEBYTECODE $PDN_CACHE $NUMBA_CACHE_DIR $MPLCONFIGDIR")
+    out = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True,
+                         env={"HOME": "/home/u", "PATH": "/usr/bin:/bin"})
+    assert out.stdout.split() == ["1", f"{tmp_path}/cache", f"{tmp_path}/cache/numba", f"{tmp_path}/cache/matplotlib"]
+    assert (tmp_path / "cache" / "numba").is_dir()
+
+
 def test_laptop_defaults_follow_home():
     s = site.resolve(BASE, hostname="mylaptop")
     assert s.name == "laptop" and s.missing == ()
