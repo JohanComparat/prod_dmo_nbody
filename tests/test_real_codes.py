@@ -33,8 +33,9 @@ def test_a_run_with_the_real_codes(env, capsys):
     # setup inside `run --stage all`, as in a job: the executables are found after it writes Config.sh
     rc = cli.main(["run", RUN, *s, "--stage", "all", "--chunk", "2", "--poll-s", "0.5",
                    "--mpi-extra=--bind-to none --oversubscribe"])
-    out = capsys.readouterr().out
-    assert rc == 0, out
+    cap = capsys.readouterr()
+    out = cap.out
+    assert rc == 0, out + cap.err
     assert out.splitlines()[-3:] == [f"{RUN}: setup done", f"{RUN}: nbody done", f"{RUN}: finalise done"]
     run = tmp / "data" / "runs" / RUN
     files = sorted((run / "products").glob("out_*.h5"))

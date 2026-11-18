@@ -1,7 +1,8 @@
 """Shared fixtures: a small suite of 100 Mpc/h test runs on a laptop site under a temporary PDN_DATA.
 
 Every test runs as on a laptop: the ``PDN_*`` variables of the caller (a job on Kraken exports all of them) are
-removed, except ``PDN_CODES`` (where the external codes are) and ``PDN_PAPER_REPO``, and ``PDN_SITE`` is laptop.
+removed, except ``PDN_CODES`` (where the external codes are), ``PDN_CONDA`` and ``PDN_ENV`` (the conda env a
+GADGET-4 build activates) and ``PDN_PAPER_REPO``, and ``PDN_SITE`` is laptop.
 """
 
 import os
@@ -30,7 +31,7 @@ def fake_solver(cosmo):
     return LinearPower(k, pk, float(sigma_r(k, pk, 8.0)[0]), "fake")
 
 
-KEEP = ("PDN_CODES", "PDN_PAPER_REPO")
+KEEP = ("PDN_CODES", "PDN_CONDA", "PDN_ENV", "PDN_PAPER_REPO")
 
 
 @pytest.fixture(autouse=True)
