@@ -1,5 +1,16 @@
 # Session log
 
+## 2026-11-18 — validation page of the 369 Mpc/h laptop run
+
+**Done.**
+- `c00_L0369_N0256` (369 Mpc/h, 256^3, particles of 2.57e11 Msun/h, 132 outputs, 24 ranks) stopped at output 101: Rockstar's NFW fit gave Rs = NaN for one halo (1.3e14 Msun/h, 483 particles, X_off = 0.57 R_vir), which the schema of `halotable/table` refused.
+- 5705360: the halo table and the profiles keep such a halo with `rs` NaN; resumed from output 101, finished at 11:25 (outputs 0-100 by 2616c9e, 101-111 by 5705360, 112-131 by 35f56c1, whose package code is that of 5705360; the dirty flag is docs and tools only).
+- Gates all passed (growth largest departure 0.018); 62 694 distinct haloes at z = 0; b0 fitted at 128 of 131 outputs (the box is above 314 Mpc/h).
+- `docs/validation/c00_L0369_N0256.md`, 23 figures and the JSON, compared with the 200 and 500 Mpc/h runs; measured over formula 1.12 for dn/dM and 3.50 for b (median of 4 windows, 2.50-4.54); CSST ratio at 200m, z = 0, >= 100 particles 0.946.
+
+**Next.**
+- The error of b0 is 2.5-4.5 times the design formula in both boxes where it is fitted: check the formula against the scatter between boxes.
+
 ## 2026-11-17 — validation page of the 200 Mpc/h laptop run
 
 **Done.**

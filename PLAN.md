@@ -40,7 +40,7 @@ The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_hal
 
 ## Tracker
 
-Last update: 2026-11-16.
+Last update: 2026-11-18.
 
 ### Software phases
 

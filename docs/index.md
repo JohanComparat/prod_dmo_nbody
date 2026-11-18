@@ -25,6 +25,7 @@ stages
 products
 using_outputs
 validation/c00_L0200_N0256
+validation/c00_L0369_N0256
 testing
 runbook
 ```
