@@ -8,7 +8,8 @@ run.json; :func:`write` writes them atomically into the run's ``config/`` direct
 The N-GenIC table is the cosmology's (``$PDN_DATA/linear/<cosmology>/ngenic_pk.txt``), written by the
 setup stage with :mod:`~prod_dmo_nbody.linear`.
 
-PKDGRAV3 runs get their files in P5; :func:`files` refuses them until then.
+The files of a PKDGRAV3 run come from :func:`prod_dmo_nbody.config.pkdgrav.files`, to which :func:`files` hands
+them.
 """
 
 import json
@@ -132,7 +133,7 @@ def lightcone_settings(suite, cosmo, geom):
 
 
 def files(suite, run_id, site, suite_sha256):
-    """Return {file name: text} of the configuration of one GADGET-4 run.
+    """Return {file name: text} of the configuration of one run (GADGET-4, or PKDGRAV3 through its module).
 
     Parameters
     ----------
@@ -146,8 +147,12 @@ def files(suite, run_id, site, suite_sha256):
         sha256 of the specification file, recorded in run.json.
     """
     run = spec.run(suite, run_id)
+    if run["code"] == "pkdgrav3":
+        from prod_dmo_nbody.config import pkdgrav
+
+        return pkdgrav.files(suite, run_id, site, suite_sha256)
     if run["code"] != "gadget4":
-        raise NotImplementedError(f"run {run_id}: the {run['code']} configuration comes with phase P5")
+        raise NotImplementedError(f"run {run_id}: no configuration for the code {run['code']}")
     cosmo = _find(suite["cosmologies"], "id", run["cosmology"])
     g = _find(suite["geometries"], "name", run["geometry"])
     lay = layout(site, run)

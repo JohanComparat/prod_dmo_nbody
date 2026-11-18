@@ -36,6 +36,9 @@ them, and the suite check compares it with the code) and without the contract wi
 the cluster's env need not hold."""
 MARKERS_NODES = "not slow and not gpu and not paper and not emu"
 """The tests of a certificate on several nodes: those of :data:`MARKERS` and the tests marked ``cluster``."""
+MARKERS_GPU = "not slow and not cluster and not paper and not emu"
+"""The tests of a certificate on a GPU node (kraken-gpu): those of :data:`MARKERS` and the tests marked ``gpu``, the
+PKDGRAV3 runs of tier 2 (``tests/test_pkdgrav_codes.py``)."""
 PACKAGES = ("numpy", "scipy", "h5py", "numba", "camb", "mpi4py", "pyyaml", "astropy", "colossus")
 """Python packages whose versions the certificate records."""
 
@@ -70,11 +73,14 @@ def environment(site, run=subprocess.run):
             "conda_prefix": os.environ.get("CONDA_PREFIX"), "packages": versions, "mpirun": mpi}
 
 
-def codes(site):
-    """Return the sha256 of the Rockstar and consistent-trees executables in ``PDN_CODES``."""
+def codes(site, gpu=False):
+    """Return the sha256 of the Rockstar and consistent-trees executables in ``PDN_CODES``, and of PKDGRAV3's with
+    `gpu`."""
     root = site.require("PDN_CODES")
     exes = {"rockstar-galaxies": build.rockstar_exe(root),
             "gravitational_consistency": build.ctrees_dir(root) / "gravitational_consistency"}
+    if gpu:
+        exes["pkdgrav3"] = build.pkdgrav_exe(root)
     return {k: sha256(p) if p.exists() else None for k, p in exes.items()}
 
 
@@ -110,11 +116,16 @@ def job_hosts(env=None):
     return list(dict.fromkeys(Path(path).read_text().split()))
 
 
-def certify(site, git_hash=None, run=subprocess.run, suite_path=spec.DEFAULT_PATH, nodes=1, env=None):
+def certify(site, git_hash=None, run=subprocess.run, suite_path=spec.DEFAULT_PATH, nodes=1, env=None, gpu=None):
     """Run the checks and write the certificate of the code; return its path, or raise CertifyError.
 
     With `nodes` above 1, the job must have that many nodes, and the tests marked ``cluster`` run too.
+    With `gpu` (by default on the site kraken-gpu), the tests marked ``gpu`` run too, PKDGRAV3 at 32^3 and 33^3
+    among them, and the certificate is ``<hash>.gpu.json``, which a PKDGRAV3 run needs.
     """
+    gpu = site.name == "kraken-gpu" if gpu is None else bool(gpu)
+    if gpu and nodes > 1:
+        raise CertifyError("a GPU certificate is of one node: the PKDGRAV3 runs take one")
     git_hash = git_hash or provenance.git_hash()
     if git_hash.endswith("-dirty") or git_hash == "unknown":
         raise CertifyError(f"the code is at {git_hash}: only a committed, deployed hash is certified")
@@ -125,18 +136,18 @@ def certify(site, git_hash=None, run=subprocess.run, suite_path=spec.DEFAULT_PAT
     diffs = spec.check(suite_path)
     if diffs:
         raise CertifyError(f"{suite_path} differs from the code in: {', '.join(diffs)}")
-    markers = MARKERS_NODES if nodes > 1 else MARKERS
+    markers = MARKERS_GPU if gpu else MARKERS_NODES if nodes > 1 else MARKERS
     rc, counts, skipped, wall = run_tests(markers=markers, run=run)
     if rc != 0 or counts["failures"] or counts["errors"]:
         raise CertifyError(f"tests failed (exit {rc}): {counts['failures']} failures, {counts['errors']} errors "
                            f"of {counts['tests']}")
     if skipped:
         raise CertifyError(f"{len(skipped)} tests skipped, which a certificate does not allow: {', '.join(skipped)}")
-    path = certificate(site.require("PDN_DATA"), git_hash, multinode=nodes > 1)
+    path = certificate(site.require("PDN_DATA"), git_hash, multinode=nodes > 1, gpu=gpu)
     path.parent.mkdir(parents=True, exist_ok=True)
     write_json(path, {"git_hash": git_hash.removesuffix("-deployed"), "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
                       "site": site.name, "host": provenance.host(), "nodes": nodes, "hosts": hosts,
                       "markers": markers, "tests": counts,
                       "tests_wall_s": wall, "suite_sha256": spec.sha256(suite_path),
-                      "environment": environment(site, run), "codes": codes(site)})
+                      "environment": environment(site, run), "codes": codes(site, gpu)})
     return path

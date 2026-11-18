@@ -103,7 +103,7 @@ def initial_field(ctx):
 
 
 class Nbody:
-    """The nbody stage of one run.
+    """The nbody stage of one run (GADGET-4; :class:`prod_dmo_nbody.stages.pkdgrav.Pkdgrav` for PKDGRAV3).
 
     Parameters
     ----------
@@ -118,6 +118,11 @@ class Nbody:
     pace : Pace
         Reserves and polling periods.
     """
+
+    CODE = "GADGET-4"
+    """The name of the N-body code in the messages of the ledger."""
+    END = "reached TimeMax"
+    """What the code did when it ended without a stop file or a time limit."""
 
     def __init__(self, ctx, codes, chunk=CHUNK, deadline=None, pace=Pace()):
         self.ctx, self.codes, self.chunk, self.deadline, self.pace = ctx, codes, int(chunk), deadline, pace
@@ -144,8 +149,7 @@ class Nbody:
         lay = self.ctx.layout
         for d in (self.work, lay.rockstar, lay.products, lay.logs):
             d.mkdir(parents=True, exist_ok=True)
-        if not (self.work / "restartfiles").exists():
-            write_text(self.param, (lay.config / "param.txt").read_text())
+        self.write_working_params()
         if lay.scratch.resolve() == self.work.resolve():
             return
         done = set(self.ctx.ledger.outputs(self.ctx.id, "done"))
@@ -166,6 +170,11 @@ class Nbody:
         if self.nodes is not None and todo:  # the targets of the links, on the disk of every node
             self.on_nodes("prod_dmo_nbody.nodeops", ["mkdir", *(f"{self.ctx.id}/snapdir_{k:03d}" for k in todo)],
                           "mkdir")
+
+    def write_working_params(self):
+        """Copy the parameter file from ``config/`` to ``OutputDir`` unless GADGET-4 has written restart files."""
+        if not (self.work / "restartfiles").exists():
+            write_text(self.param, (self.ctx.layout.config / "param.txt").read_text())
 
     def on_nodes(self, module, args, name, per_node=1):
         """Run the module `module` of this package with `args` on `per_node` ranks of every node of the job."""
@@ -452,7 +461,7 @@ class Nbody:
             post_s += part["post_s"]
             parts.append(part)
             if part["returncode"]:
-                state, error = "failed", f"GADGET-4 exited with {part['returncode']} in part {part['part']}"
+                state, error = "failed", f"{self.CODE} exited with {part['returncode']} in part {part['part']}"
                 break
             if part["stop"] == "ended":
                 break
@@ -461,7 +470,7 @@ class Nbody:
                 break
             if part["stop"] != "stop-file":  # GADGET-4 refuses some settings and still exits with 0
                 tail = " | ".join(Path(part["log"]).read_text(errors="replace").strip().splitlines()[-4:])
-                state, error = "failed", f"GADGET-4 stopped without a reason in part {part['part']}: {tail}"
+                state, error = "failed", f"{self.CODE} stopped without a reason in part {part['part']}: {tail}"
                 break
         if self.failed("failed-gate"):
             state, error = "failed-gate", f"outputs failed a physics gate: {self.failed('failed-gate')}"
@@ -469,11 +478,11 @@ class Nbody:
             state, error = "failed", f"outputs failed: {self.failed()}"
         if state == "stopped" and not parts and len(self.done()) == n_done_start:
             state = "failed"
-            error = f"the job left less than {self.pace.min_part_s:.0f} s for GADGET-4 and finished no output"
+            error = f"the job left less than {self.pace.min_part_s:.0f} s for {self.CODE} and finished no output"
         if state is None:  # GADGET-4 reached TimeMax: every output must be done
             missing = sorted(set(range(ctx.n_outputs)) - self.done())
             if missing:
-                state, error = "failed", f"GADGET-4 reached TimeMax, but outputs {missing} are not done"
+                state, error = "failed", f"{self.CODE} {self.END}, but outputs {missing} are not done"
             else:
                 state = "done"
         cpu = sum(p["time_v"].get("cpu_time_s", 0.0) for p in parts)

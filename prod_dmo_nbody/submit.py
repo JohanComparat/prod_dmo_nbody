@@ -7,7 +7,8 @@ It refuses:
 
 * a run of the frozen suite (``suite/suite.yaml``) without a certificate of the code's git hash in
   ``$PDN_DATA/certificates/<hash>.json`` (and, for a run on several nodes, the certificate of a job on several
-  nodes, ``<hash>.multinode.json``), or from a tree with changes; a run of another specification, such as
+  nodes, ``<hash>.multinode.json``; for a PKDGRAV3 run, that of a job on a GPU node, ``<hash>.gpu.json``), or from a
+  tree with changes; a run of another specification, such as
   the test suite of ``prod-dmo-nbody suite tests``, needs none;
 * a run that already has a job waiting or running, except with ``next``, which queues one part after the
   running job.
@@ -31,10 +32,10 @@ def job_name(run_id):
     return f"pdn_{run_id}"
 
 
-def certificate(data, git_hash, multinode=False):
+def certificate(data, git_hash, multinode=False, gpu=False):
     """Return the path of the certificate of a git hash in the data directory `data` (of a job on several nodes,
-    with `multinode`)."""
-    suffix = ".multinode.json" if multinode else ".json"
+    with `multinode`; on a GPU node, with `gpu`)."""
+    suffix = ".multinode.json" if multinode else ".gpu.json" if gpu else ".json"
     return Path(data) / "certificates" / f"{git_hash.removesuffix('-deployed')}{suffix}"
 
 
@@ -77,6 +78,10 @@ def submit(run_id, *, site, scheduler, suite_path=spec.DEFAULT_PATH, walltime_h=
         if int(run["nodes"]) > 1 and not multi.exists():
             raise SubmitError(f"{run_id} runs on {run['nodes']} nodes: no certificate of {git_hash} on several "
                               f"nodes ({multi}); run `prod-dmo-nbody certify --submit --nodes 2` first")
+        gpu = certificate(data, git_hash, gpu=True)
+        if run["code"] == "pkdgrav3" and not gpu.exists():
+            raise SubmitError(f"{run_id} is a PKDGRAV3 run: no certificate of {git_hash} on a GPU node ({gpu}); "
+                              "run `prod-dmo-nbody certify --submit` on kraken-gpu first")
     walltime_h = float(walltime_h if walltime_h is not None else site.require("PDN_MAX_WALLTIME_H"))
     if not 1 <= int(parts) <= MAX_CHAIN:
         raise SubmitError(f"{run_id}: {parts} parts; between 1 and {MAX_CHAIN} are queued at a time")

@@ -1,8 +1,10 @@
-"""Launching GADGET-4 and Rockstar, reading GADGET-4's log, and ending every code of a job on a signal.
+"""Launching GADGET-4, PKDGRAV3 and Rockstar, reading their logs, and ending every code of a job on a signal.
 
 GADGET-4 says in its log when a snapshot starts and ends (``snap_io.cc``) and why it stopped
 (``run.cc``): the stop file, the time limit or ``TimeMax``.
 :func:`completed` and :func:`stop_reason` read those lines; the nbody stage needs nothing else from the code.
+PKDGRAV3 says when an output and a checkpoint are written, and why it stopped early (the ``STOP`` file, its wall
+time); :func:`pkdgrav_written`, :func:`pkdgrav_checkpoints` and :func:`pkdgrav_stop_reason` read those lines.
 Rockstar runs as a server and its clients (:func:`run_rockstar`), the server writing ``auto-rockstar.cfg``
 for the clients once it listens; on several nodes, one client process starts on each node and forks there.
 :func:`run_checked` runs a program of this package on the nodes of a job (:mod:`prod_dmo_nbody.nodeops`,
@@ -56,20 +58,78 @@ def stop_reason(text):
     return None
 
 
+PKD_WRITING = re.compile(r"^Writing (\S+) in HDF5 format")
+PKD_WRITTEN = "Output file has been successfully written"
+PKD_CHECKPOINT = re.compile(r"^Writing checkpoint for Step: (\d+)")
+PKD_CHECKPOINT_DONE = "Checkpoint has been successfully written"
+PKD_STOPS = {"User interrupt detected": "stop-file", "RunTime limit exceeded": "time-limit"}
+"""PKDGRAV3's words when it stops early (``master.cxx``, ``CheckForOutput``); it says nothing when it ends."""
+
+
+def pkdgrav_written(logs):
+    """Return the paths of the snapshots whose writing finished, over the PKDGRAV3 logs `logs`."""
+    done, current = [], None
+    for log in logs:
+        log = Path(log)
+        if not log.exists():
+            continue
+        for line in log.read_text(errors="replace").splitlines():
+            m = PKD_WRITING.search(line)
+            if m:
+                current = m.group(1)
+            elif PKD_WRITTEN in line and current is not None:
+                done.append(current)
+                current = None
+    return done
+
+
+def pkdgrav_checkpoints(logs):
+    """Return the steps of the checkpoints whose writing finished, over the PKDGRAV3 logs `logs`."""
+    done, current = [], None
+    for log in logs:
+        log = Path(log)
+        if not log.exists():
+            continue
+        for line in log.read_text(errors="replace").splitlines():
+            m = PKD_CHECKPOINT.search(line)
+            if m:
+                current = int(m.group(1))
+            elif PKD_CHECKPOINT_DONE in line and current is not None:
+                done.append(current)
+                current = None
+    return done
+
+
+def pkdgrav_stop_reason(text):
+    """Return why PKDGRAV3 stopped early from the text of its log: stop-file, time-limit, or None."""
+    for key, reason in PKD_STOPS.items():
+        if key in text:
+            return reason
+    return None
+
+
 @dataclass(frozen=True)
 class Codes:
     """The command prefixes of the codes: launcher and executable (or a stand-in in the tests).
 
     `nodes` is the :class:`~prod_dmo_nbody.nodes.Launcher` of a run on several nodes, None on one node.
+    `pkdgrav` is the PKDGRAV3 command prefix (executable and ``-sz <threads>``) of a PKDGRAV3 run.
     """
 
     gadget: tuple
     rockstar: tuple
     nodes: object = None
+    pkdgrav: tuple = ()
 
     def gadget_cmd(self, param, resume):
         """Return the GADGET-4 command line; ``1`` continues from the restart files."""
         return [*map(str, self.gadget), str(param), *(["1"] if resume else [])]
+
+    def pkdgrav_cmd(self, script):
+        """Return the PKDGRAV3 command line: its prefix and the parameter file or the restart script."""
+        if not self.pkdgrav:
+            raise ValueError("no PKDGRAV3 command: the codes of this run were set up for GADGET-4")
+        return [*map(str, self.pkdgrav), str(script)]
 
 
 def mpi_prefix(mpirun, ranks, exe, extra=()):

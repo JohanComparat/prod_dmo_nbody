@@ -6,7 +6,7 @@ ifneq ($(wildcard $(dir $(MAINTAINER_PY))ruff),)
 RUFF := $(dir $(MAINTAINER_PY))ruff
 endif
 
-.PHONY: check test lint suite-check check-codes check-c8 docs
+.PHONY: check test lint suite-check check-codes check-gpu check-c8 docs
 
 check: lint suite-check test
 
@@ -25,6 +25,10 @@ suite-check:
 check-codes:
 	@echo "--- tests with the external codes ---"
 	$(PY) -m pytest -q -m "codes and not cluster and not gpu and not c8"
+
+check-gpu:
+	@echo "--- tests with PKDGRAV3 on the GPU and the external codes ---"
+	$(PY) -m pytest -q -s -m "codes and gpu and not cluster"
 
 check-c8:
 	@echo "--- the cancellation test C8 at small size, with the external codes ---"

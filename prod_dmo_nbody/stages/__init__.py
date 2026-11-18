@@ -1,4 +1,4 @@
-"""The stages of a run: setup, nbody (GADGET-4 with the analysis of every output) and finalise.
+"""The stages of a run: setup, nbody (GADGET-4 or PKDGRAV3 with the analysis of every output) and finalise.
 
 Each stage is idempotent: it returns its ledger record at once if the record says ``done``.
 :func:`run_stages` runs them in order under the run's lock and stops at the first that does not end ``done``.
@@ -30,7 +30,9 @@ def run_stages(ctx, stages, codes=None, deadline=None, chunk=None, pace=None, bu
     On SIGTERM or SIGUSR2 every code of the job is ended, the stage running is recorded ``stopped`` and the
     lock released before :class:`Terminated` propagates.
     """
-    from prod_dmo_nbody.stages import finalise, nbody, setup
+    from prod_dmo_nbody.stages import finalise, nbody, pkdgrav, setup
+
+    stage_class = pkdgrav.Pkdgrav if ctx.run["code"] == "pkdgrav3" else nbody.Nbody
 
     old = {s: signal.signal(s, _on_signal) for s in (signal.SIGTERM, signal.SIGUSR2)}
     out = {}
@@ -45,7 +47,7 @@ def run_stages(ctx, stages, codes=None, deadline=None, chunk=None, pace=None, bu
                         rec = setup.run(ctx, build=build, **kw)
                     elif stage == "nbody":
                         kw = {k: v for k, v in (("chunk", chunk), ("pace", pace)) if v is not None}
-                        rec = nbody.Nbody(ctx, codes() if callable(codes) else codes, deadline=deadline, **kw).run()
+                        rec = stage_class(ctx, codes() if callable(codes) else codes, deadline=deadline, **kw).run()
                     elif stage == "finalise":
                         rec = finalise.run(ctx, ctrees=ctrees)
                     else:
