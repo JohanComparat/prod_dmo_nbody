@@ -10,7 +10,8 @@
 - Deploy of c24346c refused twice: the shared `/home` of Kraken (`sum-ciment-nas.u-ga.fr:/HOME_KRAKEN`, 19 TB) is full; the deployed copy is still 506fd06.
 
 **Next.**
-- Once `/home` on Kraken has room: `jobs/deploy.sh` from `amended-merge`, build the new GADGET-4 configuration (`builds/gadget4-d6441777bff9` is empty), `prod-dmo-nbody certify --submit`, then restart `~/pdn_pilot_after_cert.sh` for c24346c.
+- e51b853 deployed once `/home` had room; certification job 1721118 queued (it builds the GADGET-4 configuration of the test run itself, which checks the fix); `~/pdn_pilot_after_cert.sh` restarted for e51b853 (log `~/pdn_pilot_after_cert.log`; that of 506fd06 kept as `~/pdn_pilot_after_cert.506fd06.log`).
+- Read the log and the ledger of `c00_L1334_N0315` on Kraken.
 - The laptop run `c00_L0369_N0256` and the merges of the previous entry.
 
 ## 2026-11-17 — first box of the amended plan on Kraken; L369 validation on the laptop
