@@ -43,7 +43,7 @@ def config_sh(n, pmgrid, ngenic=True, lightcone=True, listeners=0, fixed_amplitu
     Parameters
     ----------
     n : int
-        Particles per dimension (``NGENIC`` grid).
+        Particles per dimension (``NGENIC`` grid); even when N-GenIC makes the initial conditions.
     pmgrid : int
         Side of the PM mesh.
     ngenic : bool
@@ -58,6 +58,11 @@ def config_sh(n, pmgrid, ngenic=True, lightcone=True, listeners=0, fixed_amplitu
         (``NGENIC_FIX_MODE_AMPLITUDES``; Angulo & Pontzen 2016): the suite's choice (feasibility
         ``docs/24_suite_errors.md``), under which the halo counts of a periodic box scatter as Poisson.
     """
+    if ngenic and int(n) % 2:
+        h = int(n) // 2
+        raise ValueError(f"N-GenIC needs an even grid: NGENIC={n} leaves column {h} of the phases and row and "
+                         f"column {h} of the seed table unset (GADGET-4 src/ngenic/ngenic.cc), whose "
+                         "uninitialised values gave NaN displacements on Kraken")
     lines = list(BASE_OPTIONS) + [f"PMGRID={pmgrid}"]
     if listeners > 1:
         lines += [f"NUMBER_OF_MPI_LISTENERS_PER_NODE={int(listeners)}"]

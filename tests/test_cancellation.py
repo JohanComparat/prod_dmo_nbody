@@ -18,14 +18,14 @@ KRAKEN = {"HOME": "/h", "USER": "u", "PDN_SITE": "kraken-cpu", "PDN_PROJECT": "p
 
 @pytest.fixture(scope="module")
 def c8():
-    return cancellation.suite(spec.load(spec.DEFAULT_PATH), 480.0, 187)
+    return cancellation.suite(spec.load(spec.DEFAULT_PATH), 480.0, 188)
 
 
 def test_the_suite_of_the_test(c8):
     base = spec.load(spec.DEFAULT_PATH)
-    ids = cancellation.run_ids(480.0, 187)
-    assert ids == {"c00": ("c00_L0480_N0187", "c00_L0480_N0748"), "c02": ("c02_L0480_N0187", "c02_L0480_N0748"),
-                   "c10": ("c10_L0480_N0187", "c10_L0480_N0748")}
+    ids = cancellation.run_ids(480.0, 188)
+    assert ids == {"c00": ("c00_L0480_N0188", "c00_L0480_N0752"), "c02": ("c02_L0480_N0188", "c02_L0480_N0752"),
+                   "c10": ("c10_L0480_N0188", "c10_L0480_N0752")}
     assert [r["id"] for r in c8["runs"]] == [x for c in ids.values() for x in c]
     assert c8["seed"] == base["seed"] and c8["outputs"]["n"] == 9
     assert c8["outputs"]["a"][0] == base["outputs"]["a"][0] and c8["outputs"]["a"][-1] == pytest.approx(1.0)
@@ -38,7 +38,7 @@ def test_the_suite_of_the_test(c8):
     assert cos["c10"]["A_s_1e9"] > cos["c00"]["A_s_1e9"]
 
 
-@pytest.mark.parametrize("rid", ["c00_L0480_N0187", "c02_L0480_N0748", "c10_L0480_N0748"])
+@pytest.mark.parametrize("rid", ["c00_L0480_N0188", "c02_L0480_N0752", "c10_L0480_N0752"])
 def test_the_files_of_its_runs_on_kraken(c8, rid):
     f = run_config.files(c8, rid, resolve(env=KRAKEN), "x")
     meta = json.loads(f["run.json"])
@@ -85,7 +85,7 @@ def test_dc_and_its_jackknife():
 def test_measure_on_catalogues(tmp_path, c8):
     """measure() pairs the catalogues of the six runs output by output; identical boxes give D = 1."""
     rng = np.random.default_rng(1)
-    ids = cancellation.run_ids(480.0, 187)
+    ids = cancellation.run_ids(480.0, 188)
     n = 3000
     cat = {c: np.zeros(n) for c in rockstar.COLUMNS}
     cat.update({"ID": np.arange(n), "X": rng.uniform(0, 480, n), "Y": rng.uniform(0, 480, n),

@@ -6,6 +6,7 @@ import shutil
 import numpy as np
 import pytest
 
+from prod_dmo_nbody.analysis import bias as bias_mod
 from prod_dmo_nbody.analysis import output
 from prod_dmo_nbody.io import rockstar, snapshots
 
@@ -97,7 +98,14 @@ def test_products_of_a_poisson_output(tmp_path):
     assert np.all(np.diff(hm.data["k"].data) > 0)
     assert hm.data["n_halos"].data.tolist() == [3] and hm.data["pk"].data.shape == (1, len(hm.data["k"].data))
     assert hm.data["mass_edges"].data[0] == pytest.approx(50 * m_p, rel=0.12)
-    assert np.isnan(by["bias/vir"].data["b0"].data).all()  # one shell below k = 0.08 h/Mpc in a 100 Mpc/h box
+    bv = by["bias/vir"].data
+    # 3 Poisson haloes: the one shell below 0.08 h/Mpc has a negative fit variance, so no fit; the means use it
+    assert np.isnan(bv["b_fit_hm"].data).all() and bv["n_k_fit_hm"].data.tolist() == [0]
+    assert bv["n_k_fit_hm_k012"].data.tolist() == [1] and np.isnan(bv["b_fit_hm_k012"].data).all()
+    assert bv["n_k_mean_hm"].data.tolist() == [1] == bv["n_k_mean_hh"].data.tolist()
+    assert np.isfinite(bv["b_mean_hm"].data).all() and bv["b_mean_hm_err"].data[0] > 0
+    methods = "fit_hm,fit_hm_min3,fit_hm_k012,mean_hm,mean_hh"
+    assert by["bias/vir"].attrs["methods"] == methods == ",".join(bias_mod.METHODS)
     assert all(g.problems() == [] for g in groups)
     mm = by["spectra/mm"]
     ratio = mm.data["pk"].data / mm.attrs["shot_noise"]
@@ -194,6 +202,26 @@ def test_fit_of_b0_and_b2():
     assert chi2 == pytest.approx(0.0, abs=1e-20) and 0 < e0 < 0.05 and e2 > 0
     out = bias.fit_b0(k, n, p_mm, b_true * p_mm, b_true**2 * p_mm + shot, kfit=0.01)
     assert np.isnan(out[:5]).all() and out[5] == 2
+
+
+def test_mean_bias_by_both_spectra_and_the_methods():
+    from prod_dmo_nbody.analysis import bias
+    from prod_dmo_nbody.io import schema
+
+    k = np.linspace(0.005, 0.2, 40)
+    n = 4 * np.pi * (k / 0.005) ** 2
+    p_mm = 1e4 / (1 + (k / 0.05) ** 2)
+    shot = 300.0
+    for spectrum in ("hm", "hh"):  # a scale-independent bias of 1.7 is recovered exactly by both estimators
+        b, e, nk = bias.mean_bias(k, n, p_mm, 1.7 * p_mm, 1.7**2 * p_mm + shot, shot, 0.1, spectrum)
+        assert b == pytest.approx(1.7, rel=1e-12) and nk == 20 and 0 < e < 0.05
+    e_hm = bias.mean_bias(k, n, p_mm, 1.7 * p_mm, 1.7**2 * p_mm + shot, shot, 0.1, "hm")[1]
+    e_hh = bias.mean_bias(k, n, p_mm, 1.7 * p_mm, 1.7**2 * p_mm + shot, shot, 0.1, "hh")[1]
+    assert e_hh > e_hm  # the sample variance cancels in P_hm / P_mm only
+    assert np.isnan(bias.mean_bias(k, n, p_mm, p_mm, p_mm, shot, 0.001)[0])
+    with pytest.raises(ValueError, match="unknown spectrum 'mm': 'hm' or 'hh'"):
+        bias.mean_bias(k, n, p_mm, p_mm, p_mm, shot, 0.1, "mm")
+    assert schema.BIAS_METHODS == {m: v["kind"] for m, v in bias.METHODS.items()}
 
 
 def test_radius_and_concentration():

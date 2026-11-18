@@ -11,6 +11,11 @@ subtracted (a field started from a lattice has far less noise than Poisson on la
 :func:`fit_b0` fits b(k) = b0 + b2 k^2 over the shells with 0 < k <= :data:`KFIT`, weighting each shell by its
 Gaussian variance, var b = (P_hh - P_hm^2 / P_mm) / (n/2 P_mm) for the n/2 independent modes of the shell
 (feasibility, ``scripts/66_bias_klimit.py``); b0 is the k -> 0 limit.
+:func:`mean_bias` is the inverse-variance mean of b_k = P_hm / P_mm, or of sqrt((P_hh - V/N) / P_mm), over the
+shells with 0 < k <= kmax, the variance from the Gaussian covariance of the shell's modes.
+Every method of :data:`METHODS` is computed for every bin and stored under its name in ``bias/<mdef>``
+(``b_<method>``, ``b_<method>_err``, ...), so that the choice between them is left to the user of the products:
+a fit to k <= 0.08 h/Mpc needs 4 shells there, that is a box above 314 Mpc/h.
 """
 
 import numpy as np
@@ -59,7 +64,8 @@ KFIT = 0.08
 """Largest k of the fit of b0 + b2 k^2, in h/Mpc (feasibility ``K_BIAS``)."""
 MIN_SHELLS = 4
 """Fewest shells for a fit; a bin with fewer gets NaN."""
-ESTIMATOR = "CIC, interlaced, window-divided, folded meshes joined; b(k) = P_hm / P_mm, b0 + b2 k^2 fit to k <= kfit"
+ESTIMATOR = ("CIC, interlaced, window-divided, folded meshes joined; b(k) = P_hm / P_mm; large-scale bias by every "
+             "method of prod_dmo_nbody.analysis.bias.METHODS, stored as b_<method>")
 
 
 def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FRACTION, workers=None, fold=1):
@@ -152,12 +158,80 @@ def fit_b0(k, n_modes, p_mm, p_hm, p_hh, kfit=KFIT, min_shells=MIN_SHELLS):
     return float(p[0]), float(np.sqrt(cov[0, 0])), float(p[1]), float(np.sqrt(cov[1, 1])), chi2, len(kk)
 
 
+METHODS = {
+    "fit_hm": {"kind": "fit", "kmax": KFIT, "min_shells": MIN_SHELLS},
+    "fit_hm_min3": {"kind": "fit", "kmax": KFIT, "min_shells": 3},
+    "fit_hm_k012": {"kind": "fit", "kmax": 0.12, "min_shells": MIN_SHELLS},
+    "mean_hm": {"kind": "mean", "kmax": 0.1, "spectrum": "hm"},
+    "mean_hh": {"kind": "mean", "kmax": 0.1, "spectrum": "hh"},
+}
+"""The large-scale bias estimators of ``bias/<mdef>``: the fit of b0 + b2 k^2 to P_hm / P_mm (feasibility) at
+:data:`KFIT` with :data:`MIN_SHELLS` shells, with 3 shells, and to 0.12 h/Mpc; the mean of P_hm / P_mm and of
+sqrt((P_hh - V/N) / P_mm) to 0.1 h/Mpc (h/Mpc)."""
+
+
+def mean_bias(k, n_modes, p_mm, p_hm, p_hh, shot_noise, kmax=0.1, spectrum="hm"):
+    """Return (b, b_err, n_k): the inverse-variance mean of the bias of the shells with 0 < k <= `kmax` (h/Mpc).
+
+    ``spectrum="hm"``: b_k = P_hm / P_mm; ``"hh"``: b_k = sqrt((P_hh - shot_noise) / P_mm).
+    The variance of each shell is the Gaussian covariance of its N_k modes, var P_hh = P_hh^2,
+    var P_mm = P_mm^2, var P_hm = (P_hm^2 + P_hh P_mm) / 2, cov(P_hh, P_mm) = P_hm^2, cov(P_hh, P_hm) = P_hh P_hm,
+    cov(P_hm, P_mm) = P_hm P_mm, all over N_k, propagated to first order (P_hh with its shot noise).
+    Without a usable shell, b and b_err are NaN and n_k is 0.
+    """
+    s = (k > 0) & (k <= kmax) & (n_modes > 0)
+    A, X, B, n = p_hh[s], p_hm[s], p_mm[s], n_modes[s].astype(float)
+    cov = np.array([[A**2, A * X, X**2], [A * X, (X**2 + A * B) / 2, X * B], [X**2, X * B, B**2]]) / n
+    with np.errstate(invalid="ignore", divide="ignore"):
+        if spectrum == "hm":
+            bk = X / B
+            g = np.array([0 * B, 1 / B, -X / B**2])
+        elif spectrum == "hh":
+            q = (A - shot_noise) / B
+            bk = np.sqrt(np.where(q > 0, q, np.nan))
+            g = np.array([1 / (2 * bk * B), 0 * B, -q / (2 * bk * B)])
+        else:
+            raise ValueError(f"unknown spectrum {spectrum!r}: 'hm' or 'hh'")
+        var = np.einsum("ik,ijk,jk->k", g, cov, g)
+    ok = np.isfinite(bk) & np.isfinite(var) & (var > 0)
+    if not ok.any():
+        return np.nan, np.nan, 0
+    w = 1.0 / var[ok]
+    return float(np.sum(w * bk[ok]) / w.sum()), float(1.0 / np.sqrt(w.sum())), int(ok.sum())
+
+
+def bias_columns(res, nb, methods=METHODS):
+    """Return the columns of every method of `methods` for the `nb` mass bins of `res` (:func:`groups`)."""
+    cols = {}
+    for name, m in methods.items():
+        if m["kind"] == "fit":
+            f = np.array([fit_b0(res["k"], res["n_modes"], res["p_mm"], res["p_hm"][b], res["p_hh"][b], m["kmax"],
+                                 m["min_shells"]) for b in range(nb)]).reshape(nb, 6)
+            what = (f"b0 of b0 + b2 k^2 fitted to P_hm / P_mm at k <= {m['kmax']} h/Mpc, "
+                    f"{m['min_shells']} shells or more")
+            cols.update({
+                f"b_{name}": Column(f[:, 0], "1", what),
+                f"b_{name}_err": Column(f[:, 1], "1", f"Gaussian error of b_{name}"),
+                f"b2_{name}": Column(f[:, 2], "(Mpc/h)^2", f"k^2 coefficient of the fit {name}"),
+                f"b2_{name}_err": Column(f[:, 3], "(Mpc/h)^2", f"Gaussian error of b2_{name}"),
+                f"chi2_dof_{name}": Column(f[:, 4], "1", f"chi^2 per degree of freedom of the fit {name}"),
+                f"n_k_{name}": Column(f[:, 5].astype(np.int64), "1", f"shells in the fit {name}")})
+        else:
+            f = np.array([mean_bias(res["k"], res["n_modes"], res["p_mm"], res["p_hm"][b], res["p_hh"][b],
+                                    res["shot_noise"][b], m["kmax"], m["spectrum"]) for b in range(nb)]).reshape(nb, 3)
+            what = ("P_hm / P_mm" if m["spectrum"] == "hm" else "sqrt((P_hh - V/N) / P_mm)")
+            cols.update({
+                f"b_{name}": Column(f[:, 0], "1", f"inverse-variance mean of {what} at k <= {m['kmax']} h/Mpc"),
+                f"b_{name}_err": Column(f[:, 1], "1", f"Gaussian error of b_{name}"),
+                f"n_k_{name}": Column(f[:, 2].astype(np.int64), "1", f"shells in the mean {name}")})
+    return cols
+
+
 def groups(mdef, res, edges, kfit=KFIT, kmax_fraction=spectra.KMAX_FRACTION, ng=None, kmax=np.inf):
     """Return the product groups ``spectra/hm/<mdef>``, ``spectra/hh/<mdef>`` and ``bias/<mdef>`` of
     :func:`halo_spectra` or :func:`join`; `kmax` is the largest k measured, in h/Mpc."""
     nb = len(edges) - 1
-    fits = np.array([fit_b0(res["k"], res["n_modes"], res["p_mm"], res["p_hm"][b], res["p_hh"][b], kfit)
-                     for b in range(nb)]).reshape(nb, 6)
+    methods = dict(METHODS, fit_hm=dict(METHODS["fit_hm"], kmax=kfit))
     common = {"k": Column(res["k"], "h/Mpc", "mode-weighted mean |k| of the shell"),
               "n_modes": Column(res["n_modes"], "1", "modes in the shell, full sphere"),
               "fold": Column(res["fold"], "1", "folding factor of the mesh the shell comes from"),
@@ -175,11 +249,6 @@ def groups(mdef, res, edges, kfit=KFIT, kmax_fraction=spectra.KMAX_FRACTION, ng=
     bias = Group(f"bias/{mdef}", {
         "mass_edges": common["mass_edges"], "n_halos": common["n_halos"],
         "mean_mass": Column(res["mean_mass"], "Msun/h", f"mean M_{mdef} of the haloes of each bin"),
-        "b0": Column(fits[:, 0], "1", "k -> 0 limit of P_hm / P_mm"),
-        "b0_err": Column(fits[:, 1], "1", "Gaussian error of b0"),
-        "b2": Column(fits[:, 2], "(Mpc/h)^2", "k^2 coefficient of the fit"),
-        "b2_err": Column(fits[:, 3], "(Mpc/h)^2", "Gaussian error of b2"),
-        "chi2_dof": Column(fits[:, 4], "1", "chi^2 per degree of freedom of the fit"),
-        "n_k": Column(fits[:, 5].astype(np.int64), "1", "shells in the fit"),
-    }, {"mass_definition": mdef, "estimator": ESTIMATOR, "kfit": float(kfit)})
+        **bias_columns(res, nb, methods),
+    }, {"mass_definition": mdef, "estimator": ESTIMATOR, "kfit": float(kfit), "methods": ",".join(methods)})
     return [hm, hh, bias]

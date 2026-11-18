@@ -111,49 +111,51 @@ def test_rockstar_cfg():
     assert rockstar.factor_3(13) == (1, 1, 13) and rockstar.factor_3(64 * 51) == (12, 17, 16)
 
 
-def test_pilot_run_files_on_kraken(suite):
-    f = run.files(suite, "c00_L1334_N0315", kraken(), "abc")
+def test_one_node_run_files_on_kraken(suite):
+    f = run.files(suite, "c00_L3103_N0512", kraken(), "abc")
     par = gadget.read_params(f["param.txt"])
     meta = json.loads(f["run.json"])
     assert meta["resources"] == {"nodes": 1, "cores_per_node": 192, "ranks": 192, "max_mem_mb": 3500, "n_files": 16,
                                  "max_files_io": 16, "rockstar_per_node": 64, "listeners": 0, "compute_per_node": 192}
     assert "NUMBER_OF_MPI_LISTENERS_PER_NODE" not in f["Config.sh"]
     box = meta["geometry"]["box"]
-    assert par["BoxSize"] == str(box) and par["NSample"] == "315" and par["MaxMemSize"] == "3500"
-    assert float(par["SofteningComovingClass0"]) == pytest.approx(box / 315 / 40, rel=1e-5)
+    assert par["BoxSize"] == str(box) and par["NSample"] == "512" and par["MaxMemSize"] == "3500"
+    assert float(par["SofteningComovingClass0"]) == pytest.approx(box / 512 / 40, rel=1e-5)
     assert float(par["Sigma8"]) == suite["cosmologies"][0]["sigma8"]
-    assert par["OutputDir"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/restart/c00_L1334_N0315"
+    assert par["OutputDir"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/restart/c00_L3103_N0512"
     assert par["PowerSpectrumFile"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/ngenic_pk.txt"
     assert par["MaxSizeTimestep"] == "0.006" and par["LightConeMassMapMaxRedshift"] == "2.0"
-    assert "PMGRID=630" in f["Config.sh"] and "NGENIC_FIX_MODE_AMPLITUDES" in f["Config.sh"]
+    assert "PMGRID=1024" in f["Config.sh"] and "NGENIC_FIX_MODE_AMPLITUDES" in f["Config.sh"]
     assert meta["config_hash"] == gadget.config_hash(f["Config.sh"])
     assert 'OUTPUT_FORMAT = "BINARY"' in f["rockstar.cfg"] and '"127.0.0.1"' in f["rockstar.cfg"]
     assert len(f["outputs.txt"].splitlines()) == 132 and meta["suite_sha256"] == "abc"
 
 
 def test_multinode_and_non_planck_runs(suite):
-    f = run.files(suite, "c13_L0252_N1701", kraken(), "abc")
+    f = run.files(suite, "c13_L0492_N1568", kraken(), "abc")
     meta = json.loads(f["run.json"])
     assert meta["resources"]["ranks"] == 384 and meta["resources"]["n_files"] == 32
     # GADGET-4 needs a listener per island of at most 64 ranks on several nodes (main.cc): 3 of 192, 189 compute
     assert meta["resources"]["listeners"] == 3 and meta["resources"]["compute_per_node"] == 189
     assert "NUMBER_OF_MPI_LISTENERS_PER_NODE=3" in f["Config.sh"].splitlines()
     assert '"@HEAD_NODE@"' in f["rockstar.cfg"] and 'OUTPUT_FORMAT = "BINARY"' in f["rockstar.cfg"]
-    assert meta["lightcone"]["z_max"] == 0.49
+    assert meta["lightcone"]["z_max"] == 1.11
     assert gadget.read_params(f["param.txt"])["Omega0"] == str(meta["cosmology"]["omega_m"])
 
 
 def test_refusals(suite):
     small = resolve(env={"HOME": "/h", "USER": "u", "PDN_SITE": "laptop", "PDN_CORES_PER_NODE": "8",
                          "PDN_MEM_PER_NODE_GB": "4"})
-    with pytest.raises(SiteError, match=r"run c00_L1334_N0315 needs 7.8 GB \(250 B per particle\) and its 1 node\(s\) "
+    with pytest.raises(SiteError, match=r"run c00_L3103_N0512 needs 33.6 GB \(250 B per particle\) and its 1 node\(s\) "
                                         r"of site laptop have 4.0 GB"):
-        run.files(suite, "c00_L1334_N0315", small, "x")
+        run.files(suite, "c00_L3103_N0512", small, "x")
+    with pytest.raises(ValueError, match=r"N-GenIC needs an even grid: NGENIC=315 leaves column 157 of the phases"):
+        run.files(suite, "c00_L1334_N0315", kraken(), "x")
     one = resolve(env={"HOME": "/h", "USER": "u", "PDN_SITE": "laptop", "PDN_CORES_PER_NODE": "1",
                        "PDN_MEM_PER_NODE_GB": "672"})
-    with pytest.raises(SiteError, match=r"run c13_L0252_N1701: 1 cores per node leave no rank to compute beside 1 "
+    with pytest.raises(SiteError, match=r"run c13_L0492_N1568: 1 cores per node leave no rank to compute beside 1 "
                                         r"listener\(s\)"):
-        run.files(suite, "c13_L0252_N1701", one, "x")
+        run.files(suite, "c13_L0492_N1568", one, "x")
     with pytest.raises(NotImplementedError, match="the pkdgrav3 configuration comes with phase P5"):
         run.files(suite, "c00_L1334_N0315_pkd000", kraken(), "x")
     with pytest.raises(KeyError, match="not in the suite"):
@@ -162,10 +164,10 @@ def test_refusals(suite):
 
 def test_write_puts_every_file_in_the_config_directory(suite, tmp_path):
     site = kraken(tmp_path)
-    d = run.write(suite, "c00_L1334_N0315", site, "abc")
-    assert d == tmp_path / "data" / "runs" / "c00_L1334_N0315" / "config"
+    d = run.write(suite, "c00_L3103_N0512", site, "abc")
+    assert d == tmp_path / "data" / "runs" / "c00_L3103_N0512" / "config"
     assert sorted(p.name for p in d.iterdir()) == ["Config.sh", "outputs.txt", "outputs_early.txt", "param.txt",
                                                    "rockstar.cfg", "run.json", "snapnames.txt"]
-    lay = run.layout(site, spec.run(suite, "c00_L1334_N0315"))
-    assert lay.scratch == tmp_path / "scratch" / "c00_L1334_N0315"
-    assert lay.output == tmp_path / "data" / "restart" / "c00_L1334_N0315"
+    lay = run.layout(site, spec.run(suite, "c00_L3103_N0512"))
+    assert lay.scratch == tmp_path / "scratch" / "c00_L3103_N0512"
+    assert lay.output == tmp_path / "data" / "restart" / "c00_L3103_N0512"

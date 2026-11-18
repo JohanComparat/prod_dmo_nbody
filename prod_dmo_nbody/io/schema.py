@@ -67,6 +67,24 @@ _HALO_SPECTRUM = {
     "pk": Field("(Mpc/h)^3", ("mass", "k"), allow_nan=True),
 }
 
+BIAS_METHODS = {"fit_hm": "fit", "fit_hm_min3": "fit", "fit_hm_k012": "fit", "mean_hm": "mean", "mean_hh": "mean"}
+"""The methods of ``bias/<mdef>`` and their kind, those of :data:`prod_dmo_nbody.analysis.bias.METHODS` (a test
+keeps the two equal; this module does not import the analysis)."""
+
+
+def _bias_method_fields():
+    out = {}
+    for name, kind in BIAS_METHODS.items():
+        out[f"b_{name}"] = Field("1", ("mass",), allow_nan=True)
+        out[f"b_{name}_err"] = Field("1", ("mass",), allow_nan=True)
+        out[f"n_k_{name}"] = Field("1", ("mass",), "i")
+        if kind == "fit":
+            out[f"b2_{name}"] = Field("(Mpc/h)^2", ("mass",), allow_nan=True)
+            out[f"b2_{name}_err"] = Field("(Mpc/h)^2", ("mass",), allow_nan=True)
+            out[f"chi2_dof_{name}"] = Field("1", ("mass",), allow_nan=True)
+    return out
+
+
 SCHEMAS = (
     GroupSchema("spectra/mm", _SPECTRUM, _SPECTRUM_ATTRS,
                 "matter auto-spectrum, shot noise not subtracted (attribute shot_noise = V / N_particles)"),
@@ -85,14 +103,10 @@ SCHEMAS = (
         "mass_edges": Field("Msun/h", ("mass_edge",)),
         "n_halos": Field("1", ("mass",), "i"),
         "mean_mass": Field("Msun/h", ("mass",), allow_nan=True),
-        "b0": Field("1", ("mass",), allow_nan=True),
-        "b0_err": Field("1", ("mass",), allow_nan=True),
-        "b2": Field("(Mpc/h)^2", ("mass",), allow_nan=True),
-        "b2_err": Field("(Mpc/h)^2", ("mass",), allow_nan=True),
-        "chi2_dof": Field("1", ("mass",), allow_nan=True),
-        "n_k": Field("1", ("mass",), "i"),
-    }, ("mass_definition", "estimator", "kfit"),
-        "large-scale bias of the distinct haloes per mass bin: b0 + b2 k^2 fitted to P_hm / P_mm; NaN without a fit"),
+        **_bias_method_fields(),
+    }, ("mass_definition", "estimator", "kfit", "methods"),
+        "large-scale bias of the distinct haloes per mass bin by every method of analysis.bias.METHODS "
+        "(b_<method>, b_<method>_err, ...); NaN where a method has too few shells"),
     GroupSchema("conc/{mdef}", {
         "mass_edges": Field("Msun/h", ("mass_edge",)),
         "n_halos": Field("1", ("mass",), "i"),

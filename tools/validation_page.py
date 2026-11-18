@@ -354,8 +354,8 @@ def figures(run, out, lin):
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
     for (_i, z, p), c, lab in zip(snaps, COL, zlab, strict=False):
         d, at = p["bias/200m"]
-        s = np.isfinite(d["b0"])
-        ax[0].errorbar(d["mean_mass"][s], d["b0"][s], d["b0_err"][s], fmt="o", ms=3, color=c,
+        s = np.isfinite(d["b_fit_hm"])
+        ax[0].errorbar(d["mean_mass"][s], d["b_fit_hm"][s], d["b_fit_hm_err"][s], fmt="o", ms=3, color=c,
                        label=f"{lab}: b0 fit" if s.any() else None)
         m, bl, be = large_scale_bias(p, run.mp)
         ax[0].errorbar(m, bl, be, fmt="s", mfc="none", ms=3, color=c, label=f"{lab}: <P_hm/P_mm>, k <= {K_LS}")
@@ -834,9 +834,10 @@ def precision(run, lin, slnc):
                 meas = 1 / np.sqrt(N) if N >= 10 else None
                 pred = 1 / np.sqrt(n * V)
             if ok and q == "b":
-                s = (b["mean_mass"] >= lo) & (b["mean_mass"] < hi) & np.isfinite(b["b0_err"]) & (b["n_halos"] >= 10)
+                s = ((b["mean_mass"] >= lo) & (b["mean_mass"] < hi) & np.isfinite(b["b_fit_hm_err"])
+                     & (b["n_halos"] >= 10))
                 if s.sum():
-                    w = (b["b0"][s] / b["b0_err"][s]) ** 2
+                    w = (b["b_fit_hm"][s] / b["b_fit_hm_err"][s]) ** 2
                     meas = 1 / np.sqrt(w.sum())
                 pred = np.sqrt(1 / (n * sp)) / bt
             if ok and q == "c":

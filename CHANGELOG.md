@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased)
 
+- `bias/<mdef>` holds the large-scale bias of every bin by five methods, each under its name (`b_<method>`, `b_<method>_err`, `n_k_<method>`, and `b2_`, `chi2_dof_` for the fits): the fit of b0 + b2 k² to P_hm/P_mm at k ≤ 0.08 h/Mpc with at least 4 shells (`fit_hm`, the former `b0`) or 3 (`fit_hm_min3`), the same fit to k ≤ 0.12 h/Mpc (`fit_hm_k012`), and the inverse-variance means of P_hm/P_mm (`mean_hm`) and of √((P_hh − V/N)/P_mm) (`mean_hh`) at k ≤ 0.1 h/Mpc; the choice is left to the user of the products.
+- Config.sh refuses an odd N for N-GenIC: GADGET-4 leaves column N/2 of the phases and of the seed table unset for an odd grid, which gave NaN displacements (printed as 0) on Kraken for the 187³ boxes of C8; the C8 test runs at 188³ and 752³.
+- A part of a run that starts on another node makes the targets of the `snapdir_NNN` links on its own scratch disk.
 - The halo table and the profiles keep a halo whose NFW fit by Rockstar failed, with `rs` NaN (one halo of 1.3e14 Msun/h with X_off = 0.57 R_vir stopped output 101 of `c00_L0369_N0256`); the validation page takes the median concentration of the profiles over finite values.
 - Runs on several nodes count GADGET-4's listener ranks, one per island of at most 64 ranks of a node: the snapshot files are min(16, compute ranks) per node, `NUMBER_OF_MPI_LISTENERS_PER_NODE` goes into Config.sh above 1, and the file-to-node map counts compute ranks; the inventory refuses a snapshot whose number of files differs from the configuration or with a file away from its Rockstar reader; Rockstar's server and clients are stopped on a line of a client gone or of a fatal error.
 - Releases: a halo spectrum of an output without haloes rebins to an empty table.
