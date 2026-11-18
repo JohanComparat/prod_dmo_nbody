@@ -15,6 +15,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HOST="${PDN_SSH_HOST:?set PDN_SSH_HOST in sites/site.local.sh}"
 : "${PDN_PROJECT:?set PDN_PROJECT in sites/site.local.sh}"
 DEST="${PDN_REMOTE_REPO:-software/prod_dmo_nbody}"
+# relative to the remote home, or absolute (on Kraken /bettik when the /home is full)
+[[ "$DEST" == /* ]] || DEST="~/$DEST"
 CM="$HOME/.ssh/cm-%r@%h:%p"
 SSH=(ssh -o ControlMaster=auto -o "ControlPath=$CM" -o ControlPersist=4h)
 "${SSH[@]}" -O check "$HOST" 2>/dev/null || "${SSH[@]}" -fN "$HOST"
@@ -29,10 +31,10 @@ print(" ".join(str(v["id"]) + ":" + v["name"] for v in d.values()
 
 hash="$(git -C "$ROOT" rev-parse HEAD)"
 git -C "$ROOT" archive --format=tar HEAD | "${SSH[@]}" "$HOST" "set -e
-  rm -rf ~/$DEST.new && mkdir -p ~/$DEST.new && tar -x -C ~/$DEST.new
-  echo $hash > ~/$DEST.new/DEPLOYED_FROM
-  printf 'export PDN_PROJECT=%q\n' '$PDN_PROJECT' > ~/$DEST.new/sites/site.local.sh
-  rm -rf ~/$DEST && mv ~/$DEST.new ~/$DEST"
-echo "deployed $hash to $HOST:~/$DEST"
-"${SSH[@]}" "$HOST" "cd ~/$DEST && bash -c 'source jobs/_env.sh && pdn_activate && python -m prod_dmo_nbody.cli site && python -m prod_dmo_nbody.cli version'" 2>&1 \
+  rm -rf $DEST.new && mkdir -p $DEST.new && tar -x -C $DEST.new
+  echo $hash > $DEST.new/DEPLOYED_FROM
+  printf 'export PDN_PROJECT=%q\n' '$PDN_PROJECT' > $DEST.new/sites/site.local.sh
+  rm -rf $DEST && mv $DEST.new $DEST"
+echo "deployed $hash to $HOST:$DEST"
+"${SSH[@]}" "$HOST" "cd $DEST && bash -c 'source jobs/_env.sh && pdn_activate && python -m prod_dmo_nbody.cli site && python -m prod_dmo_nbody.cli version'" 2>&1 \
   | grep -v -E '^\*|RESTRICTED|If you|you.ve accepted|perseus|^$' || true

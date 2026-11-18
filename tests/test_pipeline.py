@@ -161,6 +161,24 @@ def test_unknown_stage(tiny):
         run_all(tiny, stages=("ics",))
 
 
+def test_a_part_on_another_node_makes_the_targets_of_the_links(tiny, tmp_path):
+    """The links of a previous part point to the scratch disk of its node: the next part makes the targets again."""
+    import shutil
+
+    ctx = tiny.ctx()
+    run_all(tiny, ctx, stages=("setup",))
+    nb = Nbody(ctx, tiny.codes, chunk=2, pace=FAST)
+    nb.prepare()
+    scratch = ctx.layout.scratch
+    assert nb.snapdir(0).is_symlink() and nb.snapdir(0).readlink() == scratch / "snapdir_000"
+    shutil.rmtree(scratch)  # the disk of another node: the targets are not there
+    nb.snapdir(1).unlink()
+    nb.snapdir(1).symlink_to(tmp_path / "elsewhere" / "snapdir_001")  # a link of another scratch directory
+    nb.prepare()
+    assert all(nb.snapdir(k).resolve() == (scratch / f"snapdir_{k:03d}").resolve() and nb.snapdir(k).is_dir()
+               for k in range(ctx.n_outputs))
+
+
 def test_written_again_after_a_resume_is_deleted_unread(tiny):
     ctx = tiny.ctx()
     run_all(tiny, ctx, stages=("setup",))

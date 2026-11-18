@@ -52,7 +52,7 @@ def job(monkeypatch):
     nodefile = os.environ.get("PDN_NODEFILE") or os.environ["OAR_NODEFILE"]
     slots = Path(nodefile).read_text().split().count(hosts[0])
     tag = uuid.uuid4().hex[:8]
-    shared = Path.home() / ".cache" / "pdn_cluster_tests" / tag
+    shared = Path(os.environ.get("PDN_CACHE", Path.home() / ".cache")) / "pdn_cluster_tests" / tag
     env = {"PDN_SITE": "laptop", "PDN_DATA": str(shared / "data"),
            "PDN_SCRATCH": f"/var/tmp/{os.environ['USER']}/pdn_{tag}",
            "PDN_CORES_PER_NODE": str(slots), "PDN_MEM_PER_NODE_GB": f"{672 * slots / 192:.1f}",

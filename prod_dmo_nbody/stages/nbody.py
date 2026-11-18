@@ -138,7 +138,8 @@ class Nbody:
         The parameter file is copied from ``config/`` until GADGET-4 has written restart files; from then on the
         stage edits only the parameters GADGET-4 accepts changed on a restart.
         Each ``snapdir_NNN`` of an output not done yet is a link to ``$PDN_SCRATCH/<run>/snapdir_NNN``
-        (GADGET-4's rank 0 creates the directory and ignores that it exists).
+        (GADGET-4's rank 0 creates the directory and ignores that it exists); the targets are created on every
+        call, and a link to another scratch directory is replaced, since a part may start on another node.
         """
         lay = self.ctx.layout
         for d in (self.work, lay.rockstar, lay.products, lay.logs):
@@ -151,10 +152,16 @@ class Nbody:
         todo = [k for k in range(self.ctx.n_outputs) if k not in done]
         for k in todo:
             link = self.snapdir(k)
-            if link.is_symlink() or link.exists():
-                continue
             target = lay.scratch / link.name
+            # the target is made on every start: a part of the run on another node finds the links of the
+            # previous part, whose targets are on that node's disk
             target.mkdir(parents=True, exist_ok=True)
+            if link.is_symlink():
+                if link.readlink() == target:
+                    continue
+                link.unlink()
+            elif link.exists():
+                continue
             link.symlink_to(target)
         if self.nodes is not None and todo:  # the targets of the links, on the disk of every node
             self.on_nodes("prod_dmo_nbody.nodeops", ["mkdir", *(f"{self.ctx.id}/snapdir_{k:03d}" for k in todo)],

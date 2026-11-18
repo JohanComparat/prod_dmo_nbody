@@ -1,6 +1,6 @@
 # The suite
 
-The suite is 155 runs over ten box geometries and 27 cosmologies, specified once in `suite/suite.yaml`.
+The suite is 278 runs over 17 box geometries and 27 cosmologies, specified once in `suite/suite.yaml`.
 This page gives the cosmologies, the geometries, the output times and the order in which the runs are submitted.
 The tables are written from `suite/suite.yaml` when the documentation is built.
 
@@ -16,9 +16,12 @@ $\sigma_8$ is derived; it comes from the feasibility study (ggah_mod `CambPk`), 
 
 ## Box geometries
 
-An absolute box resolves the smallest mass of its windows with 500 particles at Planck; a ratio box resolves it with 20 and is run at every cosmology.
+Eight reference boxes at Planck give the level of $\dd n/\dd M$, $b$ and $c$, and nine ratio boxes, run at every cosmology, give their dependence on cosmology as ratios to Planck.
+A reference box resolves the lower edge of a $0.5$-dex window of $M_{200{\rm m}}$ with 500 particles for $\dd n/\dd M$, 200 for $b$ and 2 000 for $c$; a ratio box with 20, 20 and 2 000.
+The boxes are sized so that the statistical error of one cosmology, the reference and the ratio added in quadrature, stays within the tolerance of the halo layer in every window (feasibility study, `docs/24_suite_errors.md`).
 In a ratio box the particle mass scales with $\Omega_{\rm m}$, while the box side and the number of particles stay fixed, and all cosmologies share the phases of Planck (seed 7272).
-The softening is $1/40$ of the mean interparticle spacing and PMGRID is $2N$.
+Every box starts from fixed amplitudes (`NGENIC_FIX_MODE_AMPLITUDES`; Angulo & Pontzen 2016, MNRAS 462, L1), under which the halo counts of a periodic box scatter as Poisson.
+The side is a whole number of Mpc/h and $N$ a 7-smooth number, the softening is $1/40$ of the mean interparticle spacing and PMGRID is $2N$.
 The geometries and the predicted core-hours are frozen from the feasibility study (`prod_dmo_nbody/suite/data/feasibility.json`, written by `tools/import_feasibility.py`).
 
 ```{include} _generated/suite_geometries.md
@@ -32,14 +35,14 @@ GADGET-4's `MaxSizeTimestep` is $0.006$ in $\ln a$ below $z=5$ (0.9 of the small
 
 ## Stages and order of submission
 
-The runs are grouped in four stages: Planck (the ten c00 runs), axial, corners and neutrinos.
-Within a stage, the cheapest run goes first, so the first run of the suite is `c00_L2896_N0420`, the pilot of phase P3.
+The runs are grouped in four stages: Planck (the 17 c00 runs), axial, corners and neutrinos.
+Within a stage, the cheapest run goes first, so the first run of the suite is `c00_L1334_N0315`, 529 core-hours.
 `prod-dmo-nbody suite show` prints the runs in this order.
 
 ```{include} _generated/suite_stages.md
 ```
 
-The ten GADGET-4 runs at Planck keep their full Rockstar catalogues; every other run keeps its products only.
+The 17 GADGET-4 runs at Planck keep their full Rockstar catalogues; every other run keeps its products only.
 Every run writes HEALPix mass-shell maps of its light-cone.
 
 ## Changing the suite
@@ -49,5 +52,5 @@ Every run writes HEALPix mass-shell maps of its light-cone.
 A change to the suite is a change to the code, recorded in `PLAN.md`.
 It changes the hash of the code, so the new code is deployed and certified again before a run of the new suite is submitted.
 
-The set of runs is under revision: the feasibility study is settling which boxes are computed (`PLAN.md`, D22).
-No production run is submitted until it has, and `suite/suite.yaml` is then generated again from the revised design.
+The set of runs was revised on 16 November 2026 (`PLAN.md`, D30): the feasibility study found that the ten planned geometries miss the tolerance on $b$, and the 17 geometries above meet it.
+The revised code is deployed and certified again before the first run is submitted.

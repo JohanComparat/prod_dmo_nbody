@@ -6,9 +6,9 @@
 verifies that the committed file still equals what the code builds.
 Every run records the sha256 of the file it was set up from.
 
-The suite has 155 runs: the five ratio geometries at each of the 27 cosmologies (135), the five absolute
-geometries at Planck (5), and the five ratio geometries at Planck rerun with PKDGRAV3 at each neutrino
-mass (15).
+The suite has 278 runs: the nine ratio geometries at each of the 27 cosmologies (243), the eight reference
+geometries at Planck (8), and the nine ratio geometries at Planck rerun with PKDGRAV3 at each neutrino
+mass (27).  Every run starts from fixed amplitudes (policy ``initial_conditions``).
 Runs are ordered by stage (planck, axial, corners, neutrinos) and, within a stage, by predicted cost, so
 that the cheapest run of a stage goes first.
 """
@@ -95,7 +95,8 @@ def build():
             "a": [float(a) for a in a_out],
         },
         "policies": {"lightcone": LIGHTCONE, "catalogues": {"full": list(CATALOGUES_FULL), "full_codes": ["gadget4"],
-                                                              "others": "none"}},
+                                                              "others": "none"},
+                     "initial_conditions": dict(feas["initial_conditions"])},
         "cosmologies": cosmos,
         "geometries": [{"name": g.name, "set": g.set, "box": g.box, "N": g.n, "eps": g.eps, "pmgrid": g.pmgrid,
                         "min_particles": g.min_particles, "masses": list(g.masses), "nodes": g.nodes}

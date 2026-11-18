@@ -1,6 +1,6 @@
 # Plan of record
 
-This package runs the WP1 dark-matter-only suite (155 runs, 132 outputs each) on GRICAD Kraken and turns every output into the products the halo-layer emulators are trained on.
+This package runs the WP1 dark-matter-only suite (278 runs, 132 outputs each) on GRICAD Kraken and turns every output into the products the halo-layer emulators are trained on.
 The design, approved on 2026-11-15, is `DESIGN.md`; this file holds the decisions and the Tracker.
 The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_halo_suite.tex`, `11_cosmology_results.tex:755-803`) and from `erc-cog-prop/B1/B1.tex:278-300`.
 
@@ -12,7 +12,7 @@ The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_hal
 | D2 | Our own stage runner with scheduler adapters (local, OAR; Slurm behind the same interface) | 2026-11-15 | user |
 | D3 | Sphinx documentation on Read the Docs | 2026-11-15 | user |
 | D4 | Package `prod_dmo_nbody`, CLI `prod-dmo-nbody`, variables `PDN_*` | 2026-11-15 | user |
-| D5 | HEALPix mass-shell light-cones in all 155 runs (task viii); I/O and disk measured on the pilot | 2026-11-15 | user |
+| D5 | HEALPix mass-shell light-cones in all runs (task viii); I/O and disk measured on the pilot | 2026-11-15 | user |
 | D6 | Full Rockstar catalogues kept for the ten GADGET-4 Planck runs; products only elsewhere | 2026-11-15 | user |
 | D7 | Product list: the B1 superset (`B1.tex:293-297`), at vir, 200m, 200c and 500c | 2026-11-15 | plan |
 | D8 | Geometries, σ8 and predicted costs frozen from the feasibility study (`tools/import_feasibility.py`) | 2026-11-15 | plan |
@@ -37,6 +37,8 @@ The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_hal
 | D28 | Large k by folding, not by a larger mesh (D16 stays: side min(N, 1 024) on one rank): the folds 1, 4, 16, 64, ... of each geometry are the fewest reaching, for P_mm, 4 k_Nyq of the particles (π N / L), at most 300 h/Mpc (`emu_pk`'s K_MAX), and, for P_hm, P_hh and b(k), k_Nyq, at most 10 h/Mpc (the top of `emu_pk`'s trusted range); the halo fields are folded with the matter; β^NL keeps its own mesh to 1.5 h/Mpc; releases add the spectra rebinned on `emu_pk`'s k grid (411 nodes, 1e-4 to 300 h/Mpc), the product files keeping the shells | 2026-11-16 | user |
 | D29 | On several nodes GADGET-4 sets aside one listener rank per island of at most 64 ranks of a node (`main.cc`), and lowers `NumFilesPerSnapshot` to its compute ranks: the files per node are min(16, cores − listeners), `NUMBER_OF_MPI_LISTENERS_PER_NODE` = ⌈cores/64⌉ goes into Config.sh above 1 (3 on 192 cores, which one listener would have stopped at start), and the file-to-node map counts compute ranks only; the inventory refuses a snapshot whose files differ in number from the configuration or lie away from their Rockstar reader, and Rockstar is stopped on a line of a client gone (`Network IO Failure`, in none of the 217 feasibility logs) or `[Error]`, after which it waits for ever (the 2-node certification job 1718867 hung so until its walltime) | 2026-11-16 | implementation |
 | D26 | A run on several nodes needs, besides the certificate of the deployed hash, that of a job on two nodes (`certify --nodes 2`, adding the tests marked `cluster`); the contract test with `emu_hmf` (marker `emu`) stays on the laptop | 2026-11-16 | implementation |
+| D30 | The amended suite of the feasibility study (`docs/24_suite_errors.md`, `results/73_suite_amended_tables.json`) replaces the ten geometries: eight reference boxes of 252–4 917 Mpc/h at Planck (500 particles for dn/dM, 200 for b, 2 000 for c) and nine ratio boxes of 252–3 103 Mpc/h at the 27 cosmologies (20, 20, 2 000), every box from fixed amplitudes (`NGENIC_FIX_MODE_AMPLITUDES`), side a whole Mpc/h and N 7-smooth; 278 runs, 4.74e7 core-h and 5 434 H100-h predicted. The ten planned geometries missed the tolerance on b (0.52 against 0.19 per cent); the amended suite reaches 0.17 per cent on b, 0.11 and 0.53 on dn/dM, 0.59 on c. The first run is now `c00_L1334_N0315` (529 core-h), which has no feasibility twin | 2026-11-16 | user |
+| D31 | The cancellation test C8 runs in this package at 480 Mpc/h with 187³ and 748³ particles at c00, c02 and c10 (`prod_dmo_nbody.cancellation`, `tools/make_c8_suite.py`, `tools/c8_cancellation.py`), nine outputs, full catalogues, no light-cone; the coarse boxes first, the fine ones after them, about 8 300 core-h; the feasibility repository stays untouched. Kept at 480 Mpc/h knowing that the error expected on D_c is 1.0–1.2 per cent per output at z ≤ 0.25 (`docs/validation/c8_L0120.md`), so a 1 per cent departure shows at about 1σ per output | 2026-11-18 | user |
 
 ## Tracker
 
@@ -50,8 +52,8 @@ Last update: 2026-11-18.
 | P1 | Cosmology and P_lin, run configuration (Config.sh, param.txt, outputs, rockstar.cfg, light-cone), atomic HDF5 store and schemas, matter spectra and HMF with chunk-invariance tests | tier 0 passes, coverage ≥ 85% | done (2026-11-15, laptop; commit 953c682) |
 | P1b | Halo kernels ported from `wp1feas/`: P_hm and P_hh per mass bin, b(k) and the k → 0 fit, concentration, profiles, β^NL, halo statistics, subhaloes, alignments, halo tables | each in the products of the tier-1 and tier-2 runs, chunk-invariant | done (2026-11-16, laptop; tiers 1–2) |
 | P2 | Stage runner, ledger, status, local scheduler, fake-code pipeline tests, laptop end-to-end with real codes, light-cones, catalogues and consistent-trees | tiers 1–2 pass on the laptop | done (2026-11-15, laptop; tiers 1–2) |
-| P3 | Kraken env, deploy and fetch, OAR adapter, certification job, pilot `c00_L2896_N0420` | certificate issued; pilot agrees with the feasibility products; light-cone and catalogue disk measured | running (env, deploy, OAR adapter, submit done; the three test runs done on Kraken, 2026-11-16; certificate of 9096b39 issued on kraken-c29, 2026-11-16; pilot waits for the revised suite, D22) |
-| P4 | Multi-node GADGET-4, Rockstar and analysis; 2-node certification; `c00_L1310_N0882`; absolute boxes in increasing size | multi-node products equal the 1-node run; cost within 1.3× of the model | running (hostfile, launcher, node operations, analysis on every node and the multi-node certificate done; products of two fake nodes equal the run on one, 2026-11-16, laptop; 2-node certification done (e98c02a, 212 tests, kraken-c12 and kraken-c24, 2026-11-16, Kraken) after the first job (1718867, 286feef) hung in Rockstar on GADGET-4's listener ranks (D29); folds per geometry for the matter and halo spectra, D28) |
+| P3 | Kraken env, deploy and fetch, OAR adapter, certification job, pilot (`c00_L2896_N0420` before D30; `c00_L1334_N0315`, or a feasibility box at fixed amplitudes, after it) | certificate issued; pilot agrees with the feasibility products; light-cone and catalogue disk measured | running (env, deploy, OAR adapter, submit done; the three test runs done on Kraken, 2026-11-16; certificate of 9096b39 issued on kraken-c29, 2026-11-16; pilot waits for the revised suite, D22; certificate of 506fd06 failed (job 1720506, a GADGET-4 build inside the tests without the Kraken conda), fix c24346c waits for room on the Kraken /home, 2026-11-18; certificate of 5819792 issued (job 1721424), 2026-11-18; pilot `c00_L1334_N0315` waits for R11) |
+| P4 | Multi-node GADGET-4, Rockstar and analysis; 2-node certification; the two-node ratio boxes; reference boxes in increasing size (up to 72 nodes) | multi-node products equal the 1-node run; cost within 1.3× of the model | running (hostfile, launcher, node operations, analysis on every node and the multi-node certificate done; products of two fake nodes equal the run on one, 2026-11-16, laptop; 2-node certification done (e98c02a, 212 tests, kraken-c12 and kraken-c24, 2026-11-16, Kraken) after the first job (1718867, 286feef) hung in Rockstar on GADGET-4's listener ranks (D29); folds per geometry for the matter and halo spectra, D28) |
 | P5 | PKDGRAV3 stage on kraken-gpu | GPU certificate; 0 eV PKDGRAV3 run agrees with its GADGET-4 twin | open |
 | P6 | Release builder, loaders, emulator contract test | release v0.1 of the Planck runs loads into emu_hmf | running (builder, loaders and the contract test with emu_hmf done on the tier-1 run, 2026-11-16, laptop; release v0.1 waits for the Planck runs, D22) |
 | M0 | `production-software` merged into `main` | P0–P2 and the Kraken set-up of P3 on `main` | done (2026-11-16, laptop) |
@@ -60,10 +62,10 @@ Last update: 2026-11-18.
 
 | ID | Item | Status |
 |---|---|---|
-| S1 | Planck stage: 10 runs, $1.5\times10^{7}$ core-h | open |
-| S2 | Axial stage: 50 runs, $4.2\times10^{6}$ core-h | open |
-| S3 | Corners stage: 80 runs, $6.6\times10^{6}$ core-h | open |
-| S4 | Neutrino stage: 15 runs, $1.1\times10^{6}$ core-h and 3 480 H100-h | open |
+| S1 | Planck stage: 17 runs, $2.8\times10^{7}$ core-h | open |
+| S2 | Axial stage: 90 runs, $6.9\times10^{6}$ core-h | open |
+| S3 | Corners stage: 144 runs, $1.1\times10^{7}$ core-h | open |
+| S4 | Neutrino stage: 27 runs, $1.8\times10^{6}$ core-h and 5 434 H100-h | open |
 
 ### Milestones of the proposal (M1 = June 2028)
 
@@ -77,7 +79,7 @@ Last update: 2026-11-18.
 
 | ID | Item | Status |
 |---|---|---|
-| R1 | Ratio-box mass deficit at 20 particles cancels between cosmologies (feasibility C8, fine 1120³ boxes) | open |
+| R1 | Ratio-box mass deficit at 20 particles cancels between cosmologies (feasibility C8; here 480 Mpc/h, 187³ and 748³, c00, c02, c10, D31) | running (laptop test at 120 Mpc/h, 32³ and 128³, done 2026-11-18: same modes, fixed amplitudes, shared phases, D_c consistent with 1 within 11–19 per cent, `docs/validation/c8_L0120.md`; error expected at 480 Mpc/h 1.0–1.2 per cent per output at z ≤ 0.25, so the Kraken test resolves 1 per cent at about 1σ; the coarse runs on Kraken stopped by R11, 2026-11-18) |
 | R2 | dn/dM converged to 1% above 500 particles | open |
 | R3 | Post-processing one output of the three largest boxes: 56–290 h on one node, so multi-node analysis (P4) | open (the particles are read and painted on every node, D24; the FFTs and halo products stay on rank 0; timed on the first run on several nodes) |
 | R4 | Particle mass of the PKDGRAV3 neutrino runs: Ω_cb or Ω_m at fixed Planck Ω_m (`suite.yaml` carries the Ω_m value) | open |
@@ -86,4 +88,6 @@ Last update: 2026-11-18.
 | R6 | Disk of the Planck catalogues and of the light-cones beyond the costed 1.0 TB | open |
 | R10 | The canary of DESIGN.md §7 (stop after three outputs) is replaced by the gates of every output (D27); the comparison of the finished Planck runs with the feasibility values (HMF, b0) stays for the pilot | open |
 | R8 | GADGET-4 exits with status 0 when it refuses a setting (the light-cone replicas, D14): the nbody stage fails a part that ends without one of GADGET-4's own stop messages, quoting its log | done (2026-11-15, laptop) |
+| R11 | GADGET-4's N-GenIC gives zero displacements on Kraken (`Maximum displacement: 0`) for the three 187³ boxes of 480 Mpc/h (build `gadget4-74fe1281102a`, 32 ranks, kraken-c17), while the same configuration gives 0.30 particle spacings on the laptop on 16 and 32 ranks; the growth gate of D27 stopped c10 at output 1 (ratio 0.0143); odd N (187; also `c00_L1334_N0315`) or the Kraken build is the suspect, to test with initial conditions only at N = 32, 33 and 187 on Kraken | open (2026-11-18) |
+| R12 | A part of a run on another node found the `snapdir_NNN` links of the previous part and skipped their targets, so GADGET-4 could not write output 0 (c00 and c02 of 480 Mpc/h, 2026-11-18): `Nbody.prepare` now makes the targets on every start and replaces a link to another scratch directory (`test_a_part_on_another_node_makes_the_targets_of_the_links`) | done (2026-11-18, laptop; not yet deployed) |
 | R9 | Disk of `halostats/modes`: one row of modes per bin of D19, and the adaptive bins of a large-N box outnumber the feasibility's 0.25-dex bins; measured on the pilot | open |

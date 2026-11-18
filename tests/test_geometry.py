@@ -3,18 +3,25 @@ import pytest
 from prod_dmo_nbody import cosmology
 from prod_dmo_nbody.suite import geometry
 
-# The ten rows of Table tab:suite-boxes of paper I (23_appendix_halo_suite.tex): set, L, N, m_p, eps, M_min, nodes.
+# The 17 rows of Table tab:suite-boxes of paper I (23_appendix_halo_suite.tex): set, L, N, m_p, eps, M_min, nodes.
 PAPER = [
-    ("absolute", 261, 5145, 1.1e7, 1.3, 5.6e9, 51),
-    ("absolute", 483, 4410, 1.1e8, 2.7, 5.6e10, 32),
-    ("absolute", 825, 3500, 1.1e9, 5.9, 5.6e11, 16),
-    ("absolute", 1317, 2592, 1.1e10, 12.7, 5.6e12, 7),
-    ("absolute", 2830, 1200, 1.1e12, 59.0, 5.6e14, 1),
-    ("ratio", 262, 1764, 2.8e8, 3.7, 5.6e9, 3),
-    ("ratio", 484, 1512, 2.8e9, 8.0, 5.6e10, 2),
-    ("ratio", 828, 1200, 2.8e10, 17.2, 5.6e11, 1),
-    ("ratio", 1310, 882, 2.8e11, 37.1, 5.6e12, 1),
-    ("ratio", 2896, 420, 2.8e13, 172.4, 5.6e14, 1),
+    ("reference", 252, 3402, 3.5e+07, 1.9, 1.7e+10, 15),
+    ("reference", 574, 5760, 8.5e+07, 2.5, 1.7e+10, 72),
+    ("reference", 765, 5376, 2.5e+08, 3.6, 4.9e+10, 58),
+    ("reference", 1000, 4800, 7.8e+08, 5.2, 1.6e+11, 42),
+    ("reference", 1309, 4320, 2.4e+09, 7.6, 4.8e+11, 30),
+    ("reference", 1679, 3584, 8.8e+09, 11.7, 1.8e+12, 18),
+    ("reference", 2713, 1875, 2.6e+11, 36.2, 1.3e+14, 3),
+    ("reference", 4917, 2560, 6.1e+11, 48.0, 3.0e+14, 7),
+    ("ratio", 252, 1701, 2.8e+08, 3.7, 5.6e+11, 2),
+    ("ratio", 369, 1701, 8.8e+08, 5.4, 1.8e+10, 2),
+    ("ratio", 492, 1568, 2.6e+09, 7.8, 5.3e+10, 2),
+    ("ratio", 644, 1372, 8.9e+09, 11.7, 1.8e+11, 1),
+    ("ratio", 842, 1225, 2.8e+10, 17.2, 5.6e+11, 1),
+    ("ratio", 1060, 1008, 1.0e+11, 26.3, 2.0e+12, 1),
+    ("ratio", 1334, 315, 6.5e+12, 105.9, 1.3e+14, 1),
+    ("ratio", 2034, 405, 1.1e+13, 125.6, 2.2e+14, 1),
+    ("ratio", 3103, 512, 1.9e+13, 151.5, 3.8e+14, 1),
 ]
 
 

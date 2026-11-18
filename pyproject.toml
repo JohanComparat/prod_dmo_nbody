@@ -62,6 +62,7 @@ markers = [
     "gpu: needs a CUDA GPU (PKDGRAV3)",
     "paper: reads the LaTeX source of paper I (a laptop test; the frozen suite.yaml carries its tables)",
     "emu: needs the emulator packages (emu_hmf), a contract test on the laptop",
+    "c8: the cancellation test C8 at small size with the real codes (about an hour; make check-c8)",
 ]
 
 [tool.ruff]

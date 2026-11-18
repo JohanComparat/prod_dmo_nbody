@@ -12,10 +12,12 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [[ -r "$ROOT/sites/site.local.sh" ]] && source "$ROOT/sites/site.local.sh"
 HOST="${PDN_SSH_HOST:?set PDN_SSH_HOST in sites/site.local.sh}"
 DEST_REPO="${PDN_REMOTE_REPO:-software/prod_dmo_nbody}"
+# relative to the remote home, or absolute (on Kraken /bettik when the /home is full)
+[[ "$DEST_REPO" == /* ]] || DEST_REPO="~/$DEST_REPO"
 CM="$HOME/.ssh/cm-%r@%h:%p"
 SSH=(ssh -o ControlMaster=auto -o "ControlPath=$CM" -o ControlPersist=4h)
 "${SSH[@]}" -O check "$HOST" 2>/dev/null || "${SSH[@]}" -fN "$HOST"
-remote="$("${SSH[@]}" "$HOST" "cd ~/$DEST_REPO && bash -c 'source jobs/_env.sh && pdn_activate && python -m prod_dmo_nbody.cli site --shell'" 2>/dev/null \
+remote="$("${SSH[@]}" "$HOST" "cd $DEST_REPO && bash -c 'source jobs/_env.sh && pdn_activate && python -m prod_dmo_nbody.cli site --shell'" 2>/dev/null \
   | sed -n "s/^export PDN_DATA=//p" | tr -d "'")"
 [[ -n "$remote" ]] || { echo "fetch: no PDN_DATA on $HOST" >&2; exit 1; }
 local_data="$(cd "$ROOT" && python3 -m prod_dmo_nbody.cli site --shell | sed -n "s/^export PDN_DATA=//p" | tr -d "'")"

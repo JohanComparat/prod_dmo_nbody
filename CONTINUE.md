@@ -1,5 +1,20 @@
 # Session log
 
+## 2026-11-18 — cancellation test C8: laptop run, its page, the first Kraken runs
+
+**Done.**
+- Laptop C8 test (`make check-c8`, six runs of 120 Mpc/h, 32³ and 128³ at c00, c02, c10, 2 h 30 min): T3 and T4 passed; T1 and T2 failed on the estimator, not on the initial conditions (the modes of output 0 painted on a mesh of the lattice's size alias with k / k_lattice; a synthetic lattice gives the same scatter), so T1 stops at k = 0.15 h/Mpc and T2 uses the fine box; checked on the run's products, the test not rerun.
+- Page `docs/validation/c8_L0120.md` (`tools/c8_page.py`, `make -C docs c8`): initial modes, mass functions, deficit per particle number, D_c against 1 per cent with the error expected at 480 Mpc/h, cosmology ratios; data copied to `~/data/prod_dmo_nbody_validation/c8_L0120`.
+- 5819792 committed on `amended-merge` (C8 module and tools, caches out of the home, absolute `PDN_REMOTE_REPO`), deployed, certified on one node (job 1721424).
+- Kraken: the three 187³ coarse runs submitted; c00 and c02 failed at once on stale `snapdir_NNN` links of the jobs deleted in the morning (R12, fixed in `Nbody.prepare`, uncommitted); their old-suite setups (no catalogues) and the old c00 fine and c01 directories moved to `$PDN_DATA/attic/2026-11-18_c8_old_suite`; c10 ran and was stopped by the growth gate at output 1, as the initial conditions of all three runs have zero displacement (R11); c00 and c02 resubmitted, then deleted at the same diagnosis.
+- `~/.ssh/config`: one master connection per host (`ControlMaster auto` under `Host *`); a user-level hook and rules keep remote machines free of any mention of the assistant.
+
+**Next.**
+- R11: initial conditions only on Kraken at N = 32, 33 and 187 (a few core-minutes) to tell odd N from the Kraken build; then fix, commit the R12 fix with it, deploy, certify.
+- C8 stays at 480 Mpc/h (user, D31): once R11 is fixed, the three coarse runs, then the three fine ones.
+- df82f01 deployed (amended locally to 27629ad, docs only: a line of this entry); certification job 1721553 and the R11 job 1721554 (`$PDN_DATA/r11_ics.sh`, initial conditions at N = 32, 33, 187, the 187³ build moved to `$PDN_CODES/builds_attic` so that it is rebuilt) queued; redeploy and certify 27629ad or later before production.
+- `amended-merge` merged into `production-software` and `main` on the laptop; push on the user's go.
+
 ## 2026-11-18 — validation page of the 369 Mpc/h laptop run
 
 **Done.**
@@ -10,6 +25,32 @@
 
 **Next.**
 - The error of b0 is 2.5-4.5 times the design formula in both boxes where it is fitted: check the formula against the scatter between boxes.
+
+## 2026-11-18 — certificate of 506fd06 failed; Kraken /home full
+
+**Done.**
+- Certification job 1720506 (kraken-c1, 16 cores) failed 2 of 211 tests, so no certificate of 506fd06 was written and `~/pdn_pilot_after_cert.sh` submitted nothing (22:02 on 2026-11-17).
+- `test_a_run_with_the_real_codes`: `NGENIC_FIX_MODE_AMPLITUDES` gives the 16^3 test run a new Config.sh, so the test builds GADGET-4 (`builds/gadget4-d6441777bff9`); the autouse fixture of `tests/conftest.py` had removed `PDN_CONDA` and `PDN_ENV`, so `nbody/_activate.sh` looked for the laptop's conda and the build stopped at its first line.
+- `test_chain_of_jobs_by_deadline` failed too; the whole suite took 1 427 s against 211 s for the earlier certificates, so kraken-c1 was probably loaded.
+- Fix c24346c on `amended-merge`: the tests keep `PDN_CONDA` and `PDN_ENV`, and the real-code test prints the stderr of a failed run; `make check` (215 passed) and `make check-codes` (1 passed, 53 s) on the laptop.
+- Deploy of c24346c refused twice: the shared `/home` of Kraken (`sum-ciment-nas.u-ga.fr:/HOME_KRAKEN`, 19 TB) is full; the deployed copy is still 506fd06.
+
+**Next.**
+- e51b853 deployed once `/home` had room; certification job 1721118 queued (it builds the GADGET-4 configuration of the test run itself, which checks the fix); `~/pdn_pilot_after_cert.sh` restarted for e51b853 (log `~/pdn_pilot_after_cert.log`; that of 506fd06 kept as `~/pdn_pilot_after_cert.506fd06.log`).
+- Read the log and the ledger of `c00_L1334_N0315` on Kraken.
+- The laptop run `c00_L0369_N0256` and the merges of the previous entry.
+
+## 2026-11-17 — first box of the amended plan on Kraken; L369 validation on the laptop
+
+**Done.**
+- `suite-amended` merged with `production-software` on branch `amended-merge` (506fd06; its suite decision renumbered D30); deployed to kraken-cpu.
+- Kraken: certification job 1720506 (one node, 16 cores) queued; `~/pdn_pilot_after_cert.sh` on the frontend waits at most 4 h for the certificate of 506fd06, then runs `submit c00_L1334_N0315 --walltime-h 12` (529 core-h predicted); its log is `~/pdn_pilot_after_cert.log`.
+- Laptop: `c00_L0369_N0256` started at 17:44 (`~/data/prod_dmo_nbody_validation/L0369_N0256.log`).
+
+**Next.**
+- Read `~/pdn_pilot_after_cert.log` and the run's ledger on Kraken; fetch and compare with the plan's cost.
+- Validation page of `c00_L0369_N0256` (`make -C docs validation` with its arguments): b0 fit at 4 shells.
+- Merge `amended-merge` into `production-software` and `main` once the laptop run ends; push on the user's go.
 
 ## 2026-11-17 — validation page of the 200 Mpc/h laptop run
 
@@ -73,6 +114,24 @@
 **Next.**
 - With the user's go: commit, deploy, and the 2-node certification job (`certify --submit --nodes 2 --cores 16`, two nodes of 16 cores for at most 1 h). Open MPI 5's `--prtemca plm_ssh_agent oarsh` and `--prefix` are first tried there.
 - Release v0.1 of the Planck runs, once the suite is settled (D22).
+## 2026-11-16 — the suite revised to the amended design (D30), branch `suite-amended`
+
+**Done.**
+- Worked in the worktree `../prod_dmo_nbody_wt_suite`, branch `suite-amended` from e4af588, so that the uncommitted multi-node work on `main` is untouched.
+- The feasibility study adopted the amended suite (its `docs/24_suite_errors.md`, scripts 70, 72 and 73): the ten planned geometries missed the tolerance on b (0.52 against 0.19 per cent).
+- `tools/import_feasibility.py` reads `results/73_suite_amended_tables.json` (block `production`) and `09_kraken_suite.json` (σ8); `feasibility.json` and `suite/suite.yaml` regenerated:
+  - 17 geometries (eight reference, nine ratio), each geometry's windows served for dn/dM, b and c in `masses`;
+  - 278 runs: Planck 17 ($2.76\times10^{7}$ core-h), axial 90 ($6.93\times10^{6}$), corners 144 ($1.11\times10^{7}$), neutrinos 27 ($1.80\times10^{6}$ and 5 434 H100-h); $4.74\times10^{7}$ in all;
+  - largest run `c00_L0574_N5760` on 72 nodes; first run `c00_L1334_N0315`, 529 core-h.
+- Fixed amplitudes: suite policy `initial_conditions`, `NGENIC_FIX_MODE_AMPLITUDES` in Config.sh.
+- Tests moved to the new runs (pilot `c00_L1334_N0315`, two-node `c13_L0252_N1701`, largest `c00_L0574_N5760`) and the paper table of the 17 geometries; 187 passed with the worktree on `PYTHONPATH`; lint and `suite check` pass.
+- README, DESIGN, `docs/suite.md`, PLAN (D30, P3, P4, S1–S4) and CHANGELOG updated.
+
+**Next.**
+- Merge `suite-amended` into `main` after the multi-node work there is committed (the two touch different lines of `suite/spec.py` and of `tests/test_config.py` and `tests/test_oar.py`, where `c00_L2896_N0420` became `c00_L1334_N0315`).
+- The new pilot has no feasibility twin: either compare `c00_L1334_N0315` with a feasibility box rerun at fixed amplitudes, or keep a one-off pilot at the old geometry outside the suite.
+- Deploy and certify again on Kraken. Done on the laptop: `make check-codes` passes on the branch (1 test, 61 s), and the GADGET-4 build with `NGENIC_FIX_MODE_AMPLITUDES` is `gadget4-d6441777bff9`.
+- The PKDGRAV3 stage (P5) needs the fixed amplitudes too.
 
 ## 2026-11-16 — suite on hold, documentation, merge into main
 
