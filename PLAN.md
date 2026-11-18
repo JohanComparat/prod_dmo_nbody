@@ -41,7 +41,7 @@ The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_hal
 
 ## Tracker
 
-Last update: 2026-11-16.
+Last update: 2026-11-18.
 
 ### Software phases
 
@@ -51,7 +51,7 @@ Last update: 2026-11-16.
 | P1 | Cosmology and P_lin, run configuration (Config.sh, param.txt, outputs, rockstar.cfg, light-cone), atomic HDF5 store and schemas, matter spectra and HMF with chunk-invariance tests | tier 0 passes, coverage ≥ 85% | done (2026-11-15, laptop; commit 953c682) |
 | P1b | Halo kernels ported from `wp1feas/`: P_hm and P_hh per mass bin, b(k) and the k → 0 fit, concentration, profiles, β^NL, halo statistics, subhaloes, alignments, halo tables | each in the products of the tier-1 and tier-2 runs, chunk-invariant | done (2026-11-16, laptop; tiers 1–2) |
 | P2 | Stage runner, ledger, status, local scheduler, fake-code pipeline tests, laptop end-to-end with real codes, light-cones, catalogues and consistent-trees | tiers 1–2 pass on the laptop | done (2026-11-15, laptop; tiers 1–2) |
-| P3 | Kraken env, deploy and fetch, OAR adapter, certification job, pilot (`c00_L2896_N0420` before D30; `c00_L1334_N0315`, or a feasibility box at fixed amplitudes, after it) | certificate issued; pilot agrees with the feasibility products; light-cone and catalogue disk measured | running (env, deploy, OAR adapter, submit done; the three test runs done on Kraken, 2026-11-16; certificate of 9096b39 issued on kraken-c29, 2026-11-16; pilot waits for the revised suite, D22) |
+| P3 | Kraken env, deploy and fetch, OAR adapter, certification job, pilot (`c00_L2896_N0420` before D30; `c00_L1334_N0315`, or a feasibility box at fixed amplitudes, after it) | certificate issued; pilot agrees with the feasibility products; light-cone and catalogue disk measured | running (env, deploy, OAR adapter, submit done; the three test runs done on Kraken, 2026-11-16; certificate of 9096b39 issued on kraken-c29, 2026-11-16; pilot waits for the revised suite, D22; certificate of 506fd06 failed (job 1720506, a GADGET-4 build inside the tests without the Kraken conda), fix c24346c waits for room on the Kraken /home, 2026-11-18) |
 | P4 | Multi-node GADGET-4, Rockstar and analysis; 2-node certification; the two-node ratio boxes; reference boxes in increasing size (up to 72 nodes) | multi-node products equal the 1-node run; cost within 1.3× of the model | running (hostfile, launcher, node operations, analysis on every node and the multi-node certificate done; products of two fake nodes equal the run on one, 2026-11-16, laptop; 2-node certification done (e98c02a, 212 tests, kraken-c12 and kraken-c24, 2026-11-16, Kraken) after the first job (1718867, 286feef) hung in Rockstar on GADGET-4's listener ranks (D29); folds per geometry for the matter and halo spectra, D28) |
 | P5 | PKDGRAV3 stage on kraken-gpu | GPU certificate; 0 eV PKDGRAV3 run agrees with its GADGET-4 twin | open |
 | P6 | Release builder, loaders, emulator contract test | release v0.1 of the Planck runs loads into emu_hmf | running (builder, loaders and the contract test with emu_hmf done on the tier-1 run, 2026-11-16, laptop; release v0.1 waits for the Planck runs, D22) |

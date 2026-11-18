@@ -1,5 +1,18 @@
 # Session log
 
+## 2026-11-18 — certificate of 506fd06 failed; Kraken /home full
+
+**Done.**
+- Certification job 1720506 (kraken-c1, 16 cores) failed 2 of 211 tests, so no certificate of 506fd06 was written and `~/pdn_pilot_after_cert.sh` submitted nothing (22:02 on 2026-11-17).
+- `test_a_run_with_the_real_codes`: `NGENIC_FIX_MODE_AMPLITUDES` gives the 16^3 test run a new Config.sh, so the test builds GADGET-4 (`builds/gadget4-d6441777bff9`); the autouse fixture of `tests/conftest.py` had removed `PDN_CONDA` and `PDN_ENV`, so `nbody/_activate.sh` looked for the laptop's conda and the build stopped at its first line.
+- `test_chain_of_jobs_by_deadline` failed too; the whole suite took 1 427 s against 211 s for the earlier certificates, so kraken-c1 was probably loaded.
+- Fix c24346c on `amended-merge`: the tests keep `PDN_CONDA` and `PDN_ENV`, and the real-code test prints the stderr of a failed run; `make check` (215 passed) and `make check-codes` (1 passed, 53 s) on the laptop.
+- Deploy of c24346c refused twice: the shared `/home` of Kraken (`sum-ciment-nas.u-ga.fr:/HOME_KRAKEN`, 19 TB) is full; the deployed copy is still 506fd06.
+
+**Next.**
+- Once `/home` on Kraken has room: `jobs/deploy.sh` from `amended-merge`, build the new GADGET-4 configuration (`builds/gadget4-d6441777bff9` is empty), `prod-dmo-nbody certify --submit`, then restart `~/pdn_pilot_after_cert.sh` for c24346c.
+- The laptop run `c00_L0369_N0256` and the merges of the previous entry.
+
 ## 2026-11-17 — first box of the amended plan on Kraken; L369 validation on the laptop
 
 **Done.**
