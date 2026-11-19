@@ -11,7 +11,11 @@
 # The env (dev-full) and the external codes ($PDN_CODES) are not sent: they are on the cluster already.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# a host or project given on the command line wins over sites/site.local.sh
+_host="${PDN_SSH_HOST:-}" _project="${PDN_PROJECT:-}" _dest="${PDN_REMOTE_REPO:-}"
 [[ -r "$ROOT/sites/site.local.sh" ]] && source "$ROOT/sites/site.local.sh"
+PDN_SSH_HOST="${_host:-${PDN_SSH_HOST:-}}" PDN_PROJECT="${_project:-${PDN_PROJECT:-}}"
+PDN_REMOTE_REPO="${_dest:-${PDN_REMOTE_REPO:-}}"
 HOST="${PDN_SSH_HOST:?set PDN_SSH_HOST in sites/site.local.sh}"
 : "${PDN_PROJECT:?set PDN_PROJECT in sites/site.local.sh}"
 DEST="${PDN_REMOTE_REPO:-software/prod_dmo_nbody}"
