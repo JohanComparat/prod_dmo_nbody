@@ -58,10 +58,10 @@ def test_run_par_values(suite):
     meta = json.loads(f["run.json"])
     a = suite["outputs"]["a"]
     assert p["nGrid"] == 315 and p["iSeed"] == 7272 and p["bFixedAmpIC"] is True and p["iLPT"] == 2
-    assert p["dRedFrom"] == 49.0 and p["bWriteIC"] is True and p["dOmegaRad"] == 0.0 and "bClass" not in p
-    assert p["achTfFile"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/pkdgrav_tf.txt"
-    assert p["dSigma8"] == suite["cosmologies"][0]["sigma8"] and p["dSpectral"] == 0.9667
-    assert p["dOmega0"] + p["dLambda"] == pytest.approx(1.0, abs=1e-12)
+    # D34: the 0 eV run of the suite takes the CLASS table too (radiation, the background of the neutrino runs)
+    assert p["dRedFrom"] == 49.0 and p["bWriteIC"] is True and p["bClass"] is True and "achTfFile" not in p
+    assert p["achClassFilename"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/class_mnu000.hdf5"
+    assert "dOmegaRad" not in p and p["dNormalization"] == pytest.approx(2.0658668223059853e-9, rel=1e-12)
     assert p["dSoft"] == pytest.approx(1.0 / (40 * 315), rel=1e-7)
     assert len(p["nSteps"]) == len(p["dRedTo"]) == len(a) - 1 == 131
     assert p["dRedTo"][-1] == 0.0 and p["dRedTo"][0] == pytest.approx(1 / a[1] - 1, abs=1e-8)
@@ -72,24 +72,34 @@ def test_run_par_values(suite):
     assert p["bLightCone"] is True and p["nSideHealpix"] == 1024 and p["dRedshiftLCP"] == 2.0
     assert p["achIoPath"] == "/var/tmp/u/pdn/c00_L1334_N0315_pkd000/pkd/{name}.{step:05d}{type}"
     assert p["achCheckpointPath"].startswith("/bettik/PROJECTS/proj/u/prod_dmo_nbody/restart/c00_L1334_N0315_pkd000/")
-    assert meta["route"] == "tf" and meta["resources"]["n_files"] == 16
+    assert meta["route"] == "class" and meta["resources"]["n_files"] == 16
+    tf = dict(suite, policies=dict(suite["policies"], pkdgrav_linear="tf"))  # the route of the test suites
+    q = cfg.read_params(run_config.files(tf, "c00_L1334_N0315_pkd000", gpu_site(), "abc")["run.par"])
+    assert q["achTfFile"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/pkdgrav_tf.txt" and "bClass" not in q
+    assert q["dOmegaRad"] == 0.0 and q["dOmega0"] + q["dLambda"] == pytest.approx(1.0, abs=1e-12)
+    assert q["dSigma8"] == suite["cosmologies"][0]["sigma8"] and q["dSpectral"] == 0.9667
+    with pytest.raises(ValueError, match=r"run c00_L1334_N0315_pkd030: the tf route has no neutrinos; Σmν = 0.3 eV"):
+        run_config.files(tf, "c00_L1334_N0315_pkd030", gpu_site(), "abc")
+    with pytest.raises(ValueError, match=r"unknown pkdgrav_linear 'camb': 'class' or 'tf'"):
+        cfg.route(dict(suite, policies={"pkdgrav_linear": "camb"}), {"id": "x"})
     assert 'OUTPUT_FORMAT = "BINARY"' in f["rockstar.cfg"] and len(f["outputs.txt"].splitlines()) == 132
 
 
-def test_particle_mass_is_the_suites_r4(suite):
-    """R4: dOmega0 gives the particles the suite's mass (Omega_m of c00) at every neutrino mass."""
-    for mnu, run_id in ((0.0, "c00_L1334_N0315_pkd000"), (0.06, "c00_L1334_N0315_pkd006"),
-                        (0.3, "c00_L1334_N0315_pkd030")):
+def test_particle_mass_at_fixed_total_omega_m_d33(suite):
+    """D33: the total Omega_m stays that of c00, the particles carry Omega_cb = Omega_m - Omega_nu."""
+    om, h = 0.3089, 0.6774
+    for mnu, run_id, lighter in ((0.0, "c00_L1334_N0315_pkd000", 0.0), (0.06, "c00_L1334_N0315_pkd006", 0.004545),
+                                 (0.3, "c00_L1334_N0315_pkd030", 0.022724)):
         f = run_config.files(suite, run_id, gpu_site(), "abc")
         p, meta = cfg.read_params(f["run.par"]), json.loads(f["run.json"])
         run = spec.run(suite, run_id)
-        assert p["dOmega0"] == pytest.approx(0.3089, rel=1e-12)
-        assert cosmology.particle_mass(1334.0, 315, p["dOmega0"]) == pytest.approx(run["particle_mass"], rel=1e-12)
-        assert meta["particles"]["omega_nu"] == pytest.approx(mnu / (93.14 * 0.6774**2), rel=1e-12)
-    # the feasibility's convention (Omega_m fixed, particles of Omega_cb) would lighten them by Omega_nu / Omega_m
-    om = 0.3089
-    assert 1 - cfg.omega_cb_at_fixed_omega_m(om, 0.06, 0.6774) / om == pytest.approx(0.004545, abs=1e-6)
-    assert 1 - cfg.omega_cb_at_fixed_omega_m(om, 0.3, 0.6774) / om == pytest.approx(0.022724, abs=1e-6)
+        cosmo = suite["cosmologies"][0]
+        assert p["dOmega0"] == pytest.approx(om - mnu / (93.14 * h**2), rel=1e-12)
+        assert 1 - p["dOmega0"] / om == pytest.approx(lighter, abs=1e-6)
+        assert meta["particles"]["omega_nu"] + p["dOmega0"] == pytest.approx(om, rel=1e-12)
+        m = cfg.particle_mass(run, cosmo)
+        assert m == pytest.approx(cosmology.particle_mass(1334.0, 315, p["dOmega0"]), rel=1e-12)
+        assert m / run["particle_mass"] == pytest.approx(1 - lighter, abs=1e-6)
 
 
 def test_class_route_of_a_massive_neutrino_run(suite):
@@ -314,6 +324,7 @@ def test_a_pkdgrav_run_that_ends_early_fails(pkd, monkeypatch):
 
 def test_setup_refuses_a_massive_neutrino_run_without_its_class_table(tiny, suite):
     s = spec.test_suite(spec.load(), every=33, pkdgrav=True)
+    s["policies"].pop("pkdgrav_linear")  # the class route of the suite (D34)
     for r in s["runs"]:
         if r["code"] == "pkdgrav3":
             r.update(id=r["id"].replace("pkd000", "pkd006"), m_nu_eV=0.06)

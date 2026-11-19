@@ -8,14 +8,16 @@ It writes them as its step 0 (``bWriteIC``), which is the run's output 0.
 GADGET-4's N-GenIC is not used for PKDGRAV3: it reads uninitialised phases at an odd N, and five of the nine
 geometries of the neutrino runs have an odd N (315, 405, 1225 and twice 1701).
 
-Two routes give the linear input:
+Two routes give the linear input, chosen by the suite's policy ``pkdgrav_linear`` (:data:`ROUTE`):
 
-- ``tf`` (Σmν = 0): a transfer function T(k) = sqrt(P_lin(k) / k^n_s) of the CAMB spectrum of the setup stage,
-  normalised by PKDGRAV3 to the frozen sigma_8, with no radiation (``dOmegaRad = 0``), so that the run has the
-  background of its GADGET-4 twin;
-- ``class`` (Σmν > 0): a CLASS table in N-body gauge with the linear species (photons, massless and massive
-  neutrinos, metric) that PKDGRAV3 adds on a grid at every step (Tram et al. 2019), as in Part C7; the table is
-  made outside this package (CONCEPT's ``class`` utility) and the setup stage refuses a run without it.
+- ``class``, every run of the suite (D34), Σmν = 0 included: a CLASS table in N-body gauge with the linear species
+  (photons, massless and massive neutrinos, metric) that PKDGRAV3 adds on a grid at every step (Tram et al. 2019),
+  as in Part C7, so that the runs at 0, 0.06 and 0.3 eV share a background with radiation and their ratios are
+  consistent; the table is made outside this package (CONCEPT's ``class`` utility) and the setup stage refuses a run
+  without it;
+- ``tf``, the small test suites only (:func:`prod_dmo_nbody.suite.spec.test_suite`), Σmν = 0: a transfer function
+  T(k) = sqrt(P_lin(k) / k^n_s) of the CAMB spectrum of the setup stage, normalised by PKDGRAV3 to the frozen
+  sigma_8, with no radiation (``dOmegaRad = 0``), the background of a GADGET-4 twin.
 
 The output times are those of the GADGET-4 runs (D9): one stage of ``nSteps``/``dRedTo`` per output after the
 first, each of base steps of t(z = 0)/100 in cosmic time (PKDGRAV3's ``examples/cosmology.par``), at least one per
@@ -27,10 +29,10 @@ there too (``achCheckpointPath``, they outlive the job), its snapshots on the no
 ``iCheckInterval`` is set so large that a checkpoint is written only when the run stops (the ``STOP`` file, or
 ``iWallRunTime`` reached), which is what a part of the nbody stage needs.
 
-The particle mass is the suite's (R4): ``dOmega0`` is the density of the particles that gives the suite's
-``particle_mass``, Ω_m of the cosmology.  At Σmν > 0 the massive neutrinos are then added to it as linear species,
-so the total matter density is Ω_m + Ω_ν rather than the Planck Ω_m; the feasibility study kept Ω_m fixed and gave
-the particles Ω_cb = Ω_m - Ω_ν (:func:`omega_cb_at_fixed_omega_m`).  The choice is open in ``PLAN.md`` (R4).
+The particles carry Ω_cb = Ω_m - Ω_ν at the cosmology's total Ω_m (D33, as the feasibility study did): the total
+matter density stays that of the cosmology at every neutrino mass, the particles are lighter by Ω_ν / Ω_m (0.45 and
+2.27 per cent at 0.06 and 0.3 eV), and :func:`particle_mass` gives the mass that the outputs, Rockstar and the
+products of the run use (the suite's ``particle_mass`` is that of Ω_m).
 """
 
 import ast
@@ -55,6 +57,8 @@ PIVOT = 0.05
 
 LINEAR_SPECIES = "g+ur+ncdm[0]+metric"
 """Linear species of a run with massive neutrinos (Part C7): photons, massless and massive neutrinos, metric."""
+LINEAR_SPECIES_MASSLESS = "g+ur+metric"
+"""Linear species of a run at Σmν = 0 (D34): photons, massless neutrinos, metric."""
 
 SNAP_NAME = "snap"
 """``achOutName``: PKDGRAV3 names its files ``snap.<step:05d><type>``."""
@@ -85,6 +89,30 @@ def omega_particles(particle_mass, box, n):
 def omega_cb_at_fixed_omega_m(omega_m, m_nu_ev, h):
     """Return Ω_cb = Ω_m - Ω_ν: the density of the particles if Ω_m stays at its Planck value (feasibility, C7)."""
     return float(omega_m) - omega_nu(m_nu_ev, h)
+
+
+ROUTE = "class"
+"""The linear input of a PKDGRAV3 run when the suite's policies do not name one (D34)."""
+
+
+def particle_omega(run, cosmo):
+    """Return the density of the particles of a PKDGRAV3 run: Ω_cb = Ω_m - Ω_ν at the cosmology's Ω_m (D33)."""
+    return omega_cb_at_fixed_omega_m(cosmo["omega_m"], run.get("m_nu_eV", 0.0), cosmo["h"])
+
+
+def particle_mass(run, cosmo):
+    """Return the particle mass of a PKDGRAV3 run, in Msun/h: the suite's (of Ω_m) times Ω_cb / Ω_m (D33)."""
+    return float(run["particle_mass"]) * particle_omega(run, cosmo) / float(cosmo["omega_m"])
+
+
+def route(suite, run):
+    """Return the linear input of a PKDGRAV3 run, ``class`` or ``tf``; refuse ``tf`` at Σmν > 0."""
+    name = suite.get("policies", {}).get("pkdgrav_linear", ROUTE)
+    if name not in ("class", "tf"):
+        raise ValueError(f"unknown pkdgrav_linear {name!r}: 'class' or 'tf'")
+    if name == "tf" and float(run.get("m_nu_eV", 0.0)) > 0:
+        raise ValueError(f"run {run['id']}: the tf route has no neutrinos; Σmν = {run['m_nu_eV']} eV needs class")
+    return name
 
 
 def stages(a_out, omega_m, h=cosmology.H, factor=1):
@@ -124,8 +152,8 @@ def class_table_path(linear_dir, m_nu_ev):
 
 
 def params(*, box, n, seed, omega_particles, omega_b, h, n_s, sigma8, a_out, softening, work, scratch,
-           fixed_amplitudes=True, tf_file=None, class_file=None, a_s=None, lightcone=None, wall_minutes=0,
-           omega_m_background=None):
+           fixed_amplitudes=True, tf_file=None, class_file=None, a_s=None, m_nu=0.0, lightcone=None,
+           wall_minutes=0, omega_m_background=None):
     """Return the parameters of PKDGRAV3 as an ordered dictionary of name to value.
 
     Parameters
@@ -154,6 +182,8 @@ def params(*, box, n, seed, omega_particles, omega_b, h, n_s, sigma8, a_out, sof
         The CLASS table of the ``class`` route (needs `a_s`).
     a_s : float, optional
         A_s at the pivot of 0.05/Mpc (``dNormalization`` of the ``class`` route).
+    m_nu : float
+        Σmν in eV (0, the neutral value): the ``class`` route takes the massive neutrinos as a linear species above 0.
     lightcone : dict, optional
         ``nside`` and ``z_max`` of the HEALPix maps; None without light-cone.
     wall_minutes : int
@@ -178,8 +208,9 @@ def params(*, box, n, seed, omega_particles, omega_b, h, n_s, sigma8, a_out, sof
     if tf_file is not None:
         p.update({"achTfFile": str(tf_file), "dSigma8": float(sigma8), "dSpectral": float(n_s)})
     else:
-        p.update({"bClass": True, "achClassFilename": str(class_file), "achLinSpecies": LINEAR_SPECIES,
-                  "achPkSpecies": LINEAR_SPECIES, "nGridLin": int(n), "dNormalization": float(a_s),
+        species = LINEAR_SPECIES if float(m_nu or 0.0) > 0 else LINEAR_SPECIES_MASSLESS
+        p.update({"bClass": True, "achClassFilename": str(class_file), "achLinSpecies": species,
+                  "achPkSpecies": species, "nGridLin": int(n), "dNormalization": float(a_s),
                   "dSpectral": float(n_s), "dPivot": PIVOT})
     p.update({
         "achOutName": SNAP_NAME,
@@ -328,15 +359,15 @@ def files(suite, run_id, site, suite_sha256):
     lc = lightcone_settings(suite)
     ics = suite["policies"].get("initial_conditions", {})
     m_nu = float(run.get("m_nu_eV", 0.0))
-    om_p = omega_particles(run["particle_mass"], g["box"], g["N"])
-    route = "class" if m_nu > 0 else "tf"
+    om_p = particle_omega(run, cosmo)
+    route_ = route(suite, run)
     par = params(
         box=g["box"], n=g["N"], seed=suite["seed"], omega_particles=om_p, omega_b=cosmo["omega_b"], h=cosmo["h"],
         n_s=cosmo["n_s"], sigma8=cosmo["sigma8"], a_out=a_out, softening=soft, work=str(lay.output),
         scratch=str(lay.scratch), fixed_amplitudes=bool(ics.get("fixed_amplitudes", False)),
-        tf_file=str(lay.linear / "pkdgrav_tf.txt") if route == "tf" else None,
-        class_file=str(class_table_path(lay.linear, m_nu)) if route == "class" else None,
-        a_s=cosmo["A_s_1e9"] * 1e-9 if route == "class" else None, lightcone=lc,
+        tf_file=str(lay.linear / "pkdgrav_tf.txt") if route_ == "tf" else None,
+        class_file=str(class_table_path(lay.linear, m_nu)) if route_ == "class" else None,
+        a_s=cosmo["A_s_1e9"] * 1e-9 if route_ == "class" else None, m_nu=m_nu, lightcone=lc,
         omega_m_background=cosmo["omega_m"])
     cfg = rockstar.rockstar_cfg(
         inbase=str(lay.output), outbase=str(lay.rockstar), snapnames=str(lay.config / "snapnames.txt"),
@@ -344,13 +375,13 @@ def files(suite, run_id, site, suite_sha256):
         port=run_config.ROCKSTAR_PORT, server="127.0.0.1")
     meta = {
         "run": run, "cosmology": cosmo, "geometry": g, "site": site.name, "suite_sha256": suite_sha256,
-        "package_version": __version__, "code": "pkdgrav3", "route": route,
+        "package_version": __version__, "code": "pkdgrav3", "route": route_,
         "layout": {k: str(v) for k, v in asdict(lay).items()}, "resources": asdict(res), "lightcone": lc,
         "output_steps": output_steps(par["nSteps"]),
         "particles": {"omega": om_p, "omega_nu": omega_nu(m_nu, cosmo["h"]),
                       "omega_m_total": om_p + omega_nu(m_nu, cosmo["h"]),
-                      "omega_cb_at_fixed_omega_m": omega_cb_at_fixed_omega_m(cosmo["omega_m"], m_nu, cosmo["h"]),
-                      "convention": "the suite's particle mass (R4 open)"},
+                      "mass": particle_mass(run, cosmo),
+                      "convention": "Omega_cb = Omega_m - Omega_nu at the cosmology's total Omega_m (D33)"},
     }
     return {
         "run.par": format_params(par, f"{run_id}: PKDGRAV3, written by prod_dmo_nbody {__version__}"),

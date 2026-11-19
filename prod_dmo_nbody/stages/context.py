@@ -57,7 +57,9 @@ class Context:
 
     @property
     def particle_mass(self):
-        """Particle mass, in Msun/h."""
+        """Particle mass, in Msun/h: the suite's, or for a PKDGRAV3 run that of Ω_cb (D33)."""
+        if self.run.get("code") == "pkdgrav3":
+            return pkdgrav.particle_mass(self.run, self.cosmo)
         return float(self.run["particle_mass"])
 
     @property

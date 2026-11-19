@@ -189,6 +189,8 @@ def test_suite(base, boxes=TEST_BOXES, every=1, cosmology="c00", nodes=1, pkdgra
                              stage="neutrinos", nodes=1, catalogues="none", priority=len(runs)))
     out = dict(base["outputs"], n=len(keep), a=[a[i] for i in keep])
     policies = dict(base["policies"], lightcone=dict(base["policies"]["lightcone"], nside=TEST_NSIDE))
+    if pkdgrav:  # no CLASS table on the laptop: the PKDGRAV3 twins take the CAMB transfer function (D34)
+        policies["pkdgrav_linear"] = "tf"
     source = {"base": "suite/suite.yaml", "every": int(every), **({"nodes": int(nodes)} if nodes != 1 else {})}
     return {"format": FORMAT, "sources": {"test_suite": source},
             "seed": base["seed"], "conventions": base["conventions"], "outputs": out, "policies": policies,

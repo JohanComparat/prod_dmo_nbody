@@ -6,8 +6,8 @@
    Setup refuses a cosmology whose CAMB sigma_8 departs from the frozen one
    (:func:`~prod_dmo_nbody.linear.check_sigma8`).
 2. The files of :func:`prod_dmo_nbody.config.run.files`, in ``config/``.
-3. For a PKDGRAV3 run, its linear input (:func:`pkdgrav_inputs`): the transfer function at Σmν = 0, or a check
-   that the CLASS table of its neutrino mass exists.
+3. For a PKDGRAV3 run, its linear input (:func:`pkdgrav_inputs`): a check that the CLASS table of its neutrino
+   mass exists (the suite, D34), or the transfer function of the ``tf`` route of the test suites.
 4. With ``build``, the GADGET-4 executable of the run's Config.sh (:func:`prod_dmo_nbody.build.build_gadget`), or
    a check that PKDGRAV3 is built, and a check that Rockstar is built.
 
@@ -48,12 +48,13 @@ def linear_tables(ctx, solver=linear.camb_power):
 def pkdgrav_inputs(ctx):
     """Write or find the linear input of a PKDGRAV3 run and return its path.
 
-    At Σmν = 0 it is the transfer function of the cosmology's CAMB spectrum (``pkdgrav_tf.txt``, from
-    ``plin.json``); at Σmν > 0 the CLASS table of the neutrino mass, made outside this package, which must exist.
+    On the ``class`` route (:func:`prod_dmo_nbody.config.pkdgrav.route`, every run of the suite, Σmν = 0 included)
+    it is the CLASS table of the neutrino mass, made outside this package, which must exist; on the ``tf`` route of
+    the test suites the transfer function of the cosmology's CAMB spectrum (``pkdgrav_tf.txt``, from ``plin.json``).
     Raise FileNotFoundError naming the table if it is missing.
     """
     m_nu = float(ctx.run.get("m_nu_eV", 0.0))
-    if m_nu > 0:
+    if pkd_config.route(ctx.suite, ctx.run) == "class":
         table = pkd_config.class_table_path(ctx.layout.linear, m_nu)
         if not table.exists():
             raise FileNotFoundError(f"{table} is missing: the CLASS table of the linear species at {m_nu} eV "
