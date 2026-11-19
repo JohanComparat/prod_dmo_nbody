@@ -1,5 +1,21 @@
 # Session log
 
+## 2026-11-19 — N-GenIC patched for odd N (CHK1–CHK4), P5 merged, twins, CLASS tables, CHK9 submitted
+
+**Done.**
+- D33–D36 with the user; R11 closed by `nbody/gadget4/ngenic_odd_n.patch`, applied to a copy of the source in every build and part of the build's hash; `tools/check_ngenic.py`: CHK1–CHK4 passed on the laptop (`~/data/prod_dmo_nbody_validation/ngenic_odd_n_laptop/ngenic_campaign.json`).
+- `p5-pkdgrav3` merged into `production-software` (06251ee); the P5 branch's R13 became R15, closed by D34–D36 and R14.
+- Twins (D36): `<cosmo>_<geom>_twin000` with `ics_from`, GADGET-4 without N-GenIC from output 0 of the PKDGRAV3 run, which its nbody stage keeps in `runs/<id>/snapshots/`; `run --keep-outputs`; `tools/check_twin.py` (CHK9).
+- CLASS tables at 0, 0.06 and 0.3 eV (`tools/make_class_tables.py`, CONCEPT on the laptop at nice 19, 1–22 min each): Ω_cb today 0.308900, 0.307496, 0.301881 as D33 sets; copied to `$PDN_DATA/linear/c00/` on Kraken, sha256 equal.
+- R16: `jobs/deploy.sh` let `sites/site.local.sh` override `PDN_SSH_HOST`; fixed (846debe), deployed to kraken-gpu.
+- CHK9 submitted on kraken-gpu: OAR 224026 (one H100, 48 cores, 8 h), `$PDN_DATA/validation/chk9_twin_L0250_N0128`.
+- `make check`: 245 passed; `test_chain_of_jobs_by_deadline` fails under laptop load (53–114 from another session), also on bf10857.
+
+**Next.**
+- Read CHK9; then a tier-2 assertion of the twin's output 0 in `tests/test_pkdgrav_codes.py` with the measured numbers.
+- The GPU certificate on kraken-gpu (`certify --submit`), with the feasibility PKDGRAV3 build checked against dcce745f.
+- After the C8 fine runs: D_c, deploy to kraken-cpu, CHK5, CHK6; then CHK7, CHK8 when the laptop is free; CHK10.
+
 ## 2026-11-18 — R11 found (odd N in N-GenIC), bias by every method, C8 resubmitted
 
 **Done.**
