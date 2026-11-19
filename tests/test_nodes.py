@@ -278,6 +278,12 @@ def test_analyse_main_in_one_process(two_nodes, monkeypatch, tmp_path):
         monkeypatch.setenv(k, v)
     monkeypatch.setenv("PDN_NODE", "0")
     setup.run(ctx, build=False, solver=fake_solver)
+    from prod_dmo_nbody import parallel
+    from prod_dmo_nbody.analysis import output
+
+    seen, products = [], output.products
+    monkeypatch.setattr(parallel, "cores", lambda: 3)
+    monkeypatch.setattr(output, "products", lambda *a, **k: seen.append(k["workers"]) or products(*a, **k))
     rng = np.random.default_rng(5)
     pos = rng.uniform(0, ctx.box, (ctx.n**3, 3))
     m_p = cosmology.particle_mass(ctx.box, ctx.n, ctx.cosmo["omega_m"])
@@ -303,5 +309,6 @@ def test_analyse_main_in_one_process(two_nodes, monkeypatch, tmp_path):
         assert analyse.main(args) == 0
         infos[k] = json.loads((work / "i.json").read_text())
     assert infos[0]["info"]["ranks"] == 1 and infos[0]["info"]["n_particles"] == ctx.n**3
+    assert seen == [3, 3]  # the FFTs of the analysis take every core of the node
     attrs, groups = store.read(infos[1]["product"])
     assert attrs["output"] == 1 and attrs["a"] == 0.5 and "bnl/200m" in {g.path for g in groups}

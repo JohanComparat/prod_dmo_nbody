@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased)
 
+- The FFTs of the analysis use every core of the node (`prod_dmo_nbody.parallel.cores`, the affinity of the process), on one node and on several; they used one thread, and the halo spectra, 78 meshes of 752³ per output at z = 0 in C8, took most of the analysis.
+- `Mesh.modes` computes the density contrast in one array on every thread rather than in two temporary arrays on one.
+- `prod_dmo_nbody.cancellation.joint` combines D_c over several outputs with their jackknife covariance (the same cell removed at every output): the mean and its error, the mean weighted by the inverse covariance, and the χ² of D_c = 1; `tools/c8_cancellation.py` writes it for the outputs at z ≤ 0.5 and z ≤ 1.
+- `tools/analysis_cost.py`: the analysis time of finished runs per output, against the cost model of the feasibility study, and projected to the suite's outputs.
 - Twins (D36): a run `<cosmology>_<geometry>_twin000` with `ics_from` in the suite is GADGET-4 started from output 0 of that PKDGRAV3 run (`InitCondFile`, no N-GenIC in its build); the nbody stage keeps output 0 of a run a twin starts from in `runs/<id>/snapshots/snapdir_000`, and setup refuses a twin before it exists; `prod-dmo-nbody suite tests --pkdgrav` adds the twin of each box.
 - `run --keep-outputs 0,5` (or `all`) keeps the snapshots of those outputs in `runs/<id>/snapshots/` rather than deleting them, on one node.
 - `tools/check_twin.py` (CHK9): a PKDGRAV3 run and its twin, compared particle by particle, in P_mm and in the halo counts at every output.

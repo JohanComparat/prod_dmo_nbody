@@ -49,7 +49,7 @@ from pathlib import Path
 import numpy as np
 
 from prod_dmo_nbody import codes as codes_mod
-from prod_dmo_nbody import gates, timing
+from prod_dmo_nbody import gates, parallel, timing
 from prod_dmo_nbody import nodes as nodes_mod
 from prod_dmo_nbody.analysis import halotable, output, profiles
 from prod_dmo_nbody.config import gadget, rockstar
@@ -337,7 +337,7 @@ class Nbody:
         groups, pinfo = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
                                         catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
                                         table_seed=halotable.seed(ctx.id, k),
-                                        profile_seed=profiles.seed(ctx.id, k), **extra)
+                                        profile_seed=profiles.seed(ctx.id, k), workers=parallel.cores(), **extra)
         path = lay.products / f"out_{k:03d}.h5"
         store.write(path, output.root_attrs(ctx.id, k, a, ctx.suite_sha256, ctx.code_version()), groups)
         return path, pinfo

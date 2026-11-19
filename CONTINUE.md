@@ -1,5 +1,17 @@
 # Session log
 
+## 2026-11-19 — joint D_c of C8 (R1), analysis cost against the model (R19)
+
+**Done.**
+- C8 catalogues of outputs 5–8 and the run records fetched to `~/data/prod_dmo_nbody_validation/c8_L0480/`.
+- `cancellation.joint`: D_c over z ≤ 0.5 is 0.9870 ± 0.0070 (c02) and 1.0214 ± 0.0061 (c10) with 64 cells; χ² of D_c = 1 gives p = 0.074 and 0.0035; c10 fails the 1 per cent cancellation at 1.9σ beyond the band.
+- R19: analysis is 14–16 times the model, projected 11.5–12.1 times GADGET-4 per 752³ run (model 0.48); halo spectra on rank 0 with one-thread FFTs. Fixed: FFTs on every core (`parallel.cores`, both paths), threaded contrast in `Mesh.modes`; laptop output 8 from 974 s to 361 s at 24 threads before the contrast kernel.
+
+**Next.**
+- The user's choice for R1 and for R19 (fewer or smaller halo meshes, heavy products on part of the outputs, the halo bins spread over ranks on several nodes).
+- Deploy and measure the analysis on Kraken (one output of a kept snapshot, or the next run).
+- Redeploy kraken-cpu; push when asked.
+
 ## 2026-11-19 — GPU certificate issued, C8 fine runs finished
 
 **Done.**

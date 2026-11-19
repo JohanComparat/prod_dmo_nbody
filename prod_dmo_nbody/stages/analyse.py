@@ -53,7 +53,7 @@ def analyse(ctx, k, inv, catalogue=None, comm=None, node=0, local_dir=None):
     groups, info = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
                                    catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
                                    table_seed=halotable.seed(ctx.id, k), profile_seed=profiles.seed(ctx.id, k),
-                                   comm=comm, own_files=True, **extra)
+                                   comm=comm, own_files=True, workers=parallel.cores(), **extra)
     if rank != 0:
         return None
     path = ctx.layout.products / f"out_{k:03d}.h5"

@@ -28,8 +28,15 @@ def run_all(tiny, ctx=None, **kw):
     return ctx, run_stages(ctx, kw.pop("stages", ALL), **kw)
 
 
-def test_run_to_the_end_then_rerun(tiny):
+def test_run_to_the_end_then_rerun(tiny, monkeypatch):
+    from prod_dmo_nbody import parallel
+    from prod_dmo_nbody.analysis import output
+
+    seen, products = [], output.products
+    monkeypatch.setattr(parallel, "cores", lambda: 3)
+    monkeypatch.setattr(output, "products", lambda *a, **k: seen.append(k["workers"]) or products(*a, **k))
     ctx, out = run_all(tiny)
+    assert seen == [3] * 6  # the FFTs of the analysis on one node take every core of the node
     assert [out[s]["state"] for s in ALL] == ["done"] * 3
     lay, n_out = ctx.layout, ctx.n_outputs
     assert n_out == 6

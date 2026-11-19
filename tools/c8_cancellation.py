@@ -6,6 +6,8 @@
 import json
 import sys
 
+import numpy as np
+
 from prod_dmo_nbody import cancellation
 from prod_dmo_nbody.io.atomic import write_json
 from prod_dmo_nbody.suite import spec
@@ -20,6 +22,11 @@ def main(argv):
     for r in res["rows"]:
         print(f"z = {r['z']:5.2f} {r['cosmology']}: D = {r['D']:.4f} +- {r['D_err']:.4f} "
               f"(N {r['N_coarse']} / {r['N_fine']}, deficit {r['deficit_coarse']:.3f})")
+    for c, js in res["joint"].items():
+        for j in js:
+            print(f"{c} z <= {j['zmax']}: mean {j['mean']:.4f} +- {j['mean_err']:.4f}, "
+                  f"GLS {j['gls']:.4f} +- {j['gls_err']:.4f}, chi2(D = 1) {j['chi2']:.2f} for {j['dof']} outputs, "
+                  f"{j['n_cells']} cells; corr {np.round(j['corr'], 2).tolist() if j['corr'] else None}")
     print(json.dumps({"rows": len(res["rows"])}))
     return 0
 

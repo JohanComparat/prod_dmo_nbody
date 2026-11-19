@@ -7,8 +7,19 @@ The reductions go in pieces of :data:`CHUNK` elements, below the 2^31 count limi
 mpi4py is imported only when a communicator is used, so the serial path needs no MPI.
 """
 
+import os
+
 CHUNK = 1 << 27
 """Elements reduced per MPI call (1 GiB of float64)."""
+
+
+def cores():
+    """Return the number of cores this process may run on (its CPU affinity, which the scheduler's cpuset sets).
+
+    The analysis runs one rank per node, unbound (:meth:`prod_dmo_nbody.nodes.Nodes.command`), so this is the
+    number of threads of its FFTs.
+    """
+    return len(os.sched_getaffinity(0))
 
 
 def world():

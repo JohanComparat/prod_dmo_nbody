@@ -17,7 +17,9 @@ scheme needs.
 * :func:`cell_counts` counts the distinct haloes of a catalogue per mass bin in each of jack^3 sub-cubes;
 * :func:`dc` returns D_c and its delete-one jackknife error over the sub-cubes, common to the four boxes (they
   share the phases, so their counts are correlated, and the jackknife keeps that);
-* :func:`measure` does both for every output of the runs of a suite and returns the table written by
+* :func:`joint` combines the outputs below a redshift: their jackknife covariance (the same cell removed at every
+  output), the mean of D_c with its jackknife error, the generalised least-squares mean, and the chi^2 of D_c = 1;
+* :func:`measure` does all three for every output of the runs of a suite and returns the table written by
   ``tools/c8_cancellation.py``.
 """
 
@@ -39,6 +41,8 @@ FINE = 4
 """The fine box has FINE times the particles per side of the coarse one."""
 WINDOW = (20.0, 50.0)
 """Particles of the coarse box at the bins of the test."""
+ZMAX_JOINT = (0.5, 1.0)
+"""Redshifts below which the outputs are combined (:func:`joint`)."""
 
 
 def run_ids(box, n, cosmologies=COSMOLOGIES):
@@ -82,24 +86,81 @@ def cell_counts(cat, box, jack, edges=MASS_EDGES, mdef="200m"):
     return out
 
 
-def dc(cc, cf, pc, pf, sel):
-    """Return (D, jackknife error, N_coarse, N_fine) of the bins `sel` (boolean, nbins).
+def dc_cells(cc, cf, pc, pf, sel):
+    """Return (D, D without each cell, N_coarse, N_fine) of the bins `sel` (boolean, nbins).
 
     `cc`, `cf` are the cell counts (ncell, nbins) of the coarse and fine boxes of cosmology c, `pc`, `pf` those of
-    the reference; D = (sum N_cc / sum N_cf) / (sum N_pc / sum N_pf) over the bins `sel`, and the error is the
-    delete-one jackknife over the cells, the same cell removed from the four boxes.
+    the reference; D = (sum N_cc / sum N_cf) / (sum N_pc / sum N_pf) over the bins `sel`, and the second value holds
+    D with one cell removed from the four boxes, per cell (NaN where a sum vanishes).
     """
     t = [x[:, sel].sum(axis=1) for x in (cc, cf, pc, pf)]  # per cell
     tot = [x.sum() for x in t]
     if min(tot) == 0:
-        return np.nan, np.nan, int(tot[0]), int(tot[1])
+        return np.nan, np.full(len(t[0]), np.nan), int(tot[0]), int(tot[1])
     d = tot[0] / tot[1] / (tot[2] / tot[3])
-    n = len(t[0])
     with np.errstate(divide="ignore", invalid="ignore"):
         dj = ((tot[0] - t[0]) / (tot[1] - t[1])) / ((tot[2] - t[2]) / (tot[3] - t[3]))
+    return float(d), np.where(np.isfinite(dj), dj, np.nan), int(tot[0]), int(tot[1])
+
+
+def jackknife_error(dj):
+    """Return the delete-one jackknife error of the values `dj` (one per cell), NaN ignored."""
+    dj = np.asarray(dj, float)
     dj = dj[np.isfinite(dj)]
-    err = float(np.sqrt((n - 1) / n * np.sum((dj - dj.mean()) ** 2))) if len(dj) > 1 else np.nan
-    return float(d), err, int(tot[0]), int(tot[1])
+    n = len(dj)
+    return float(np.sqrt((n - 1) / n * np.sum((dj - dj.mean()) ** 2))) if n > 1 else np.nan
+
+
+def dc(cc, cf, pc, pf, sel):
+    """Return (D, jackknife error, N_coarse, N_fine) of the bins `sel` (boolean, nbins).
+
+    The error is the delete-one jackknife over the cells, the same cell removed from the four boxes
+    (:func:`dc_cells`).
+    """
+    d, dj, nc, nf = dc_cells(cc, cf, pc, pf, sel)
+    return d, (jackknife_error(dj) if np.isfinite(d) else np.nan), nc, nf
+
+
+def joint(d, dj):
+    """Return the combination of D_c over several outputs, with errors that keep their correlation.
+
+    Parameters
+    ----------
+    d : array_like
+        D_c of each of the p outputs (:func:`dc_cells`).
+    dj : array_like
+        D_c with each of the n cells removed, shape (p, n), the same cell at every output.
+
+    Returns
+    -------
+    dict
+        ``cov`` and ``corr``, the jackknife covariance (n - 1)/n sum (dj - <dj>)(dj - <dj>)^T of the outputs;
+        ``mean`` and ``mean_err``, the plain mean of D_c over the outputs and its jackknife error;
+        ``gls`` and ``gls_err``, the mean weighted by the inverse covariance, w = C^-1 1 / (1^T C^-1 1), with
+        error (1^T C^-1 1)^-1/2; ``chi2`` of D_c = 1 for all outputs, (D - 1)^T C^-1 (D - 1), times the factor
+        (n - p - 2)/(n - 1) of an inverse covariance estimated from n samples (Hartlap et al. 2007, Eq. 17), with
+        ``dof`` = p; ``n_cells`` = n.
+    """
+    d, dj = np.asarray(d, float), np.asarray(dj, float)
+    ok = np.all(np.isfinite(dj), axis=0)
+    dj = dj[:, ok]
+    p, n = dj.shape
+    dev = dj - dj.mean(axis=1, keepdims=True)
+    cov = (n - 1) / n * dev @ dev.T
+    sig = np.sqrt(np.diag(cov))
+    out = {"n_cells": int(n), "dof": int(p), "D": d.tolist(), "cov": cov.tolist(),
+           "corr": (cov / np.outer(sig, sig)).tolist() if np.all(sig > 0) else None,
+           "mean": float(d.mean()), "mean_err": jackknife_error(dj.mean(axis=0))}
+    if np.all(sig > 0) and n > p + 2 and np.linalg.matrix_rank(cov / np.outer(sig, sig)) == p:
+        ci = np.linalg.inv(cov)
+        one = np.ones(p)
+        norm = float(one @ ci @ one)
+        r = d - 1
+        out.update(gls=float(ci @ one @ d / norm), gls_err=float(norm**-0.5),
+                   chi2=float(r @ ci @ r * (n - p - 2) / (n - 1)))
+    else:
+        out.update(gls=np.nan, gls_err=np.nan, chi2=np.nan)
+    return out
 
 
 def catalogues(data, run_id):
@@ -113,8 +174,12 @@ def _read(path):
     return rockstar.read(path, names), rockstar.scale_factor(path)
 
 
-def measure(data, suite_spec, jack=3, mdef="200m", window=WINDOW):
-    """Return the D_c table of the runs of `suite_spec` (a suite of :func:`suite`) found in the data dir `data`."""
+def measure(data, suite_spec, jack=3, mdef="200m", window=WINDOW, zmax_joint=ZMAX_JOINT):
+    """Return the D_c table of the runs of `suite_spec` (a suite of :func:`suite`) found in the data dir `data`.
+
+    ``rows`` holds D_c per output and cosmology; ``joint`` holds, per cosmology, :func:`joint` of the outputs at
+    z <= each of `zmax_joint`.
+    """
     src = suite_spec["sources"]["c8"]
     box, n = src["box"], src["n_coarse"]
     ids = run_ids(box, n, src["cosmologies"])
@@ -122,7 +187,7 @@ def measure(data, suite_spec, jack=3, mdef="200m", window=WINDOW):
     mp = {c: float(cosmology.particle_mass(box, n, cos[c]["omega_m"])) for c in ids}
     files = {c: tuple(catalogues(data, r) for r in ids[c]) for c in ids}
     centre = np.sqrt(MASS_EDGES[1:] * MASS_EDGES[:-1])
-    rows = []
+    rows, cells = [], {}
     common = set.intersection(*[set(f[0]) & set(f[1]) for f in files.values()])
     for k in sorted(common):
         counts, a = {}, None
@@ -135,11 +200,22 @@ def measure(data, suite_spec, jack=3, mdef="200m", window=WINDOW):
                 continue
             npart = centre / mp[c]
             sel = (npart >= window[0]) & (npart < window[1])
-            d, e, nc, nf = dc(counts[(c, 0)], counts[(c, 1)], counts[(REFERENCE, 0)], counts[(REFERENCE, 1)], sel)
+            d, dj, nc, nf = dc_cells(counts[(c, 0)], counts[(c, 1)], counts[(REFERENCE, 0)],
+                                     counts[(REFERENCE, 1)], sel)
+            e = jackknife_error(dj) if np.isfinite(d) else np.nan
+            cells[(k, c)] = dj
             rows.append({"output": k, "a": float(a), "z": float(1 / a - 1), "cosmology": c, "D": d, "D_err": e,
                          "N_coarse": nc, "N_fine": nf, "bins": int(sel.sum()),
                          "mass_range": [float(MASS_EDGES[:-1][sel].min()), float(MASS_EDGES[1:][sel].max())]
                          if sel.any() else None,
                          "deficit_coarse": float(counts[(c, 0)][:, sel].sum() / max(counts[(c, 1)][:, sel].sum(), 1))})
+    combined = {}
+    for c in ids:
+        for zmax in zmax_joint:
+            use = [r for r in rows if r["cosmology"] == c and r["z"] <= zmax + 1e-6 and np.isfinite(r["D"])]
+            if len(use) > 1:
+                j = joint([r["D"] for r in use], [cells[(r["output"], c)] for r in use])
+                combined.setdefault(c, []).append(dict(j, zmax=zmax, outputs=[r["output"] for r in use],
+                                                       z=[r["z"] for r in use]))
     return {"box": box, "n_coarse": n, "n_fine": FINE * n, "jack": jack, "mass_definition": mdef,
-            "window_particles": list(window), "particle_mass": mp, "runs": ids, "rows": rows}
+            "window_particles": list(window), "particle_mass": mp, "runs": ids, "rows": rows, "joint": combined}

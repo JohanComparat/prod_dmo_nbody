@@ -84,3 +84,15 @@ if rank == 0:
                          text=True, timeout=300)
     assert out.returncode == 0, out.stderr[-2000:]
     assert "ranks 2 ok" in out.stdout
+
+
+def test_cores_is_the_affinity_of_the_process():
+    import os
+
+    before = os.sched_getaffinity(0)
+    assert parallel.cores() == len(before)
+    os.sched_setaffinity(0, {min(before)})
+    try:
+        assert parallel.cores() == 1  # a cpuset of one core gives one thread
+    finally:
+        os.sched_setaffinity(0, before)

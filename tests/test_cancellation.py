@@ -82,6 +82,27 @@ def test_dc_and_its_jackknife():
     assert np.isnan(nan[0]) and nan[2] == 0
 
 
+def test_joint_keeps_the_correlation_of_the_outputs():
+    """Copies of one output carry no new information: the mean keeps the error of one output."""
+    rng = np.random.default_rng(7)
+    sel = np.array([True, True, False, False])
+    cc, cf = _cells(rng, 400, 0.78)
+    pc, pf = _cells(rng, 500, 0.80)
+    d, dj, _, _ = cancellation.dc_cells(cc, cf, pc, pf, sel)
+    e = cancellation.dc(cc, cf, pc, pf, sel)[1]
+    same = cancellation.joint([d, d, d], [dj, dj, dj])
+    assert same["mean"] == pytest.approx(d) and same["mean_err"] == pytest.approx(e)
+    assert np.allclose(same["corr"], 1.0) and np.isnan(same["chi2"])  # a singular covariance gives no chi^2
+    # independent outputs: the mean's error falls as 1/sqrt(p), and the GLS error is near it
+    ind = [cancellation.dc_cells(*_cells(rng, 400, 0.78), pc, pf, sel) for _ in range(3)]
+    j = cancellation.joint([x[0] for x in ind], [x[1] for x in ind])
+    errs = np.sqrt(np.diag(j["cov"]))
+    assert j["n_cells"] == 27 and j["dof"] == 3
+    assert j["mean_err"] == pytest.approx(np.sqrt(np.sum(np.asarray(j["cov"]))) / 3)
+    assert j["mean_err"] < 0.8 * errs.mean() and j["gls_err"] <= errs.min()
+    assert j["chi2"] > 0 and abs(j["gls"] - j["mean"]) < 3 * j["gls_err"]
+
+
 def test_measure_on_catalogues(tmp_path, c8):
     """measure() pairs the catalogues of the six runs output by output; identical boxes give D = 1."""
     rng = np.random.default_rng(1)
@@ -103,6 +124,8 @@ def test_measure_on_catalogues(tmp_path, c8):
     res = cancellation.measure(tmp_path, c8, jack=2)
     assert [(r["output"], r["cosmology"]) for r in res["rows"]] == [(3, "c02"), (3, "c10"), (8, "c02"), (8, "c10")]
     assert all(r["D"] == 1.0 and r["D_err"] == 0.0 and r["deficit_coarse"] == 1.0 for r in res["rows"])
+    j = res["joint"]["c02"][0]  # the outputs at z <= 0.5: output 8 alone, so the z <= 1 combination
+    assert len(res["joint"]["c02"]) == 1 and j["zmax"] == 1.0 and j["outputs"] == [3, 8] and j["mean"] == 1.0
     r02 = res["rows"][0]
     mp = res["particle_mass"]["c02"]
     assert 20 * mp <= r02["mass_range"][1] and r02["mass_range"][0] <= 50 * mp and r02["bins"] >= 3

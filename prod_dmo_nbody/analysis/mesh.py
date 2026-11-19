@@ -121,6 +121,18 @@ def _combine(d1, d2, px, py, pz, inv_w_x, inv_w_y, inv_w_z, scale):
                 d1[i, j, k] = (d1[i, j, k] + d2[i, j, k] * pij * pz[k]) * (wij * inv_w_z[k])
 
 
+@numba.njit(parallel=True, cache=True)
+def _contrast(rho, norm):
+    """Return rho norm - 1, a new array, computed on every thread (rho is left as it is)."""
+    n0, n1, n2 = rho.shape
+    out = np.empty_like(rho)
+    for i in numba.prange(n0):
+        for j in range(n1):
+            for k in range(n2):
+                out[i, j, k] = rho[i, j, k] * norm - 1.0
+    return out
+
+
 def _factors(ng):
     """Return the 1D phase factors e^{-i pi q / ng} and inverse squared sincs of the three axes of an rfft mesh."""
     q = sfft.fftfreq(ng, d=1.0 / ng)
@@ -183,8 +195,8 @@ class Mesh:
         if self.weight <= 0:
             raise ValueError("the mesh is empty: no particle was painted")
         norm = self.ng**3 / self.weight
-        d1 = sfft.rfftn(self.rho[0] * norm - 1.0, workers=workers)
-        d2 = sfft.rfftn(self.rho[1] * norm - 1.0, workers=workers)
+        d1 = sfft.rfftn(_contrast(self.rho[0], norm), workers=workers, overwrite_x=True)
+        d2 = sfft.rfftn(_contrast(self.rho[1], norm), workers=workers, overwrite_x=True)
         # The shifted mesh samples the field at x + cell/2, so its transform carries e^{+ik.cell/2}: remove it.
         _combine(d1, d2, *_factors(self.ng), (self.box / self.ng) ** 3)
         return d1
