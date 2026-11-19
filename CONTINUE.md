@@ -1,5 +1,16 @@
 # Session log
 
+## 2026-11-19 — GPU certificate issued, C8 fine runs finished
+
+**Done.**
+- GPU certificate of a0b14b5 issued on kraken-g3 (OAR 224092, 245 tests, 0 failures, 901 s), after consistent-trees was built on kraken-gpu.
+- C8 fine runs c02 and c10 (752³) finalised; their idle follow-up jobs 1722007 and 1722009 deleted. D_c in PLAN R1 (069acb5): 0.9857±0.0059 (c02) and 1.0212±0.0063 (c10) at z ≤ 0.5, so the 1 per cent cancellation is not shown.
+
+**Next.**
+- The user's call on R1: joint error over correlated outputs, a higher particle cut for the ratio boxes, or a measured correction.
+- Redeploy the main kraken-cpu copy (no job runs from it now).
+- Tier-2 assertion of the twin's output 0 in `tests/test_pkdgrav_codes.py`; CHK7, CHK8 when the laptop is free; CHK10; the STALE flag of `status`.
+
 ## 2026-11-19 — N-GenIC patched for odd N (CHK1–CHK4), P5 merged, twins, CLASS tables, CHK9 submitted
 
 **Done.**
