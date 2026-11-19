@@ -6,8 +6,9 @@
 #
 # The tree goes as `git archive HEAD` into a new directory that then replaces the deployed one, with the hash in
 # DEPLOYED_FROM (prod_dmo_nbody.provenance reads it) and, in sites/site.local.sh, the project PDN_PROJECT.
-# Refused with uncommitted changes, and while a job of this package (pdn_*) waits or runs: on the NFS home of
-# Kraken a replaced script becomes a stale file handle under the job reading it (feasibility, 25 October 2026).
+# Refused with uncommitted changes, and while a job of this package (pdn_*) that runs from the target directory
+# waits or runs: on the NFS home of Kraken a replaced script becomes a stale file handle under the job reading it
+# (feasibility, 25 October 2026).  Another directory (PDN_REMOTE_REPO) can be deployed beside running jobs.
 # The env (dev-full) and the external codes ($PDN_CODES) are not sent: they are on the cluster already.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -26,12 +27,15 @@ SSH=(ssh -o ControlMaster=auto -o "ControlPath=$CM" -o ControlPersist=4h)
 "${SSH[@]}" -O check "$HOST" 2>/dev/null || "${SSH[@]}" -fN "$HOST"
 
 [[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]] || { echo "deploy: commit first" >&2; exit 1; }
-live="$("${SSH[@]}" "$HOST" 'oarstat -u -J 2>/dev/null || echo "{}"' 2>/dev/null | python3 -c '
+# the live jobs of this package that run from $DEST (a job whose command is unknown counts as one of them)
+live="$("${SSH[@]}" "$HOST" "echo $DEST; oarstat -u -f -J 2>/dev/null || echo '{}'" 2>/dev/null | python3 -c '
 import json, sys
-d = json.load(sys.stdin) or {}
+dest = sys.stdin.readline().strip().rstrip("/") + "/"
+d = json.loads(sys.stdin.read() or "{}") or {}
 print(" ".join(str(v["id"]) + ":" + v["name"] for v in d.values()
-               if (v.get("name") or "").startswith("pdn_") and v.get("state") not in ("Terminated", "Error")))')"
-[[ -z "$live" ]] || { echo "deploy: jobs of this package on $HOST ($live): refused" >&2; exit 1; }
+               if (v.get("name") or "").startswith("pdn_") and v.get("state") not in ("Terminated", "Error")
+               and dest in (v.get("command") or dest)))')"
+[[ -z "$live" ]] || { echo "deploy: jobs of this package on $HOST run from $DEST ($live): refused" >&2; exit 1; }
 
 hash="$(git -C "$ROOT" rev-parse HEAD)"
 git -C "$ROOT" archive --format=tar HEAD | "${SSH[@]}" "$HOST" "set -e

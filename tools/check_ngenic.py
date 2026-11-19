@@ -1,6 +1,7 @@
 """Check GADGET-4's N-GenIC with the odd-grid patch (``nbody/gadget4/ngenic_odd_n.patch``): initial conditions only.
 
-    python tools/check_ngenic.py <out dir> [--ranks 1,2,4,8,16] [--box 400] [--quick]
+    python tools/check_ngenic.py <out dir> [--ranks 1,2,4,8,16] [--box 400] [--compare-with <dir>]
+    python tools/check_ngenic.py <out dir> --grids 187:480,315:1334 --ranks 32,192 [--compare-with <dir>]
 
 Builds GADGET-4 with and without the patches of ``nbody/gadget4`` for each grid of the campaign, writes the initial
 conditions at z = 49 (snapshot 0, written at TimeBegin; TimeMax 0.025, a few steps later), and measures them from
@@ -19,6 +20,14 @@ exact on the lattice, no mesh, no aliasing).  It writes ``<out dir>/ngenic_campa
   counted apart), over those of the plane n_z = 0 (where the reality condition takes the conjugate phases) and over
   those with a component at the middle index N // 2;
 * the positions of the first 4 096 particles by ID (``<out dir>/<run>.npz``), to compare machines.
+
+With ``--grids`` (CHK6) it builds only the patched GADGET-4 for each odd grid N in its box and for the even grid
+N + 1 in the same box, writes the initial conditions of the odd grid on every number of ranks of ``--ranks`` and
+those of the even grid on the largest, and records for each: NaN, the rms and largest displacement from the lattice
+in units of the spacing, the rms over that of the even grid (1 within the cosmic variance of the extra modes), and
+the largest difference between the numbers of ranks.
+With ``--compare-with`` the first 4 096 particles of each run are compared with those of the same name in another
+directory (another machine): IDs equal and the largest difference of the positions, in units of the spacing.
 """
 
 import argparse
@@ -121,6 +130,63 @@ def lattice_delta(pos, n, box):
     return d * (box / n) ** 3
 
 
+def displacements(pos, n, box):
+    """Return the rms and the largest displacement of the particles from their lattice sites, in spacings."""
+    sp = box / n
+    off = np.angle(np.mean(np.exp(2j * np.pi * pos / sp), axis=0)) / (2 * np.pi)
+    psi = pos - (np.round(pos / sp - off) + off) * sp
+    psi -= box * np.round(psi / box)
+    r = np.sqrt((psi**2).sum(axis=1)) / sp
+    return float(np.sqrt(np.mean(r**2))), float(r.max())
+
+
+def compare_machines(out, other):
+    """Compare the first particles of each ``<run>_*.npz`` of `out` with the file of that name in `other`."""
+    res = {}
+    for f in sorted(out.glob("c00_L*_N*_*.npz")):
+        g = other / f.name
+        if not g.exists():
+            continue
+        a, b = np.load(f), np.load(g)
+        box, n = int(f.name[5:9]), int(f.name[11:15])
+        res[f.stem] = {"ids_equal": bool(np.array_equal(a["ids"], b["ids"])),
+                       "max_position_difference_spacings": float(np.max(np.abs(a["pos"] - b["pos"]))) / (box / n)}
+    return res
+
+
+def odd_grids(args, out, ranks, codes):
+    """CHK6: the patched build on odd grids and their even neighbours; return the record."""
+    pairs = [tuple(x.split(":")) for x in args.grids.split(",")]
+    boxes = []
+    for n, box in pairs:
+        boxes += [(float(box), int(n)), (float(box), int(n) + 1)]
+    suite_path = out / "suite.yaml"
+    write_text(suite_path, spec.dumps(spec.test_suite(spec.load(), boxes=tuple(boxes), every=1000)))
+    rec = {}
+    for box, n in boxes:
+        rid = f"c00_L{round(box):04d}_N{n:04d}"
+        ctx = Context.load(rid, suite_path=suite_path)
+        assert setup.run(ctx, build=False, force=True)["state"] == "done"
+        exe = build_variant(codes, (ctx.layout.config / "Config.sh").read_text(), out / "builds" / f"patched_{n}",
+                            True)
+        runs = {}
+        for r in (ranks if n % 2 else [max(ranks)]):
+            ids, pos, _ = initial_conditions(ctx, exe, out / "work" / f"patched_{n}_{r}", r, args.mpirun, args.reuse)
+            np.savez(out / f"{rid}_patched_r{r}.npz", ids=ids[:4096], pos=pos[:4096])
+            rms, big = displacements(pos, n, box)
+            runs[str(r)] = {"nan": bool(np.isnan(pos).any()), "rms_spacings": rms, "max_spacings": big, "pos": pos}
+        ref = runs[str(max(int(r) for r in runs))]["pos"]
+        for v in runs.values():
+            v["max_difference_to_largest_ranks_spacings"] = float(np.max(np.abs(v.pop("pos") - ref))) / (box / n)
+        rec[rid] = runs
+    for n, box in pairs:
+        odd, even = (rec[f"c00_L{round(float(box)):04d}_N{int(m):04d}"] for m in (int(n), int(n) + 1))
+        e = even[str(max(ranks))]["rms_spacings"]
+        for v in odd.values():
+            v["rms_over_even_grid"] = v["rms_spacings"] / e
+    return rec
+
+
 def modes(d, n):
     """Return {(nx, ny, nz): delta} of the modes N-GenIC sets (SphereMode 1: |n| <= n // 2), one of each conjugate
     pair: nz >= 1, or nz = 0 with nx > 0, or nz = nx = 0 with ny > 0."""
@@ -171,6 +237,8 @@ def main(argv=None):
     ap.add_argument("--box", type=float, default=400.0)
     ap.add_argument("--mpirun", default="mpirun")
     ap.add_argument("--reuse", action="store_true", help="read the particles of earlier runs from <work>/ics.npz")
+    ap.add_argument("--grids", help="CHK6: odd grids and their boxes, N:box[,N:box] (Mpc/h)")
+    ap.add_argument("--compare-with", type=Path, help="the directory of the same runs on another machine")
     args = ap.parse_args(argv)
     out = args.out.resolve()
     ranks = [int(x) for x in args.ranks.split(",")]
@@ -180,12 +248,20 @@ def main(argv=None):
     from prod_dmo_nbody import site
 
     codes = site.resolve().require("PDN_CODES")
+    head = {"code": provenance.git_hash(), "ranks": ranks, "host": os.uname().nodename,
+            "patches": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()[:12] for p in gadget.patches()}}
+    if args.grids:
+        rec = {**head, "grids": args.grids, "CHK6_odd_grids": odd_grids(args, out, ranks, codes)}
+        if args.compare_with:
+            rec["machines"] = compare_machines(out, args.compare_with.resolve())
+        write_json(out / "ngenic_odd_grids.json", rec)
+        print(json.dumps(rec, indent=1))
+        return
     suite_path = out / "suite.yaml"
     grids = (EVEN, ODD, FINE)
     write_text(suite_path, spec.dumps(spec.test_suite(spec.load(), boxes=tuple((args.box, n) for n in grids),
                                                       every=1000)))
-    rec = {"code": provenance.git_hash(), "box": args.box, "ranks": ranks, "host": os.uname().nodename,
-           "patches": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()[:12] for p in gadget.patches()}}
+    rec = {**head, "box": args.box}
     ics, ctxs = {}, {}
     for n in grids:
         rid = f"c00_L{round(args.box):04d}_N{n:04d}"
@@ -224,6 +300,8 @@ def main(argv=None):
     a0 = ctxs[ODD].suite["outputs"]["a"][0]
     g = float(cosmology.growth_factor(a0, cos["omega_m"]) / cosmology.growth_factor(1.0, cos["omega_m"]))
     rec["C4_fixed_amplitudes"] = {str(n): amplitudes(m[n], n, args.box, lin, g) for n in grids}
+    if args.compare_with:
+        rec["machines"] = compare_machines(out, args.compare_with.resolve())
     write_json(out / "ngenic_campaign.json", rec)
     print(json.dumps(rec, indent=1))
 

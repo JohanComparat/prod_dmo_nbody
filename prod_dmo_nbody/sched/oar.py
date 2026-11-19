@@ -8,6 +8,8 @@ A job runs its script with ``PDN_WALLTIME_H`` and any variables given, set on th
 since OAR does not pass the environment of the submission.
 A job on part of each of its nodes (``cores``, OAR's ``/nodes=N/core=C``) also gets ``PDN_CORES_PER_NODE`` and its
 share of ``PDN_MEM_PER_NODE_GB``, because GADGET-4 allocates its ``MaxMemSize`` per rank at start-up.
+On the GPU nodes OAR refuses a request without GPUs ("You must provide gpu or nodes descriptions"), so a job there
+asks for :data:`GPUS_PER_JOB` GPUs of each node (``/nodes=N/gpu=G``) and gets the cores OAR attaches to them.
 
 The compute nodes have neither ``oarsub`` nor ``oarstat``: a job cannot submit its successor, so the parts of a
 run are queued from the frontend, each after the one before (``-a``).
@@ -20,6 +22,9 @@ import shlex
 import subprocess
 
 from prod_dmo_nbody.sched.base import Job, Scheduler
+
+GPUS_PER_JOB = 1
+"""GPUs asked for on each node of a job of the GPU nodes: PKDGRAV3 runs on one GPU (R14 sizes the boxes)."""
 
 CHECKPOINT_S = 300
 """Seconds before the walltime at which OAR sends SIGUSR2."""
@@ -48,6 +53,7 @@ class OAR(Scheduler):
     name = "oar"
 
     def __init__(self, site, gpu=False, run=subprocess.run):
+        self.gpu = bool(gpu)
         self.project = site.require("PDN_PROJECT")
         self.constraint = site.get("PDN_GPU_CONSTRAINT" if gpu else "PDN_CPU_CONSTRAINT")
         self.cores_per_node = site.get("PDN_CORES_PER_NODE")
@@ -60,7 +66,9 @@ class OAR(Scheduler):
         if self.max_walltime_h is not None and walltime_h > self.max_walltime_h:
             raise ValueError(f"job {name}: {walltime_h} h is beyond the longest walltime, {self.max_walltime_h} h")
         job_env = {"PDN_WALLTIME_H": f"{float(walltime_h):g}", **(env or {})}
-        if cores is not None:
+        if self.gpu:
+            res = f"/nodes={int(nodes)}/gpu={GPUS_PER_JOB}"
+        elif cores is not None:
             if not 0 < int(cores) <= self.cores_per_node:
                 raise ValueError(f"job {name}: {cores} cores on a node of {self.cores_per_node}")
             job_env.setdefault("PDN_CORES_PER_NODE", str(int(cores)))

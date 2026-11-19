@@ -61,7 +61,9 @@ def test_walltime_and_command_line():
     with pytest.raises(ValueError, match="200 cores on a node of 192"):
         oar.command("s.sh", [], name="n", nodes=1, walltime_h=1, log="l", cores=200)
     gpu = OAR(site.resolve(KRAKEN, hostname="kraken-gpu"), gpu=True, run=FakeOAR())
-    assert gpu.command("s.sh", [], name="n", nodes=1, walltime_h=1, log="l")[-3:-1] == ["-p", "gpumodel='H100'"]
+    cmd = gpu.command("s.sh", [], name="n", nodes=1, walltime_h=1, log="l", cores=16)
+    assert cmd[-3:-1] == ["-p", "gpumodel='H100'"] and cmd[cmd.index("-l") + 1] == "/nodes=1/gpu=1,walltime=01:00:00"
+    assert "PDN_CORES_PER_NODE" not in cmd[-1]
     with pytest.raises(site.SiteError, match="PDN_PROJECT"):
         OAR(site.resolve({"HOME": "/h", "USER": "u", "PDN_DATA": "/d"}, hostname="kraken-cpu", strict=False))
 
