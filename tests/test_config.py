@@ -1,3 +1,4 @@
+import hashlib
 import json
 
 import numpy as np
@@ -149,8 +150,6 @@ def test_refusals(suite):
     with pytest.raises(SiteError, match=r"run c00_L3103_N0512 needs 33.6 GB \(250 B per particle\) and its 1 node\(s\) "
                                         r"of site laptop have 4.0 GB"):
         run.files(suite, "c00_L3103_N0512", small, "x")
-    with pytest.raises(ValueError, match=r"N-GenIC needs an even grid: NGENIC=315 leaves column 157 of the phases"):
-        run.files(suite, "c00_L1334_N0315", kraken(), "x")
     one = resolve(env={"HOME": "/h", "USER": "u", "PDN_SITE": "laptop", "PDN_CORES_PER_NODE": "1",
                        "PDN_MEM_PER_NODE_GB": "672"})
     with pytest.raises(SiteError, match=r"run c13_L0492_N1568: 1 cores per node leave no rank to compute beside 1 "
@@ -171,3 +170,19 @@ def test_write_puts_every_file_in_the_config_directory(suite, tmp_path):
     lay = run.layout(site, spec.run(suite, "c00_L3103_N0512"))
     assert lay.scratch == tmp_path / "scratch" / "c00_L3103_N0512"
     assert lay.output == tmp_path / "data" / "restart" / "c00_L3103_N0512"
+
+
+def test_odd_grids_and_the_patches_in_the_build_name(suite, tmp_path, monkeypatch):
+    """An odd N is configured (the build applies nbody/gadget4/ngenic_odd_n.patch); the patches enter the hash."""
+    f = run.files(suite, "c00_L1334_N0315", kraken(), "abc")
+    assert "NGENIC=315" in f["Config.sh"] and "PMGRID=630" in f["Config.sh"]
+    assert [p.name for p in gadget.patches()] == ["ngenic_odd_n.patch"]
+    text = f["Config.sh"]
+    h = gadget.config_hash(text)
+    d = tmp_path / "patches"
+    d.mkdir()
+    monkeypatch.setattr(gadget, "PATCHES", d)
+    bare = gadget.config_hash(text)
+    assert bare != h and bare == hashlib.sha256(text.encode()).hexdigest()[:12]
+    (d / "ngenic_odd_n.patch").write_bytes((gadget.PATCHES.parent / "x").name.encode())
+    assert gadget.config_hash(text) not in (h, bare)

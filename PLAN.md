@@ -40,10 +40,14 @@ The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_hal
 | D30 | The amended suite of the feasibility study (`docs/24_suite_errors.md`, `results/73_suite_amended_tables.json`) replaces the ten geometries: eight reference boxes of 252–4 917 Mpc/h at Planck (500 particles for dn/dM, 200 for b, 2 000 for c) and nine ratio boxes of 252–3 103 Mpc/h at the 27 cosmologies (20, 20, 2 000), every box from fixed amplitudes (`NGENIC_FIX_MODE_AMPLITUDES`), side a whole Mpc/h and N 7-smooth; 278 runs, 4.74e7 core-h and 5 434 H100-h predicted. The ten planned geometries missed the tolerance on b (0.52 against 0.19 per cent); the amended suite reaches 0.17 per cent on b, 0.11 and 0.53 on dn/dM, 0.59 on c. The first run is now `c00_L1334_N0315` (529 core-h), which has no feasibility twin | 2026-11-16 | user |
 | D31 | The cancellation test C8 runs in this package at 480 Mpc/h with 187³ and 748³ particles at c00, c02 and c10 (`prod_dmo_nbody.cancellation`, `tools/make_c8_suite.py`, `tools/c8_cancellation.py`), nine outputs, full catalogues, no light-cone; the coarse boxes first, the fine ones after them, about 8 300 core-h; the feasibility repository stays untouched. Kept at 480 Mpc/h knowing that the error expected on D_c is 1.0–1.2 per cent per output at z ≤ 0.25 (`docs/validation/c8_L0120.md`), so a 1 per cent departure shows at about 1σ per output | 2026-11-18 | user |
 | D32 | Every large-scale bias method is computed for every bin and kept under its name in `bias/<mdef>` (`fit_hm`: b0 + b2 k² to k ≤ 0.08 h/Mpc, 4 shells, the former `b0`; `fit_hm_min3`; `fit_hm_k012`; `mean_hm`; `mean_hh`), the choice between them left for later; boxes below 314 Mpc/h get the means and the relaxed fits | 2026-11-18 | user |
+| D33 | Particle mass of the PKDGRAV3 runs at Σmν > 0 (R4): total Ω_m fixed at the cosmology's value, the particles carry Ω_cb = Ω_m − Ω_ν (0.45 and 2.27 per cent lighter at 0.06 and 0.3 eV); the CLASS tables and the release's θ follow the same convention | 2026-11-19 | user |
+| D34 | Every PKDGRAV3 run, the 0 eV one included, takes its background and linear species from a CLASS table with radiation, so that the ratios between neutrino masses are consistent; the 0 eV PKDGRAV3 run then departs from its GADGET-4 twin by the radiation (1.6–2.0 per cent in P_mm at k ≤ 0.05 h/Mpc in the feasibility, `results/59_neutrino_pair_*.json`) | 2026-11-19 | user |
+| D35 | The PKDGRAV3 light-cone stays PKDGRAV3's native HEALPix map per step (from z = 2), not re-binned into the shells of D11 | 2026-11-19 | user |
+| D36 | Initial conditions: PKDGRAV3's own for the GADGET-4/PKDGRAV3 twins only (GADGET-4 started from PKDGRAV3's output 0, shared phases); N-GenIC everywhere else, patched for odd N (`nbody/gadget4/ngenic_odd_n.patch`, applied to a copy of the source in every build and part of the build's hash) so that the frozen suite keeps its N; the patch leaves an even grid bit-identical by construction; no odd-N production run before the checking campaign CHK1–CHK10 is through | 2026-11-19 | user |
 
 ## Tracker
 
-Last update: 2026-11-18.
+Last update: 2026-11-19.
 
 ### Software phases
 
@@ -76,6 +80,21 @@ Last update: 2026-11-18.
 | MS1 | Simulation products in place | M12 | open |
 | D1.2 | Measurements: dn/dM, b, c at four mass definitions, z ≤ 2, with covariances | M16 | open |
 
+### Checking campaign of the odd-N N-GenIC patch (D36)
+
+| ID | Check | Where | Status |
+|---|---|---|---|
+| CHK1 | Even grid unchanged: patched and unpatched builds give bit-identical positions and velocities at 32³ (`tools/check_ngenic.py`) | laptop | done (2026-11-19, laptop: IDs, positions and velocities bit-identical, `~/data/prod_dmo_nbody_validation/ngenic_odd_n_laptop/ngenic_campaign.json`) |
+| CHK2 | Odd grid deterministic: 33³ identical on 1, 2, 4, 8, 16 ranks, no NaN | laptop | done (2026-11-19, laptop: largest difference 0.0 spacing on 1–16 ranks, no NaN) |
+| CHK3 | Phases nested: 33³ against 132³ and 32³ at \|n\| ≤ N/4, from the lattice displacements | laptop | done (2026-11-19, laptop: median phase difference 0.00019–0.00026 rad, maximum 0.0036, over 2 312 modes) |
+| CHK4 | Fixed amplitudes mode by mode, the middle column x = (N − 1)/2 included | laptop | done (2026-11-19, laptop: mean 1.0003 at 32³, 33³ and 132³, scatter 0.0065, 0.0063 and 0.017; the modes at \|n\| = N//2 exactly are not set by N-GenIC's float comparison, at even and odd N) |
+| CHK5 | CHK1–CHK4 on a Kraken compute node (1–32 ranks), and the first 4 096 particles equal to the laptop's to float precision | Kraken | open |
+| CHK6 | 187³ and 315³ initial conditions on Kraken at 32 and 192 ranks: no NaN, displacements of the expected size, equal to the laptop's | Kraken | open |
+| CHK7 | Full laptop runs at odd N (33³, 65³) through every stage: gates at every output, P_mm and dn/dM against the even neighbours (32³, 64³) | laptop | open |
+| CHK8 | The laptop C8 test at odd coarse N (33³ / 132³): T1–T4 | laptop | open |
+| CHK9 | Twin with shared phases: GADGET-4 started from PKDGRAV3's output 0 against the PKDGRAV3 run, particle by particle (P5) | laptop GPU | open |
+| CHK10 | The pilot `c00_L1334_N0315` on Kraken after CHK1–CHK9, its products against the even-N boxes of the same windows | Kraken | open |
+
 ### Open questions and risks
 
 | ID | Item | Status |
@@ -90,6 +109,7 @@ Last update: 2026-11-18.
 | R10 | The canary of DESIGN.md §7 (stop after three outputs) is replaced by the gates of every output (D27); the comparison of the finished Planck runs with the feasibility values (HMF, b0) stays for the pilot | open |
 | R8 | GADGET-4 exits with status 0 when it refuses a setting (the light-cone replicas, D14): the nbody stage fails a part that ends without one of GADGET-4's own stop messages, quoting its log | done (2026-11-15, laptop) |
 | R11 | GADGET-4's N-GenIC on an odd grid: the column N/2 of the phases and the row and column N/2 of the seed table are never set (`src/ngenic/ngenic.cc`), so their values are uninitialised memory; on Kraken they gave NaN displacements (printed as `Maximum displacement: 0`) for the 187³ boxes of C8 at 16 and 32 ranks, on the laptop finite values, and 32³ and 33³ on Kraken looked normal by chance | done (2026-11-18): Config.sh refuses an odd N (94c8b75); C8 moved to 188³ and 752³; the suite's odd geometries wait for R13 |
-| R13 | Six geometries of the frozen suite have an odd N (L2713_N1875, L0252_N1701, L0369_N1701, L0842_N1225, L1334_N0315, L2034_N0405): 151 of the 278 runs, the pilot `c00_L1334_N0315` among them, are refused by R11 until `suite.yaml` is generated again with even N (a decision, D33 to come) | open (2026-11-18) |
+| R13 | Six geometries of the frozen suite have an odd N (151 of 278 runs, the pilot `c00_L1334_N0315` among them): resolved by the N-GenIC patch of D36 once the campaign CHK1–CHK10 passes; the suite keeps its N | running (2026-11-19: patch written, campaign started) |
+| R14 | GPU resources per box: each PKDGRAV3 geometry gets its own GPU count and memory from its N (134 B per particle); the 1701³ boxes (659.5 GB) may run on another machine later; setup refuses a run that does not fit | open (2026-11-19, user) |
 | R12 | A part of a run on another node found the `snapdir_NNN` links of the previous part and skipped their targets, so GADGET-4 could not write output 0 (c00 and c02 of 480 Mpc/h, 2026-11-18): `Nbody.prepare` now makes the targets on every start and replaces a link to another scratch directory (`test_a_part_on_another_node_makes_the_targets_of_the_links`) | done (2026-11-18, laptop; not yet deployed) |
 | R9 | Disk of `halostats/modes`: one row of modes per bin of D19, and the adaptive bins of a large-N box outnumber the feasibility's 0.25-dex bins; measured on the pilot | open |

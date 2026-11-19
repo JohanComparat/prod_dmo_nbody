@@ -15,6 +15,7 @@ while each node writes its snapshot files to its own disk.
 import hashlib
 import math
 import re
+from pathlib import Path
 
 import numpy as np
 
@@ -43,7 +44,8 @@ def config_sh(n, pmgrid, ngenic=True, lightcone=True, listeners=0, fixed_amplitu
     Parameters
     ----------
     n : int
-        Particles per dimension (``NGENIC`` grid); even when N-GenIC makes the initial conditions.
+        Particles per dimension (``NGENIC`` grid); an odd grid needs the patch ``nbody/gadget4/ngenic_odd_n.patch``,
+        which every build applies.
     pmgrid : int
         Side of the PM mesh.
     ngenic : bool
@@ -58,11 +60,6 @@ def config_sh(n, pmgrid, ngenic=True, lightcone=True, listeners=0, fixed_amplitu
         (``NGENIC_FIX_MODE_AMPLITUDES``; Angulo & Pontzen 2016): the suite's choice (feasibility
         ``docs/24_suite_errors.md``), under which the halo counts of a periodic box scatter as Poisson.
     """
-    if ngenic and int(n) % 2:
-        h = int(n) // 2
-        raise ValueError(f"N-GenIC needs an even grid: NGENIC={n} leaves column {h} of the phases and row and "
-                         f"column {h} of the seed table unset (GADGET-4 src/ngenic/ngenic.cc), whose "
-                         "uninitialised values gave NaN displacements on Kraken")
     lines = list(BASE_OPTIONS) + [f"PMGRID={pmgrid}"]
     if listeners > 1:
         lines += [f"NUMBER_OF_MPI_LISTENERS_PER_NODE={int(listeners)}"]
@@ -75,9 +72,24 @@ def config_sh(n, pmgrid, ngenic=True, lightcone=True, listeners=0, fixed_amplitu
     return "\n".join(lines) + "\n"
 
 
+PATCHES = Path(__file__).resolve().parents[2] / "nbody" / "gadget4"
+"""The directory of the patches every GADGET-4 build applies to its copy of the source (``*.patch``)."""
+
+
+def patches():
+    """Return the patches of GADGET-4 (:data:`PATCHES`), sorted by name."""
+    return sorted(PATCHES.glob("*.patch"))
+
+
 def config_hash(text):
-    """Return the first 12 hex digits of the sha256 of a Config.sh: the name of its build."""
-    return hashlib.sha256(text.encode()).hexdigest()[:12]
+    """Return the first 12 hex digits of the sha256 of a Config.sh and of the patches: the name of its build.
+
+    The patches enter the hash so that a build made before a patch changed is never taken for one made after.
+    """
+    h = hashlib.sha256(text.encode())
+    for p in patches():
+        h.update(p.name.encode() + b"\0" + p.read_bytes())
+    return h.hexdigest()[:12]
 
 
 def shell_boundary(z_max, omega_m, thickness):
