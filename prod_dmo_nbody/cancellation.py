@@ -174,11 +174,12 @@ def _read(path):
     return rockstar.read(path, names), rockstar.scale_factor(path)
 
 
-def measure(data, suite_spec, jack=3, mdef="200m", window=WINDOW, zmax_joint=ZMAX_JOINT):
-    """Return the D_c table of the runs of `suite_spec` (a suite of :func:`suite`) found in the data dir `data`.
+def read_counts(data, suite_spec, jack=3, mdef="200m"):
+    """Return the cell counts of the six runs of `suite_spec` (a suite of :func:`suite`) at every common output.
 
-    ``rows`` holds D_c per output and cosmology; ``joint`` holds, per cosmology, :func:`joint` of the outputs at
-    z <= each of `zmax_joint`.
+    The result holds ``box``, ``n_coarse``, ``jack``, ``mass_definition``, ``runs`` ({cosmology: (coarse, fine)}),
+    ``particle_mass`` (of the coarse box, per cosmology, Msun/h) and ``outputs``: {k: {"a": a, "counts":
+    {(cosmology, 0 coarse or 1 fine): :func:`cell_counts`}}}.
     """
     src = suite_spec["sources"]["c8"]
     box, n = src["box"], src["n_coarse"]
@@ -186,15 +187,35 @@ def measure(data, suite_spec, jack=3, mdef="200m", window=WINDOW, zmax_joint=ZMA
     cos = {c["id"]: c for c in suite_spec["cosmologies"]}
     mp = {c: float(cosmology.particle_mass(box, n, cos[c]["omega_m"])) for c in ids}
     files = {c: tuple(catalogues(data, r) for r in ids[c]) for c in ids}
-    centre = np.sqrt(MASS_EDGES[1:] * MASS_EDGES[:-1])
-    rows, cells = [], {}
     common = set.intersection(*[set(f[0]) & set(f[1]) for f in files.values()])
+    outs = {}
     for k in sorted(common):
         counts, a = {}, None
         for c in ids:
             for j, path in enumerate(files[c]):
                 cat, a = _read(path[k])
                 counts[(c, j)] = cell_counts(cat, box, jack, mdef=mdef)
+        outs[k] = {"a": float(a), "counts": counts}
+    return {"box": box, "n_coarse": n, "jack": jack, "mass_definition": mdef, "runs": ids, "particle_mass": mp,
+            "outputs": outs}
+
+
+def measure(data, suite_spec, jack=3, mdef="200m", window=WINDOW, zmax_joint=ZMAX_JOINT):
+    """Return the D_c table of the runs of `suite_spec` (a suite of :func:`suite`) found in the data dir `data`.
+
+    ``rows`` holds D_c per output and cosmology; ``joint`` holds, per cosmology, :func:`joint` of the outputs at
+    z <= each of `zmax_joint` (:func:`table` of :func:`read_counts`).
+    """
+    return table(read_counts(data, suite_spec, jack, mdef), window, zmax_joint)
+
+
+def table(cnt, window=WINDOW, zmax_joint=ZMAX_JOINT):
+    """Return the D_c table of the cell counts `cnt` (:func:`read_counts`) over the coarse particles `window`."""
+    box, n, ids, mp = cnt["box"], cnt["n_coarse"], cnt["runs"], cnt["particle_mass"]
+    centre = np.sqrt(MASS_EDGES[1:] * MASS_EDGES[:-1])
+    rows, cells = [], {}
+    for k, out in cnt["outputs"].items():
+        counts, a = out["counts"], out["a"]
         for c in ids:
             if c == REFERENCE:
                 continue
@@ -217,5 +238,6 @@ def measure(data, suite_spec, jack=3, mdef="200m", window=WINDOW, zmax_joint=ZMA
                 j = joint([r["D"] for r in use], [cells[(r["output"], c)] for r in use])
                 combined.setdefault(c, []).append(dict(j, zmax=zmax, outputs=[r["output"] for r in use],
                                                        z=[r["z"] for r in use]))
-    return {"box": box, "n_coarse": n, "n_fine": FINE * n, "jack": jack, "mass_definition": mdef,
-            "window_particles": list(window), "particle_mass": mp, "runs": ids, "rows": rows, "joint": combined}
+    return {"box": box, "n_coarse": n, "n_fine": FINE * n, "jack": cnt["jack"],
+            "mass_definition": cnt["mass_definition"], "window_particles": list(window), "particle_mass": mp,
+            "runs": ids, "rows": rows, "joint": combined}
