@@ -29,3 +29,9 @@
 ```{eval-rst}
 .. automodule:: prod_dmo_nbody.io.rockstar
 ```
+
+## `pkdgrav`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.io.pkdgrav
+```

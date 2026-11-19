@@ -49,7 +49,7 @@ def _suite(args):
         return 0
     if args.action == "tests":
         write_text(args.path, spec.dumps(spec.test_suite(spec.load(spec.DEFAULT_PATH), every=args.every,
-                                                         nodes=args.nodes)))
+                                                         nodes=args.nodes, pkdgrav=args.pkdgrav)))
         print(f"wrote {args.path}  sha256 {spec.sha256(args.path)}")
         return 0
     if args.action == "check":
@@ -91,6 +91,15 @@ def _setup(args):
 def _codes(args, ctx):
     from prod_dmo_nbody import build, codes, nodes
 
+    def rockstar():
+        return tuple(shlex.split(args.rockstar_cmd)) if args.rockstar_cmd else (
+            str(build.require(build.rockstar_exe(ctx.site.require("PDN_CODES")), "rockstar/build.sh")),)
+
+    if ctx.run["code"] == "pkdgrav3":  # one process on one GPU node, its cores as threads
+        pkd = tuple(shlex.split(args.pkdgrav_cmd)) if getattr(args, "pkdgrav_cmd", None) else (
+            str(build.require(build.pkdgrav_exe(ctx.site.require("PDN_CODES")), "pkdgrav3/build.sh")), "-sz",
+            str(ctx.resources.cores_per_node))
+        return codes.Codes(gadget=(), rockstar=rockstar(), pkdgrav=pkd)
     launcher = nodes.launcher(ctx)  # None on one node; on several, the hostfile is written
     if args.gadget_cmd:
         gadget = tuple(shlex.split(args.gadget_cmd))
@@ -104,9 +113,7 @@ def _codes(args, ctx):
         else:
             gadget = tuple(launcher.command([*shlex.split(args.mpi_extra), exe], ctx.resources.cores_per_node,
                                             bind=True))
-    rockstar = tuple(shlex.split(args.rockstar_cmd)) if args.rockstar_cmd else (
-        str(build.require(build.rockstar_exe(ctx.site.require("PDN_CODES")), "rockstar/build.sh")),)
-    return codes.Codes(gadget=gadget, rockstar=rockstar, nodes=launcher)
+    return codes.Codes(gadget=gadget, rockstar=rockstar(), nodes=launcher)
 
 
 def _run(args):
@@ -120,8 +127,10 @@ def _run(args):
     codes = (lambda: _codes(args, ctx)) if "nbody" in stages and ctx.ledger.state(ctx.id, "nbody") != "done" else None
     pace = Pace(**{k: getattr(args, k) for k in ("reserve_s", "min_part_s", "post_margin_s", "poll_s")
                    if getattr(args, k) is not None})
+    keep = range(ctx.n_outputs) if args.keep_outputs == "all" else \
+        [int(k) for k in args.keep_outputs.split(",") if k.strip()]
     out = run_stages(ctx, stages, codes=codes, deadline=deadline, chunk=args.chunk, pace=pace,
-                     build=not args.no_build)
+                     build=not args.no_build, keep=keep)
     for stage, rec in out.items():
         err = rec["info"].get("error")
         print(f"{args.run}: {stage} {rec['state']}" + (f" ({err})" if err else ""))
@@ -247,6 +256,7 @@ def parser():
     pu.add_argument("--stage", choices=spec.STAGES, help="show: only the runs of this stage")
     pu.add_argument("--every", type=int, default=1, help="tests: keep every n-th output of the suite")
     pu.add_argument("--nodes", type=int, default=1, help="tests: nodes of each run (default 1)")
+    pu.add_argument("--pkdgrav", action="store_true", help="tests: add the PKDGRAV3 twin of each box at 0 eV")
     pu.set_defaults(func=_suite)
 
     def run_arg(q):
@@ -264,10 +274,12 @@ def parser():
     pr.add_argument("--stage", required=True, choices=("setup", "nbody", "finalise", "all"))
     pr.add_argument("--walltime-h", type=float, help="the job's walltime, in hours: the deadline of the stages")
     pr.add_argument("--deadline", type=float, help="the end of the job, in Unix time (instead of --walltime-h)")
-    pr.add_argument("--chunk", type=int, help="outputs per part of GADGET-4 (default 10)")
+    pr.add_argument("--chunk", type=int, help="outputs per part of GADGET-4 or PKDGRAV3 (default 10)")
     pr.add_argument("--no-build", action="store_true", help="setup: do not build or check the executables")
+    pr.add_argument("--keep-outputs", default="", help="nbody: outputs whose snapshots are kept, '0,5' or 'all'")
     pr.add_argument("--gadget-cmd", help="the GADGET-4 command prefix instead of mpirun and the build (tests)")
     pr.add_argument("--rockstar-cmd", help="the Rockstar command instead of the build (tests)")
+    pr.add_argument("--pkdgrav-cmd", help="the PKDGRAV3 command prefix instead of the build and its threads (tests)")
     pr.add_argument("--mpi-extra", default="", help="options of mpirun, for example '--bind-to none'")
     for name in ("reserve-s", "min-part-s", "post-margin-s", "poll-s"):
         pr.add_argument(f"--{name}", type=float, help=argparse.SUPPRESS)

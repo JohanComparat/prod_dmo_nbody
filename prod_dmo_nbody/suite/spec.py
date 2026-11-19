@@ -160,13 +160,16 @@ TEST_NSIDE = 64
 """HEALPix resolution of the mass shells of the test runs: 49 152 pixels, 197 kB per shell in float32."""
 
 
-def test_suite(base, boxes=TEST_BOXES, every=1, cosmology="c00", nodes=1):
+def test_suite(base, boxes=TEST_BOXES, every=1, cosmology="c00", nodes=1, pkdgrav=False):
     """Return a small suite, in the format of ``suite.yaml``, for the laptop tests of the pipeline.
 
     Its runs take cosmology `cosmology`, the seed and the policies of `base` (the frozen suite), in the boxes
     `boxes` on `nodes` nodes each, with the catalogues kept and HEALPix shells at :data:`TEST_NSIDE`.
     The outputs are every `every`-th of `base`, the first two and the last always kept; the timestep stays
     that of `base`, which the thinned list allows.
+    With `pkdgrav`, each box also has its PKDGRAV3 run at Σmν = 0 (``_pkd000``, one node, no catalogue kept), as
+    the neutrino runs of the suite, and the GADGET-4 twin of that run (``_twin000``, ``ics_from`` it), which starts
+    from its output 0 (D36).
     """
     c = next(x for x in base["cosmologies"] if x["id"] == cosmology)
     a = list(base["outputs"]["a"])
@@ -182,8 +185,17 @@ def test_suite(base, boxes=TEST_BOXES, every=1, cosmology="c00", nodes=1):
                      "particle_mass": float(cosmology_mod.particle_mass(box, n, c["omega_m"])),
                      "catalogues": "full", "lightcone": True, "predicted": {"core_hours": 0.0, "h100_hours": 0.0},
                      "priority": len(runs)})
+        if pkdgrav:
+            gadget = runs[-1]
+            pkd = runid.make(c["id"], name, "pkdgrav3", 0.0)
+            runs.append(dict(gadget, id=pkd, code="pkdgrav3", stage="neutrinos", nodes=1, catalogues="none",
+                             priority=len(runs)))
+            runs.append(dict(gadget, id=runid.make(c["id"], name, twin=True), ics_from=pkd, stage="neutrinos",
+                             priority=len(runs)))
     out = dict(base["outputs"], n=len(keep), a=[a[i] for i in keep])
     policies = dict(base["policies"], lightcone=dict(base["policies"]["lightcone"], nside=TEST_NSIDE))
+    if pkdgrav:  # no CLASS table on the laptop: the PKDGRAV3 twins take the CAMB transfer function (D34)
+        policies["pkdgrav_linear"] = "tf"
     source = {"base": "suite/suite.yaml", "every": int(every), **({"nodes": int(nodes)} if nodes != 1 else {})}
     return {"format": FORMAT, "sources": {"test_suite": source},
             "seed": base["seed"], "conventions": base["conventions"], "outputs": out, "policies": policies,

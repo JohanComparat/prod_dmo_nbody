@@ -155,8 +155,10 @@ def test_refusals(suite):
     with pytest.raises(SiteError, match=r"run c13_L0492_N1568: 1 cores per node leave no rank to compute beside 1 "
                                         r"listener\(s\)"):
         run.files(suite, "c13_L0492_N1568", one, "x")
-    with pytest.raises(NotImplementedError, match="the pkdgrav3 configuration comes with phase P5"):
-        run.files(suite, "c00_L1334_N0315_pkd000", kraken(), "x")
+    assert "run.par" in run.files(suite, "c00_L1334_N0315_pkd000", kraken(), "x")  # tests/test_pkdgrav.py
+    odd = dict(suite, runs=[dict(spec.run(suite, "c00_L1334_N0315"), code="abacus")])
+    with pytest.raises(NotImplementedError, match="run c00_L1334_N0315: no configuration for the code abacus"):
+        run.files(odd, "c00_L1334_N0315", kraken(), "x")
     with pytest.raises(KeyError, match="not in the suite"):
         run.files(suite, "c99_L1334_N0315", kraken(), "x")
 

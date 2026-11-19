@@ -12,6 +12,8 @@ Its outputs are then analysed one at a time, in order (:meth:`Nbody.analyse_outp
    Rockstar has linked output k, into ``catalogues/``.
 
 GADGET-4 then continues from its restart files.
+The outputs in ``keep`` are copied to ``runs/<id>/snapshots/snapdir_NNN`` before their deletion: output 0 of a
+run that a twin starts from (:func:`~prod_dmo_nbody.config.run.kept_outputs`, D36), and those asked for by a check.
 Before the snapshot is deleted, every output after the first passes the physics gates of
 :mod:`prod_dmo_nbody.gates` (the growth of the largest scales, the mass function); an output that fails one is
 recorded ``failed-gate``, keeps its snapshot and ends the stage ``failed-gate``, which no later job clears.
@@ -54,7 +56,7 @@ from prod_dmo_nbody.config import gadget, rockstar
 from prod_dmo_nbody.config import run as run_config
 from prod_dmo_nbody.io import rockstar as rockstar_io
 from prod_dmo_nbody.io import snapshots, store
-from prod_dmo_nbody.io.atomic import write_text
+from prod_dmo_nbody.io.atomic import atomic_path, write_text
 from prod_dmo_nbody.ledger import output_item
 from prod_dmo_nbody.stages import setup as setup_stage
 
@@ -103,7 +105,7 @@ def initial_field(ctx):
 
 
 class Nbody:
-    """The nbody stage of one run.
+    """The nbody stage of one run (GADGET-4; :class:`prod_dmo_nbody.stages.pkdgrav.Pkdgrav` for PKDGRAV3).
 
     Parameters
     ----------
@@ -119,8 +121,14 @@ class Nbody:
         Reserves and polling periods.
     """
 
-    def __init__(self, ctx, codes, chunk=CHUNK, deadline=None, pace=Pace()):
+    CODE = "GADGET-4"
+    """The name of the N-body code in the messages of the ledger."""
+    END = "reached TimeMax"
+    """What the code did when it ended without a stop file or a time limit."""
+
+    def __init__(self, ctx, codes, chunk=CHUNK, deadline=None, pace=Pace(), keep=()):
         self.ctx, self.codes, self.chunk, self.deadline, self.pace = ctx, codes, int(chunk), deadline, pace
+        self.keep = {int(k) for k in keep} | run_config.kept_outputs(ctx.suite, ctx.id)
         self.nodes = codes.nodes if codes is not None else None
         lay = ctx.layout
         self.work = lay.output
@@ -144,8 +152,7 @@ class Nbody:
         lay = self.ctx.layout
         for d in (self.work, lay.rockstar, lay.products, lay.logs):
             d.mkdir(parents=True, exist_ok=True)
-        if not (self.work / "restartfiles").exists():
-            write_text(self.param, (lay.config / "param.txt").read_text())
+        self.write_working_params()
         if lay.scratch.resolve() == self.work.resolve():
             return
         done = set(self.ctx.ledger.outputs(self.ctx.id, "done"))
@@ -166,6 +173,11 @@ class Nbody:
         if self.nodes is not None and todo:  # the targets of the links, on the disk of every node
             self.on_nodes("prod_dmo_nbody.nodeops", ["mkdir", *(f"{self.ctx.id}/snapdir_{k:03d}" for k in todo)],
                           "mkdir")
+
+    def write_working_params(self):
+        """Copy the parameter file from ``config/`` to ``OutputDir`` unless GADGET-4 has written restart files."""
+        if not (self.work / "restartfiles").exists():
+            write_text(self.param, (self.ctx.layout.config / "param.txt").read_text())
 
     def on_nodes(self, module, args, name, per_node=1):
         """Run the module `module` of this package with `args` on `per_node` ranks of every node of the job."""
@@ -208,6 +220,21 @@ class Nbody:
         attrs, groups = store.read(path)
         attrs0, groups0 = store.read(self.ctx.layout.products / "out_000.h5")
         return gates.physics(groups, groups0, attrs["a"], attrs0["a"], self.ctx.cosmo, setup_stage.read_plin(self.ctx))
+
+    def keep_snapshot(self, k):
+        """Copy the files of snapshot `k`, each atomically, to ``runs/<id>/snapshots/snapdir_NNN``; return them.
+
+        Raise RuntimeError on several nodes, where the files lie on the disks of the nodes.
+        """
+        if self.nodes is not None:
+            raise RuntimeError(f"output {k} of {self.ctx.id} is to be kept, and its files lie on several nodes")
+        dest = self.ctx.layout.snapshots / f"snapdir_{k:03d}"
+        out = []
+        for p in sorted(self.snapdir(k).glob("snapshot_*.hdf5")):
+            with atomic_path(dest / p.name) as tmp:
+                shutil.copyfile(p, tmp)
+            out.append(dest / p.name)
+        return out
 
     def delete_snapshot(self, k):
         """Delete the files of snapshot `k` (the link and its empty target stay); return the bytes freed."""
@@ -345,6 +372,8 @@ class Nbody:
         if k >= 1:
             self.tidy_catalogues(k)
         try:
+            if k in self.keep:
+                self.keep_snapshot(k)
             freed = self.delete_snapshot(k)
         except RuntimeError as err:  # the products are written again by the next attempt
             ctx.ledger.finish(ctx.id, item, "failed", error=f"deleting the snapshot: {err}", wall_s=time.time() - t0)
@@ -368,6 +397,8 @@ class Nbody:
         """
         todo, again = self.pending()
         for k in again:
+            if k in self.keep:
+                self.keep_snapshot(k)
             self.delete_snapshot(k)
         t0 = time.time()
         for k in todo:
@@ -452,7 +483,7 @@ class Nbody:
             post_s += part["post_s"]
             parts.append(part)
             if part["returncode"]:
-                state, error = "failed", f"GADGET-4 exited with {part['returncode']} in part {part['part']}"
+                state, error = "failed", f"{self.CODE} exited with {part['returncode']} in part {part['part']}"
                 break
             if part["stop"] == "ended":
                 break
@@ -461,7 +492,7 @@ class Nbody:
                 break
             if part["stop"] != "stop-file":  # GADGET-4 refuses some settings and still exits with 0
                 tail = " | ".join(Path(part["log"]).read_text(errors="replace").strip().splitlines()[-4:])
-                state, error = "failed", f"GADGET-4 stopped without a reason in part {part['part']}: {tail}"
+                state, error = "failed", f"{self.CODE} stopped without a reason in part {part['part']}: {tail}"
                 break
         if self.failed("failed-gate"):
             state, error = "failed-gate", f"outputs failed a physics gate: {self.failed('failed-gate')}"
@@ -469,11 +500,11 @@ class Nbody:
             state, error = "failed", f"outputs failed: {self.failed()}"
         if state == "stopped" and not parts and len(self.done()) == n_done_start:
             state = "failed"
-            error = f"the job left less than {self.pace.min_part_s:.0f} s for GADGET-4 and finished no output"
+            error = f"the job left less than {self.pace.min_part_s:.0f} s for {self.CODE} and finished no output"
         if state is None:  # GADGET-4 reached TimeMax: every output must be done
             missing = sorted(set(range(ctx.n_outputs)) - self.done())
             if missing:
-                state, error = "failed", f"GADGET-4 reached TimeMax, but outputs {missing} are not done"
+                state, error = "failed", f"{self.CODE} {self.END}, but outputs {missing} are not done"
             else:
                 state = "done"
         cpu = sum(p["time_v"].get("cpu_time_s", 0.0) for p in parts)

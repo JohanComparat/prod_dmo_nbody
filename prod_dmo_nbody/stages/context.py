@@ -5,6 +5,7 @@ from pathlib import Path
 
 from prod_dmo_nbody import __version__, provenance
 from prod_dmo_nbody import site as site_mod
+from prod_dmo_nbody.config import pkdgrav
 from prod_dmo_nbody.config import run as run_config
 from prod_dmo_nbody.ledger import Ledger
 from prod_dmo_nbody.suite import spec
@@ -33,9 +34,10 @@ class Context:
         run = spec.run(suite, run_id)
         cosmo = next(c for c in suite["cosmologies"] if c["id"] == run["cosmology"])
         geom = next(g for g in suite["geometries"] if g["name"] == run["geometry"])
+        resources = pkdgrav.resources if run["code"] == "pkdgrav3" else run_config.resources
         return cls(suite=suite, suite_path=Path(suite_path), suite_sha256=spec.sha256(suite_path), run=run,
                    cosmo=cosmo, geom=geom, site=site, layout=run_config.layout(site, run),
-                   resources=run_config.resources(site, run, geom),
+                   resources=resources(site, run, geom),
                    ledger=Ledger(site.require("PDN_DATA") / "ledger"))
 
     @property
@@ -55,7 +57,9 @@ class Context:
 
     @property
     def particle_mass(self):
-        """Particle mass, in Msun/h."""
+        """Particle mass, in Msun/h: the suite's, or for a PKDGRAV3 run that of Ω_cb (D33)."""
+        if self.run.get("code") == "pkdgrav3":
+            return pkdgrav.particle_mass(self.run, self.cosmo)
         return float(self.run["particle_mass"])
 
     @property

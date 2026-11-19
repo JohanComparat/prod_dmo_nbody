@@ -8,7 +8,8 @@ run.json; :func:`write` writes them atomically into the run's ``config/`` direct
 The N-GenIC table is the cosmology's (``$PDN_DATA/linear/<cosmology>/ngenic_pk.txt``), written by the
 setup stage with :mod:`~prod_dmo_nbody.linear`.
 
-PKDGRAV3 runs get their files in P5; :func:`files` refuses them until then.
+The files of a PKDGRAV3 run come from :func:`prod_dmo_nbody.config.pkdgrav.files`, to which :func:`files` hands
+them.
 """
 
 import json
@@ -46,6 +47,7 @@ class Layout:
     rockstar: Path   # $PDN_RESTART/<id>/rockstar: Rockstar's OUTBASE, shared by the nodes
     scratch: Path    # $PDN_SCRATCH/<id>: the snapshot files, node-local on Kraken
     linear: Path     # $PDN_DATA/linear/<cosmology>
+    snapshots: Path  # $PDN_DATA/runs/<id>/snapshots: the outputs kept rather than deleted (snapdir_NNN)
 
 
 def layout(site, run):
@@ -55,7 +57,21 @@ def layout(site, run):
     return Layout(run=base, config=base / "config", products=base / "products", lightcone=base / "lightcone",
                   catalogues=base / "catalogues", logs=base / "logs", output=restart / run["id"],
                   rockstar=restart / run["id"] / "rockstar", scratch=scratch / run["id"],
-                  linear=data / "linear" / run["cosmology"])
+                  linear=data / "linear" / run["cosmology"], snapshots=base / "snapshots")
+
+
+def twin_ics(site, suite, run):
+    """Return the initial conditions of a twin, the base name of the kept output 0 of its ``ics_from`` run
+    (``InitCondFile``, without ``.<i>.hdf5``), or None for a run whose initial conditions N-GenIC makes."""
+    src = run.get("ics_from")
+    if src is None:
+        return None
+    return layout(site, spec.run(suite, src)).snapshots / "snapdir_000" / "snapshot_000"
+
+
+def kept_outputs(suite, run_id):
+    """Return the outputs of a run kept rather than deleted: output 0 if a twin starts from it, else none."""
+    return {0} if any(r.get("ics_from") == run_id for r in suite["runs"]) else set()
 
 
 @dataclass(frozen=True)
@@ -132,7 +148,7 @@ def lightcone_settings(suite, cosmo, geom):
 
 
 def files(suite, run_id, site, suite_sha256):
-    """Return {file name: text} of the configuration of one GADGET-4 run.
+    """Return {file name: text} of the configuration of one run (GADGET-4, or PKDGRAV3 through its module).
 
     Parameters
     ----------
@@ -146,8 +162,12 @@ def files(suite, run_id, site, suite_sha256):
         sha256 of the specification file, recorded in run.json.
     """
     run = spec.run(suite, run_id)
+    if run["code"] == "pkdgrav3":
+        from prod_dmo_nbody.config import pkdgrav
+
+        return pkdgrav.files(suite, run_id, site, suite_sha256)
     if run["code"] != "gadget4":
-        raise NotImplementedError(f"run {run_id}: the {run['code']} configuration comes with phase P5")
+        raise NotImplementedError(f"run {run_id}: no configuration for the code {run['code']}")
     cosmo = _find(suite["cosmologies"], "id", run["cosmology"])
     g = _find(suite["geometries"], "name", run["geometry"])
     lay = layout(site, run)
@@ -158,14 +178,16 @@ def files(suite, run_id, site, suite_sha256):
     lc = lightcone_settings(suite, cosmo, g)
 
     ics = suite["policies"].get("initial_conditions", {})
-    config_sh = gadget.config_sh(g["N"], g["pmgrid"], ngenic=True, lightcone=lc is not None, listeners=res.listeners,
-                                 fixed_amplitudes=bool(ics.get("fixed_amplitudes", False)))
+    ic_file = twin_ics(site, suite, run)
+    config_sh = gadget.config_sh(g["N"], g["pmgrid"], ngenic=ic_file is None, lightcone=lc is not None,
+                                 listeners=res.listeners, fixed_amplitudes=bool(ics.get("fixed_amplitudes", False)))
     par = gadget.params(
         run_id=run_id, box=g["box"], n=g["N"], seed=suite["seed"], omega_m=cosmo["omega_m"],
         omega_b=cosmo["omega_b"], h=cosmo["h"], sigma8=cosmo["sigma8"], output_dir=str(lay.output),
         outputs_file=str(lay.config / "outputs.txt"), pk_file=str(lay.linear / "ngenic_pk.txt"), softening=soft,
         max_mem_mb=res.max_mem_mb, n_files=res.n_files, max_files_io=res.max_files_io,
-        max_step=out["max_size_timestep"], time_limit_s=TIME_LIMIT_S, lightcone=lc, a_begin=out["a_begin"])
+        max_step=out["max_size_timestep"], time_limit_s=TIME_LIMIT_S, lightcone=lc, a_begin=out["a_begin"],
+        ic_file=None if ic_file is None else str(ic_file))
     cfg = rockstar.rockstar_cfg(
         inbase=str(lay.output), outbase=str(lay.rockstar), snapnames=str(lay.config / "snapnames.txt"),
         n_snaps=len(a_out), n_files=res.n_files, softening=soft, nodes=res.nodes, per_node=res.rockstar_per_node,
@@ -175,6 +197,7 @@ def files(suite, run_id, site, suite_sha256):
         "package_version": __version__, "config_hash": gadget.config_hash(config_sh), "layout": {
             k: str(v) for k, v in asdict(lay).items()}, "resources": asdict(res), "lightcone": lc,
         "max_size_timestep_early": out["max_size_timestep_early"],
+        "ics_from": run.get("ics_from"), "kept_outputs": sorted(kept_outputs(suite, run_id)),
     }
     return {
         "Config.sh": config_sh,

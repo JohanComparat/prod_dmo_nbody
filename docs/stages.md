@@ -40,6 +40,38 @@ Before GADGET-4 runs, the stage checks that the scratch disk holds the snapshots
 The next job retries it.
 A snapshot that GADGET-4 writes again after a resume, its restart files being older than its last output, is deleted unread.
 
+## PKDGRAV3 runs
+
+The 27 neutrino runs (`_pkd000`, `_pkd006`, `_pkd030`) run PKDGRAV3 on one GPU node with the same three stages; `prod_dmo_nbody.stages.pkdgrav` replaces GADGET-4 in the nbody stage and keeps the rest.
+
+Setup writes `config/run.par` (`prod_dmo_nbody.config.pkdgrav`), a Python script that PKDGRAV3 reads, in place of Config.sh and `param.txt`.
+PKDGRAV3 makes its own 2LPT initial conditions at $z=49$ from the suite's seed and fixed amplitudes, and writes them as output 0, as in Part C7 of the feasibility study; N-GenIC is not used (D36).
+Every PKDGRAV3 run of the suite, the one at $\Sigma m_\nu=0$ included, takes its background and linear species from a CLASS table with radiation (D34), `linear/<cosmology>/class_mnu<NNN>.hdf5`: photons, massless neutrinos and the metric, and the massive neutrinos above 0 eV, which PKDGRAV3 adds on a grid at every step.
+`tools/make_class_tables.py` makes the tables with CONCEPT's class utility, outside the stages; setup refuses a run without its table.
+The test suites (`prod-dmo-nbody suite tests --pkdgrav`) take instead the transfer function $T(k)=\sqrt{P_{\rm lin}(k)/k^{n_s}}$ of the cosmology's CAMB spectrum (`linear/<cosmology>/pkdgrav_tf.txt`), normalised to the frozen $\sigma_8$, with no radiation.
+The particles carry $\Omega_{\rm cb}=\Omega_{\rm m}-\Omega_\nu$ at the cosmology's total $\Omega_{\rm m}$ (D33), so they are 0.45 and 2.27 per cent lighter at 0.06 and 0.3 eV than the suite's particle mass.
+
+The GADGET-4 twin of a run at $\Sigma m_\nu=0$ (`_twin000`, `ics_from` that run in the suite) starts from its output 0, so that the two codes share their phases (D36).
+The nbody stage of the PKDGRAV3 run keeps that output in `runs/<run>/snapshots/snapdir_000`, which the twin reads as `InitCondFile`, with no N-GenIC in its build; setup refuses the twin before the output exists.
+`run --keep-outputs` keeps other outputs in the same place, for checks such as `tools/check_twin.py`.
+Setup refuses a run whose particles need more than one node's memory at 134 B per particle, the peak RSS of a 512³ PKDGRAV3 run of the feasibility study.
+
+PKDGRAV3 writes one stage of `nSteps`/`dRedTo` per output time of the suite, with base steps of $t(z=0)/100$ and at least one per output (139 base steps in all), so output $k$ is its step `sum(nSteps[:k])`.
+
+| Path | Content |
+|---|---|
+| `$PDN_RESTART/<run>/run.par`, `restart.py` | the working parameter file, and the script that restores the last checkpoint with the wall time of the part |
+| `$PDN_RESTART/<run>/chk/` | the last checkpoint, written when PKDGRAV3 stops |
+| `$PDN_RESTART/<run>/maps/` | one HEALPix map per base step below $z=2$, a file per thread (`snap.<step>.hpb.<thread>`) |
+| `$PDN_SCRATCH/<run>/pkd/snap.<step>` | the outputs, in PKDGRAV3's code units, on the node-local disk |
+
+A part ends when PKDGRAV3 has written its outputs: the stage writes the file `STOP` in `$PDN_RESTART/<run>`, and PKDGRAV3 writes a checkpoint and an output at the step it reached, then ends.
+With a deadline, `iWallRunTime` stops it the same way.
+Before its inventory, each output is rewritten in GADGET-4's layout in `snapdir_NNN` (`prod_dmo_nbody.io.pkdgrav.to_gadget`: positions $(x'+1/2)L$, velocities times $100\,L\sqrt{a}/\sqrt{8\pi/3}$ km/s, IDs from 1), and Rockstar, the products and the gates read it as a GADGET-4 snapshot.
+The outputs written at a stop, at a step that is no output time, and the checkpoints older than the last are deleted.
+PKDGRAV3 prints nothing when it ends, so a part that exits with 0 before the last output is recorded `failed`, its log quoted.
+Finalise moves the maps to `lightcone/healpix/` and PKDGRAV3's parameter files to `logs/pkdgrav3/`.
+
 ## On several nodes
 
 A run on several nodes writes each snapshot file to the local disk of the node that writes it, so every step that touches the files runs on every node.

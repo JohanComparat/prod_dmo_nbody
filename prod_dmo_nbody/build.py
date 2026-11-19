@@ -1,4 +1,5 @@
-"""Executables of the external codes: one GADGET-4 build per Config.sh, and the Rockstar and consistent-trees builds.
+"""Executables of the external codes: one GADGET-4 build per Config.sh, and the PKDGRAV3, Rockstar and
+consistent-trees builds.
 
 GADGET-4 fixes NGENIC, PMGRID and the light-cone options at compile time, so each Config.sh has its own
 executable, in ``$PDN_CODES/builds/gadget4-<hash>/Gadget4`` with ``<hash>`` from
@@ -31,6 +32,11 @@ def gadget_exe(codes, config_text):
 def rockstar_exe(codes):
     """Return the path of the rockstar-galaxies executable."""
     return Path(codes) / "rockstar-galaxies" / "rockstar-galaxies"
+
+
+def pkdgrav_exe(codes):
+    """Return the path of the PKDGRAV3 executable (one build serves every run: nothing is set per run)."""
+    return Path(codes) / "pkdgrav3" / "build" / "pkdgrav3"
 
 
 def ctrees_dir(codes):

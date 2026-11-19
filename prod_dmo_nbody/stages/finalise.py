@@ -3,10 +3,12 @@
 1. Refuse a run whose nbody stage is not done or whose outputs are not all done, naming those missing.
 2. A run that keeps its catalogues gzips the last ``out_<k>.list`` into ``catalogues/``, then builds its merger
    trees with consistent-trees (:func:`merger_trees`): ``catalogues/trees/`` and ``catalogues/hlists/``, gzipped.
-3. The light-cone mass shells (``mapsdir_NNN`` under GADGET-4's ``OutputDir``) move to ``lightcone/``.
-4. The restart files, Rockstar's working files, the ``snapdir_NNN`` links and the scratch directory are deleted;
-   GADGET-4's diagnostics (``cpu.txt``, ``info.txt``, ``powerspecs/``, its parameter file) move to ``logs/gadget/``
-   and ``OutputDir`` goes.
+3. The light-cone mass shells (``mapsdir_NNN`` under GADGET-4's ``OutputDir``) move to ``lightcone/``; the HEALPix
+   maps of PKDGRAV3 (``maps/snap.<step>.hpb.<thread>``) to ``lightcone/healpix/``.
+4. The restart files (PKDGRAV3's checkpoints), Rockstar's working files, the ``snapdir_NNN`` links and the scratch
+   directory are deleted; the code's diagnostics (GADGET-4's ``cpu.txt``, ``info.txt``, ``powerspecs/``, its
+   parameter file; PKDGRAV3's ``run.par``, ``restart.py`` and own log) move to ``logs/gadget/`` or
+   ``logs/pkdgrav3/`` and ``OutputDir`` goes.
 5. ``manifest.json`` lists the size and sha256 of every file kept (products, catalogues, light-cone).
 
 A failure after the checks of step 1 is recorded ``failed`` with its error, and the next job retries the stage.
@@ -128,16 +130,26 @@ def _run(ctx, ctrees):
             shutil.rmtree(dest)
         lay.lightcone.mkdir(parents=True, exist_ok=True)
         shutil.move(str(d), str(dest))
+    maps = lay.output / "maps"  # PKDGRAV3: one HEALPix map per step, a file per thread
+    if maps.is_dir():
+        steps = sorted({p.name.split(".hpb")[0] for p in maps.glob("snap.*.hpb.*")})
+        shells = steps
+        dest = lay.lightcone / "healpix"
+        dest.mkdir(parents=True, exist_ok=True)
+        for f in sorted(maps.glob("snap.*.hpb.*")):
+            shutil.move(str(f), str(dest / f.name))
+        shutil.rmtree(maps)
     for d in lay.output.glob("snapdir_[0-9][0-9][0-9]"):
         if d.is_symlink():
             d.unlink()
         elif d.is_dir() and not any(d.iterdir()):
             d.rmdir()
-    for d in (lay.output / "restartfiles", lay.rockstar, lay.scratch):
+    for d in (lay.output / "restartfiles", lay.output / "chk", lay.rockstar, lay.scratch):
         shutil.rmtree(d, ignore_errors=True)
-    (lay.output / "stop").unlink(missing_ok=True)  # written in a part that reached TimeMax first
-    diag = lay.logs / "gadget"
-    if lay.output.is_dir():  # GADGET-4's diagnostics (cpu.txt, info.txt, powerspecs/, ...) join the logs
+    for name in ("stop", "STOP"):  # written in a part that reached its last output first
+        (lay.output / name).unlink(missing_ok=True)
+    diag = lay.logs / ("pkdgrav3" if ctx.run["code"] == "pkdgrav3" else "gadget")
+    if lay.output.is_dir():  # the code's diagnostics (GADGET-4's cpu.txt, info.txt, powerspecs/, ...) join the logs
         for item in list(lay.output.iterdir()):
             dest = diag / item.name
             if dest.exists():
