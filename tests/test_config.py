@@ -144,6 +144,14 @@ def test_multinode_and_non_planck_runs(suite):
     assert gadget.read_params(f["param.txt"])["Omega0"] == str(meta["cosmology"]["omega_m"])
 
 
+def test_max_mem_size_is_capped_per_rank(suite):
+    big = resolve(env={"HOME": "/h", "USER": "u", "PDN_SITE": "laptop", "PDN_CORES_PER_NODE": "4",
+                       "PDN_MEM_PER_NODE_GB": "1298"})
+    g = next(x for x in suite["geometries"] if x["name"] == "L3103_N0512")
+    res = run.resources(big, spec.run(suite, "c00_L3103_N0512"), g)
+    assert res.max_mem_mb == run.MAX_MEM_PER_RANK_MB == 32000
+
+
 def test_refusals(suite):
     small = resolve(env={"HOME": "/h", "USER": "u", "PDN_SITE": "laptop", "PDN_CORES_PER_NODE": "8",
                          "PDN_MEM_PER_NODE_GB": "4"})

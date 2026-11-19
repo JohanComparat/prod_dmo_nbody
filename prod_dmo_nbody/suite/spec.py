@@ -168,8 +168,8 @@ def test_suite(base, boxes=TEST_BOXES, every=1, cosmology="c00", nodes=1, pkdgra
     The outputs are every `every`-th of `base`, the first two and the last always kept; the timestep stays
     that of `base`, which the thinned list allows.
     With `pkdgrav`, each box also has its PKDGRAV3 run at Σmν = 0 (``_pkd000``, one node, no catalogue kept), as
-    the neutrino runs of the suite, and the GADGET-4 twin of that run (``_twin000``, ``ics_from`` it), which starts
-    from its output 0 (D36).
+    the neutrino runs of the suite, and the GADGET-4 twin of that run (``_twin000``, ``ics_from`` it, no catalogue
+    kept), which starts from its output 0 (D36).
     """
     c = next(x for x in base["cosmologies"] if x["id"] == cosmology)
     a = list(base["outputs"]["a"])
@@ -191,7 +191,7 @@ def test_suite(base, boxes=TEST_BOXES, every=1, cosmology="c00", nodes=1, pkdgra
             runs.append(dict(gadget, id=pkd, code="pkdgrav3", stage="neutrinos", nodes=1, catalogues="none",
                              priority=len(runs)))
             runs.append(dict(gadget, id=runid.make(c["id"], name, twin=True), ics_from=pkd, stage="neutrinos",
-                             priority=len(runs)))
+                             catalogues="none", priority=len(runs)))
     out = dict(base["outputs"], n=len(keep), a=[a[i] for i in keep])
     policies = dict(base["policies"], lightcone=dict(base["policies"]["lightcone"], nside=TEST_NSIDE))
     if pkdgrav:  # no CLASS table on the laptop: the PKDGRAV3 twins take the CAMB transfer function (D34)

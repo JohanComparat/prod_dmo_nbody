@@ -78,7 +78,7 @@ def products(path_a, path_b):
     def read(path):
         attrs, groups = store.read(path)
         by = {g.path: g.data for g in groups}
-        return attrs, by["spectra/mm"], by["hmf/200m"]
+        return attrs, by["spectra/mm"], by.get("hmf/200m")
 
     attrs, mm_a, h_a = read(path_a)
     _, mm_b, h_b = read(path_b)
@@ -91,6 +91,9 @@ def products(path_a, path_b):
         s = k <= kmax
         out[f"pk_ratio_k{kmax}"] = {"weighted_mean": float(np.average(r[s], weights=w[s])),
                                     "min": float(r[s].min()), "max": float(r[s].max()), "shells": int(s.sum())}
+    if h_a is None or h_b is None:  # output 0: no haloes
+        out["hmf_200m_ratio"] = {"bins": 0, "total": None, "min": None, "max": None}
+        return out
     ca, cb = h_a["counts"].data, h_b["counts"].data
     s = ca >= MIN_HALOES
     out["hmf_200m_ratio"] = {"bins": int(s.sum()), "total": float(cb[s].sum() / ca[s].sum()) if s.any() else None,

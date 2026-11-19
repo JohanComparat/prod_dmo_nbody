@@ -331,6 +331,7 @@ def test_a_pkdgrav_run_that_ends_early_fails(pkd, monkeypatch):
 def test_a_twin_starts_from_output_0_of_its_pkdgrav_run(pkd):
     s = spec.load(pkd.suite_path)
     assert spec.run(s, TWIN)["ics_from"] == PKD and spec.run(s, TWIN)["code"] == "gadget4"
+    assert spec.run(s, TWIN)["catalogues"] == "none"
     twin = pkd.ctx(TWIN)
     ic = twin.site.require("PDN_DATA") / "runs" / PKD / "snapshots" / "snapdir_000" / "snapshot_000"
     with pytest.raises(FileNotFoundError, match=f"{ic}.0.hdf5 is missing: run {TWIN} starts from output 0 of {PKD}, "

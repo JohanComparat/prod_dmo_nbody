@@ -105,6 +105,12 @@ def files_per_node(compute):
     return min(FILES_PER_NODE, int(compute))
 
 
+MAX_MEM_PER_RANK_MB = 32000
+"""Largest ``MaxMemSize`` of a rank, in MB: GADGET-4 sizes the buffers of its tree walk from the free memory of a
+rank, and at 294 585 MB free (a kraken-gpu node of 1 298 GB on 4 ranks) the count of ``Foreign_Points`` overflows
+and it asks for 1.8e13 MB (``gwalk.cc``, line 732)."""
+
+
 def resources(site, run, geom):
     """Return the :class:`Resources` of a run; raise SiteError if its particles do not fit in its nodes.
 
@@ -112,7 +118,7 @@ def resources(site, run, geom):
     :data:`~prod_dmo_nbody.suite.geometry.BYTES_PER_PARTICLE` per particle.
 
     ``MaxMemSize`` is the node memory divided by its cores, in MB of 10^6 bytes (3 500 MB on a Kraken node,
-    as in the feasibility runs).
+    as in the feasibility runs), at most :data:`MAX_MEM_PER_RANK_MB`.
     """
     cores, mem_gb = site.require("PDN_CORES_PER_NODE", "PDN_MEM_PER_NODE_GB")
     nodes = int(run["nodes"])
@@ -126,7 +132,8 @@ def resources(site, run, geom):
     if compute < 1:
         raise SiteError(f"run {run['id']}: {cores} cores per node leave no rank to compute beside {lis} listener(s)")
     n_files = nodes * files_per_node(compute)
-    return Resources(nodes=nodes, cores_per_node=cores, ranks=nodes * cores, max_mem_mb=int(mem_gb * 1000 / cores),
+    max_mem = min(int(mem_gb * 1000 / cores), MAX_MEM_PER_RANK_MB)
+    return Resources(nodes=nodes, cores_per_node=cores, ranks=nodes * cores, max_mem_mb=max_mem,
                      n_files=n_files, max_files_io=n_files, rockstar_per_node=rockstar.writers_per_node(cores, nodes),
                      listeners=lis, compute_per_node=compute)
 
