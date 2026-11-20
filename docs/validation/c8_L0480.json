@@ -1,0 +1,11 @@
+{
+ "data": "/home/jcomparat/data/prod_dmo_nbody_validation/c8_L0480/data",
+ "particle_cut": "/home/jcomparat/data/prod_dmo_nbody_validation/c8_L0480/particle_cut_L0480.json",
+ "joint": "/home/jcomparat/data/prod_dmo_nbody_validation/c8_L0480/c8_joint_L0480_jack4.json",
+ "analysis_cost": "/home/jcomparat/data/prod_dmo_nbody_validation/c8_L0480/analysis_cost_c8_L0480.json",
+ "cost_prediction": "/home/jcomparat/data/prod_dmo_nbody_validation/c8_L0480/cost_prediction_L0480.json",
+ "pmm_coarse_over_fine_k01_c00": 0.9991661841129201,
+ "pmm_coarse_over_fine_k01_c02": 0.9994153964378866,
+ "pmm_coarse_over_fine_k01_c10": 0.9992698721750716,
+ "pmm_kmax_752": 19.480182287450063
+}

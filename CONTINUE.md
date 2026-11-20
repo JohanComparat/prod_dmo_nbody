@@ -1,5 +1,18 @@
 # Session log
 
+## 2026-11-20 — particle cut designed (R1), analysis cost predicted (R19), page c8_L0480
+
+**Done.**
+- Mass quantisation found: coarse-box masses are integer multiples of m_p; corrected, D_c at 20-50 particles is 1.0104 ± 0.0070 (c02) and 1.0206 ± 0.0069 (c10).
+- Particle cut (`tools/particle_cut.py`): the extrapolated corners need up to 650 particles; uniform cut 50/100/653 gives 7.0e7/1.05e8/5.1e8 core-h, per cosmology 2.2e8.
+- Kraken benchmark OAR 1724181 (second copy at c0ab728); `costmodel` checked against the C8 outputs (0.99-1.19); suite analysis 5.0e7 serial, 6.3e6 threads, 4.0e6 distributed.
+- `docs/validation/c8_L0480.md` with 16 figures; `make docs` passes.
+
+**Next.**
+- The user's go: C8 pairs at the corners c15 and c21 (about 4.7e3 core-h each) before freezing the cut.
+- Implement the distributed halo meshes (`analysis.output.products`, `bias.halo_spectra`, `bnl.measure`; analysis with 16 ranks per node also on one node).
+- Redeploy the main kraken-cpu copy; push when asked.
+
 ## 2026-11-19 — joint D_c of C8 (R1), analysis cost against the model (R19)
 
 **Done.**

@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased)
 
+- `prod_dmo_nbody.resolution`: the mass quantisation of the bins of a box (its haloes have masses n m_p), the smooth deficit of a coarse box against particle number and peak height, and the particle number at which two cosmologies cancel to a tolerance; `tools/particle_cut.py` designs the particle cut of the ratio boxes from C8.
+- `prod_dmo_nbody.costmodel`: the halo meshes of an output from the Tinker08 abundance, and the analysis wall time on a run of several nodes for the halo meshes on one thread, on every core of rank 0's node, or distributed; `tools/bench_mesh.py` times one mesh against threads and processes, `tools/predict_analysis_cost.py` predicts the analysis of the suite.
+- `cancellation.read_counts` and `cancellation.table` read the counts of the C8 catalogues once and give D_c over any particle window.
+- `docs/validation/c8_L0480.md`: the products of the C8 runs on Kraken, one figure per statistic, the particle cut and the analysis cost (`tools/c8_products_page.py`).
 - The FFTs of the analysis use every core of the node (`prod_dmo_nbody.parallel.cores`, the affinity of the process), on one node and on several; they used one thread, and the halo spectra, 78 meshes of 752³ per output at z = 0 in C8, took most of the analysis.
 - `Mesh.modes` computes the density contrast in one array on every thread rather than in two temporary arrays on one.
 - `prod_dmo_nbody.cancellation.joint` combines D_c over several outputs with their jackknife covariance (the same cell removed at every output): the mean and its error, the mean weighted by the inverse covariance, and the χ² of D_c = 1; `tools/c8_cancellation.py` writes it for the outputs at z ≤ 0.5 and z ≤ 1.
