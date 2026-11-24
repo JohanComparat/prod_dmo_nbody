@@ -1,6 +1,8 @@
 """Tier 1: the stages with the fake codes, on a 16^3 run of six outputs (the scenarios of the feasibility study's
 tests/pipeline/run_series.sh)."""
 
+import contextlib
+import dataclasses
 import os
 import signal
 import subprocess
@@ -15,7 +17,7 @@ from conftest import FAKES, RUN, fake_solver
 from prod_dmo_nbody import cli
 from prod_dmo_nbody.io import store
 from prod_dmo_nbody.lock import LockHeld, RunLock
-from prod_dmo_nbody.stages import finalise, run_stages, setup
+from prod_dmo_nbody.stages import finalise, run_stages, scratch_lock, setup
 from prod_dmo_nbody.stages.nbody import Nbody, Pace
 
 FAST = Pace(poll_s=0.05, poll_early_s=0.02)
@@ -162,6 +164,28 @@ def test_finalise_and_lock_refusals(tiny):
     finally:
         holder.kill()
         holder.wait()
+
+
+def test_a_run_of_another_data_root_on_the_same_scratch_refuses(tiny):
+    ctx = tiny.ctx()
+    lock = scratch_lock(ctx)
+    assert lock.path == ctx.layout.scratch.parent / f".{RUN}.lock"
+    holder = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    try:
+        lk = RunLock(lock.path, owner=f"{os.uname().nodename} {holder.pid} -")
+        lk.acquire()
+        with pytest.raises(LockHeld, match=f"holds {lock.path}"):
+            run_all(tiny, ctx, stages=("setup",))
+        lk.release()
+    finally:
+        holder.kill()
+        holder.wait()
+
+
+def test_no_scratch_lock_when_the_scratch_is_in_the_run(tiny):
+    ctx = tiny.ctx()
+    inside = dataclasses.replace(ctx.layout, scratch=ctx.layout.run / "scratch")
+    assert isinstance(scratch_lock(type("C", (), {"layout": inside, "id": RUN})()), contextlib.nullcontext)
 
 
 def test_unknown_stage(tiny):

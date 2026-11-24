@@ -54,6 +54,7 @@ from prod_dmo_nbody import gates, nodeops, parallel, timing
 from prod_dmo_nbody import nodes as nodes_mod
 from prod_dmo_nbody.analysis import halotable, output, profiles
 from prod_dmo_nbody.config import gadget, rockstar
+from prod_dmo_nbody.config import pkdgrav as pkd_config
 from prod_dmo_nbody.config import run as run_config
 from prod_dmo_nbody.io import rockstar as rockstar_io
 from prod_dmo_nbody.io import snapshots, store
@@ -234,7 +235,9 @@ class Nbody:
         """Return the verdicts of the physics gates on the product file `path` of output `k`."""
         attrs, groups = store.read(path)
         attrs0, groups0 = store.read(self.ctx.layout.products / "out_000.h5")
-        return gates.physics(groups, groups0, attrs["a"], attrs0["a"], self.ctx.cosmo, setup_stage.read_plin(self.ctx))
+        ctx = self.ctx
+        f_nu = pkd_config.omega_nu(ctx.run.get("m_nu_eV", 0.0), ctx.cosmo["h"]) / ctx.cosmo["omega_m"]
+        return gates.physics(groups, groups0, attrs["a"], attrs0["a"], ctx.cosmo, setup_stage.read_plin(ctx), f_nu)
 
     def keep_snapshot(self, k):
         """Copy the files of snapshot `k`, each atomically, to ``runs/<id>/snapshots/snapdir_NNN``; return them.

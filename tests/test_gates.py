@@ -38,6 +38,17 @@ def test_growth():
     assert other.passed is False and other.detail == "the shells of the output differ from those of output 0"
 
 
+def test_growth_of_the_cb_field_with_massive_neutrinos():
+    assert gates.cb_growth_exponent(0.0) == 1.0
+    assert gates.cb_growth_exponent(0.0227) == pytest.approx(0.98630, abs=1e-5)
+    a0, a = 0.02, 0.166
+    d = cosmology.growth_factor(a, 0.3) / cosmology.growth_factor(a0, 0.3)
+    p0 = np.array([100.0, 80.0, 50.0, 20.0])
+    cb = mm(p0 * d ** (2 * gates.cb_growth_exponent(0.0227)))  # 0.3 eV at Omega_m = 0.31: 5.6 per cent less
+    assert gates.growth(cb, mm(p0), a, a0, 0.3, PLIN, f_nu=0.0227).value == pytest.approx(1.0)
+    assert gates.growth(cb, mm(p0), a, a0, 0.3, PLIN).passed is False
+
+
 def hmf_group(counts, mean_mass, dndlnm, pm=1e10):
     n = len(counts)
     return Group("hmf/200m", {"counts": Column(np.asarray(counts), "1"),

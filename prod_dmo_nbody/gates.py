@@ -74,10 +74,21 @@ def _fold1(group):
     return d["k"][keep][order], d["pk"][keep][order], d["n_modes"][keep][order]
 
 
-def growth(mm, mm0, a, a0, omega_m, plin):
+def cb_growth_exponent(f_nu):
+    """Return p such that the cb density grows as D^p on scales below the free-streaming length.
+
+    `f_nu` is Omega_nu / Omega_m (0 without massive neutrinos, where p = 1); p = (sqrt(1 + 24 (1 - f_nu)) - 1) / 4
+    (Bond, Efstathiou & Silk 1980, Eq. 9).
+    """
+    return (np.sqrt(1.0 + 24.0 * (1.0 - float(f_nu))) - 1.0) / 4.0
+
+
+def growth(mm, mm0, a, a0, omega_m, plin, f_nu=0.0):
     """Return the verdict of the growth gate from the ``spectra/mm`` groups of an output and of output 0.
 
     `plin` is (k, P_lin) at z = 0 (h/Mpc, (Mpc/h)^3), for Delta^2 at the largest k used.
+    `f_nu` is Omega_nu / Omega_m: the particles of a run with massive neutrinos are the cb field, whose power
+    grows as (D/D0)^(2p) (:func:`cb_growth_exponent`) at the k of the gate, above the free-streaming scale.
     """
     k, pk, n = _fold1(mm)
     k0, pk0, _ = _fold1(mm0)
@@ -86,7 +97,8 @@ def growth(mm, mm0, a, a0, omega_m, plin):
     use = k <= GROWTH_KMAX
     if not use.any():
         use = np.arange(len(k)) == 0
-    g2 = (cosmology.growth_factor(a, omega_m) / cosmology.growth_factor(a0, omega_m)) ** 2
+    d_ratio = cosmology.growth_factor(a, omega_m) / cosmology.growth_factor(a0, omega_m)
+    g2 = d_ratio ** (2.0 * cb_growth_exponent(f_nu))
     ratio = float(np.sum(n[use] * pk[use] / pk0[use]) / np.sum(n[use]) / g2)
     kmax = float(k[use].max())
     d2 = kmax**3 * float(np.exp(np.interp(np.log(kmax), np.log(plin[0]), np.log(plin[1])))) * \
@@ -121,10 +133,13 @@ def hmf(group, a, cosmo, theory=tinker08):
                    f"median of {int(ok.sum())} bins against Tinker08 at 200m, z = {z:.3g}")
 
 
-def physics(groups, groups0, a, a0, cosmo, plin):
-    """Return the verdicts of the physics gates of an output from its groups and those of output 0."""
+def physics(groups, groups0, a, a0, cosmo, plin, f_nu=0.0):
+    """Return the verdicts of the physics gates of an output from its groups and those of output 0.
+
+    `f_nu` is Omega_nu / Omega_m of the run (:func:`growth`).
+    """
     by, by0 = {g.path: g for g in groups}, {g.path: g for g in groups0}
-    out = [growth(by["spectra/mm"], by0["spectra/mm"], a, a0, cosmo["omega_m"], plin)]
+    out = [growth(by["spectra/mm"], by0["spectra/mm"], a, a0, cosmo["omega_m"], plin, f_nu)]
     if "hmf/200m" in by:
         out.append(hmf(by["hmf/200m"], a, cosmo))
     return out

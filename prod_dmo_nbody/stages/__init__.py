@@ -4,6 +4,7 @@ Each stage is idempotent: it returns its ledger record at once if the record say
 :func:`run_stages` runs them in order under the run's lock and stops at the first that does not end ``done``.
 """
 
+import contextlib
 import signal
 
 from prod_dmo_nbody import codes as codes_mod
@@ -18,6 +19,18 @@ class Terminated(SystemExit):
 
 def _on_signal(signum, frame):
     raise Terminated(128 + signum)
+
+
+def scratch_lock(ctx):
+    """Return the lock of the run's directory on the scratch disk, or a null context if it lies in the run's.
+
+    Two jobs with different ``PDN_DATA`` (a check and production) hold different run locks but, on one node,
+    the same scratch directory, where each would analyse and delete the other's snapshots: the second refuses.
+    """
+    scratch, run = ctx.layout.scratch.resolve(), ctx.layout.run.resolve()
+    if scratch == run or run in scratch.parents:
+        return contextlib.nullcontext()
+    return RunLock(scratch.parent / f".{ctx.id}.lock")
 
 
 def run_stages(ctx, stages, codes=None, deadline=None, chunk=None, pace=None, build=True, solver=None, lock=None,
@@ -40,7 +53,9 @@ def run_stages(ctx, stages, codes=None, deadline=None, chunk=None, pace=None, bu
     out = {}
     current = None
     try:
-        with lock or RunLock(ctx.layout.run / ".lock"):
+        with contextlib.ExitStack() as held:
+            held.enter_context(lock or RunLock(ctx.layout.run / ".lock"))
+            held.enter_context(scratch_lock(ctx))
             try:
                 for stage in stages:
                     current = stage

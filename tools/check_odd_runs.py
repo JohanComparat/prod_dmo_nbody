@@ -23,7 +23,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from prod_dmo_nbody import cli  # noqa: E402
+from prod_dmo_nbody import cli, site  # noqa: E402
 from prod_dmo_nbody.io import store  # noqa: E402
 from prod_dmo_nbody.io.atomic import write_json, write_text  # noqa: E402
 from prod_dmo_nbody.suite import spec  # noqa: E402
@@ -83,6 +83,9 @@ def main(argv=None):
     out = args.out.resolve()
     os.environ["PDN_DATA"] = str(out / "data")
     os.environ["PDN_RESTART"] = str(out / "data" / "restart")
+    # a scratch directory of its own: on a node shared with production, the run IDs would be the same
+    scratch = os.environ.get("PDN_SCRATCH") or site.resolve(strict=False).require("PDN_SCRATCH")
+    os.environ["PDN_SCRATCH"] = str(Path(scratch) / "checks" / out.name)
     pairs = [tuple(int(x) for x in p.split(":")) for p in args.pairs.split(",")]
     ns = sorted({n for p in pairs for n in p})
     suite_path = out / "odd.yaml"
