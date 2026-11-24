@@ -77,6 +77,8 @@ def main(argv=None):
     ap.add_argument("--pairs", default="32:33,64:65")
     ap.add_argument("--every", type=int, default=11)
     ap.add_argument("--chunk", type=int, default=4)
+    ap.add_argument("--mpi-extra", default="--oversubscribe --bind-to none",
+                    help="options of mpirun (a job on part of a node has fewer slots than the site's cores)")
     args = ap.parse_args(argv)
     out = args.out.resolve()
     os.environ["PDN_DATA"] = str(out / "data")
@@ -90,7 +92,8 @@ def main(argv=None):
     ids = {int(r["id"].split("_N")[1]): r["id"] for r in s["runs"]}
     failed = []
     for n in ns:
-        if cli.main(["run", ids[n], "--suite", str(suite_path), "--stage", "all", "--chunk", str(args.chunk)]) != 0:
+        if cli.main(["run", ids[n], "--suite", str(suite_path), "--stage", "all", "--chunk", str(args.chunk),
+                     f"--mpi-extra={args.mpi_extra}"]) != 0:
             failed.append(ids[n])
     runs, ledger = out / "data" / "runs", out / "data" / "ledger"
     res = {"check": "CHK7", "host": socket.gethostname(), "box": args.box, "failed": failed, "pairs": []}
