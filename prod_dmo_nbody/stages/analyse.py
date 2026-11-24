@@ -33,18 +33,32 @@ def own_files(inv, node, local_dir, comm=None):
     return [Path(local_dir) / n for n in mine]
 
 
+def threads_per_rank(comm=None, node=0):
+    """Return the threads of each rank: the cores of the process over the ranks of its node (at least 1)."""
+    if comm is None:
+        return parallel.cores()
+    sub = comm.Split(node, comm.Get_rank())
+    n = sub.Get_size()
+    sub.Free()
+    return max(1, parallel.cores() // n)
+
+
 def analyse(ctx, k, inv, catalogue=None, comm=None, node=0, local_dir=None):
     """Compute and, on rank 0, write the products of output `k`; return (product path, info) on rank 0, else None.
 
     `local_dir` is the snapshot's directory on this node's disk, ``$PDN_SCRATCH/<run>/snapdir_<NNN>`` by
     default.
     """
+    import numba
+
     from prod_dmo_nbody.analysis import halotable, output, profiles
     from prod_dmo_nbody.io import store
     from prod_dmo_nbody.stages import setup as setup_stage
     from prod_dmo_nbody.stages.nbody import initial_field
 
     rank, _ = parallel.rank_size(comm)
+    workers = threads_per_rank(comm, node)
+    numba.set_num_threads(min(workers, numba.config.NUMBA_NUM_THREADS))
     local_dir = local_dir or ctx.layout.scratch / f"snapdir_{k:03d}"
     files = own_files(inv, node, local_dir, comm)
     extra = {}
@@ -53,7 +67,7 @@ def analyse(ctx, k, inv, catalogue=None, comm=None, node=0, local_dir=None):
     groups, info = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
                                    catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
                                    table_seed=halotable.seed(ctx.id, k), profile_seed=profiles.seed(ctx.id, k),
-                                   comm=comm, own_files=True, workers=parallel.cores(), **extra)
+                                   comm=comm, own_files=True, workers=workers, **extra)
     if rank != 0:
         return None
     path = ctx.layout.products / f"out_{k:03d}.h5"

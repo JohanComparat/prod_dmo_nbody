@@ -9,6 +9,8 @@ mpi4py is imported only when a communicator is used, so the serial path needs no
 
 import os
 
+import numpy as np
+
 CHUNK = 1 << 27
 """Elements reduced per MPI call (1 GiB of float64)."""
 
@@ -88,3 +90,23 @@ def bcast(obj, comm=None, root=0):
     """Return `obj` of rank `root` on every rank."""
     return obj if comm is None else comm.bcast(obj, root=root)
 
+
+
+def bcast_array(arr, comm=None, root=0):
+    """Return the array `arr` of rank `root` on every rank, sent in pieces of :data:`CHUNK` elements.
+
+    The other ranks pass anything (None); they receive a new C-contiguous array of the root's shape and dtype.
+    """
+    if comm is None:
+        return arr
+    meta = comm.bcast((arr.shape, arr.dtype.str) if comm.Get_rank() == root else None, root=root)
+    out = np.ascontiguousarray(arr) if comm.Get_rank() == root else np.empty(meta[0], np.dtype(meta[1]))
+    for piece in _pieces(out):
+        comm.Bcast(piece, root=root)
+    return out
+
+
+def mine(items, comm=None):
+    """Return the items of the sequence `items` this rank handles: rank, rank + size, ..."""
+    rank, size = rank_size(comm)
+    return list(items)[rank::size]

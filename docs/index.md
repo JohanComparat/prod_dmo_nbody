@@ -15,7 +15,8 @@ The suite is described in *The suite*, and the settings of each machine in *Site
 ```
 
 ```{toctree}
-:maxdepth: 2
+:maxdepth: 1
+:titlesonly:
 :caption: Guide
 
 suite
@@ -33,9 +34,20 @@ runbook
 ```
 
 ```{toctree}
-:maxdepth: 2
+:maxdepth: 1
+:titlesonly:
 :caption: Reference
 
 api/index
+api/site
+api/suite
+api/cosmology
+api/linear
+api/config
+api/io
+api/analysis
+api/stages
+api/ops
+api/release
 changelog
 ```

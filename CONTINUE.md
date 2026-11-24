@@ -1,5 +1,16 @@
 # Session log
 
+## 2026-11-24 — C8 at the corners submitted, halo meshes distributed
+
+**Done.**
+- C8 at c15 and c21 (480 Mpc/h, 188³ and 752³) submitted on kraken-cpu after deploying the main copy: OAR 1748062, 1748063 (coarse, 32 cores, 6 h), 1748064-1748067 (fine, one node, two parts of 30 h); suite `$PDN_DATA/c8/c8_L0480_corners.yaml`.
+- Halo meshes distributed over the analysis ranks (halo spectra and β^NL); 16 ranks per node on several nodes; identity test on three ranks; `make check`: 258 passed.
+
+**Next.**
+- When the corner runs end: `tools/c8_cancellation.py` and `tools/particle_cut.py` with c15 and c21 (the gradients from four cosmologies), then the cut frozen with the user (D22).
+- The one-node analysis through mpirun with 16 ranks; then measure one output on Kraken against `costmodel`.
+- Redeploy after these; push when asked.
+
 ## 2026-11-20 — particle cut designed (R1), analysis cost predicted (R19), page c8_L0480
 
 **Done.**

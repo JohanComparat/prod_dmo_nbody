@@ -104,6 +104,12 @@ def initial_field(ctx):
             "pk": by["spectra/mm"].data["pk"].data}
 
 
+ANALYSIS_RANKS_PER_NODE = 16
+"""Ranks of the analysis on each node of a run on several nodes, each with cores / 16 threads: the halo meshes
+are spread over them (a 752^3 mesh takes 0.19 s per mesh on a Kraken node so, 0.76 s on one rank of 192 threads,
+``tools/bench_mesh.py``, OAR 1724181)."""
+
+
 class Nbody:
     """The nbody stage of one run (GADGET-4; :class:`prod_dmo_nbody.stages.pkdgrav.Pkdgrav` for PKDGRAV3).
 
@@ -327,7 +333,7 @@ class Nbody:
             inv = self.work / f"inventory_{k:03d}.json"
             args = [ctx.id, k, "--suite", ctx.suite_path.resolve(), "--inventory", inv, "--info", info_path,
                     *(["--catalogue", catalogue] if catalogue is not None else [])]
-            self.on_nodes("prod_dmo_nbody.stages.analyse", args, f"products_{k:03d}")
+            self.on_nodes("prod_dmo_nbody.stages.analyse", args, f"products_{k:03d}", per_node=ANALYSIS_RANKS_PER_NODE)
             out = json.loads(info_path.read_text())
             info_path.unlink()
             inv.unlink()

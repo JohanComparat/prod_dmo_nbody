@@ -96,3 +96,63 @@ def test_cores_is_the_affinity_of_the_process():
         assert parallel.cores() == 1  # a cpuset of one core gives one thread
     finally:
         os.sched_setaffinity(0, before)
+
+
+@pytest.mark.mpi
+def test_products_with_the_halo_meshes_spread_over_ranks_equal_the_serial_ones(tmp_path):
+    """Three ranks share the snapshot files and the halo meshes; rank 0's products equal one rank's."""
+    pytest.importorskip("mpi4py")
+    mpirun = shutil.which("mpirun", path=str(Path(sys.executable).parent)) or shutil.which("mpirun")
+    if mpirun is None:
+        pytest.skip("no mpirun")
+    from prod_dmo_nbody import cosmology
+    from prod_dmo_nbody.io import snapshots
+    from prod_dmo_nbody.io.rockstar import COLUMNS, write_out_list
+
+    box, n = 100.0, 32
+    rng = np.random.default_rng(3)
+    pos = rng.uniform(0, box, (n**3, 3))
+    m_p = cosmology.particle_mass(box, n, 0.3089)
+    snapshots.write_snapshot(tmp_path / "snap", 1, 0.5, box, m_p, pos, np.zeros_like(pos), np.arange(n**3), 4,
+                             0.3089, 0.6774)
+    k_ = 300
+    mvir = 60.0 * m_p * rng.uniform(0.0, 1.0, k_) ** (-1.0 / 0.9)
+    cat = {c: np.zeros(k_) for c in COLUMNS}
+    cat.update({"ID": np.arange(k_), "DescID": -np.ones(k_), "Mvir": mvir, "M200b": 1.1 * mvir, "M200c": 0.8 * mvir,
+                "M500c": 0.6 * mvir, "Np": mvir / m_p, "Rvir": np.full(k_, 300.0), "Rs": np.full(k_, 30.0),
+                "X": rng.uniform(0, box, k_), "Y": rng.uniform(0, box, k_), "Z": rng.uniform(0, box, k_)})
+    write_out_list(tmp_path / "out_1.list", 0.5, cat)
+    script = tmp_path / "run.py"
+    script.write_text(f"""
+import numpy as np
+from prod_dmo_nbody import parallel
+from prod_dmo_nbody.analysis import output
+from prod_dmo_nbody.io import snapshots
+k = np.geomspace(1e-4, 50, 400)
+plin = (k, 2e4 * (k / 0.02) / (1 + (k / 0.02) ** 2.6))
+comm = parallel.world()
+rank, size = parallel.rank_size(comm)
+files = snapshots.snapshot_files("{tmp_path / 'snap'}")
+kw = dict(box={box}, n={n}, particle_mass={m_p!r}, catalogue="{tmp_path / 'out_1.list'}", omega_m=0.3089,
+          plin=plin if rank == 0 else None)
+got, _ = output.products([files[i] for i in parallel.share(len(files), comm)], comm=comm, own_files=True, **kw)
+if rank == 0:
+    ref, _ = output.products(files, **kw)
+    assert [g.path for g in got] == [g.path for g in ref]
+    bad = []
+    for g, r in zip(got, ref):
+        for name, col in r.data.items():
+            a, b = np.asarray(g.data[name].data), np.asarray(col.data)
+            scale = float(np.nanmax(np.abs(b), initial=1.0)) if b.size and np.isfinite(b).any() else 1.0
+            if a.dtype.kind in "fc" and not np.allclose(a, b, rtol=1e-9, atol=1e-12 * scale, equal_nan=True):
+                bad.append(g.path + "/" + name)
+            elif a.dtype.kind not in "fc" and not np.array_equal(a, b):
+                bad.append(g.path + "/" + name)
+    print("GROUPS", len(ref), "BAD", bad)
+""")
+    out = subprocess.run([mpirun, "-n", "3", "--oversubscribe", sys.executable, str(script)], capture_output=True,
+                         text=True, timeout=900)
+    assert out.returncode == 0, out.stderr[-2000:]
+    line = next(x for x in out.stdout.splitlines() if "GROUPS" in x)  # Open MPI may prefix escape codes
+    line = line[line.index("GROUPS"):]
+    assert line.endswith("BAD []") and int(line.split()[1]) > 20

@@ -20,6 +20,7 @@ a fit to k <= 0.08 h/Mpc needs 4 shells there, that is a box above 314 Mpc/h.
 
 import numpy as np
 
+from prod_dmo_nbody import parallel
 from prod_dmo_nbody.analysis import spectra
 from prod_dmo_nbody.analysis.mesh import Mesh
 from prod_dmo_nbody.io.store import Column, Group
@@ -68,7 +69,8 @@ ESTIMATOR = ("CIC, interlaced, window-divided, folded meshes joined; b(k) = P_hm
              "method of prod_dmo_nbody.analysis.bias.METHODS, stored as b_<method>")
 
 
-def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FRACTION, workers=None, fold=1):
+def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FRACTION, workers=None, fold=1,
+                 comm=None):
     """Return the shell spectra of the matter modes `d_m` and of the haloes of each mass bin, on one folded mesh.
 
     Parameters
@@ -91,6 +93,8 @@ def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FR
         Threads of the FFTs.
     fold : int
         Folding factor of the meshes.
+    comm : mpi4py communicator, optional
+        Ranks that share the bins, each holding `d_m`; the spectra are complete on rank 0 only.
 
     Returns
     -------
@@ -105,12 +109,21 @@ def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FR
     which = np.digitize(masses, edges) - 1
     n_halos = np.bincount(which[(which >= 0) & (which < nb)], minlength=nb).astype(np.int64)
     mean_mass = np.full(nb, np.nan)
-    for b in np.flatnonzero(n_halos):
+    full = np.flatnonzero(n_halos)
+    for b in full:
+        mean_mass[b] = float(np.mean(masses[which == b]))
+    if comm is not None:  # each rank its share of the bins; the rows are summed on rank 0
+        p_hm[:], p_hh[:] = 0.0, 0.0
+    for b in parallel.mine(full, comm):
         sel = which == b
-        mean_mass[b] = float(np.mean(masses[sel]))
         d_h = Mesh(box, ng, fold).add(np.asarray(pos[sel], np.float64)).modes(workers)
         p_hm[b] = spectra.shells(d_h, box, ng, fold, d2=d_m).pk[keep]
         p_hh[b] = spectra.shells(d_h, box, ng, fold).pk[keep]
+    if comm is not None:
+        parallel.reduce_sum(p_hm, comm)
+        parallel.reduce_sum(p_hh, comm)
+        empty = n_halos == 0
+        p_hm[empty], p_hh[empty] = np.nan, np.nan
     with np.errstate(divide="ignore"):
         shot = np.where(n_halos > 0, box**3 / np.maximum(n_halos, 1), np.nan)
     return {"k": sp.k[keep], "n_modes": sp.n_modes[keep], "fold": sp.fold[keep], "p_mm": sp.pk[keep],

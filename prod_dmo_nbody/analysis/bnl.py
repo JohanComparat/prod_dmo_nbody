@@ -22,7 +22,7 @@ come from the unfolded mesh of the output (every shell, not only those stored), 
 
 import numpy as np
 
-from prod_dmo_nbody import cosmology, linear
+from prod_dmo_nbody import cosmology, linear, parallel
 from prod_dmo_nbody.analysis.mesh import Mesh
 from prod_dmo_nbody.io.store import Column, Group
 
@@ -172,7 +172,7 @@ def sigma_of_m(k, pk, omega_m, m):
 
 
 def measure(sm, box, ng, pos, masses, m_min, sigma, matter, initial, plin, plin_box, n_low, mdef, a, omega_m,
-            nu_edges=NU_EDGES, workers=None):
+            nu_edges=NU_EDGES, workers=None, comm=None):
     """Return the arrays of the ``bnl/<mdef>`` group of one mass definition.
 
     Parameters
@@ -207,8 +207,10 @@ def measure(sm, box, ng, pos, masses, m_min, sigma, matter, initial, plin, plin_
     vecs = np.zeros((nb, len(sm.q)), complex)
     for i in np.flatnonzero(cnt):
         s = which == i
-        vecs[i] = sm.extract(Mesh(box, ng).add(np.asarray(pos[keep][s], np.float64)).modes(workers))
         stats["nu_mean"][i], stats["mass_mean"][i], stats["r_mean"][i] = nu[s].mean(), m[s].mean(), r[s].mean()
+    for i in parallel.mine(np.flatnonzero(cnt), comm):  # each rank its share of the bins, summed on every rank
+        vecs[i] = sm.extract(Mesh(box, ng).add(np.asarray(pos[keep][which == i], np.float64)).modes(workers))
+    parallel.allreduce_sum(vecs, comm)
     full = np.flatnonzero(cnt)
     p_hh = np.full((nb, nb, sm.nsh), np.nan)
     for a_, i in enumerate(full):
@@ -284,7 +286,7 @@ def sigma_group(k, pk, a, omega_m):
     }, {"growth": float(cosmology.growth_factor(a, omega_m)), "delta_c": DELTA_C})
 
 
-def products(*, box, n_run, a, omega_m, particle_mass, pos, masses, d_m, plin, initial=None, workers=None):
+def products(*, box, n_run, a, omega_m, particle_mass, pos, masses, d_m, plin, initial=None, workers=None, comm=None):
     """Return the ``bnl/<mdef>`` groups of every mass definition and ``bnl/sigma`` of one output.
 
     Parameters
@@ -300,6 +302,10 @@ def products(*, box, n_run, a, omega_m, particle_mass, pos, masses, d_m, plin, i
     initial : dict, optional
         The initial field: ``a`` of output 0, ``index`` and ``delta`` of its modes, ``k`` and ``pk`` of its matter
         spectrum (shot noise included).
+    workers : int, optional
+        Threads of the FFTs.
+    comm : mpi4py communicator, optional
+        Ranks that share the meshes of the bins, each holding `d_m` and the haloes.
     """
     ng = mesh_size(box, n_run)
     sm = SphereModes(box, ng)
@@ -320,7 +326,7 @@ def products(*, box, n_run, a, omega_m, particle_mass, pos, masses, d_m, plin, i
     out = []
     for mdef, m in masses.items():
         res = measure(sm, box, ng, pos, m, MIN_PARTICLES * particle_mass, sig, matter, init, plin_sh, plin_box,
-                      n_low, mdef, a, omega_m, workers=workers)
+                      n_low, mdef, a, omega_m, workers=workers, comm=comm)
         out.append(group(mdef, res, sm, plin_sh, plin_box, p_mm, p_ll, n_low, ng))
     out.append(sigma_group(k0, pk_a, a, omega_m))
     return out

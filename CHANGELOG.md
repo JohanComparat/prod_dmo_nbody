@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+- The halo meshes of an output (one per mass bin of the halo spectra and of β^NL) are spread over the ranks of the analysis, which receive the matter modes from rank 0 (`parallel.bcast_array`); a run on several nodes analyses with 16 ranks per node, each with cores / 16 threads.
+- `tools/make_c8_suite.py` takes the cosmologies of the test.
 - `prod_dmo_nbody.resolution`: the mass quantisation of the bins of a box (its haloes have masses n m_p), the smooth deficit of a coarse box against particle number and peak height, and the particle number at which two cosmologies cancel to a tolerance; `tools/particle_cut.py` designs the particle cut of the ratio boxes from C8.
 - `prod_dmo_nbody.costmodel`: the halo meshes of an output from the Tinker08 abundance, and the analysis wall time on a run of several nodes for the halo meshes on one thread, on every core of rank 0's node, or distributed; `tools/bench_mesh.py` times one mesh against threads and processes, `tools/predict_analysis_cost.py` predicts the analysis of the suite.
 - `cancellation.read_counts` and `cancellation.table` read the counts of the C8 catalogues once and give D_c over any particle window.

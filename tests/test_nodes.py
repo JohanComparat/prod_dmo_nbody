@@ -230,6 +230,9 @@ def test_run_on_two_fake_nodes_equals_the_run_on_one(two_nodes, tiny, tmp_path, 
     lau = nodes.Launcher(MPIRUN, (nodes.Node("n0", "10.0.0.1", 4), nodes.Node("n1", "10.0.0.2", 4)),
                          node_env=tuple({**env, "PDN_SCRATCH": str(s)} for s in scratch))
     monkeypatch.setenv("FAKE_NODE_SCRATCH", ":".join(map(str, scratch)))
+    from prod_dmo_nbody.stages import nbody as nbody_mod
+
+    monkeypatch.setattr(nbody_mod, "ANALYSIS_RANKS_PER_NODE", 2)  # the halo meshes spread over 4 ranks
     monkeypatch.setenv("FAKE_CORES", "4")
     codes = Codes(gadget=tiny.codes.gadget, rockstar=tiny.codes.rockstar, nodes=lau)
     kw = {"chunk": 3, "pace": Pace(poll_s=0.05, poll_early_s=0.02), "build": False, "solver": fake_solver,
@@ -237,7 +240,7 @@ def test_run_on_two_fake_nodes_equals_the_run_on_one(two_nodes, tiny, tmp_path, 
     out = run_stages(ctx, ("setup", "nbody", "finalise"), codes=codes, **kw)
     assert [out[s]["state"] for s in ("setup", "nbody", "finalise")] == ["done"] * 3, out["nbody"]["info"]
     rec = ctx.ledger.get(RUN, "output_003")["info"]
-    assert rec["ranks"] == 2 and rec["n_particles"] == 16**3 and rec["snapshot_bytes"] > 0
+    assert rec["ranks"] == 4 and rec["n_particles"] == 16**3 and rec["snapshot_bytes"] > 0
     assert not any((Path(scratch[1]) / RUN).rglob("*.hdf5"))  # node 1's files deleted by node 1
     monkeypatch.delenv("FAKE_NODE_SCRATCH")
     ctx1 = tiny.ctx()

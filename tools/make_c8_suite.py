@@ -1,6 +1,7 @@
 """Write the suite of the cancellation test C8 (prod_dmo_nbody.cancellation).
 
-    python tools/make_c8_suite.py <out.yaml> [box Mpc/h, default 480] [n_coarse, default 188] [cosmologies, default c00,c02,c10]
+    python tools/make_c8_suite.py <out.yaml> [box Mpc/h, default 480] [n_coarse, default 188] \
+        [cosmologies, default c00,c02,c10]
 
 The first cosmology is the reference (c00).
 """

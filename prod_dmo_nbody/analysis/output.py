@@ -205,28 +205,46 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
     n_read = parallel.sum_scalar(n_read, comm)
     if n_read != n**3:
         raise ValueError(f"the snapshot holds {n_read} particles, the run {n}^3 = {n**3}")
-    if rank != 0:
+    halo = catalogue is not None
+    spread = comm is not None and halo  # the halo meshes are shared by every rank (prod_dmo_nbody.costmodel)
+    if rank != 0 and not spread:
         return None, {}
     sps, kmax = [], k_modes(box, ng)
     groups, hgroups, info = [], [], {"n_particles": n_read, "ng": ng, "folds": list(folds),
                                      "halo_folds": list(halo_folds), "kmax_modes": kmax}
-    if catalogue is not None:
-        pos, rs = hosts["pos"], 1e-3 * hosts["Rs"]
-        masses = {md: rockstar.masses(hosts, md) for md in MASS_DEFINITIONS}
-        edges = {md: bias.adaptive_edges(masses[md], bias.MIN_PARTICLES * particle_mass) for md in MASS_DEFINITIONS}
+    sub = comm if spread else None
+    if halo:
+        if rank == 0:
+            pos, rs = hosts["pos"], 1e-3 * hosts["Rs"]
+            masses = {md: rockstar.masses(hosts, md) for md in MASS_DEFINITIONS}
+            edges = {md: bias.adaptive_edges(masses[md], bias.MIN_PARTICLES * particle_mass)
+                     for md in MASS_DEFINITIONS}
+            info["n_distinct_haloes"] = len(pos)
+        if spread:
+            pos, masses, edges, plin, initial = parallel.bcast(
+                (pos, masses, edges, plin, initial) if rank == 0 else None, comm)
         hres = {md: [] for md in MASS_DEFINITIONS}
-        info["n_distinct_haloes"] = len(pos)
     for m in sorted(meshes, key=lambda m: m.fold):
-        d = m.modes(workers)
-        sps.append(spectra.shells(d, box, ng, m.fold))
+        need = halo and (m.fold in halo_folds or (m.fold == 1 and plin is not None))
+        if rank != 0 and not need:
+            m.rho = None
+            continue
+        d = None
+        if rank == 0:
+            d = m.modes(workers)
+            sps.append(spectra.shells(d, box, ng, m.fold))
         m.rho = None
-        if catalogue is not None and m.fold in halo_folds:  # the haloes on the mesh of the same folding
+        if spread and need:
+            d = parallel.bcast_array(d, comm)
+        if halo and m.fold in halo_folds:  # the haloes on the mesh of the same folding
             for mdef in MASS_DEFINITIONS:
-                hres[mdef].append(bias.halo_spectra(d, box, ng, pos, masses[mdef], edges[mdef], workers=workers,
-                                                    fold=m.fold))
+                r = bias.halo_spectra(d, box, ng, pos, masses[mdef], edges[mdef], workers=workers, fold=m.fold,
+                                      comm=sub)
+                hres[mdef].append(r)
         if m.fold == 1:
-            groups.append(spectra.modes_group(*spectra.low_modes(d, box, ng, kmax), kmax, ng))
-            if catalogue is not None:
+            if rank == 0:
+                groups.append(spectra.modes_group(*spectra.low_modes(d, box, ng, kmax), kmax, ng))
+            if halo and rank == 0:
                 for mdef in MASS_DEFINITIONS:
                     counts, msum = hmf.histogram(masses[mdef])
                     hgroups.append(hmf.group(mdef, counts, msum, hmf.MASS_EDGES, box**3, particle_mass))
@@ -238,12 +256,16 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
                                             d_m=d, initial=initial, workers=workers)
                 hgroups.append(prof.group(n_above, profile_seed, particle_mass))
                 info.update(n_profiles=len(prof), profiles_wall_s=prof.wall_s)
-                if plin is not None:
-                    hgroups += bnl.products(box=box, n_run=n, a=a, omega_m=omega_m, particle_mass=particle_mass,
-                                            pos=pos, masses=masses, d_m=d, plin=plin, initial=initial,
-                                            workers=workers)
+            if halo and plin is not None:
+                bg = bnl.products(box=box, n_run=n, a=a, omega_m=omega_m, particle_mass=particle_mass,
+                                  pos=pos, masses=masses, d_m=d, plin=plin, initial=initial, workers=workers,
+                                  comm=sub)
+                if rank == 0:
+                    hgroups += bg
         del d
-    if catalogue is not None:
+    if rank != 0:
+        return None, {}
+    if halo:
         for mdef in MASS_DEFINITIONS:
             hgroups += bias.groups(mdef, bias.join(hres[mdef], k_h), edges[mdef], ng=ng, kmax=k_h)
     groups.insert(0, spectra.matter_group(spectra.combine(sps, box, ng, kmax=k_mm), box, ng, n_read, kmax=k_mm))

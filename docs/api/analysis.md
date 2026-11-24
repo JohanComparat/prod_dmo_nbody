@@ -1,4 +1,4 @@
-# `prod_dmo_nbody.analysis`
+# `prod_dmo_nbody.analysis` and `prod_dmo_nbody.parallel`
 
 ## `mesh`
 
@@ -60,7 +60,7 @@
 .. automodule:: prod_dmo_nbody.analysis.output
 ```
 
-# `prod_dmo_nbody.parallel`
+## `prod_dmo_nbody.parallel`
 
 ```{eval-rst}
 .. automodule:: prod_dmo_nbody.parallel
