@@ -64,6 +64,8 @@ pdn_export () {
 # matplotlib's configuration, and the shared directories of the tests on several nodes.
 pdn_caches () {
     export PDN_CACHE="${PDN_CACHE:-${PDN_DATA:?pdn_caches needs PDN_DATA}/cache}"
-    export NUMBA_CACHE_DIR="${PDN_CACHE}/numba" MPLCONFIGDIR="${PDN_CACHE}/matplotlib"
+    # one numba cache per job: concurrent jobs writing one cache left a truncated index that every later load
+    # failed on (the certificates of 17fe66e, OAR 1748140 and 1748141); the ranks of a job each take a subdirectory
+    export NUMBA_CACHE_DIR="${PDN_CACHE}/numba${OAR_JOB_ID:+/job-${OAR_JOB_ID}}" MPLCONFIGDIR="${PDN_CACHE}/matplotlib"
     mkdir -p "${NUMBA_CACHE_DIR}" "${MPLCONFIGDIR}"
 }

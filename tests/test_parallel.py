@@ -156,3 +156,13 @@ if rank == 0:
     line = next(x for x in out.stdout.splitlines() if "GROUPS" in x)  # Open MPI may prefix escape codes
     line = line[line.index("GROUPS"):]
     assert line.endswith("BAD []") and int(line.split()[1]) > 20
+
+
+def test_each_mpi_rank_has_its_own_numba_cache(tmp_path):
+    env = {**__import__("os").environ, "NUMBA_CACHE_DIR": str(tmp_path / "c"), "OMPI_COMM_WORLD_RANK": "3"}
+    code = "import os, prod_dmo_nbody; print(os.environ['NUMBA_CACHE_DIR'])"
+    out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True).stdout.strip()
+    assert out == str(tmp_path / "c" / "rank-3")
+    env.pop("OMPI_COMM_WORLD_RANK")
+    out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True).stdout.strip()
+    assert out == str(tmp_path / "c")
