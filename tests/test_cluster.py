@@ -107,5 +107,7 @@ def test_a_run_on_every_node_with_the_real_codes(job, capsys):
     files = sorted(ctx.layout.products.glob("out_*.h5"))
     assert len(files) == ctx.n_outputs and all(store.check(f) == [] for f in files)
     recs = ctx.ledger.outputs(RUN, "done")
-    assert all(r["info"]["ranks"] == len(hosts) for r in recs.values())
+    from prod_dmo_nbody.stages.nbody import ANALYSIS_RANKS_PER_NODE
+
+    assert all(r["info"]["ranks"] == len(hosts) * ANALYSIS_RANKS_PER_NODE for r in recs.values())
     assert len(list(ctx.layout.catalogues.glob("out_*.list.gz"))) == ctx.n_outputs - 1
