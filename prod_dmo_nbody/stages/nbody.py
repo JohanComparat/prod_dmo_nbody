@@ -40,6 +40,7 @@ Ported from the feasibility study (``wp1feas/onthefly.py``, ``run_chunks``), wit
 import gzip
 import hashlib
 import json
+import os
 import shutil
 import sys
 import time
@@ -105,8 +106,13 @@ def initial_field(ctx):
 
 
 ANALYSIS_RANKS_ONE_NODE = 16
-"""Ranks of the analysis of an output with haloes in a run on one node, started by ``PDN_MPIRUN`` (1: in the job's
-own process, as the tests of the stages do)."""
+"""Ranks of the analysis of an output with haloes in a run on one node, started by ``PDN_MPIRUN``; the variable
+``PDN_ANALYSIS_RANKS`` overrides it (1: in the job's own process, as the tests of the stages do)."""
+
+
+def analysis_ranks():
+    """Return the ranks of the analysis of an output on one node (:data:`ANALYSIS_RANKS_ONE_NODE`)."""
+    return int(os.environ.get("PDN_ANALYSIS_RANKS", ANALYSIS_RANKS_ONE_NODE))
 ANALYSIS_RANKS_PER_NODE = 16
 """Ranks of the analysis on each node of a run on several nodes, each with cores / 16 threads: the halo meshes
 are spread over them (a 752^3 mesh takes 0.19 s per mesh on a Kraken node so, 0.76 s on one rank of 192 threads,
@@ -341,7 +347,7 @@ class Nbody:
             info_path.unlink()
             inv.unlink()
             return Path(out["product"]), out["info"]
-        if catalogue is not None and ANALYSIS_RANKS_ONE_NODE > 1:
+        if catalogue is not None and analysis_ranks() > 1:
             return self.products_mpi(k, catalogue)
         files = snapshots.snapshot_files(self.snapdir(k))
         extra = {"plin": setup_stage.read_plin(ctx), "initial": self.initial_field()} if k >= 1 else {}
@@ -354,11 +360,11 @@ class Nbody:
         return path, pinfo
 
     def products_mpi(self, k, catalogue):
-        """Compute the products of output `k` of a run on one node with :data:`ANALYSIS_RANKS_ONE_NODE` ranks."""
+        """Compute the products of output `k` of a run on one node with :func:`analysis_ranks` ranks."""
         ctx = self.ctx
         inv_path, info_path = self.work / f"inventory_{k:03d}.json", self.work / f"products_{k:03d}.json"
         write_json(inv_path, nodeops.inventory(self.snapdir(k)))
-        cmd = [str(ctx.site.require("PDN_MPIRUN")), "-np", str(ANALYSIS_RANKS_ONE_NODE), "--oversubscribe",
+        cmd = [str(ctx.site.require("PDN_MPIRUN")), "-np", str(analysis_ranks()), "--oversubscribe",
                "--bind-to", "none", sys.executable, "-m", "mpi4py", "-m", "prod_dmo_nbody.stages.analyse", ctx.id,
                str(k), "--suite", str(ctx.suite_path.resolve()), "--inventory", str(inv_path), "--info",
                str(info_path), "--catalogue", str(catalogue), "--local-dir", str(self.snapdir(k))]

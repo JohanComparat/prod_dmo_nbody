@@ -343,27 +343,26 @@ def test_one_node_analysis_on_two_ranks_equals_the_run_in_process(tiny, monkeypa
     """Every output with haloes goes through mpirun on two ranks, then again in process: the files agree."""
     import shutil as sh
 
-    from prod_dmo_nbody.stages import nbody
 
     mpirun = sh.which("mpirun", path=str(Path(sys.executable).parent))
     if mpirun is None:
         pytest.skip("no mpirun")
     monkeypatch.setenv("PDN_MPIRUN", mpirun)
     for k, v in tiny.env.items():  # the ranks started by mpirun resolve the site from the environment, as in a job
-        if k != "HOME":
+        if k not in ("HOME", "PDN_ANALYSIS_RANKS"):
             monkeypatch.setenv(k, v)
-    monkeypatch.setattr(nbody, "ANALYSIS_RANKS_ONE_NODE", 2)
+    monkeypatch.setenv("PDN_ANALYSIS_RANKS", "2")
     checked, original = [], Nbody.products_mpi
 
     def both(self, k, catalogue):
         path, info = original(self, k, catalogue)
         got = {g.path: g for g in store.read(path)[1]}
-        monkeypatch.setattr(nbody, "ANALYSIS_RANKS_ONE_NODE", 1)
+        monkeypatch.setenv("PDN_ANALYSIS_RANKS", "1")
         from prod_dmo_nbody.io import snapshots
 
         a = float(snapshots.header(snapshots.snapshot_files(self.snapdir(k))[0])["Time"])
         ref_path, _ = self.products(k, a, catalogue)
-        monkeypatch.setattr(nbody, "ANALYSIS_RANKS_ONE_NODE", 2)
+        monkeypatch.setenv("PDN_ANALYSIS_RANKS", "2")
         for g in store.read(ref_path)[1]:
             for col, c in g.data.items():
                 np.testing.assert_allclose(np.asarray(got[g.path].data[col].data, float), np.asarray(c.data, float),

@@ -44,6 +44,7 @@ The requirements come from paper I (`ggah_mod_technical_paper`, `23_appendix_hal
 | D34 | Every PKDGRAV3 run, the 0 eV one included, takes its background and linear species from a CLASS table with radiation, so that the ratios between neutrino masses are consistent; the 0 eV PKDGRAV3 run then departs from its GADGET-4 twin by the radiation (1.6–2.0 per cent in P_mm at k ≤ 0.05 h/Mpc in the feasibility, `results/59_neutrino_pair_*.json`) | 2026-11-19 | user |
 | D35 | The PKDGRAV3 light-cone stays PKDGRAV3's native HEALPix map per step (from z = 2), not re-binned into the shells of D11 | 2026-11-19 | user |
 | D36 | Initial conditions: PKDGRAV3's own for the GADGET-4/PKDGRAV3 twins only (GADGET-4 started from PKDGRAV3's output 0, shared phases); N-GenIC everywhere else, patched for odd N (`nbody/gadget4/ngenic_odd_n.patch`, applied to a copy of the source in every build and part of the build's hash) so that the frozen suite keeps its N; the patch leaves an even grid bit-identical by construction; no odd-N production run before the checking campaign CHK1–CHK10 is through | 2026-11-19 | user |
+| D37 | D22 is lifted for the pilot (`c00_L1334_N0315`), the reference boxes at Planck (whose geometries the particle cut of R1 leaves as they are) and the PKDGRAV3 runs of the cheapest box (`L1334_N0315`, 0, 0.06 and 0.3 eV); the ratio boxes wait for the cut of R1 | 2026-11-24 | user |
 
 ## Tracker
 

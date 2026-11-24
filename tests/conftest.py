@@ -35,20 +35,13 @@ KEEP = ("PDN_CODES", "PDN_CONDA", "PDN_ENV", "PDN_PAPER_REPO")
 
 
 @pytest.fixture(autouse=True)
-def analysis_in_process(monkeypatch):
-    """The stages analyse an output in their own process unless a test asks for ranks (production: 16)."""
-    from prod_dmo_nbody.stages import nbody
-
-    monkeypatch.setattr(nbody, "ANALYSIS_RANKS_ONE_NODE", 1)
-
-
-@pytest.fixture(autouse=True)
 def laptop_site(monkeypatch):
     """Remove the caller's PDN_* variables but KEEP, and run as the laptop site."""
     for k in list(os.environ):
         if k.startswith("PDN_") and k not in KEEP:
             monkeypatch.delenv(k)
     monkeypatch.setenv("PDN_SITE", "laptop")
+    monkeypatch.setenv("PDN_ANALYSIS_RANKS", "1")  # in process, also in the runs the tests start as processes
 
 
 @pytest.fixture
@@ -58,7 +51,8 @@ def tiny(tmp_path):
     class Tiny:
         suite_path = tmp_path / "tests.yaml"
         env = {"HOME": str(tmp_path), "USER": "u", "PDN_SITE": "laptop", "PDN_DATA": str(tmp_path / "data"),
-               "PDN_CORES_PER_NODE": "4", "PDN_MEM_PER_NODE_GB": "8", "PDN_CODES": str(tmp_path / "codes")}
+               "PDN_CORES_PER_NODE": "4", "PDN_MEM_PER_NODE_GB": "8", "PDN_CODES": str(tmp_path / "codes"),
+               "PDN_ANALYSIS_RANKS": "1"}
         site = resolve(env=env)
         ctrees = FAKES / "ctrees"
         codes = Codes(gadget=(sys.executable, str(FAKES / "fake_gadget.py")),
