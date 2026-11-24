@@ -87,12 +87,14 @@ def main(argv=None):
     p.add_argument("--inventory", required=True, help="the JSON of prod_dmo_nbody.nodeops inventory")
     p.add_argument("--info", required=True, help="the JSON written by rank 0: product path and info")
     p.add_argument("--catalogue", help="Rockstar's out_<k>.list of the output")
+    p.add_argument("--local-dir", help="the snapshot's directory on this node (default $PDN_SCRATCH/<run>/snapdir_<k>)")
     args = p.parse_args(argv)
     comm = parallel.world()
     ctx = Context.load(args.run, suite_path=args.suite)
     inv = json.loads(Path(args.inventory).read_text())
-    node = nodes.my_node(ctx.layout.output / "hostfile")
-    out = analyse(ctx, args.output, inv, args.catalogue, comm, node)
+    hostfile = ctx.layout.output / "hostfile"
+    node = nodes.my_node(hostfile if hostfile.exists() else None)
+    out = analyse(ctx, args.output, inv, args.catalogue, comm, node, args.local_dir)
     if out is not None:
         write_json(args.info, {"product": str(out[0]), "info": out[1]})
     return 0

@@ -35,6 +35,14 @@ KEEP = ("PDN_CODES", "PDN_CONDA", "PDN_ENV", "PDN_PAPER_REPO")
 
 
 @pytest.fixture(autouse=True)
+def analysis_in_process(monkeypatch):
+    """The stages analyse an output in their own process unless a test asks for ranks (production: 16)."""
+    from prod_dmo_nbody.stages import nbody
+
+    monkeypatch.setattr(nbody, "ANALYSIS_RANKS_ONE_NODE", 1)
+
+
+@pytest.fixture(autouse=True)
 def laptop_site(monkeypatch):
     """Remove the caller's PDN_* variables but KEEP, and run as the laptop site."""
     for k in list(os.environ):

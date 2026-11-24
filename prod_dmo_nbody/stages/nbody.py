@@ -49,14 +49,14 @@ from pathlib import Path
 import numpy as np
 
 from prod_dmo_nbody import codes as codes_mod
-from prod_dmo_nbody import gates, parallel, timing
+from prod_dmo_nbody import gates, nodeops, parallel, timing
 from prod_dmo_nbody import nodes as nodes_mod
 from prod_dmo_nbody.analysis import halotable, output, profiles
 from prod_dmo_nbody.config import gadget, rockstar
 from prod_dmo_nbody.config import run as run_config
 from prod_dmo_nbody.io import rockstar as rockstar_io
 from prod_dmo_nbody.io import snapshots, store
-from prod_dmo_nbody.io.atomic import atomic_path, write_text
+from prod_dmo_nbody.io.atomic import atomic_path, write_json, write_text
 from prod_dmo_nbody.ledger import output_item
 from prod_dmo_nbody.stages import setup as setup_stage
 
@@ -104,6 +104,9 @@ def initial_field(ctx):
             "pk": by["spectra/mm"].data["pk"].data}
 
 
+ANALYSIS_RANKS_ONE_NODE = 16
+"""Ranks of the analysis of an output with haloes in a run on one node, started by ``PDN_MPIRUN`` (1: in the job's
+own process, as the tests of the stages do)."""
 ANALYSIS_RANKS_PER_NODE = 16
 """Ranks of the analysis on each node of a run on several nodes, each with cores / 16 threads: the halo meshes
 are spread over them (a 752^3 mesh takes 0.19 s per mesh on a Kraken node so, 0.76 s on one rank of 192 threads,
@@ -338,6 +341,8 @@ class Nbody:
             info_path.unlink()
             inv.unlink()
             return Path(out["product"]), out["info"]
+        if catalogue is not None and ANALYSIS_RANKS_ONE_NODE > 1:
+            return self.products_mpi(k, catalogue)
         files = snapshots.snapshot_files(self.snapdir(k))
         extra = {"plin": setup_stage.read_plin(ctx), "initial": self.initial_field()} if k >= 1 else {}
         groups, pinfo = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
@@ -347,6 +352,22 @@ class Nbody:
         path = lay.products / f"out_{k:03d}.h5"
         store.write(path, output.root_attrs(ctx.id, k, a, ctx.suite_sha256, ctx.code_version()), groups)
         return path, pinfo
+
+    def products_mpi(self, k, catalogue):
+        """Compute the products of output `k` of a run on one node with :data:`ANALYSIS_RANKS_ONE_NODE` ranks."""
+        ctx = self.ctx
+        inv_path, info_path = self.work / f"inventory_{k:03d}.json", self.work / f"products_{k:03d}.json"
+        write_json(inv_path, nodeops.inventory(self.snapdir(k)))
+        cmd = [str(ctx.site.require("PDN_MPIRUN")), "-np", str(ANALYSIS_RANKS_ONE_NODE), "--oversubscribe",
+               "--bind-to", "none", sys.executable, "-m", "mpi4py", "-m", "prod_dmo_nbody.stages.analyse", ctx.id,
+               str(k), "--suite", str(ctx.suite_path.resolve()), "--inventory", str(inv_path), "--info",
+               str(info_path), "--catalogue", str(catalogue), "--local-dir", str(self.snapdir(k))]
+        codes_mod.run_checked(cmd, self.work, self.logs / "nodes" / f"products_{k:03d}.log",
+                              f"prod_dmo_nbody.stages.analyse {ctx.id}")
+        out = json.loads(info_path.read_text())
+        info_path.unlink()
+        inv_path.unlink()
+        return Path(out["product"]), out["info"]
 
     def analyse_output(self, k):
         """Analyse output `k` (Rockstar, products) and delete its snapshot; return True on success."""

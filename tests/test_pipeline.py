@@ -6,6 +6,7 @@ import signal
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -335,3 +336,43 @@ def test_no_tree_from_fewer_than_two_large_catalogues(tiny):
     plain.unlink()
     assert finalise.merger_trees(ctx, tiny.ctrees) == {"trees": "none: 1 catalogue(s) of at least 20000 bytes"}
     assert not (ctx.layout.output / "ctrees").exists()
+
+
+@pytest.mark.mpi
+def test_one_node_analysis_on_two_ranks_equals_the_run_in_process(tiny, monkeypatch):
+    """Every output with haloes goes through mpirun on two ranks, then again in process: the files agree."""
+    import shutil as sh
+
+    from prod_dmo_nbody.stages import nbody
+
+    mpirun = sh.which("mpirun", path=str(Path(sys.executable).parent))
+    if mpirun is None:
+        pytest.skip("no mpirun")
+    monkeypatch.setenv("PDN_MPIRUN", mpirun)
+    for k, v in tiny.env.items():  # the ranks started by mpirun resolve the site from the environment, as in a job
+        if k != "HOME":
+            monkeypatch.setenv(k, v)
+    monkeypatch.setattr(nbody, "ANALYSIS_RANKS_ONE_NODE", 2)
+    checked, original = [], Nbody.products_mpi
+
+    def both(self, k, catalogue):
+        path, info = original(self, k, catalogue)
+        got = {g.path: g for g in store.read(path)[1]}
+        monkeypatch.setattr(nbody, "ANALYSIS_RANKS_ONE_NODE", 1)
+        from prod_dmo_nbody.io import snapshots
+
+        a = float(snapshots.header(snapshots.snapshot_files(self.snapdir(k))[0])["Time"])
+        ref_path, _ = self.products(k, a, catalogue)
+        monkeypatch.setattr(nbody, "ANALYSIS_RANKS_ONE_NODE", 2)
+        for g in store.read(ref_path)[1]:
+            for col, c in g.data.items():
+                np.testing.assert_allclose(np.asarray(got[g.path].data[col].data, float), np.asarray(c.data, float),
+                                           rtol=1e-9, atol=1e-12, equal_nan=True, err_msg=f"{k} {g.path}/{col}")
+        checked.append((k, info["ranks"]))
+        return path, info
+
+    monkeypatch.setattr(Nbody, "products_mpi", both)
+    ctx, out = run_all(tiny)
+    assert out["nbody"]["state"] == "done", out["nbody"].get("info")
+    assert checked == [(k, 2) for k in range(1, 6)]
+    assert (ctx.layout.logs / "nodes" / "products_005.log").exists()
