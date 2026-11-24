@@ -1,13 +1,15 @@
 """What is done and what remains: the ledger aggregated against the suite.
 
 :func:`table` gives one row per run: the state of each stage, the outputs done, the core-hours predicted,
-and an anomaly flag for a stage recorded ``running`` whose last record is older than :data:`STALE_S`
-(a job that died without a word).
+and an anomaly flag for a stage recorded ``running`` whose last record and whose lock heartbeat
+(``runs/<id>/.lock/heartbeat``, refreshed every minute by the job that holds the run) are both older than
+:data:`STALE_S` (a job that died without a word; a GADGET-4 part writes no record for hours).
 :func:`summary` sums the rows per stage of the suite and in all.
 :func:`next_runs` lists the runs ready for a job, in the suite's order.
 """
 
 import time
+from pathlib import Path
 
 from prod_dmo_nbody.ledger import PENDING
 from prod_dmo_nbody.suite import spec
@@ -32,6 +34,9 @@ def row(suite, run, ledger, now=None):
                     if k.startswith("output_") and r["state"] in ("failed", "failed-gate"))
     states = {s: items[s]["state"] if s in items else PENDING for s in STAGES}
     newest = min((_age_s(r, now) for r in items.values()), default=float("inf"))
+    hb = Path(ledger.root).parent / "runs" / run["id"] / ".lock" / "heartbeat"
+    if hb.exists():
+        newest = min(newest, now - hb.stat().st_mtime)
     stale = any(st == "running" for st in states.values()) and newest > STALE_S
     if states["finalise"] == "done":
         state = "done"

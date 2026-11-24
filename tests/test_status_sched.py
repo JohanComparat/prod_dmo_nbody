@@ -1,6 +1,7 @@
 """Status, the next runs, the local scheduler, the test suite and the setup stage."""
 
 import json
+import os
 import time
 
 import pytest
@@ -28,6 +29,13 @@ def test_status_rows_and_summary(tiny, tmp_path):
     assert got == ("done", "running", "pending", 1, 6)
     assert r["failed_outputs"] == [1] and not r["stale"]
     assert status.table(suite, led, now=time.time() + 3600)[0]["stale"]
+    hb = tmp_path / "runs" / RUN / ".lock" / "heartbeat"  # a long part: no record, the lock's heartbeat fresh
+    hb.parent.mkdir(parents=True)
+    hb.touch()
+    later = time.time() + 3600
+    os.utime(hb, (later - 30, later - 30))
+    assert not status.table(suite, led, now=later)[0]["stale"]
+    hb.unlink()
     assert status.next_runs(rows) == ["c00_L0100_N0032"] and status.next_runs(rows, "axial") == []
     summ = status.summary(rows)
     assert summ["all"] == {"runs": 3, "done": 0, "outputs_done": 1, "outputs": 18, "core_hours_done": 0.0,

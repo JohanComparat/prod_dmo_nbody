@@ -166,3 +166,28 @@ def test_a_pkdgrav_run_and_its_gadget_twin(env, capsys):
     print("fundamental shell / linear, per output:", {k: np.round(v, 4).tolist() for k, v in lin_pk.items()})
     assert np.all(np.abs(lin_pk["PKDGRAV3"] - 1.0) < 0.02)
     assert np.all(np.abs(lin_pk["PKDGRAV3"] / lin_pk["GADGET-4"] - 1.0) < 0.10)
+
+
+def test_the_twin_starts_from_output_0_of_its_pkdgrav_run(env, capsys):
+    """D36: the twin's output 0 is GADGET-4's write of PKDGRAV3's output 0, the same particles to float32.
+
+    CHK9 on kraken-gpu (OAR 224026, 250 Mpc/h, 128^3) found output 0 identical and the particles 0.0038 spacings
+    apart at z = 5 (median).
+    """
+    import importlib.util
+
+    from prod_dmo_nbody.suite import runid
+
+    tmp, suite, _ = env
+    twin = runid.make("c00", "L0100_N0032", twin=True)
+    s = ["--suite", str(suite), "--stage", "all", "--chunk", "2", "--poll-s", "0.5", "--keep-outputs", "0"]
+    assert cli.main(["run", PKD, *s]) == 0, capsys.readouterr().err
+    assert cli.main(["run", twin, *s, "--mpi-extra=--bind-to none --oversubscribe"]) == 0, capsys.readouterr().err
+    spec_ = importlib.util.spec_from_file_location("check_twin", os.path.join(os.path.dirname(__file__), "..",
+                                                                               "tools", "check_twin.py"))
+    ct = importlib.util.module_from_spec(spec_)
+    spec_.loader.exec_module(ct)
+    runs = tmp / "data" / "runs"
+    p = ct.particles(runs / PKD / "snapshots" / "snapdir_000", runs / twin / "snapshots" / "snapdir_000", 100.0, 32)
+    print("twin output 0:", p)
+    assert p["n"] == 32**3 and p["dx_spacings"]["max"] < 1e-4 and p["dv_over_vrms"]["max"] < 1e-4
