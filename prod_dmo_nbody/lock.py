@@ -70,10 +70,12 @@ class RunLock:
         Owner line of this process (:func:`owner_string` by default).
     """
 
-    def __init__(self, path, stale_s=STALE_S, heartbeat_s=HEARTBEAT_S, poll_s=POLL_S, wait_s=None, owner=None):
+    def __init__(self, path, stale_s=STALE_S, heartbeat_s=HEARTBEAT_S, poll_s=POLL_S, wait_s=None, owner=None,
+                 wait_same_host=False):
         self.path = Path(path)
         self.stale_s, self.heartbeat_s, self.poll_s = float(stale_s), float(heartbeat_s), float(poll_s)
         self.wait_s = self.stale_s + 120.0 if wait_s is None else float(wait_s)
+        self.wait_same_host = bool(wait_same_host)
         self.me = owner or owner_string()
         self._stop = threading.Event()
         self._thread = None
@@ -113,7 +115,8 @@ class RunLock:
                 if not self.alive(owner):
                     self.taken_over = owner or "an owner that never wrote its name"
                     break
-                if (owner and owner.split()[0] == socket.gethostname()) or waited >= self.wait_s:
+                same = owner and owner.split()[0] == socket.gethostname() and not self.wait_same_host
+                if same or waited >= self.wait_s:
                     raise LockHeld(f"{owner} holds {self.path}: this job ends "
                                    f"(if that owner is gone for sure: rm -r {self.path})") from None
                 time.sleep(self.poll_s)

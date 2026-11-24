@@ -13,6 +13,7 @@ from pathlib import Path
 
 from prod_dmo_nbody.config.gadget import config_hash
 from prod_dmo_nbody.io.atomic import write_text
+from prod_dmo_nbody.lock import RunLock
 from prod_dmo_nbody.provenance import ROOT
 
 NBODY = ROOT / "nbody"
@@ -52,6 +53,10 @@ def require(path, script):
     return path
 
 
+BUILD_WAIT_S = 3600.0
+"""Longest wait for another job's build of the same configuration."""
+
+
 def build_gadget(codes, config_text, script=None, log=None):
     """Return the GADGET-4 executable of a Config.sh, building it first if it is missing.
 
@@ -71,6 +76,15 @@ def build_gadget(codes, config_text, script=None, log=None):
     cfg = d / "Config.sh"
     if exe.exists() and cfg.exists() and cfg.read_text() == config_text:
         return exe
+    d.mkdir(parents=True, exist_ok=True)
+    # two jobs of the same configuration build one directory: the second waits for the first, then finds it built
+    with RunLock(d / ".build.lock", wait_s=BUILD_WAIT_S, poll_s=2.0, wait_same_host=True):
+        if exe.exists() and cfg.exists() and cfg.read_text() == config_text:
+            return exe
+        return _build(d, exe, cfg, config_text, script, log)
+
+
+def _build(d, exe, cfg, config_text, script, log):
     write_text(cfg, config_text)
     log = Path(log) if log else d / "build.log"
     with open(log, "w") as fh:

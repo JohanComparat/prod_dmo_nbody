@@ -112,3 +112,19 @@ def test_builds(tmp_path):
     with pytest.raises(RuntimeError, match=r"(?s)the GADGET-4 build in .* failed \(exit 2\).*compiler error"):
         build.build_gadget(tmp_path, cfg + "NGENIC=16\n", bad)
     assert build.require(FAKES, "x") == FAKES
+
+
+def test_two_jobs_of_one_configuration_build_it_once(tmp_path):
+    """Two processes start the same build at once (the corner runs of C8, OAR 1748064 and 1748066): one builds."""
+    import subprocess as sp
+    import sys
+
+    cfg = "LEAN\nPMGRID=64\n"
+    script = tmp_path / "slow.sh"
+    script.write_text('echo built >> "$1/count"; sleep 2; touch "$1/Gadget4"\n')
+    code = (f"from prod_dmo_nbody import build; print(build.build_gadget({str(tmp_path)!r}, {cfg!r}, "
+            f"{str(script)!r}))")
+    procs = [sp.Popen([sys.executable, "-c", code], stdout=sp.PIPE, text=True) for _ in range(2)]
+    outs = [p.communicate(timeout=120)[0].strip() for p in procs]
+    d = build.gadget_dir(tmp_path, cfg)
+    assert outs == [str(d / "Gadget4")] * 2 and (d / "count").read_text() == "built\n"
