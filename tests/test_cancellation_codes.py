@@ -15,6 +15,7 @@ amplitudes).  T1 therefore stops at k = 0.15 h/Mpc (0.09 k_lattice of the coarse
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -29,7 +30,7 @@ from prod_dmo_nbody.suite import spec
 
 pytestmark = [pytest.mark.codes, pytest.mark.slow, pytest.mark.c8]
 
-BOX, N = 120.0, 32
+BOX, N = 120.0, int(os.environ.get("PDN_C8_N", "32"))  # CHK8 runs it at 33 (an odd coarse grid)
 KMAX_T1 = 0.15
 """h/Mpc; the coarse lattice aliases the modes of output 0 above (see the module docstring)."""
 ROOT = Path(__file__).resolve().parents[1]
