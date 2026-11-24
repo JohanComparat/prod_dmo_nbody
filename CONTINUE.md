@@ -1,5 +1,20 @@
 # Session log
 
+## 2026-11-24 — one-node analysis on 16 ranks, certificates, pilot, PKDGRAV3 and checks submitted
+
+**Done.**
+- One-node analysis on 16 ranks through `PDN_MPIRUN` (`PDN_ANALYSIS_RANKS`, default 16); pushed `production-software` to 1ff84fa.
+- Fixes found on the way: GADGET-4 builds of one configuration serialised by a lock (two C8 corner jobs broke a shared build); one numba cache per job and per rank (concurrent compilation corrupted the shared cache and failed every MPI test of a certificate); `status` reads the run lock's heartbeat (the false STALE flag); the GPU test of the twin's output 0 (positions identical, velocities to 1.6e-7 of the rms).
+- A /bettik "Remote I/O error" killed the two fine C8 corner jobs and the twin job at the same moment; resubmitted (C8 fine OAR 1748174/75, 1748177/79 from `~/software/prod_dmo_nbody_c8`; twin OAR 225188).
+- Certificates of b6abdea: one node (257 passed) and GPU issued; the two-node one failed on a stale test expectation, fixed in c8b5ec9 and resubmitted from `~/software/prod_dmo_nbody_mn` (OAR 1748223, 1748224).
+- Submitted from `~/software/prod_dmo_nbody_prod` (b6abdea): the pilot `c00_L1334_N0315` (OAR 1748221, 1748222) and `c00_L1334_N0315_pkd000/006/030` (OAR 225191-225193). CHK7 (OAR 1748225, checks copy) and CHK8 (in OAR 1748082).
+
+**Next.**
+- Read the pilot (CHK10: gates, products against the even neighbours, the analysis time against `costmodel`), then submit `c00_L2713_N1875` (3 nodes) from the multi-node copy once its certificates are issued.
+- Read C8 at c15 and c21; rerun `tools/particle_cut.py` with four cosmologies.
+- Read the twin at L1334_N0315 (P5), CHK7 and CHK8.
+- Several deployed copies on kraken-cpu (`prod_dmo_nbody`, `_c8`, `_prod`, `_mn`, `_chk`, `_next`): fold them back into one once their jobs end.
+
 ## 2026-11-24 — C8 at the corners submitted, halo meshes distributed
 
 **Done.**
