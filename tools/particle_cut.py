@@ -9,7 +9,8 @@ From the cell counts of the six C8 runs (prod_dmo_nbody.cancellation.read_counts
   z <= 1 (prod_dmo_nbody.cancellation.joint);
 * the smooth deficit S(n, nu) of the coarse boxes, fitted above 18 particles (prod_dmo_nbody.resolution.fit);
 * a model of what the quantisation correction leaves, D_c - 1 = Delta (n / 20)^-alpha, with alpha the slope of the
-  smooth deficit and Delta = g_s Delta ln sigma_8 + g_m Delta Omega_m fixed by c10 and c02 at 20-50 particles;
+  smooth deficit and Delta = g_s Delta ln sigma_8 + g_m Delta Omega_m fitted to every cosmology of C8 at 20-50
+  particles;
   every other parameter is assumed to act through sigma_8 alone;
 * for every cosmology of the suite, Delta and the particles at the lower edge of a window (at Planck's particle
   mass) for |D_c - 1| + 1 sigma <= 1 per cent;
@@ -96,19 +97,23 @@ def windows(cnt, cor):
 
 
 def gradients(win, cosmos, ref="c00"):
-    """Return (g_s, g_m) and their covariance from the corrected D_c of c10 and c02 at 20-50 particles."""
-    d = {r["cosmology"]: r["corrected"] for r in win if r["window"] == [20, 50]}
+    """Return (g_s, g_m), their covariance and the fit's chi2 and degrees of freedom.
+
+    Weighted least squares of the corrected D_c - 1 at 20-50 particles over every cosmology of C8 but the reference
+    (c10 and c02 fix the two gradients exactly; each corner adds a degree of freedom that tests the linear model).
+    """
+    d = {r["cosmology"]: r["corrected"] for r in win if r["window"] == [20, 50] and r["cosmology"] != ref}
     rows, y, e = [], [], []
-    for c in ("c10", "c02"):
+    for c in sorted(d):
         rows.append([math.log(cosmos[c]["sigma8"] / cosmos[ref]["sigma8"]),
                      cosmos[c]["omega_m"] - cosmos[ref]["omega_m"]])
         y.append(d[c]["mean"] - 1)
         e.append(d[c]["mean_err"])
-    a = np.array(rows)
-    g = np.linalg.solve(a, y)
-    ai = np.linalg.inv(a)
-    cov = ai @ np.diag(np.square(e)) @ ai.T
-    return g, cov
+    a, y, w = np.array(rows), np.array(y), 1 / np.square(e)
+    cov = np.linalg.inv(a.T @ (w[:, None] * a))
+    g = cov @ a.T @ (w * y)
+    chi2 = float(np.sum(w * (y - a @ g) ** 2))
+    return g, cov, chi2, len(y) - 2
 
 
 def main(argv):
@@ -135,7 +140,7 @@ def main(argv):
     alpha, alpha_err = fits["all"]["theta"][1], math.sqrt(fits["all"]["cov"][1][1])
     win = windows(cnt, cor)
     cosmos = {c["id"]: c for c in suite["cosmologies"]}
-    g, gcov = gradients(win, cosmos)
+    g, gcov, gchi2, gdof = gradients(win, cosmos)
     pred = []
     for cid, c in cosmos.items():
         if cid == "c00":
@@ -184,7 +189,8 @@ def main(argv):
     res = {"c8": c8_path, "suite": suite_path, "jack": jack, "zmax": ZMAX, "tolerance": TOL,
            "rockstar_mass_factor": ROCKSTAR_MASS, "n_min_fit": N_MIN_FIT, "smooth_rows": rows,
            "fits": fits, "alpha": alpha, "alpha_err": alpha_err, "windows": win,
-           "gradients": {"g_sigma8": float(g[0]), "g_omega_m": float(g[1]), "cov": gcov.tolist()},
+           "gradients": {"g_sigma8": float(g[0]), "g_omega_m": float(g[1]), "cov": gcov.tolist(),
+                         "chi2": gchi2, "dof": gdof, "cosmologies": sorted(cnt["runs"])},
            "predictions": pred, "tailored": tailored, "required_planck_particles": need,
            "worst": worst["cosmology"], "costs": costs,
            "quantisation_z0": {c: qs[(max(cnt["outputs"]), c)].tolist() for c in cnt["runs"]},
@@ -193,7 +199,8 @@ def main(argv):
     for r in win:
         print(f"{r['window']} {r['cosmology']}: raw {r['raw']['mean']:.4f} +- {r['raw']['mean_err']:.4f}, "
               f"corrected {r['corrected']['mean']:.4f} +- {r['corrected']['mean_err']:.4f}")
-    print(f"alpha {alpha:.3f} +- {alpha_err:.3f}; g_sigma8 {g[0]:.4f}, g_omega_m {g[1]:.4f}")
+    print(f"alpha {alpha:.3f} +- {alpha_err:.3f}; g_sigma8 {g[0]:.4f}, g_omega_m {g[1]:.4f} "
+          f"(chi2 {gchi2:.2f} for {gdof} dof)")
     for p in sorted(pred, key=lambda p: -p["n_planck"])[:6]:
         print(f"{p['cosmology']} sigma8 {p['sigma8']:.3f} Om {p['omega_m']:.2f}: Delta {p['Delta_20']:+.4f} "
               f"+- {p['Delta_20_err']:.4f}, needs {p['n_planck']:.0f} particles")

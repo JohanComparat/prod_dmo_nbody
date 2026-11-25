@@ -1,5 +1,19 @@
 # Session log
 
+## 2026-11-25 — C8 at c15 measured, gradients fitted over three cosmologies, checks read
+
+**Done.**
+- The nine finished Kraken runs and the three finished corner runs (c15 188³ and 752³, c21 188³) fetched to `~/data/prod_dmo_nbody_validation/` (`c8_L0480/data/runs/`, `kraken_L0100/runs/`).
+- C8 at c15: D_c at 20–50 particles over z ≤ 0.5 is 0.9011 ± 0.0125 raw; with the quantisation removed over z ≤ 1, 0.9674 ± 0.0310 (`c8_cancellation_L0480_c15.json`, `particle_cut_L0480_c15.json`).
+- `tools/particle_cut.py` fits the gradients by weighted least squares over every C8 cosmology: g_s = 0.143, g_m = -0.176, χ² = 2.16 for 1 degree of freedom; c15 needs 377 particles (652 extrapolated before); cut per cosmology 1.46e8 core-h for the suite.
+- Read from Kraken (other session): CHK7 and CHK8 passed; PKDGRAV3 0 and 0.06 eV finished; 0.3 eV stopped at output 127 on the mass-function gate, fixed to the cb σ8 and Ω (1bedf4d).
+- ruff errors of `campaigns/s8pair` fixed (06b5807); `make check`: 266 passed.
+
+**Next.**
+- c21 752³ (OAR 1748571): fetch, run `tools/c8_cancellation.py` and `tools/particle_cut.py` with a suite file of c00, c02, c10, c15, c21; then freeze the cut with the user (D22) and update `docs/validation/c8_L0480.md`.
+- Deploy and certify 1bedf4d on kraken-gpu; reset output 127 of the 0.3 eV run and resubmit.
+- The pilot (CHK10): read once OAR 1748222 has run; ask the user before submitting `c00_L2713_N1875`.
+
 ## 2026-11-24 — one-node analysis on 16 ranks, certificates, pilot, PKDGRAV3 and checks submitted
 
 **Done.**
