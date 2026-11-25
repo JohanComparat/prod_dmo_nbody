@@ -237,7 +237,24 @@ class Nbody:
         attrs0, groups0 = store.read(self.ctx.layout.products / "out_000.h5")
         ctx = self.ctx
         f_nu = pkd_config.omega_nu(ctx.run.get("m_nu_eV", 0.0), ctx.cosmo["h"]) / ctx.cosmo["omega_m"]
-        return gates.physics(groups, groups0, attrs["a"], attrs0["a"], ctx.cosmo, setup_stage.read_plin(ctx), f_nu)
+        return gates.physics(groups, groups0, attrs["a"], attrs0["a"], ctx.cosmo, setup_stage.read_plin(ctx), f_nu,
+                             hmf_cosmo=self.gate_cosmology())
+
+    def gate_cosmology(self):
+        """Return the cosmology the mass-function gate compares with: that of the run, or with massive neutrinos
+        the cb field's (Omega_cb, and sigma_8 times :func:`~prod_dmo_nbody.config.pkdgrav.sigma8_cb_ratio` of the
+        run's CLASS table over the 0 eV one, as the runs share A_s)."""
+        ctx = self.ctx
+        m_nu = float(ctx.run.get("m_nu_eV", 0.0))
+        if m_nu <= 0:
+            return ctx.cosmo
+        if getattr(self, "_gate_cosmo", None) is None:
+            c = ctx.cosmo
+            ratio = pkd_config.sigma8_cb_ratio(pkd_config.class_table_path(ctx.layout.linear, m_nu),
+                                               pkd_config.class_table_path(ctx.layout.linear, 0.0), c["h"], c["n_s"])
+            self._gate_cosmo = {**c, "sigma8": c["sigma8"] * ratio,
+                                "omega_m": pkd_config.omega_cb_at_fixed_omega_m(c["omega_m"], m_nu, c["h"])}
+        return self._gate_cosmo
 
     def keep_snapshot(self, k):
         """Copy the files of snapshot `k`, each atomically, to ``runs/<id>/snapshots/snapdir_NNN``; return them.

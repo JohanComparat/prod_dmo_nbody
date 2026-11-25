@@ -425,3 +425,35 @@ def test_gpu_certificate_and_the_refusal_of_a_pkdgrav_run_without_it(tmp_path):
     with pytest.raises(submit.SubmitError, match=r"c00_L1334_N0315_pkd000 is a PKDGRAV3 run: no certificate of "
                                                  r"0123abc on a GPU node"):
         submit.submit("c00_L1334_N0315_pkd000", site=gpu, scheduler=None, git_hash="0123abc")
+
+
+def _class_table(path, scale):
+    k = np.logspace(-3.5, 1.5, 300)  # 1/Mpc
+    a = np.array([0.5, 1.0])
+    delta = np.outer(a, scale * k**2 / (1.0 + (k / 0.02) ** 2))
+    with h5py.File(path, "w") as f:
+        f["perturbations/a"], f["perturbations/k"], f["perturbations/delta_b+cdm"] = a, k, delta
+
+
+def test_sigma8_of_the_cb_field_scales_with_the_transfer(tmp_path):
+    _class_table(tmp_path / "class_mnu000.hdf5", 1.0)
+    _class_table(tmp_path / "class_mnu030.hdf5", 0.9)
+    r = cfg.sigma8_cb_ratio(tmp_path / "class_mnu030.hdf5", tmp_path / "class_mnu000.hdf5", 0.7, 0.96)
+    assert r == pytest.approx(0.9, rel=1e-12)
+
+
+def test_the_mass_function_gate_of_a_neutrino_run_takes_the_cb_cosmology(tmp_path):
+    from types import SimpleNamespace
+
+    from prod_dmo_nbody.stages.nbody import Nbody
+
+    _class_table(tmp_path / "class_mnu000.hdf5", 1.0)
+    _class_table(tmp_path / "class_mnu030.hdf5", 0.9)
+    cosmo = {"h": 0.6774, "n_s": 0.9667, "sigma8": 0.8159, "omega_m": 0.3089}
+    stage = Nbody.__new__(Nbody)
+    stage.ctx = SimpleNamespace(run={"m_nu_eV": 0.0}, cosmo=cosmo, layout=SimpleNamespace(linear=tmp_path))
+    assert stage.gate_cosmology() is cosmo
+    stage.ctx.run = {"m_nu_eV": 0.3}
+    got = stage.gate_cosmology()
+    assert got["sigma8"] == pytest.approx(0.9 * 0.8159)
+    assert got["omega_m"] == pytest.approx(0.3089 - 0.3 / 93.14 / 0.6774**2)

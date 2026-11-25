@@ -133,13 +133,14 @@ def hmf(group, a, cosmo, theory=tinker08):
                    f"median of {int(ok.sum())} bins against Tinker08 at 200m, z = {z:.3g}")
 
 
-def physics(groups, groups0, a, a0, cosmo, plin, f_nu=0.0):
+def physics(groups, groups0, a, a0, cosmo, plin, f_nu=0.0, hmf_cosmo=None):
     """Return the verdicts of the physics gates of an output from its groups and those of output 0.
 
-    `f_nu` is Omega_nu / Omega_m of the run (:func:`growth`).
+    `f_nu` is Omega_nu / Omega_m of the run (:func:`growth`); `hmf_cosmo` is the cosmology of the mass-function
+    gate (that of the cb field with massive neutrinos), `cosmo` by default.
     """
     by, by0 = {g.path: g for g in groups}, {g.path: g for g in groups0}
     out = [growth(by["spectra/mm"], by0["spectra/mm"], a, a0, cosmo["omega_m"], plin, f_nu)]
     if "hmf/200m" in by:
-        out.append(hmf(by["hmf/200m"], a, cosmo))
+        out.append(hmf(by["hmf/200m"], a, cosmo if hmf_cosmo is None else hmf_cosmo))
     return out

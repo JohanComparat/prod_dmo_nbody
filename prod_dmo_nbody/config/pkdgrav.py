@@ -146,6 +146,27 @@ def tf_table(k, pk, n_s):
     return "".join(f"{a:.8e} {b:.8e}\n" for a, b in zip(k, t, strict=True))
 
 
+def sigma8_cb_ratio(table, table0, h, n_s):
+    """Return sigma_8 of the cb field today in the CLASS table `table` over that in `table0` (same A_s and n_s).
+
+    Both tables (:func:`class_table_path`) hold delta_b+cdm(a, k) in the N-body gauge for one primordial
+    amplitude, k in 1/Mpc; P_cb is proportional to k^(n_s - 4) delta^2, so the ratio does not need A_s, which the
+    runs of one cosmology share.  `h` converts the 8 Mpc/h of the top hat.
+    """
+    import h5py
+
+    from prod_dmo_nbody.linear import sigma_r
+
+    def sigma8(path):
+        with h5py.File(path, "r") as f:
+            a = f["perturbations/a"][:]
+            k = f["perturbations/k"][:] / float(h)  # h/Mpc
+            delta = f["perturbations/delta_b+cdm"][int(np.argmin(abs(a - 1.0)))]
+        return float(sigma_r(k, delta**2 * k ** (float(n_s) - 4.0), 8.0)[0])
+
+    return sigma8(table) / sigma8(table0)
+
+
 def class_table_path(linear_dir, m_nu_ev):
     """Return the CLASS table of a neutrino mass: ``<linear>/class_mnu<NNN>.hdf5``, NNN in units of 0.01 eV."""
     return linear_dir / f"class_mnu{round(100 * float(m_nu_ev)):03d}.hdf5"
