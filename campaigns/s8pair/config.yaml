@@ -1,0 +1,58 @@
+# The S8 pair: DM-only and hydrodynamical boxes at S8 = S8_Planck (1 -/+ 0.001), all from one white noise.
+# s8pair.py reads this file; `python s8pair.py cosmology` prints the derived values below and checks them.
+
+campaign: s8pair
+
+cosmology:
+  # Planck 2018 VI (Planck Collaboration 2020, A&A 641, A6), Table 2, TT,TE,EE+lowE+lensing (68 per cent).
+  reference: "Planck 2018 VI, Table 2, TT,TE,EE+lowE+lensing"
+  omega_b_h2: 0.02237
+  omega_c_h2_planck: 0.1200        # quoted only; Omega_cdm below keeps Omega_m fixed with massless neutrinos
+  H0: 67.36
+  n_s: 0.9649
+  sigma8_planck: 0.8111
+  omega_m: 0.3153                  # held fixed; all of it in CDM + baryons (no massive neutrinos here)
+  T_cmb: 2.7255
+  N_ur: 3.046                      # in CLASS only (transfer functions); the simulations have no radiation
+  # derived (exact to the digits written; `s8pair.py cosmology` recomputes them and refuses a mismatch):
+  h: 0.6736
+  omega_b: 0.0493016923            # omega_b_h2 / h^2
+  omega_cdm: 0.2659983077          # omega_m - omega_b
+  omega_lambda: 0.6847             # 1 - omega_m (flat)
+  S8_planck: 0.8315259             # sigma8_planck sqrt(omega_m / 0.3)
+
+pair:
+  # sigma8 = sigma8_planck (1 + delta): at fixed Omega_m, S8 scales as sigma8
+  s8m: {delta: -0.001, sigma8: 0.8102889, S8: 0.8306943}
+  s8p: {delta: +0.001, sigma8: 0.8119111, S8: 0.8323574}
+
+ics:
+  code: monofonIC                  # Michaux et al. 2021, MNRAS 500, 663
+  generator: NGENIC
+  seed: 20261125                   # one seed for every initial condition of the campaign
+  fixed_amplitudes: true           # DoFixing (Angulo & Pontzen 2016)
+  lpt_order: 2
+  z_start: 127.0                   # as CAMELS
+  z_target: 0.0                    # CLASS at z = 0, back-scaled with zero radiation (ZeroRadiation)
+  box: 25.0                        # Mpc/h
+  n: 256                           # 256^3 DM-only; 2 x 256^3 (CDM + gas) hydrodynamical
+
+outputs_z: [0.15, 0.0]
+
+runs:
+  dmo:      {code: gadget4,  ics: dmo,          physics: "gravity only"}
+  eagle:    {code: swift-camels,   ics: hydro_swift, physics: "SWIFT-EAGLE of CAMELS (1P_p1_0)"}
+  flamingo: {code: swift-flamingo, ics: hydro_swift, physics: "FLAMINGO L1_m8 subgrid (SWIFT examples)"}
+  astrid:   {code: mpgadget, ics: hydro_gadget, physics: "Astrid of CAMELS (Ni et al. 2023)"}
+
+codes:
+  monofonic: {commit: a48a4f2, build: "builds/monofonic-a48a4f2/monofonIC"}
+  gadget4: {commit: 6fb393b}
+  swift-camels: {commit: 4893386, build: "builds/swift-camels-4893386/swift"}
+  swift-flamingo: {commit: v2026.04, build: "builds/swift-flamingo-v2026.04/swift"}
+  mpgadget: {commit: 3fe3ed4d, build: "builds/mpgadget-3fe3ed4d/MP-Gadget"}
+
+analysis:
+  map_pixels: 512
+  slab_thickness: 5.0              # Mpc/h, centred on the box centre along z
+  pk_mesh: 512
