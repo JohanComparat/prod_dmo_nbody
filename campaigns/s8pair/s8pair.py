@@ -578,7 +578,7 @@ def phase_compare(fa, fb, box, n, shift_a=0.0, shift_b=0.0, kmax_frac=0.5):
     dphi, ratio, wts, ks = map(np.concatenate, (dphi, ratio, wts, ks))
     edges = np.linspace(0, kmax_frac * n / 2, 9)
     shells = []
-    for lo, hi in zip(edges[:-1], edges[1:]):
+    for lo, hi in zip(edges[:-1], edges[1:], strict=True):
         m = (ks >= lo) & (ks < hi)
         if m.any():
             shells.append({"k_h_Mpc": float(0.5 * (lo + hi) * kf), "ratio_mean": float(ratio[m].mean()),
@@ -735,7 +735,7 @@ def read_snapshot(code, path, cfg):
                     dd.setdefault("mass", []).append(m)
                     continue
 
-                def phys(ds):  # SWIFT: value in physical CGS through the dataset's own conversion factor
+                def phys(ds, g=g):  # SWIFT: value in physical CGS through the dataset's own conversion factor
                     x = f[g][ds][:].astype(np.float64)
                     return x * float(f[g][ds].attrs["Conversion factor to physical CGS (including cosmological "
                                                     "corrections)"][0])
@@ -825,7 +825,8 @@ def analyse(root, run, cfg=None):
             if name == "gas":
                 g = c
                 mw = _cic2(p[s, 0], p[s, 1], g["mass"][s], box, npix)
-                maps["T_massweighted_K"] = _cic2(p[s, 0], p[s, 1], g["mass"][s] * g["T"][s], box, npix) / np.maximum(mw, 1e-300)
+                maps["T_massweighted_K"] = (_cic2(p[s, 0], p[s, 1], g["mass"][s] * g["T"][s], box, npix)
+                                            / np.maximum(mw, 1e-300))
                 # line integrals through the slab: int P dl [erg/cm^3 Mpc/h comoving] and N_e per (Mpc/h)^2
                 maps["P_integrated_erg_cm3_Mpc_h"] = _cic2(p[s, 0], p[s, 1], g["P"][s] * g["vol"][s], box, npix) / apix
                 maps["ne_column_per_Mpc_h2"] = _cic2(p[s, 0], p[s, 1], g["ne"][s], box, npix) / apix
