@@ -1,5 +1,16 @@
 # Session log
 
+## 2026-11-27 — Kraken results read, summary products fetched
+
+**Done.**
+- Fetched to `~/data/prod_dmo_nbody/kraken-cpu/` the ledger, logs, certificates and, without light-cones, the config, products, manifest and logs of `c00_L1334_N0315` and its three PKDGRAV3 runs (1.2, 7.1, 7.1, 6.8 GB).
+- PKDGRAV3 0 eV and 0.06 eV: 132/132; at z = 0 growth 0.971 and 0.977, mass function 0.865 and 0.788 against Tinker08 (200m); 0.3 eV still stopped at output 127 (0.49).
+- Pilot OAR 1748221: GADGET-4 part 4 aborted reading its restart files from /bettik (I/O error, "Communication error on send"), 22/132 outputs; OAR 1748222 waiting.
+- C8 c21 752³ OAR 1748571: walltime at z = 4.98, output 0 only, nothing queued.
+
+**Next.**
+- With the user's go: reset and resubmit the pilot from its restart (cancel OAR 1748222 if it would refuse); resubmit c21 752³ for more parts; deploy and certify 1bedf4d on kraken-gpu and redo output 127 of the 0.3 eV run.
+
 ## 2026-11-25 — C8 at c15 measured, gradients fitted over three cosmologies, checks read
 
 **Done.**
