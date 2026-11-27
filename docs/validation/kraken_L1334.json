@@ -1,0 +1,173 @@
+{
+ "data": "/home/jcomparat/data/prod_dmo_nbody/kraken-cpu",
+ "runs": [
+  {
+   "run": "c00_L1334_N0315",
+   "label": "GADGET-4, the pilot (Planck, 1334 Mpc/h, 315^3)",
+   "n_done": 22,
+   "last_done": 21,
+   "a_last": 0.3130532955117061,
+   "nbody_state": "failed",
+   "nbody_error": "GADGET-4 exited with 1 in part 4",
+   "nbody_attempts": 1,
+   "gates_last": {
+    "growth": {
+     "value": 0.9985573955327788,
+     "limit": 0.023852368217033917,
+     "passed": true,
+     "detail": "6 shells to k = 0.02883 h/Mpc, against (D/D0)^2 = 239.1"
+    },
+    "hmf": {
+     "value": null,
+     "limit": null,
+     "passed": null,
+     "detail": "0 bins of 100 haloes above 100 particles at z = 2.19: not applied"
+    }
+   },
+   "regated": {},
+   "product_gb": 1.226438508,
+   "analysis_h": 3.0232114288542005
+  },
+  {
+   "run": "c00_L1334_N0315_pkd000",
+   "label": "PKDGRAV3, sum m_nu = 0 eV",
+   "n_done": 132,
+   "last_done": 131,
+   "a_last": 1.0,
+   "nbody_state": "done",
+   "nbody_error": null,
+   "nbody_attempts": 1,
+   "gates_last": {
+    "growth": {
+     "value": 0.9709935090302276,
+     "limit": 0.04477364173881489,
+     "passed": true,
+     "detail": "6 shells to k = 0.02883 h/Mpc, against (D/D0)^2 = 1538"
+    },
+    "hmf": {
+     "value": 0.8654445243610145,
+     "limit": 0.3,
+     "passed": true,
+     "detail": "median of 4 bins against Tinker08 at 200m, z = 0"
+    }
+   },
+   "regated": {},
+   "product_gb": 7.52940826,
+   "analysis_h": 6.9681459407011666
+  },
+  {
+   "run": "c00_L1334_N0315_pkd006",
+   "label": "PKDGRAV3, sum m_nu = 0.06 eV",
+   "n_done": 132,
+   "last_done": 131,
+   "a_last": 1.0,
+   "nbody_state": "done",
+   "nbody_error": null,
+   "nbody_attempts": 1,
+   "gates_last": {
+    "growth": {
+     "value": 0.976507121519973,
+     "limit": 0.04477364173881489,
+     "passed": true,
+     "detail": "6 shells to k = 0.02883 h/Mpc, against (D/D0)^2 = 1507"
+    },
+    "hmf": {
+     "value": 0.7877148394374595,
+     "limit": 0.3,
+     "passed": true,
+     "detail": "median of 4 bins against Tinker08 at 200m, z = 0"
+    }
+   },
+   "regated": {},
+   "product_gb": 7.522720408,
+   "analysis_h": 6.601398026810752
+  },
+  {
+   "run": "c00_L1334_N0315_pkd030",
+   "label": "PKDGRAV3, sum m_nu = 0.3 eV",
+   "n_done": 128,
+   "last_done": 127,
+   "a_last": null,
+   "nbody_state": "failed-gate",
+   "nbody_error": "outputs failed a physics gate: {127: 'hmf gate: 0.4934 against 1 within 0.3 (median of 3 bins against Tinker08 at 200m, z = 0.0275)'}",
+   "nbody_attempts": 1,
+   "gates_last": {
+    "growth": {
+     "value": 1.0033844250405997,
+     "limit": 0.04407182396742777,
+     "passed": true,
+     "detail": "6 shells to k = 0.02883 h/Mpc, against (D/D0)^2 = 1352"
+    },
+    "hmf": {
+     "value": 0.8650449151707214,
+     "limit": 0.3,
+     "passed": true,
+     "detail": "median of 3 bins against Tinker08 at 200m, z = 0.0275"
+    }
+   },
+   "regated": {
+    "127": "gates evaluated again from the product with the cb sigma_8 and Omega"
+   },
+   "product_gb": 7.199802928,
+   "analysis_h": 6.736337701479594
+  }
+ ],
+ "pilot_part4": {
+  "log": "gadget.p004.log",
+  "n_sync": 0,
+  "first": null,
+  "last": null,
+  "restart_groups_loaded": 7,
+  "restart_load_done": false,
+  "n_terminate": 12,
+  "terminate": "TERMINATE: ******!!!!!******  Code termination on task=81, function my_fread(), file src/io/../io/../io/io_streamcount.h, line 87: I/O error (fread) has occured: Communication error on send"
+ },
+ "c21": {
+  "run": "c21_L0480_N0752",
+  "state": "stopped",
+  "error": "the job received a termination signal",
+  "start": "2026-11-24T21:48:47",
+  "end": "2026-11-26T03:43:24",
+  "job": "1748571",
+  "parts": [
+   {
+    "log": "gadget.p001.log",
+    "n_sync": 0,
+    "first": null,
+    "last": null,
+    "restart_groups_loaded": 0,
+    "restart_load_done": false,
+    "n_terminate": 0,
+    "terminate": null
+   },
+   {
+    "log": "gadget.p002.log",
+    "n_sync": 1442,
+    "first": [
+     0,
+     0.02,
+     49.0
+    ],
+    "last": [
+     1441,
+     0.167308,
+     4.97699
+    ],
+    "restart_groups_loaded": 0,
+    "restart_load_done": true,
+    "n_terminate": 0,
+    "terminate": null
+   },
+   {
+    "log": "gadget.p003.log",
+    "n_sync": 0,
+    "first": null,
+    "last": null,
+    "restart_groups_loaded": 12,
+    "restart_load_done": false,
+    "n_terminate": 0,
+    "terminate": null
+   }
+  ]
+ }
+}

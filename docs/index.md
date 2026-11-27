@@ -29,6 +29,7 @@ validation/c00_L0200_N0256
 validation/c00_L0369_N0256
 validation/c8_L0120
 validation/c8_L0480
+validation/kraken_L1334
 testing
 runbook
 ```

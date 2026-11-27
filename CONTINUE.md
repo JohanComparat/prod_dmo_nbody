@@ -1,15 +1,18 @@
 # Session log
 
-## 2026-11-27 — Kraken results read, summary products fetched
+## 2026-11-27 — Kraken results read, products fetched, page kraken_L1334
 
 **Done.**
-- Fetched to `~/data/prod_dmo_nbody/kraken-cpu/` the ledger, logs, certificates and, without light-cones, the config, products, manifest and logs of `c00_L1334_N0315` and its three PKDGRAV3 runs (1.2, 7.1, 7.1, 6.8 GB).
-- PKDGRAV3 0 eV and 0.06 eV: 132/132; at z = 0 growth 0.971 and 0.977, mass function 0.865 and 0.788 against Tinker08 (200m); 0.3 eV still stopped at output 127 (0.49).
-- Pilot OAR 1748221: GADGET-4 part 4 aborted reading its restart files from /bettik (I/O error, "Communication error on send"), 22/132 outputs; OAR 1748222 waiting.
-- C8 c21 752³ OAR 1748571: walltime at z = 4.98, output 0 only, nothing queued.
+- Fetched to `~/data/prod_dmo_nbody/kraken-cpu/` the ledger, logs, certificates and, without light-cones, config, products, manifest and logs of `c00_L1334_N0315`, its three PKDGRAV3 runs and `c21_L0480_N0752`.
+- `tools/kraken_l1334_page.py` writes `docs/validation/kraken_L1334.{md,json}`: PKDGRAV3 0 and 0.06 eV 132/132 (hmf 0.865, 0.788; growth 0.971, 0.977); 0.3 eV 128/132.
+- Pilot (OAR 1748221): part 4 aborted on a /bettik read of its restart files, 22/132; restart files intact; OAR 1748222 deleted by the user.
+- c21 752³ (OAR 1748571): part 3 hung after loading its restart files from /bettik (2026-11-24 21:51) until the 30 h walltime, at z = 4.98; restart files intact (73 GB read in 247 s).
+- 3f493ac deployed to kraken-gpu; GPU certificate OAR 226113 running. Output 127 of the 0.3 eV run evaluated again from its product with the cb σ8 and Ω (hmf 0.865) and recorded done on Kraken (a one-off script, not committed).
 
 **Next.**
-- With the user's go: reset and resubmit the pilot from its restart (cancel OAR 1748222 if it would refuse); resubmit c21 752³ for more parts; deploy and certify 1bedf4d on kraken-gpu and redo output 127 of the 0.3 eV run.
+- When OAR 226113 has issued the certificate: `prod-dmo-nbody submit c00_L1334_N0315_pkd030` on kraken-gpu (it resumes from checkpoint 135).
+- Pilot: resubmit from its restart files when the user says so.
+- c21 752³: resubmit when the user says so; consider a watchdog in `Nbody.run_part` that kills a part whose log stays silent after a restart load.
 
 ## 2026-11-25 — C8 at c15 measured, gradients fitted over three cosmologies, checks read
 
