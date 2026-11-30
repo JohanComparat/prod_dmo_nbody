@@ -11,6 +11,8 @@
 - Submitted from `~/software/prod_dmo_nbody_c8`, suite `$PDN_DATA/c8/c8_L0480_ext.yaml`: 188³ OAR 1809530, 1809540, 1809550, 1809555 (c01, c06, c07, c26; running); 752³ OAR 1809537/38, 1809541/42, 1809551/54, 1809622/23; c21 752³ resumed, OAR 1809624/25.
 - Read at 22:15: the four 188³ runs done (9/9); c01 and c26 752³ in part 2; c06 and c07 752³ stopped at output 1 on a /bettik `my_fwrite` Remote I/O error, at 14:44:58 on both nodes (their second parts OAR 1809542, 1809554 start them again).
 - c21 752³: the restart files of 24 November are truncated (`restart.67` 133 MB, `bak-restart.5` 17 MB, against 200–235 MB per rank), so part 4 stopped on `my_fread` end of file; the entry of 27 November ("intact") was wrong; run, restart files and ledger moved to `$PDN_DATA/attic/2026-11-30_c21_fine_bad_restart` with the user's go; resubmitted from the initial conditions, OAR 1827241, 1827270.
+- c06 and c07 752³: the /bettik error struck while they wrote their restart files at output 1 (59 and 122 of 192 `restart.*`); the partial sets moved to `$PDN_DATA/attic/2026-11-30_partial_restart/`, the complete `bak-restart.*` sets of 13:18–13:25 renamed `restart.*`, so their queued parts (OAR 1809542, 1809554) resume before output 1 and write it again; a tier-1 test asserts that a resume from an older restart writes the done outputs again and finishes.
+- A size check of the restart files is not possible: healthy sets hold files from 16 MB to 256 MB (c01, c26).
 
 **Next.**
 - When they end: fetch, `tools/c8_cancellation.py`, `tools/particle_cut.py` over nine cosmologies, compare with the frozen predictions, update `docs/validation/c8_L0480.md` and R1; freeze the cut with the user (D22).

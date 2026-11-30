@@ -429,3 +429,18 @@ def test_a_part_hung_after_its_restart_load_is_stopped_and_the_next_job_resumes(
     monkeypatch.delenv("FAKE_HANG_ON_RESUME")
     ctx, out = run_all(tiny)
     assert out["finalise"]["state"] == "done" and out["nbody"]["info"]["parts"][0]["resumed"]
+
+
+def test_resume_from_an_older_restart_rewrites_done_outputs_and_finishes(tiny, monkeypatch):
+    """A part crashes after an output whose restart files are lost (c06, c07 752³ on /bettik, 2026-11-30):
+    the next job resumes from the restart files written before that output, which GADGET-4 writes again."""
+    monkeypatch.setenv("FAKE_CRASH_AFTER", "3")
+    ctx, out = run_all(tiny, chunk=2)
+    assert out["nbody"]["state"] == "failed"
+    done = out["nbody"]["info"]["n_done"]
+    assert done >= 3
+    monkeypatch.delenv("FAKE_CRASH_AFTER")
+    ctx, out = run_all(tiny, ctx)
+    assert out["finalise"]["state"] == "done" and out["nbody"]["info"]["parts"][0]["resumed"]
+    assert out["nbody"]["info"]["n_done"] == ctx.n_outputs
+    assert {2, 3} <= set(out["nbody"]["info"]["parts"][0]["outputs"])  # written again after the older restart
