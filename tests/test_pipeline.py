@@ -84,13 +84,22 @@ def test_chain_of_jobs_by_deadline(tiny, monkeypatch):
     monkeypatch.setenv("FAKE_STEP_S", "0.02")
     monkeypatch.setattr(Nbody, "output_wall_s", lambda self, n=3: 0.0)  # the reserve is reserve_s alone
     pace = Pace(reserve_s=0.5, min_part_s=0.3, post_margin_s=0.05, poll_s=0.05, poll_early_s=0.02)
-    ctx, _ = run_all(tiny, stages=("setup",))  # the deadline counts from the start of the nbody stage
-    ctx, out = run_all(tiny, ctx, deadline=time.time() + 6.0, pace=pace, chunk=50, stages=("nbody", "finalise"))
+    set_part_params = Nbody.set_part_params
+
+    def deadline_after_early(self, early):  # the deadline counts from the end of the early part, whatever its speed
+        if not early and self.deadline > time.time() + 100.0:
+            self.deadline = time.time() + 3.0
+        return set_part_params(self, early)
+
+    monkeypatch.setattr(Nbody, "set_part_params", deadline_after_early)
+    ctx, _ = run_all(tiny, stages=("setup",))
+    ctx, out = run_all(tiny, ctx, deadline=time.time() + 1e4, pace=pace, chunk=50, stages=("nbody", "finalise"))
     assert out["nbody"]["state"] == "stopped" and "finalise" not in out
     assert out["nbody"]["info"]["parts"][-1]["stop"] == "time-limit"
     done_first = out["nbody"]["info"]["n_done"]
     assert 0 < done_first < ctx.n_outputs
     monkeypatch.setenv("FAKE_STEP_S", "0.002")
+    monkeypatch.setattr(Nbody, "set_part_params", set_part_params)
     ctx, out = run_all(tiny)
     assert out["finalise"]["state"] == "done" and out["nbody"]["info"]["parts"][0]["resumed"]
     assert ctx.ledger.get(RUN, "nbody")["attempts"] == 2
