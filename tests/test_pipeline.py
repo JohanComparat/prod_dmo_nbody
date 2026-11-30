@@ -399,3 +399,24 @@ def test_one_node_analysis_on_two_ranks_equals_the_run_in_process(tiny, monkeypa
     assert out["nbody"]["state"] == "done", out["nbody"].get("info")
     assert checked == [(k, 2) for k in range(1, 6)]
     assert (ctx.layout.logs / "nodes" / "products_005.log").exists()
+
+
+def test_a_part_hung_after_its_restart_load_is_stopped_and_the_next_job_resumes(tiny, monkeypatch):
+    monkeypatch.setenv("FAKE_STEP_S", "0.02")
+    monkeypatch.setattr(Nbody, "output_wall_s", lambda self, n=3: 0.0)
+    pace = Pace(reserve_s=0.5, min_part_s=0.3, post_margin_s=0.05, poll_s=0.05, poll_early_s=0.02)
+    ctx, _ = run_all(tiny, stages=("setup",))
+    ctx, out = run_all(tiny, ctx, deadline=time.time() + 6.0, pace=pace, chunk=50, stages=("nbody",))
+    monkeypatch.setenv("FAKE_STEP_S", "0.002")
+    first = out["nbody"]["info"]["n_done"]
+    assert 0 < first < ctx.n_outputs
+    monkeypatch.setenv("FAKE_HANG_ON_RESUME", "1")
+    pace = dataclasses.replace(FAST, silent_s=0.5)
+    ctx, out = run_all(tiny, ctx, pace=pace, stages=("nbody",))
+    parts = out["nbody"]["info"]["parts"]
+    assert out["nbody"]["state"] == "stopped"
+    assert [p["stop"] for p in parts] == ["silent", "silent"] and all(p["resumed"] for p in parts)
+    assert out["nbody"]["info"]["n_done"] == first
+    monkeypatch.delenv("FAKE_HANG_ON_RESUME")
+    ctx, out = run_all(tiny)
+    assert out["finalise"]["state"] == "done" and out["nbody"]["info"]["parts"][0]["resumed"]

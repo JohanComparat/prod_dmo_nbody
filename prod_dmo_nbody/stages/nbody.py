@@ -80,6 +80,7 @@ class Pace:
     post_margin_s: float = 600.0   # margin before the deadline when deciding to analyse one more output
     poll_s: float = 10.0           # period of the reads of GADGET-4's log
     poll_early_s: float = 0.2      # the same in the early part, which must stop at output 1
+    silent_s: float = 3600.0       # a part whose log stays unchanged this long is stopped as hung (R20)
 
 
 def sha256(path):
@@ -494,17 +495,26 @@ class Nbody:
         part_chunk = 2 - len(self.completed() & {0, 1}) if early else self.chunk
         poll = min(self.pace.poll_s, self.pace.poll_early_s) if early else self.pace.poll_s
         t0 = time.time()
-        stop_sent = False
+        stop_sent = hung = False
         proc = codes_mod.spawn(self.codes.gadget_cmd(self.param, resume), self.work, log, report)
+        size, t_change = -1, time.time()
         while proc.poll() is None:
             time.sleep(poll)
             if not stop_sent and len(self.completed(current_only=True)) >= part_chunk:
                 stop.touch()
                 stop_sent = True
+            now_size = log.stat().st_size if log.exists() else 0
+            if now_size != size:
+                size, t_change = now_size, time.time()
+            elif time.time() - t_change > self.pace.silent_s:
+                codes_mod.stop([proc])
+                hung = True
+                break
         rc = codes_mod.wait(proc)
+        reason = "silent" if hung else codes_mod.stop_reason(log.read_text(errors="replace"))
         return {"part": n_part, "log": str(log), "resumed": resume, "early": early, "returncode": rc,
                 "wall_s": time.time() - t0,
-                "stop_sent": stop_sent, "stop": codes_mod.stop_reason(log.read_text(errors="replace")),
+                "stop_sent": stop_sent, "stop": reason,
                 "outputs": sorted(self.completed(current_only=True)), "time_v": timing.report(report)}
 
     def run(self):
@@ -535,6 +545,11 @@ class Nbody:
             part["post_s"] = self.analyse_pending()
             post_s += part["post_s"]
             parts.append(part)
+            if part["stop"] == "silent":  # hung (R20): one more part from the restart files, then the next job
+                if len(parts) > 1 and parts[-2]["stop"] == "silent":
+                    state = "stopped"
+                    break
+                continue
             if part["returncode"]:
                 state, error = "failed", f"{self.CODE} exited with {part['returncode']} in part {part['part']}"
                 break

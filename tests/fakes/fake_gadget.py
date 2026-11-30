@@ -12,6 +12,7 @@ It reads the stop file every FAKE_SYNC_EVERY steps, stops at 0.85 TimeLimitCPU, 
 on every stop, and one mass shell (mapsdir_NNN) per output after the first.
 FAKE_SKIP=<a> drops the output at that a; FAKE_CRASH_AFTER=<k> exits 1 after snapshot k; FAKE_STALL_AFTER=<k>
 keeps the displacement of snapshot k in the snapshots after it, as a run whose structure stops growing;
+FAKE_HANG_ON_RESUME=1 loads its restart files and then hangs without a step, as GADGET-4 did on /bettik;
 FAKE_FILES=<n> writes n files per snapshot whatever NumFilesPerSnapshot says.
 FAKE_NODE_SCRATCH=<dir0>:<dir1>:... and FAKE_CORES=<cores per node> play a run on several nodes as GADGET-4 does
 (``main.cc``, ``allvars.cc``): the last rank of each island of a node is a listener (NUMBER_OF_MPI_LISTENERS_PER_NODE
@@ -42,6 +43,10 @@ restart = out / "restartfiles"
 state = {"a": None, "n_snap": 0}
 if len(sys.argv) > 2 and sys.argv[2] == "1":
     state = json.loads((restart / "state.json").read_text())
+    if os.environ.get("FAKE_HANG_ON_RESUME") == "1":
+        print("RESTART: load done", flush=True)
+        while True:
+            time.sleep(60)
 a_list = [float(x) for x in Path(param["OutputListFilename"]).read_text().split()]
 step = float(param["MaxSizeTimestep"])
 limit = 0.85 * float(param["TimeLimitCPU"])

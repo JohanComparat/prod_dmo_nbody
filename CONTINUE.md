@@ -1,5 +1,17 @@
 # Session log
 
+## 2026-11-30 — C8 across the cosmology space planned (CHK11)
+
+**Done.**
+- Read what exists: complete C8 pairs at c00, c02, c10 and c15 on the laptop (`~/data/prod_dmo_nbody_validation/c8_L0480/data/runs/`), c21 at 188³ only; no job queued on kraken-cpu.
+- These runs do not show the cut works across cosmologies: the gradient fit has 1 degree of freedom (χ² 2.16) and none of the four cosmologies varies h or n_s.
+- The predictions of `particle_cut_L0480_c15.json` frozen as `c8_predictions_frozen_2026-11-30.json` (sha256 72379495919d…), the blind reference of CHK11.
+
+**Next.**
+- R20: the watchdog in `Nbody.run_part` (`Pace.silent_s`, a fake GADGET-4 that hangs after a restart load, a tier-1 test); `make check`.
+- `tools/make_c8_suite.py $PDN_DATA/c8/c8_L0480_ext.yaml 480 188 c00,c01,c06,c07,c26`; deploy to `prod_dmo_nbody_c8` after `make check-codes`, certify, submit the four coarse runs, then the four fine ones, and resume c21 752³.
+- When they end: fetch, `tools/c8_cancellation.py`, `tools/particle_cut.py` over nine cosmologies, compare with the frozen predictions, update `docs/validation/c8_L0480.md` and R1; freeze the cut with the user (D22).
+
 ## 2026-11-27 — Kraken results read, products fetched, page kraken_L1334
 
 **Done.**
