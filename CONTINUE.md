@@ -9,6 +9,8 @@
 - R20 done (26e3691): a part whose GADGET-4 log stays unchanged for `Pace.silent_s` (3600 s) is stopped, retried once from the restart files, then left stopped for the next job.
 - The certificate of 26e3691 failed on `test_chain_of_jobs_by_deadline` (OAR 1808180: the early part outran the 6 s deadline on the node); the deadline now counts from the end of the early part (c28b5ad), certified (OAR 1809128, 263 passed).
 - Submitted from `~/software/prod_dmo_nbody_c8`, suite `$PDN_DATA/c8/c8_L0480_ext.yaml`: 188³ OAR 1809530, 1809540, 1809550, 1809555 (c01, c06, c07, c26; running); 752³ OAR 1809537/38, 1809541/42, 1809551/54, 1809622/23; c21 752³ resumed, OAR 1809624/25.
+- Read at 22:15: the four 188³ runs done (9/9); c01 and c26 752³ in part 2; c06 and c07 752³ stopped at output 1 on a /bettik `my_fwrite` Remote I/O error, at 14:44:58 on both nodes (their second parts OAR 1809542, 1809554 start them again).
+- c21 752³: the restart files of 24 November are truncated (`restart.67` 133 MB, `bak-restart.5` 17 MB, against 200–235 MB per rank), so part 4 stopped on `my_fread` end of file; the entry of 27 November ("intact") was wrong; run, restart files and ledger moved to `$PDN_DATA/attic/2026-11-30_c21_fine_bad_restart` with the user's go; resubmitted from the initial conditions, OAR 1827241, 1827270.
 
 **Next.**
 - When they end: fetch, `tools/c8_cancellation.py`, `tools/particle_cut.py` over nine cosmologies, compare with the frozen predictions, update `docs/validation/c8_L0480.md` and R1; freeze the cut with the user (D22).
