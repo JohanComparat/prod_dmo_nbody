@@ -81,6 +81,7 @@ class Pace:
     poll_s: float = 10.0           # period of the reads of GADGET-4's log
     poll_early_s: float = 0.2      # the same in the early part, which must stop at output 1
     silent_s: float = 3600.0       # a part whose log stays unchanged this long is stopped as hung (R20)
+    io_wait_s: tuple = (300.0, 900.0)  # waits before each new try of a failed output or I/O-failed part (R22)
 
 
 def sha256(path):
@@ -459,9 +460,19 @@ class Nbody:
             if self.deadline is not None and \
                     time.time() + 1.3 * self.output_wall_s() > self.deadline - self.pace.post_margin_s:
                 break
-            if not self.analyse_output(k):
+            ok = self.analyse_output(k)
+            waits = list(self.pace.io_wait_s)
+            while not ok and waits and self.ctx.ledger.state(self.ctx.id, output_item(k)) == "failed" \
+                    and self.time_for(waits[0] + 1.3 * self.output_wall_s()):
+                time.sleep(waits.pop(0))  # the snapshot stays on the node: a fault of /bettik may have passed (R22)
+                ok = self.analyse_output(k)
+            if not ok:
                 break
         return time.time() - t0
+
+    def time_for(self, seconds):
+        """Return True if `seconds` of work still end ``post_margin_s`` before the deadline (always without one)."""
+        return self.deadline is None or time.time() + seconds <= self.deadline - self.pace.post_margin_s
 
     # --- the parts of GADGET-4 ---------------------------------------------------------------------------
     def set_part_params(self, early):
@@ -549,6 +560,12 @@ class Nbody:
                 if len(parts) > 1 and parts[-2]["stop"] == "silent":
                     state = "stopped"
                     break
+                continue
+            io = codes_mod.io_error(Path(part["log"]).read_text(errors="replace")) if part["returncode"] else None
+            n_io = sum(p.get("io_error") is not None for p in parts[:-1])
+            if io and n_io < len(self.pace.io_wait_s):  # a fault of /bettik (R22): wait, then from the restart files
+                part["io_error"] = io
+                time.sleep(self.pace.io_wait_s[n_io])
                 continue
             if part["returncode"]:
                 state, error = "failed", f"{self.CODE} exited with {part['returncode']} in part {part['part']}"

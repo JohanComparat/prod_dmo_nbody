@@ -176,6 +176,33 @@ def test_bias_of_the_matter_itself_is_one():
     assert gj[0].attrs["folds"] == [1, 4] and all(g.problems() == [] for g in gj)
 
 
+def test_threshold_spectra_are_the_weighted_sums_of_the_bins():
+    from prod_dmo_nbody.analysis import bias
+    from prod_dmo_nbody.analysis.mesh import Mesh
+
+    box, ng = 100.0, 32
+    rng = np.random.default_rng(7)
+    pos = rng.uniform(0, box, (4000, 3))
+    d_m = Mesh(box, ng).add(pos).modes()
+    masses = 10 ** rng.uniform(12, 14, len(pos))
+    edges = np.array([1e12, 1e13, 3e13, 1e15])
+    thr = bias.thresholds_of(edges)
+    assert thr.tolist() == [1e12, 1e13, 3e13]
+    res = bias.halo_spectra(d_m, box, ng, pos, masses, edges, thresholds=thr)
+    assert res["n_halos_thr"].tolist() == [int((masses >= t).sum()) for t in thr]
+    assert res["n_halos_thr"][0] == len(pos) == res["n_halos"].sum()
+    for j in range(len(thr)):  # delta of the union = count-weighted mean of the bins' delta
+        n = res["n_halos"][j:]
+        np.testing.assert_allclose(res["p_hm_thr"][j], n @ res["p_hm"][j:] / n.sum(), rtol=1e-10)
+    np.testing.assert_allclose(res["p_hh_thr"][-1], res["p_hh"][-1], rtol=1e-12)
+    joined = bias.join([res], kmax=1.0)
+    gs = bias.groups("200m", joined, edges, ng=ng, kmax=1.0)
+    assert [g.path for g in gs] == ["spectra/hm/200m", "spectra/hh/200m", "bias/200m", "spectra/hm_thr/200m",
+                                    "spectra/hh_thr/200m", "bias_thr/200m"]
+    assert all(g.problems() == [] for g in gs)
+    assert "p_hm_thr" not in bias.halo_spectra(d_m, box, ng, pos, masses, edges)
+
+
 def test_folds_of_the_suite():
     from prod_dmo_nbody.analysis import output
 

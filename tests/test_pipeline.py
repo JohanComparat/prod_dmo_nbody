@@ -20,7 +20,7 @@ from prod_dmo_nbody.lock import LockHeld, RunLock
 from prod_dmo_nbody.stages import finalise, run_stages, scratch_lock, setup
 from prod_dmo_nbody.stages.nbody import Nbody, Pace
 
-FAST = Pace(poll_s=0.05, poll_early_s=0.02)
+FAST = Pace(io_wait_s=(), poll_s=0.05, poll_early_s=0.02)
 ALL = ("setup", "nbody", "finalise")
 
 
@@ -83,7 +83,7 @@ def test_run_to_the_end_then_rerun(tiny, monkeypatch):
 def test_chain_of_jobs_by_deadline(tiny, monkeypatch):
     monkeypatch.setenv("FAKE_STEP_S", "0.02")
     monkeypatch.setattr(Nbody, "output_wall_s", lambda self, n=3: 0.0)  # the reserve is reserve_s alone
-    pace = Pace(reserve_s=0.5, min_part_s=0.3, post_margin_s=0.05, poll_s=0.05, poll_early_s=0.02)
+    pace = Pace(io_wait_s=(), reserve_s=0.5, min_part_s=0.3, post_margin_s=0.05, poll_s=0.05, poll_early_s=0.02)
     set_part_params = Nbody.set_part_params
 
     def deadline_after_early(self, early):  # the deadline counts from the end of the early part, whatever its speed
@@ -149,7 +149,7 @@ def test_an_output_never_written_fails_the_run(tiny, monkeypatch):
 
 
 def test_a_job_too_short_for_any_part_fails_at_once(tiny):
-    ctx, out = run_all(tiny, deadline=time.time() + 5.0, pace=Pace())
+    ctx, out = run_all(tiny, deadline=time.time() + 5.0, pace=Pace(io_wait_s=()))
     assert out["setup"]["state"] == "done" and out["nbody"]["state"] == "failed"
     assert out["nbody"]["info"]["error"] == "the job left less than 600 s for GADGET-4 and finished no output"
     assert not (ctx.layout.run / ".lock").exists()
@@ -413,7 +413,7 @@ def test_one_node_analysis_on_two_ranks_equals_the_run_in_process(tiny, monkeypa
 def test_a_part_hung_after_its_restart_load_is_stopped_and_the_next_job_resumes(tiny, monkeypatch):
     monkeypatch.setenv("FAKE_STEP_S", "0.02")
     monkeypatch.setattr(Nbody, "output_wall_s", lambda self, n=3: 0.0)
-    pace = Pace(reserve_s=0.5, min_part_s=0.3, post_margin_s=0.05, poll_s=0.05, poll_early_s=0.02)
+    pace = Pace(io_wait_s=(), reserve_s=0.5, min_part_s=0.3, post_margin_s=0.05, poll_s=0.05, poll_early_s=0.02)
     ctx, _ = run_all(tiny, stages=("setup",))
     ctx, out = run_all(tiny, ctx, deadline=time.time() + 6.0, pace=pace, chunk=50, stages=("nbody",))
     monkeypatch.setenv("FAKE_STEP_S", "0.002")
@@ -444,3 +444,57 @@ def test_resume_from_an_older_restart_rewrites_done_outputs_and_finishes(tiny, m
     assert out["finalise"]["state"] == "done" and out["nbody"]["info"]["parts"][0]["resumed"]
     assert out["nbody"]["info"]["n_done"] == ctx.n_outputs
     assert {2, 3} <= set(out["nbody"]["info"]["parts"][0]["outputs"])  # written again after the older restart
+
+
+def test_a_part_ended_by_an_io_error_waits_and_resumes_in_the_same_job(tiny, monkeypatch, tmp_path):
+    """GADGET-4 stops on a transient fault of /bettik (c06, c07 752³, 2026-12-01): the job waits and runs the part
+    again from its restart files instead of ending (R22)."""
+    monkeypatch.setenv("FAKE_CRASH_AFTER", "3")
+    monkeypatch.setenv("FAKE_CRASH_ONCE", str(tmp_path / "crashed"))
+    monkeypatch.setenv("FAKE_CRASH_MSG", "my_H5Fcreate(): Error detected in HDF5: Remote I/O error")
+    ctx, out = run_all(tiny, pace=dataclasses.replace(FAST, io_wait_s=(0.01,)))
+    parts = out["nbody"]["info"]["parts"]
+    assert out["finalise"]["state"] == "done" and out["nbody"]["info"]["n_done"] == ctx.n_outputs
+    assert [p.get("io_error") for p in parts if p["returncode"]] == ["Remote I/O error"]
+
+
+def test_a_part_ended_by_io_errors_twice_fails_once_the_waits_are_spent(tiny, monkeypatch):
+    monkeypatch.setenv("FAKE_CRASH_AFTER", "3")
+    monkeypatch.setenv("FAKE_CRASH_MSG", "my_fwrite: Remote I/O error")
+    ctx, out = run_all(tiny, pace=dataclasses.replace(FAST, io_wait_s=(0.01,)))
+    assert out["nbody"]["state"] == "failed"
+    assert out["nbody"]["info"]["error"].startswith("GADGET-4 exited with 1 in part")
+    assert sum(p.get("io_error") is not None for p in out["nbody"]["info"]["parts"]) == 1
+
+
+def test_a_failed_output_is_tried_again_after_a_wait(tiny, monkeypatch):
+    """Rockstar stops on a network IO failure once (L1334 runs, 2026-12-01): the output is analysed again (R22)."""
+    from prod_dmo_nbody.stages import nbody as nbody_mod
+
+    calls, rockstar = [], Nbody.rockstar
+
+    def flaky(self, k):
+        calls.append(k)
+        if k == 2 and calls.count(2) == 1:
+            raise RuntimeError("Rockstar stopped on '[Warning] Network IO Failure'")
+        return rockstar(self, k)
+
+    monkeypatch.setattr(nbody_mod.Nbody, "rockstar", flaky)
+    ctx, out = run_all(tiny, pace=dataclasses.replace(FAST, io_wait_s=(0.01,)))
+    assert out["finalise"]["state"] == "done"
+    assert calls.count(2) == 2 and ctx.ledger.get(RUN, "output_002")["attempts"] == 2
+
+
+def test_wait_survives_a_failed_close_of_the_log(tmp_path):
+    from prod_dmo_nbody import codes
+
+    proc = codes.spawn([sys.executable, "-c", "pass"], tmp_path, tmp_path / "log")
+
+    class Broken:
+        def close(self):
+            raise OSError(121, "Remote I/O error")
+
+    proc._pdn_log.close()
+    proc._pdn_log = Broken()
+    assert codes.wait(proc) == 0
+    assert codes.io_error("TERMINATE: my_fread failed") == "my_fread" and codes.io_error("all fine") is None

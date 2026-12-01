@@ -19,6 +19,7 @@ import os
 import re
 import signal
 import subprocess
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,7 +31,17 @@ DONE = "SNAPSHOT: done with writing snapshot"
 STOPS = {"Simulation ends": "ended", "stop-file detected": "stop-file", "reaching time-limit": "time-limit"}
 """GADGET-4's last words and what they mean."""
 
+IO_ERRORS = ("Remote I/O error", "Input/output error", "my_fwrite", "my_fread", "my_H5Fcreate", "my_H5Fopen",
+             "Network IO Failure")
+"""Words of a failed read or write of the shared file system in the logs of the codes (/bettik on Kraken, errno 121:
+GADGET-4's ``my_fwrite``, ``my_fread`` and ``hdf5_util.cc``, Rockstar's network IO)."""
+
 _CHILDREN = set()
+
+
+def io_error(text):
+    """Return the first words of :data:`IO_ERRORS` found in `text`, or None."""
+    return next((w for w in IO_ERRORS if w in text), None)
 
 
 def completed(logs):
@@ -153,7 +164,10 @@ def spawn(cmd, cwd, log, report=None, env=None):
 def wait(proc):
     """Wait for a process started by :func:`spawn` and return its exit status."""
     rc = proc.wait()
-    proc._pdn_log.close()
+    try:  # a fault of the shared file system on the close must not end the job (c26, c21 752³, 2026-12-01)
+        proc._pdn_log.close()
+    except OSError as err:
+        print(f"closing the log of {proc.args[0]}: {err}", file=sys.stderr, flush=True)
     _CHILDREN.discard(proc)
     return rc
 

@@ -1,5 +1,31 @@
 # Session log
 
+## 2026-12-01 (evening) — /bettik faults, waits and new tries in the nbody stage (R22)
+
+**Done.**
+- Read at 18:55: no L1334_N0315 run done; 13 running (c01, c02, c14, c16, c18–c26), 11 failed on /bettik I/O (c00, c03, c07, c08, c09, c10, c12, c13, c15, c17, c11 with an empty ledger record); c06 and c07 752³ stopped at output 2 (`my_H5Fcreate`), c26 and c21 752³ ended at 17:40 by a Remote I/O error on the close of GADGET-4's log; their next parts queued (OAR 1842487, 1842491, 1842582, 1842585).
+- c06, c07, c26 188³ fetched to `~/data/prod_dmo_nbody_validation/c8_L0480/data/runs/`.
+- Two empty ledger records deleted with the user's go (`c04_L1334_N0315/output_033.json`, `c11_L1334_N0315/output_030.json`); `status` reads again.
+- The faults of /bettik come in windows of minutes on every node at once (R22); our runs hold 834 GB of its 3.3 PB.
+- R22 in code: `Pace.io_wait_s` (300 s, 900 s) before a new try of a failed output and of a part whose log shows an I/O error; `codes.wait` survives a failed close of the log; four tests. `make suite-check test`: 271 passed (lint fails on the uncommitted `analysis/universality.py` of another session).
+
+**Next.**
+- `make check-codes`, deploy and certify, with the user's go; then resubmit the 11 failed L1334 runs.
+- A ticket to GRICAD with the five windows of R22.
+
+## 2026-12-01 — universality of the halo bias in ν (CHK12)
+
+**Done.**
+- `prod_dmo_nbody/analysis/universality.py` (cut at 100 particles, σ(M) from the `bnl/sigma` table of each output, reference b(ν) and offsets, β^NL comparison) and `tests/test_universality.py`.
+- `tools/universality_page.py` writes `docs/validation/universality.{md,json}` and its figures from the C8 runs at 480 Mpc/h (c00, c01, c02, c10, c15 at 752³; c00, c01, c02, c06, c07, c10, c21, c26 at 188³); L0120 has no bin above 100 particles.
+- At fixed ν, b of every 752³ cosmology agrees with c00 within 0.6 per cent (`mean_hm`), against −29 to +182 per cent at fixed mass; at 188³ the high-σ8 corners c21 and c26 sit +3.1 ± 0.9 and +2.5 ± 0.9 per cent high.
+- β^NL is not universal in ν: it changes with Ω_m (c02) and not with A_s (c10).
+- The latest product of each L1334_N0315 run (D38) was being copied to `$PDN_DATA/kraken-cpu/runs/`; stopped after 3 runs, since at z ≥ 1.1 none has a bin above 100 particles.
+
+**Next.**
+- Rerun `tools/universality_page.py` when the D38 runs reach z ≤ 0.5 (fetch their products only).
+- Decide whether β^NL is to be modelled with an Ω_m (or k/k_NL) dependence.
+
 ## 2026-12-01 — c01 fetched, the blind test of the particle cut fails (CHK11)
 
 **Done.**

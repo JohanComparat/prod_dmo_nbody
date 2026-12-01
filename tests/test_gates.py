@@ -86,7 +86,7 @@ def test_disk(tmp_path):
 def test_a_run_that_stops_growing_fails_its_gate(tiny, monkeypatch):
     monkeypatch.setenv("FAKE_STALL_AFTER", "1")
     ctx = tiny.ctx()
-    kw = {"codes": tiny.codes, "chunk": 2, "pace": Pace(poll_s=0.05, poll_early_s=0.02), "build": False,
+    kw = {"codes": tiny.codes, "chunk": 2, "pace": Pace(io_wait_s=(), poll_s=0.05, poll_early_s=0.02), "build": False,
           "solver": fake_solver, "ctrees": tiny.ctrees}
     out = run_stages(ctx, ("setup", "nbody", "finalise"), **kw)
     assert out["nbody"]["state"] == "failed-gate" and "finalise" not in out
@@ -103,7 +103,7 @@ def test_a_run_that_stops_growing_fails_its_gate(tiny, monkeypatch):
 def test_a_full_disk_fails_the_stage(tiny, monkeypatch):
     ctx = tiny.ctx()
     monkeypatch.setattr(gates.shutil, "disk_usage", lambda p: SimpleNamespace(free=1000))
-    out = run_stages(ctx, ("setup", "nbody"), codes=tiny.codes, chunk=2, pace=Pace(poll_s=0.05), build=False,
-                     solver=fake_solver)
+    out = run_stages(ctx, ("setup", "nbody"), codes=tiny.codes, chunk=2, pace=Pace(io_wait_s=(), poll_s=0.05),
+                     build=False, solver=fake_solver)
     assert out["nbody"]["state"] == "failed" and out["nbody"]["info"]["error"].startswith("disk gate: 0.0 GB free")
     assert out["nbody"]["info"]["parts"] == [] and json.dumps(out["nbody"]["info"]["disk_gate"])

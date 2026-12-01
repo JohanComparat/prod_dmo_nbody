@@ -28,7 +28,7 @@ from prod_dmo_nbody.suite import spec
 GOLDEN = Path(__file__).resolve().parent / "data" / "c00_L1334_N0315_pkd000.run.par"
 PKD = "c00_L0100_N0016_pkd000"
 TWIN = "c00_L0100_N0016_twin000"
-FAST = Pace(poll_s=0.05, poll_early_s=0.02)
+FAST = Pace(io_wait_s=(), poll_s=0.05, poll_early_s=0.02)
 ALL = ("setup", "nbody", "finalise")
 
 
@@ -290,7 +290,7 @@ def test_a_pkdgrav_chain_of_jobs_by_its_wall_time(pkd, monkeypatch):
     monkeypatch.setenv("FAKE_STEP_S", "0.02")
     monkeypatch.setenv("FAKE_MINUTE_S", "0.6")
     monkeypatch.setattr(Pkdgrav, "output_wall_s", lambda self, n=3: 0.0)
-    pace = Pace(reserve_s=0.5, min_part_s=0.3, post_margin_s=0.05, poll_s=0.05)
+    pace = Pace(io_wait_s=(), reserve_s=0.5, min_part_s=0.3, post_margin_s=0.05, poll_s=0.05)
     ctx, _ = run_all(pkd, stages=("setup",))
     ctx, out = run_all(pkd, ctx, deadline=time.time() + 30.0, pace=pace, chunk=50, stages=("nbody",))
     assert out["nbody"]["state"] == "stopped" and out["nbody"]["info"]["parts"][-1]["stop"] == "time-limit"

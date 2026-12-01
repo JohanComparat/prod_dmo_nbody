@@ -235,7 +235,7 @@ def test_run_on_two_fake_nodes_equals_the_run_on_one(two_nodes, tiny, tmp_path, 
     monkeypatch.setattr(nbody_mod, "ANALYSIS_RANKS_PER_NODE", 2)  # the halo meshes spread over 4 ranks
     monkeypatch.setenv("FAKE_CORES", "4")
     codes = Codes(gadget=tiny.codes.gadget, rockstar=tiny.codes.rockstar, nodes=lau)
-    kw = {"chunk": 3, "pace": Pace(poll_s=0.05, poll_early_s=0.02), "build": False, "solver": fake_solver,
+    kw = {"chunk": 3, "pace": Pace(io_wait_s=(), poll_s=0.05, poll_early_s=0.02), "build": False, "solver": fake_solver,
           "ctrees": tiny.ctrees}
     out = run_stages(ctx, ("setup", "nbody", "finalise"), codes=codes, **kw)
     assert [out[s]["state"] for s in ("setup", "nbody", "finalise")] == ["done"] * 3, out["nbody"]["info"]

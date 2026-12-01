@@ -16,7 +16,8 @@ from prod_dmo_nbody.stages.nbody import Pace
 def finished(tiny):
     """The tier-1 run of six outputs, finished, in the data directory of the tiny site."""
     ctx = tiny.ctx()
-    out = run_stages(ctx, ("setup", "nbody", "finalise"), codes=tiny.codes, chunk=3, pace=Pace(poll_s=0.05),
+    out = run_stages(ctx, ("setup", "nbody", "finalise"), codes=tiny.codes, chunk=3,
+                     pace=Pace(io_wait_s=(), poll_s=0.05),
                      build=False, solver=fake_solver, ctrees=tiny.ctrees)
     assert out["finalise"]["state"] == "done"
     return ctx, tiny.site.require("PDN_DATA")

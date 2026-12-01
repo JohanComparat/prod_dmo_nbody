@@ -13,6 +13,8 @@ on every stop, and one mass shell (mapsdir_NNN) per output after the first.
 FAKE_SKIP=<a> drops the output at that a; FAKE_CRASH_AFTER=<k> exits 1 after snapshot k; FAKE_STALL_AFTER=<k>
 keeps the displacement of snapshot k in the snapshots after it, as a run whose structure stops growing;
 FAKE_HANG_ON_RESUME=1 loads its restart files and then hangs without a step, as GADGET-4 did on /bettik;
+FAKE_CRASH_ONCE=<file> makes FAKE_CRASH_AFTER crash only while <file> does not exist (it creates it), with
+FAKE_CRASH_MSG as its last words, as a transient fault of /bettik;
 FAKE_FILES=<n> writes n files per snapshot whatever NumFilesPerSnapshot says.
 FAKE_NODE_SCRATCH=<dir0>:<dir1>:... and FAKE_CORES=<cores per node> play a run on several nodes as GADGET-4 does
 (``main.cc``, ``allvars.cc``): the last rank of each island of a node is a listener (NUMBER_OF_MPI_LISTENERS_PER_NODE
@@ -122,8 +124,11 @@ def snapshot(a):
         maps = out / f"mapsdir_{k - 1:03d}"
         maps.mkdir(exist_ok=True)
         (maps / f"maps_{k - 1:03d}.0.hdf5").write_bytes(b"shell")
-    if crash is not None and k == crash:
-        print("TERMINATE: fake crash", flush=True)
+    once = os.environ.get("FAKE_CRASH_ONCE")
+    if crash is not None and k == crash and not (once and Path(once).exists()):
+        if once:
+            Path(once).touch()
+        print(f"TERMINATE: {os.environ.get('FAKE_CRASH_MSG', 'fake crash')}", flush=True)
         sys.exit(1)
 
 
