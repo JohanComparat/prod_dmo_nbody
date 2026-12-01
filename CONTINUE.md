@@ -9,10 +9,14 @@
 - The quantisation correction at 20–50 particles is about +11 and +12 per cent at c01 and c15 (Ω_m = 0.24, same particle mass), +2.2 and +0.2 per cent at c02 and c10.
 - Kraken at 07:08: c26 752³ at z = 0.41, c21 752³ at z = 2.2, c06 and c07 752³ still queued.
 - Pushed `production-software` to 4c68069 at the user's request.
+- 10:00: a /bettik Remote I/O error killed the job wrappers of c26 and c21 752³ (`codes.wait`, closing GADGET-4's log); their restart files were complete, but the outputs written in the part (2–7 for c26, 2–4 for c21) were on the nodes' /var/tmp and never analysed (R21); both moved to `$PDN_DATA/attic/2026-12-01_lost_snapshots` and resubmitted from the initial conditions.
+- The four fine runs resubmitted with `--run-options "--chunk 2"`: c06 OAR 1842486/87 (running), c07 1842489/91, c26 1842492/582, c21 1842583/85.
+- `tools/status_page.py` writes `docs/status.{md,json}` from `status --json` of the frozen suite and the C8 suites and the OAR queues (inputs in `~/data/prod_dmo_nbody/kraken-cpu/status/2026-12-01T11/`).
 
 **Next.**
 - The user's call on R1: the 20–50 particle window cannot carry the design (correction of 11 per cent at Ω_m = 0.24); a direct test at 50–400 particles needs errors below 1 per cent there, which the 480 Mpc/h pairs do not give (1.4–15 per cent): larger boxes, more pairs per cosmology, or a cut set at a level measured directly.
-- Read c26, c21, c06, c07 when they end, and run `tools/c8_blind_page.py --cosmologies c01,c26,...`.
+- Read c26, c21, c06, c07 when they end, and run `tools/c8_blind_page.py --cosmologies c01,c26,...`; refresh `docs/status.md`.
+- R21 in code: fail a resumed part at once when its restart time is past an output not done.
 
 ## 2026-11-30 — C8 across the cosmology space planned (CHK11)
 
