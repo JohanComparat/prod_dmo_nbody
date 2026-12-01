@@ -459,3 +459,5 @@
 **Next.**
 - P1: port `wp1feas/runs.py` (Config.sh, param.txt, rockstar.cfg) with the light-cone options and multi-file snapshots; P_lin through CAMB; atomic HDF5 store and product schemas; the mesh and spectra kernels with chunk-invariance tests.
 - `chealpix` is missing from `dev` (R5): add it to `dev_env` once the user agrees to the rebuild.
+
+**Added 1 Dec 2026.** The questions of the ERC panel review are in `PLAN.md`, section "Questions from the ERC panel review" (source: `~/software/erc-cog-prop/review2/06_feasibility_questions.md`). Start with the P1 rows.

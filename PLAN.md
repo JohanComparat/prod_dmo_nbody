@@ -123,3 +123,18 @@ Last update: 2026-12-01.
 | R9 | Disk of `halostats/modes`: one row of modes per bin of D19, and the adaptive bins of a large-N box outnumber the feasibility's 0.25-dex bins; measured on the pilot | open |
 | R20 | A part of GADGET-4 hung after loading its restart files from /bettik and spent the rest of its walltime without a step (c21 752³, OAR 1748571, 2026-11-24); planned: a watchdog in `Nbody.run_part` that stops a part whose log stays unchanged for `Pace.silent_s` and leaves the run stopped, so the next job resumes from the restart files | done (2026-11-30, laptop, 26e3691: `Pace.silent_s` = 3600 s, one retry from the restart files in the same job, then stopped; tier-1 test with `FAKE_HANG_ON_RESUME`; deployed in c28b5ad) |
 | R21 | A part of GADGET-4 writes its snapshots on the node's local disk and the stage analyses them only after the part ends, so a job killed in the middle of a part loses every output written in it, and the restart files written after them leave no way back: on 2026-12-01 a /bettik Remote I/O error killed the job wrappers of c26 and c21 752³ (C8) after outputs 2–7 and 2–4, never analysed; both moved to `$PDN_DATA/attic/2026-12-01_lost_snapshots` and started again | open (2026-12-01: the C8 fine runs resubmitted with `--chunk 2`, so a fault loses at most two outputs; to do: a resumed part whose restart time lies past an output not done fails at once instead of at the end, and a default chunk chosen from the cost of an output) |
+
+## Questions from the ERC panel review (added 1 Dec 2026)
+
+These come from the mock panel review of the proposal (`~/software/erc-cog-prop/review2/`, two experts and two non-experts) and are listed in `~/software/erc-cog-prop/review2/06_feasibility_questions.md`.
+Each needs a number that B2_v2 can quote. P1 means a reviewer will ask it at the interview and B2 has no number for it today.
+
+These are the panel's WP1 points that the production software settles, together with the feasibility study (`cog-prop-wp1-feasibilty`, same questions).
+
+| P | Question | What the production software must provide | Feeds (B2_v2) |
+|---|---|---|---|
+| P1 | Convergence of dn/dM to 1% at 200–500 particles; whether the 20-particle ratio deficit cancels between cosmologies | a coarse and fine pair campaign at two cosmologies (Ω_m ± axial step), run through the same chain as the suite | T1.1, R1 |
+| P1 | The residual between the one- and two-halo terms (N4) | P_mm, P_hm, P_gm and β^NL kept on every output, so the T1.4 residual can be emulated | T1.4, R1 |
+| P2 | Same-phase ratio noise at the corners of the design | one C8 pair in the campaign tables | Fig. 1a, R1 |
+| P2 | Post-processing under a 48 h walltime and on GENCI | multi-node post-processing of one output (2, 4, 8 nodes), timed; a GENCI site config in `sites/` | WP1 resources, the GENCI request |
+| P2 | Light-cones of T1.8: their cost and options | the light-cone outputs and their core-hours for the 266 light-cones of the compressed covariance | T1.8, fig_staffing |
