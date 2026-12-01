@@ -17,6 +17,7 @@
 - The user's call on R1: the 20–50 particle window cannot carry the design (correction of 11 per cent at Ω_m = 0.24); a direct test at 50–400 particles needs errors below 1 per cent there, which the 480 Mpc/h pairs do not give (1.4–15 per cent): larger boxes, more pairs per cosmology, or a cut set at a level measured directly.
 - Read c26, c21, c06, c07 when they end, and run `tools/c8_blind_page.py --cosmologies c01,c26,...`; refresh `docs/status.md`.
 - R21 in code: fail a resumed part at once when its restart time is past an output not done.
+- L1334_N0315 at the 27 cosmologies (D38), submitted 2026-12-01 from `~/software/prod_dmo_nbody_c8` (c28b5ad), 8 h, `--chunk 2`, OAR 1843104–1843530: read them as a production test (gates, ledger, cost against `costmodel`), refresh `docs/status.md`; their dn/dM above 100 particles is a cross-check of C8 in a larger volume.
 
 ## 2026-11-30 — C8 across the cosmology space planned (CHK11)
 
