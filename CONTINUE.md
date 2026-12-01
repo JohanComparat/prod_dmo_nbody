@@ -1,5 +1,19 @@
 # Session log
 
+## 2026-12-01 — c01 fetched, the blind test of the particle cut fails (CHK11)
+
+**Done.**
+- c01 188³ and 752³ copied from Kraken to `~/data/prod_dmo_nbody_validation/c8_L0480/data/runs/` (rsync of the two runs; `jobs/fetch.sh` spent its 50 min on the shared logs and ledger first).
+- `tools/c8_cancellation.py` and `tools/particle_cut.py` over c00, c01, c02, c10, c15 (`c8_cancellation_L0480_c01.json`, `particle_cut_L0480_c01.json`, jackknife of 64 cells).
+- `tools/c8_blind_page.py` writes `docs/validation/c8_blind.{md,json}`: at 20–50 particles c01 gives D_c = 1.134 ± 0.008 with the quantisation removed against 0.988 ± 0.004 predicted (+16σ), raw 1.023 ± 0.007; 0.961 ± 0.014 at 50–100 particles; the refit has χ² = 227 for 2 degrees of freedom.
+- The quantisation correction at 20–50 particles is about +11 and +12 per cent at c01 and c15 (Ω_m = 0.24, same particle mass), +2.2 and +0.2 per cent at c02 and c10.
+- Kraken at 07:08: c26 752³ at z = 0.41, c21 752³ at z = 2.2, c06 and c07 752³ still queued.
+- Pushed `production-software` to 4c68069 at the user's request.
+
+**Next.**
+- The user's call on R1: the 20–50 particle window cannot carry the design (correction of 11 per cent at Ω_m = 0.24); a direct test at 50–400 particles needs errors below 1 per cent there, which the 480 Mpc/h pairs do not give (1.4–15 per cent): larger boxes, more pairs per cosmology, or a cut set at a level measured directly.
+- Read c26, c21, c06, c07 when they end, and run `tools/c8_blind_page.py --cosmologies c01,c26,...`.
+
 ## 2026-11-30 — C8 across the cosmology space planned (CHK11)
 
 **Done.**
