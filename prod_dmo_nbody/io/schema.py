@@ -67,21 +67,31 @@ _HALO_SPECTRUM = {
     "pk": Field("(Mpc/h)^3", ("mass", "k"), allow_nan=True),
 }
 
+_HALO_SPECTRUM_THR = {
+    "k": Field("h/Mpc", ("k",)),
+    "n_modes": Field("1", ("k",)),
+    "fold": Field("1", ("k",), "i"),
+    "mass_min": Field("Msun/h", ("threshold",)),
+    "n_halos": Field("1", ("threshold",), "i"),
+    "shot_noise": Field("(Mpc/h)^3", ("threshold",), allow_nan=True),
+    "pk": Field("(Mpc/h)^3", ("threshold", "k"), allow_nan=True),
+}
+
 BIAS_METHODS = {"fit_hm": "fit", "fit_hm_min3": "fit", "fit_hm_k012": "fit", "mean_hm": "mean", "mean_hh": "mean"}
 """The methods of ``bias/<mdef>`` and their kind, those of :data:`prod_dmo_nbody.analysis.bias.METHODS` (a test
 keeps the two equal; this module does not import the analysis)."""
 
 
-def _bias_method_fields():
+def _bias_method_fields(dim="mass"):
     out = {}
     for name, kind in BIAS_METHODS.items():
-        out[f"b_{name}"] = Field("1", ("mass",), allow_nan=True)
-        out[f"b_{name}_err"] = Field("1", ("mass",), allow_nan=True)
-        out[f"n_k_{name}"] = Field("1", ("mass",), "i")
+        out[f"b_{name}"] = Field("1", (dim,), allow_nan=True)
+        out[f"b_{name}_err"] = Field("1", (dim,), allow_nan=True)
+        out[f"n_k_{name}"] = Field("1", (dim,), "i")
         if kind == "fit":
-            out[f"b2_{name}"] = Field("(Mpc/h)^2", ("mass",), allow_nan=True)
-            out[f"b2_{name}_err"] = Field("(Mpc/h)^2", ("mass",), allow_nan=True)
-            out[f"chi2_dof_{name}"] = Field("1", ("mass",), allow_nan=True)
+            out[f"b2_{name}"] = Field("(Mpc/h)^2", (dim,), allow_nan=True)
+            out[f"b2_{name}_err"] = Field("(Mpc/h)^2", (dim,), allow_nan=True)
+            out[f"chi2_dof_{name}"] = Field("1", (dim,), allow_nan=True)
     return out
 
 
@@ -94,6 +104,19 @@ SCHEMAS = (
     GroupSchema("spectra/hh/{mdef}", _HALO_SPECTRUM, ("mass_definition", "estimator", "ng", "folds", "kmax_fraction",
                                                       "kmax"),
                 "halo auto-spectrum per halo mass bin, shot noise not subtracted; NaN in a bin without haloes"),
+    GroupSchema("spectra/hm_thr/{mdef}", _HALO_SPECTRUM_THR, ("mass_definition", "estimator", "ng", "folds",
+                                                              "kmax_fraction", "kmax"),
+                "halo-matter cross-spectrum of the distinct haloes above each mass threshold"),
+    GroupSchema("spectra/hh_thr/{mdef}", _HALO_SPECTRUM_THR, ("mass_definition", "estimator", "ng", "folds",
+                                                              "kmax_fraction", "kmax"),
+                "halo auto-spectrum of the distinct haloes above each mass threshold, shot noise not subtracted"),
+    GroupSchema("bias_thr/{mdef}", {
+        "mass_min": Field("Msun/h", ("threshold",)),
+        "n_halos": Field("1", ("threshold",), "i"),
+        "mean_mass": Field("Msun/h", ("threshold",), allow_nan=True),
+        **_bias_method_fields("threshold"),
+    }, ("mass_definition", "estimator", "kfit", "methods"),
+        "large-scale bias of the distinct haloes above each mass threshold by every method of analysis.bias.METHODS"),
     GroupSchema("spectra/modes", {
         "index": Field("1", ("mode", "xyz"), "i"),
         "delta": Field("(Mpc/h)^3", ("mode",), "c"),

@@ -1,6 +1,10 @@
-"""Halo-matter and halo-halo spectra per halo mass bin, and the large-scale bias with its k -> 0 limit.
+"""Halo-matter and halo-halo spectra per halo mass bin and per mass threshold, and the large-scale bias with its
+k -> 0 limit.
 
 The mass bins are those of :func:`adaptive_edges`, at least 200 haloes each.
+The threshold samples, M >= M_min, take as M_min the lower edge of every bin (:func:`thresholds_of`), so that each
+holds at least 200 haloes; they cost one more halo mesh each, and go to ``spectra/hm_thr/<mdef>``,
+``spectra/hh_thr/<mdef>`` and ``bias_thr/<mdef>`` with the same estimators as the bins.
 The distinct haloes of each mass bin are painted like the matter on each folded mesh of the output
 (:class:`~prod_dmo_nbody.analysis.mesh.Mesh`), and their modes are crossed with the matter modes of the
 same mesh, shell by shell up to ``kmax_fraction`` of its Nyquist frequency:
@@ -70,8 +74,9 @@ ESTIMATOR = ("CIC, interlaced, window-divided, folded meshes joined; b(k) = P_hm
 
 
 def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FRACTION, workers=None, fold=1,
-                 comm=None):
-    """Return the shell spectra of the matter modes `d_m` and of the haloes of each mass bin, on one folded mesh.
+                 comm=None, thresholds=None):
+    """Return the shell spectra of the matter modes `d_m` and of the haloes of each mass bin and of each mass
+    threshold, on one folded mesh.
 
     Parameters
     ----------
@@ -94,29 +99,34 @@ def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FR
     fold : int
         Folding factor of the meshes.
     comm : mpi4py communicator, optional
-        Ranks that share the bins, each holding `d_m`; the spectra are complete on rank 0 only.
+        Ranks that share the samples, each holding `d_m`; the spectra are complete on rank 0 only.
+    thresholds : numpy.ndarray, optional
+        Lower mass limits, in Msun/h, of the threshold samples M >= M_min (:func:`thresholds_of`); none by default.
 
     Returns
     -------
     dict
         ``k``, ``n_modes`` and ``p_mm`` per shell; ``n_halos``, ``mean_mass`` and ``shot_noise`` per bin;
-        ``p_hm`` and ``p_hh`` per bin and shell, NaN in a bin without haloes.
+        ``p_hm`` and ``p_hh`` per bin and shell, NaN in a bin without haloes; with `thresholds`, the same five
+        per threshold under the names ending in ``_thr``, and ``thresholds``.
     """
     sp = spectra.shells(d_m, box, ng, fold)
     keep = sp.k <= kmax_fraction * np.pi * ng * fold / box
+    masses = np.asarray(masses, float)
     nb, nk = len(edges) - 1, int(keep.sum())
-    p_hm, p_hh = np.full((nb, nk), np.nan), np.full((nb, nk), np.nan)
+    thr = np.asarray([] if thresholds is None else thresholds, float)
     which = np.digitize(masses, edges) - 1
-    n_halos = np.bincount(which[(which >= 0) & (which < nb)], minlength=nb).astype(np.int64)
-    mean_mass = np.full(nb, np.nan)
+    selections = [which == b for b in range(nb)] + [masses >= t for t in thr]
+    ns = len(selections)
+    p_hm, p_hh = np.full((ns, nk), np.nan), np.full((ns, nk), np.nan)
+    n_halos = np.array([int(sel.sum()) for sel in selections], np.int64)
+    mean_mass = np.array([float(np.mean(masses[sel])) if n else np.nan
+                          for sel, n in zip(selections, n_halos, strict=True)])
     full = np.flatnonzero(n_halos)
-    for b in full:
-        mean_mass[b] = float(np.mean(masses[which == b]))
-    if comm is not None:  # each rank its share of the bins; the rows are summed on rank 0
+    if comm is not None:  # each rank its share of the samples; the rows are summed on rank 0
         p_hm[:], p_hh[:] = 0.0, 0.0
     for b in parallel.mine(full, comm):
-        sel = which == b
-        d_h = Mesh(box, ng, fold).add(np.asarray(pos[sel], np.float64)).modes(workers)
+        d_h = Mesh(box, ng, fold).add(np.asarray(pos[selections[b]], np.float64)).modes(workers)
         p_hm[b] = spectra.shells(d_h, box, ng, fold, d2=d_m).pk[keep]
         p_hh[b] = spectra.shells(d_h, box, ng, fold).pk[keep]
     if comm is not None:
@@ -126,9 +136,22 @@ def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FR
         p_hm[empty], p_hh[empty] = np.nan, np.nan
     with np.errstate(divide="ignore"):
         shot = np.where(n_halos > 0, box**3 / np.maximum(n_halos, 1), np.nan)
-    return {"k": sp.k[keep], "n_modes": sp.n_modes[keep], "fold": sp.fold[keep], "p_mm": sp.pk[keep],
-            "n_halos": n_halos, "mean_mass": mean_mass, "shot_noise": shot, "p_hm": p_hm, "p_hh": p_hh,
-            "folding": int(fold)}
+    out = {"k": sp.k[keep], "n_modes": sp.n_modes[keep], "fold": sp.fold[keep], "p_mm": sp.pk[keep],
+           "folding": int(fold)}
+    for q, v in (("n_halos", n_halos), ("mean_mass", mean_mass), ("shot_noise", shot), ("p_hm", p_hm),
+                 ("p_hh", p_hh)):
+        out[q] = v[:nb]
+        if thresholds is not None:
+            out[q + "_thr"] = v[nb:]
+    if thresholds is not None:
+        out["thresholds"] = thr
+    return out
+
+
+def thresholds_of(edges):
+    """Return the mass thresholds (Msun/h) of the threshold samples: the lower edge of every mass bin of `edges`,
+    so that each threshold holds at least as many haloes as the bin above it."""
+    return np.asarray(edges, float)[:-1]
 
 
 def join(results, kmax=np.inf):
@@ -141,10 +164,14 @@ def join(results, kmax=np.inf):
         if sel.any():
             kprev = float(r["k"][sel].max())
     first = parts[0][0]
-    out = {q: first[q] for q in ("n_halos", "mean_mass", "shot_noise")}
+    per_sample = [q + s for s in ("", "_thr") if s == "" or "thresholds" in first for q in
+                  ("n_halos", "mean_mass", "shot_noise")]
+    out = {q: first[q] for q in per_sample}
+    if "thresholds" in first:
+        out["thresholds"] = first["thresholds"]
     for q in ("k", "n_modes", "fold", "p_mm"):
         out[q] = np.concatenate([r[q][sel] for r, sel in parts])
-    for q in ("p_hm", "p_hh"):
+    for q in ("p_hm", "p_hh") + (("p_hm_thr", "p_hh_thr") if "thresholds" in first else ()):
         out[q] = np.concatenate([r[q][:, sel] for r, sel in parts], axis=1)
     out["folds"] = [r["folding"] for r, _ in parts]
     return out
@@ -263,5 +290,33 @@ def groups(mdef, res, edges, kfit=KFIT, kmax_fraction=spectra.KMAX_FRACTION, ng=
         "mass_edges": common["mass_edges"], "n_halos": common["n_halos"],
         "mean_mass": Column(res["mean_mass"], "Msun/h", f"mean M_{mdef} of the haloes of each bin"),
         **bias_columns(res, nb, methods),
+    }, {"mass_definition": mdef, "estimator": ESTIMATOR, "kfit": float(kfit), "methods": ",".join(methods)})
+    out = [hm, hh, bias]
+    if "thresholds" in res:
+        out += threshold_groups(mdef, res, methods, attrs, kfit)
+    return out
+
+
+def threshold_groups(mdef, res, methods, attrs, kfit):
+    """Return the groups ``spectra/hm_thr/<mdef>``, ``spectra/hh_thr/<mdef>`` and ``bias_thr/<mdef>`` of the
+    threshold samples of `res` (:func:`groups`)."""
+    thr = {q: res[q + "_thr"] for q in ("n_halos", "mean_mass", "shot_noise", "p_hm", "p_hh")}
+    view = {**{q: res[q] for q in ("k", "n_modes", "p_mm")}, **thr}
+    common = {"k": Column(res["k"], "h/Mpc", "mode-weighted mean |k| of the shell"),
+              "n_modes": Column(res["n_modes"], "1", "modes in the shell, full sphere"),
+              "fold": Column(res["fold"], "1", "folding factor of the mesh the shell comes from"),
+              "mass_min": Column(np.asarray(res["thresholds"], float), "Msun/h",
+                                 f"threshold of the sample, M_{mdef} >= mass_min"),
+              "n_halos": Column(thr["n_halos"], "1", "distinct haloes above the threshold"),
+              "shot_noise": Column(thr["shot_noise"], "(Mpc/h)^3", "V / N of the sample")}
+    hm = Group(f"spectra/hm_thr/{mdef}", {**common, "pk": Column(thr["p_hm"], "(Mpc/h)^3",
+                                                                 "halo-matter cross-spectrum")}, dict(attrs))
+    hh = Group(f"spectra/hh_thr/{mdef}", {**common, "pk": Column(thr["p_hh"], "(Mpc/h)^3",
+                                                                 "halo auto-spectrum, shot noise not subtracted")},
+               dict(attrs))
+    bias = Group(f"bias_thr/{mdef}", {
+        "mass_min": common["mass_min"], "n_halos": common["n_halos"],
+        "mean_mass": Column(thr["mean_mass"], "Msun/h", f"mean M_{mdef} of the haloes above each threshold"),
+        **bias_columns(view, len(res["thresholds"]), methods),
     }, {"mass_definition": mdef, "estimator": ESTIMATOR, "kfit": float(kfit), "methods": ",".join(methods)})
     return [hm, hh, bias]

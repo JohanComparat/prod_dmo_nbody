@@ -95,7 +95,8 @@ def rebin(k, pk, n_modes, grid=None):
 
 
 def spectrum_rows(run, cosmo, output, a, group, k_nyq):
-    """Return the rows of the table of a ``spectra/mm``, ``spectra/hm/<mdef>`` or ``spectra/hh/<mdef>`` group."""
+    """Return the rows of the table of a ``spectra/mm``, ``spectra/hm/<mdef>``, ``spectra/hh/<mdef>``,
+    ``spectra/hm_thr/<mdef>`` or ``spectra/hh_thr/<mdef>`` group (``mass_min`` for a threshold sample)."""
     d = {k: v.data for k, v in group.data.items()}
     pk, n = rebin(d["k"], d["pk"], d["n_modes"])
     rows = 1 if pk.ndim == 1 else len(pk)
@@ -105,6 +106,8 @@ def spectrum_rows(run, cosmo, output, a, group, k_nyq):
            "kmax": np.full(rows, float(group.attrs["kmax"])), "k_nyquist_particles": np.full(rows, k_nyq)}
     if pk.ndim == 1:
         out["shot_noise"] = np.full(rows, float(group.attrs["shot_noise"]))
+    elif "mass_min" in d:
+        out.update(mass_min=d["mass_min"], n_halos=d["n_halos"], shot_noise=d["shot_noise"])
     else:
         out.update(mass_lo=d["mass_edges"][:-1], mass_hi=d["mass_edges"][1:], n_halos=d["n_halos"],
                    shot_noise=d["shot_noise"])
@@ -171,7 +174,7 @@ def hmf_rows(run, cosmo, output, a, group, plin):
 
 UNITS = {"pk": "(Mpc/h)^3", "n_modes": "1", "kmax": "h/Mpc", "k_nyquist_particles": "h/Mpc",
          "shot_noise": "(Mpc/h)^3", "n_halos": "1", "k": "h/Mpc", "a": "1", "z": "1", "theta": ",".join(THETA),
-         "mass_lo": "Msun/h", "mass_hi": "Msun/h", "mean_mass": "Msun/h",
+         "mass_lo": "Msun/h", "mass_min": "Msun/h", "mass_hi": "Msun/h", "mean_mass": "Msun/h",
          "counts": "1", "n_particles": "1", "dndlnm": "(Mpc/h)^-3", "dndlnm_err": "(Mpc/h)^-3", "sigma": "1",
          "dlnsigma_dlnm": "1", "nu": "1", "rho_cb": "Msun/h / (Mpc/h)^3", "f": "1", "f_err": "1",
          "volume": "(Mpc/h)^3", "particle_mass": "Msun/h", "output": "1", "run": "", "cosmology": ""}

@@ -83,7 +83,8 @@ def test_products_of_a_poisson_output(tmp_path):
     expect += ["halostats/bias2", "halostats/modes", "halostats/secondary", "subhalos", "alignments",
                "profiles/200m"]
     for m in ("vir", "200m", "200c", "500c"):
-        expect += [f"spectra/hm/{m}", f"spectra/hh/{m}", f"bias/{m}"]
+        expect += [f"spectra/hm/{m}", f"spectra/hh/{m}", f"bias/{m}", f"spectra/hm_thr/{m}", f"spectra/hh_thr/{m}",
+                   f"bias_thr/{m}"]
     assert list(by) == expect
     # 16^3 particles in 100 Mpc/h: k_Nyq = 0.503 h/Mpc; P_mm to 4 k_Nyq over folds 1, 4, 16; the haloes to k_Nyq
     k_nyq = np.pi * 16 / 100.0

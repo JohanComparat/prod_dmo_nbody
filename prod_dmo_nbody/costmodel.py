@@ -6,7 +6,8 @@ The analysis of one output (:func:`prod_dmo_nbody.analysis.output.products`) has
 * Rockstar, on every node;
 * the halo products, whose cost is one mesh of the halo field per mass bin: the halo spectra and b(k) take one
   ng^3 mesh per bin of :func:`prod_dmo_nbody.analysis.bias.adaptive_edges` (at least 200 haloes in slices of
-  0.05 dex above 50 particles), per mass definition and per fold that reaches the halo spectra's k_max;
+  0.05 dex above 50 particles) and one per threshold at the lower edge of each bin, per mass definition and per
+  fold that reaches the halo spectra's k_max;
   beta^NL takes one mesh of at most 512^3 per occupied bin of peak height (0.2 wide) above 50 particles, per mass
   definition; the halo statistics take meshes of 50^3-74^3, whose cost is negligible.
 
@@ -82,7 +83,7 @@ def meshes(box, n, z, cosmo, plin):
     m_min = bias.MIN_PARTICLES * mp
     nb = adaptive_bins(z, cosmo, volume, m_min)
     nn = nu_bins(z, cosmo, plin, volume, bnl.MIN_PARTICLES * mp)
-    return {"spectra": (MASS_DEFINITIONS * nb * len(halo_folds), ng),
+    return {"spectra": (MASS_DEFINITIONS * 2 * nb * len(halo_folds), ng),
             "bnl": (MASS_DEFINITIONS * nn, bnl.mesh_size(box, n)), "matter": (len(folds), ng)}
 
 

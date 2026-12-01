@@ -6,7 +6,8 @@ sums the meshes over the MPI ranks (each rank reads its share of the files), and
 * ``spectra/mm``, the matter power spectrum joined over the foldings up to :func:`kmax_matter`;
 * ``spectra/modes``, the matter modes with ``|k| <= kmax`` of :func:`k_modes`;
 * for the distinct haloes of the catalogue, when there is one (every output but the initial conditions), at the
-  four mass definitions: ``hmf/<mdef>``, ``spectra/hm/<mdef>``, ``spectra/hh/<mdef>`` and ``bias/<mdef>``, the
+  four mass definitions: ``hmf/<mdef>``, ``spectra/hm/<mdef>``, ``spectra/hh/<mdef>``, ``bias/<mdef>``, and
+  for the mass thresholds ``spectra/hm_thr/<mdef>``, ``spectra/hh_thr/<mdef>`` and ``bias_thr/<mdef>``, the
   halo spectra joined over the foldings up to :func:`kmax_halo` (:mod:`~prod_dmo_nbody.analysis.bias`), and
   ``conc/<mdef>`` (:mod:`~prod_dmo_nbody.analysis.conc`);
 * with P_lin given, ``bnl/<mdef>`` and ``bnl/sigma`` (:mod:`~prod_dmo_nbody.analysis.bnl`), which also use the
@@ -239,7 +240,7 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
         if halo and m.fold in halo_folds:  # the haloes on the mesh of the same folding
             for mdef in MASS_DEFINITIONS:
                 r = bias.halo_spectra(d, box, ng, pos, masses[mdef], edges[mdef], workers=workers, fold=m.fold,
-                                      comm=sub)
+                                      comm=sub, thresholds=bias.thresholds_of(edges[mdef]))
                 hres[mdef].append(r)
         if m.fold == 1:
             if rank == 0:

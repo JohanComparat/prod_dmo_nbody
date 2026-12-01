@@ -51,7 +51,8 @@ def test_run_to_the_end_then_rerun(tiny, monkeypatch):
     assert all(store.check(f) == [] for f in files)
     attrs, groups = store.read(files[-1])
     assert attrs["run_id"] == RUN and attrs["output"] == 5 and attrs["a"] == pytest.approx(1.0)
-    halo = ("hmf", "spectra/hm", "spectra/hh", "bias", "conc", "bnl", "halotable/mc")
+    halo = ("hmf", "spectra/hm", "spectra/hh", "bias", "spectra/hm_thr", "spectra/hh_thr", "bias_thr",
+            "conc", "bnl", "halotable/mc")
     tables = {"halotable/table", "halotable/mxs/vir", "halotable/mxs/200m", "halostats/bias2", "halostats/modes",
               "halostats/secondary", "subhalos", "alignments", "profiles/200m"}
     assert {g.path for g in groups} == {"spectra/mm", "spectra/modes", "bnl/sigma"} | tables | {
