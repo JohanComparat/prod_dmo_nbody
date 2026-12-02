@@ -72,3 +72,52 @@ def test_compare_bnl_of_itself_is_zero(tmp_path):
     e = dict(d, nu_edges=d["nu_edges"] + 0.1)
     with pytest.raises(ValueError, match="same nu edges"):
         U.compare_bnl(e, d)
+
+
+def test_multiplicity_returns_tinker08_f_of_sigma():
+    """dn/dln M of Tinker08 through :func:`U.multiplicity` with the sigma(R) of colossus gives Tinker's f(sigma)."""
+    from colossus.cosmology import cosmology as cc
+    from colossus.lss import mass_function
+
+    cc.setCosmology("pdn_test", params={"flat": True, "H0": 67.74, "Om0": 0.3089, "Ob0": 0.0486, "sigma8": 0.8159,
+                                        "ns": 0.9667, "relspecies": False}, persistence="")
+    r = np.geomspace(0.3, 40.0, 4000)
+    s = cc.getCurrent().sigma(r, 0.0)
+    m = np.geomspace(1e12, 1e15, 7)
+    dndlnm = mass_function.massFunction(m, 0.0, mdef="200m", model="tinker08", q_out="dndlnM")
+    f = mass_function.massFunction(m, 0.0, mdef="200m", model="tinker08", q_out="f")
+    assert U.multiplicity(m, dndlnm, r, s, 0.3089) == pytest.approx(f, rel=2e-3)
+
+
+def test_offset_at_of_a_run_against_itself_is_zero():
+    nu = np.linspace(1.0, 3.0, 12)
+    v, e = np.exp(-nu**2 / 2), 0.01 * np.exp(-nu**2 / 2)
+    for deg in (None, 2):
+        o = U.offset_at(nu, v, e, nu, v, e, deg=deg)
+        assert o["n"] == 12
+        assert abs(o["mean"]) < (1e-12 if deg is None else 2e-2)
+
+
+def test_ref_at_needs_four_bins():
+    ref, ok = U.ref_at([1.5], [1.0, 2.0, 3.0], [1.0, 2.0, 3.0], [0.1, 0.1, 0.1], deg=None)
+    assert not ok.any()
+
+
+def test_cuts_below_100_particles_are_refused(tmp_path):
+    for f in (U.ratio_rows, U.conc_rows, U.hmf_rows):
+        with pytest.raises(ValueError, match="below 100"):
+            f(tmp_path / "none.h5", 1e10, OM, min_particles=50)
+
+
+def test_hmf_rows_keep_bins_of_100_particles(tmp_path):
+    path = product(tmp_path / "p.h5")
+    with h5py.File(path, "a") as f:
+        g = f.create_group("hmf/200m")
+        g["mass_edges"] = np.geomspace(1e12, 1e15, 7)
+        g["mean_mass"] = np.sqrt(g["mass_edges"][1:] * g["mass_edges"][:-1])
+        g["counts"] = np.full(6, 100)
+        g["dndlnm"] = np.full(6, 1e-4)
+        g["dndlnm_err"] = np.full(6, 1e-5)
+    r = U.hmf_rows(path, 1e11, OM)
+    assert r["value"].size == 4
+    assert r["err"] / r["value"] == pytest.approx(0.1)

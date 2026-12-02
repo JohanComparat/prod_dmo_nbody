@@ -1,5 +1,22 @@
 # Session log
 
+## 2026-12-02 — D38 jobs ended, resubmission prepared, universality of every halo statistic (CHK13)
+
+**Done.**
+- Read at 06:54: the 27 `L1334_N0315` jobs ended at their 8 h walltime; none done; c18–c26 at 112–122 of 132 outputs, c14 88, c16 96, c01 46, c02 38; 12 failed on the /bettik window of 17:40–17:58 (R22), c04 and c11 stale; `docs/status.md` refreshed (inputs in `~/data/prod_dmo_nbody/kraken-cpu/status/2026-12-02/`).
+- `jobs/fetch.sh` of the 27 runs started (products, about 100 GB on Kraken; 30 GB on the laptop at the time of writing).
+- With the user's go: the ten failed output records (c00 040, c03 036, c05 032, c06 031, c08 030, c09 029, c12 026, c13 023, c15 013, c17 010; /bettik read errors such as "bad object header version number") moved to `$PDN_DATA/attic/2026-12-02_failed_outputs`; their restart files are complete and older than the failed output.
+- c07 `L1334_N0315`: 53 of 192 `restart.*` (cut by /bettik); the partial set moved to `$PDN_DATA/attic/2026-12-02_partial_restart`, the 192 `bak-restart.*` renamed `restart.*`.
+- With the user's go: the four waiting C8 752³ parts (OAR 1842487, 1842491, 1842582, 1842585) deleted; 7a409ed deployed to `~/software/prod_dmo_nbody_c8`; `make check-codes` passed; certificate OAR 1872454 queued.
+- CHK13: `ratio_rows`, `conc_rows`, `hmf_rows`, `multiplicity`, `ref_at`, `offset_at` in `prod_dmo_nbody/analysis/universality.py`; `tools/universality_stats_page.py` writes `docs/validation/universality_stats.{md,json}` and figures; predictions of Tinker10, Tinker08, Diemer & Joyce 19 and Bhattacharya13 through colossus on the same bins; literature statements checked against the abstracts (arXiv 1001.3162, 0803.2706, 1112.5479, 1809.07326, 2011.08858).
+- The c00 reference of the precise statistics is interpolated between its bins: a quadratic in ln ν left a false drop of f(ν) above ν = 2.4 in every cosmology.
+- `make check`: 282 passed.
+
+**Next.**
+- When the certificate of 7a409ed is issued: submit the 27 `L1334_N0315` runs (8 h, `--chunk 2`, two parts) and the four C8 752³ runs c06, c07, c21, c26 (two parts) from `~/software/prod_dmo_nbody_c8`; record the OAR ids in D38.
+- When the fetch ends and again when the D38 runs reach z = 0: `python tools/universality_stats_page.py` and `tools/universality_page.py`.
+- Decide whether c and β^NL are emulated with an Ω_m dependence at fixed ν.
+
 ## 2026-12-01 (evening) — /bettik faults, waits and new tries in the nbody stage (R22)
 
 **Done.**
