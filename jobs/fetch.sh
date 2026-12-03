@@ -4,9 +4,12 @@
 #
 #   jobs/fetch.sh                  # every run
 #   jobs/fetch.sh <run> [<run>]    # these runs only
+#   jobs/fetch.sh --lightcone ...  # with the light-cone shells
+#   jobs/fetch.sh --validation ... # with the validation directory of the cluster
 #
-# Snapshots, restart files and scratch never come back; the products, catalogues, trees, light-cone shells,
-# configuration, provenance and manifest of each run do.
+# Snapshots, restart files and scratch never come back.  Each out_*.h5 comes back without its stored Fourier modes
+# (spectra/modes, halostats/modes: about 54 of 58 MB at L1334_N0315), copied without them on the cluster into
+# $PDN_DATA/fetch_stage first; the catalogues, trees, configuration, logs and manifest come back as they are.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [[ -r "$ROOT/sites/site.local.sh" ]] && source "$ROOT/sites/site.local.sh"
@@ -23,13 +26,50 @@ remote="$("${SSH[@]}" "$HOST" "cd $DEST_REPO && bash -c 'source jobs/_env.sh && 
 local_data="$(cd "$ROOT" && python3 -m prod_dmo_nbody.cli site --shell | sed -n "s/^export PDN_DATA=//p" | tr -d "'")"
 dest="$local_data/$HOST"
 mkdir -p "$dest/runs"
-for d in ledger logs certificates validation; do
+lightcone=0; validation=0
+while [[ "${1:-}" == --* ]]; do
+  case "$1" in --lightcone) lightcone=1 ;; --validation) validation=1 ;; *) echo "fetch: unknown option $1" >&2; exit 2 ;; esac
+  shift
+done
+dirs=(ledger logs certificates); [[ $validation == 1 ]] && dirs+=(validation)
+for d in "${dirs[@]}"; do
   rsync -a -e "${SSH[*]}" "$HOST:$remote/$d" "$dest/" 2>/dev/null || true
 done
 runs=("$@")
 [[ ${#runs[@]} -gt 0 ]] || runs=($("${SSH[@]}" "$HOST" "ls $remote/runs 2>/dev/null" 2>/dev/null || true))
+excl=(--exclude=scratch --exclude=restart --exclude=/*/products/out_*.h5)
+[[ $lightcone == 1 ]] || excl+=(--exclude=lightcone)
+# copy of every out_*.h5 newer than its staged copy, without the groups named modes
+strip='
+import os, sys, h5py
+src, dst = sys.argv[1], sys.argv[2]
+os.makedirs(dst, exist_ok=True)
+for n in sorted(os.listdir(src)):
+    if not (n.startswith("out_") and n.endswith(".h5")):
+        continue
+    a, b = os.path.join(src, n), os.path.join(dst, n)
+    if os.path.exists(b) and os.path.getmtime(b) >= os.path.getmtime(a):
+        continue
+    with h5py.File(a, "r") as fa, h5py.File(b + ".tmp", "w") as fb:
+        fb.attrs.update(fa.attrs)
+        def walk(g, h):
+            h.attrs.update(g.attrs)
+            for k, v in g.items():
+                if k == "modes":
+                    continue
+                if isinstance(v, h5py.Group):
+                    walk(v, h.create_group(k))
+                else:
+                    g.copy(v, h, name=k)
+        walk(fa, fb)
+    os.replace(b + ".tmp", b)
+'
 for run in "${runs[@]}"; do
-  rsync -a -e "${SSH[*]}" --exclude=scratch --exclude=restart "$HOST:$remote/runs/$run" "$dest/runs/" \
-    || echo "fetch: $run not on $HOST" >&2
+  rsync -a -e "${SSH[*]}" "${excl[@]}" "$HOST:$remote/runs/$run" "$dest/runs/" \
+    || { echo "fetch: $run not on $HOST" >&2; continue; }
+  stage="$remote/fetch_stage/$run/products"
+  "${SSH[@]}" "$HOST" "cd $DEST_REPO && bash -c 'source jobs/_env.sh && pdn_activate && python - $remote/runs/$run/products $stage'" <<< "$strip" \
+    && rsync -a -e "${SSH[*]}" "$HOST:$stage/" "$dest/runs/$run/products/" \
+    || echo "fetch: products of $run not copied" >&2
 done
 echo "fetched into $dest"
