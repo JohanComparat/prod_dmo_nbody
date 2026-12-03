@@ -50,18 +50,23 @@ for n in sorted(os.listdir(src)):
     a, b = os.path.join(src, n), os.path.join(dst, n)
     if os.path.exists(b) and os.path.getmtime(b) >= os.path.getmtime(a):
         continue
-    with h5py.File(a, "r") as fa, h5py.File(b + ".tmp", "w") as fb:
-        fb.attrs.update(fa.attrs)
-        def walk(g, h):
-            h.attrs.update(g.attrs)
-            for k, v in g.items():
-                if k == "modes":
-                    continue
-                if isinstance(v, h5py.Group):
-                    walk(v, h.create_group(k))
-                else:
-                    g.copy(v, h, name=k)
-        walk(fa, fb)
+    def walk(g, h):
+        h.attrs.update(g.attrs)
+        for k, v in g.items():
+            if k == "modes":
+                continue
+            if isinstance(v, h5py.Group):
+                walk(v, h.create_group(k))
+            else:
+                g.copy(k, h, name=k)
+    try:
+        with h5py.File(a, "r") as fa, h5py.File(b + ".tmp", "w") as fb:
+            walk(fa, fb)
+    except Exception as e:
+        print(f"fetch: {a} unreadable on the cluster ({type(e).__name__}: {e})", file=sys.stderr)
+        if os.path.exists(b + ".tmp"):
+            os.remove(b + ".tmp")
+        continue
     os.replace(b + ".tmp", b)
 '
 for run in "${runs[@]}"; do

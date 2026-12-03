@@ -11,7 +11,7 @@ At 188³ (7 cosmologies other than c00), b at fixed mass departs from c00 by -58
 In the fixed ν bins of `bnl/200m` at 752³ and z ≤ 1, b_hm departs from c00 by -5.5 to +0.5 per cent.
 β^NL at fixed ν is not universal: on the diagonal at ν ≈ 1, z = 0 and k = 0.5 h/Mpc it is c00 +0.50 ± 0.04, c10 +0.54 ± 0.05, c02 +0.08 ± 0.07.
 c10 differs from c00 in A_s only and agrees with it; c02 differs in Ω_m and does not.
-The 3 runs of `L1334_N0315` on the laptop (D38, the latest output of each) contribute no bin yet: they reach z = 1.13 at the latest, where the lowest bin holds 51–54 particles.
+The 27 runs of `L1334_N0315` on the laptop (D38, the latest output of each) contribute no bin yet: they reach z = 0.00 at the latest, where the lowest bin holds 47–56 particles.
 
 ## Method
 

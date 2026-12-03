@@ -7432,6 +7432,150 @@
    "output": 37,
    "z": 1.3893858641157584,
    "lowest_edge_particles": 51.35708600912587
+  },
+  {
+   "run": "c03_L1334_N0315",
+   "output": 35,
+   "z": 1.463539290749683,
+   "lowest_edge_particles": 53.113700696310715
+  },
+  {
+   "run": "c04_L1334_N0315",
+   "output": 81,
+   "z": 0.45967405625728985,
+   "lowest_edge_particles": 54.191253280144075
+  },
+  {
+   "run": "c05_L1334_N0315",
+   "output": 31,
+   "z": 1.6288454212127133,
+   "lowest_edge_particles": null
+  },
+  {
+   "run": "c06_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 51.04622281417468
+  },
+  {
+   "run": "c07_L1334_N0315",
+   "output": 31,
+   "z": 1.6288454212127133,
+   "lowest_edge_particles": 49.89936480496456
+  },
+  {
+   "run": "c08_L1334_N0315",
+   "output": 29,
+   "z": 1.7208049149762363,
+   "lowest_edge_particles": 47.226184547555825
+  },
+  {
+   "run": "c09_L1334_N0315",
+   "output": 64,
+   "z": 0.713721343503732,
+   "lowest_edge_particles": 50.9012822448577
+  },
+  {
+   "run": "c10_L1334_N0315",
+   "output": 31,
+   "z": 1.6288454212127133,
+   "lowest_edge_particles": 50.10799094746524
+  },
+  {
+   "run": "c11_L1334_N0315",
+   "output": 30,
+   "z": 1.679543438628908,
+   "lowest_edge_particles": null
+  },
+  {
+   "run": "c12_L1334_N0315",
+   "output": 25,
+   "z": 1.936840843180236,
+   "lowest_edge_particles": null
+  },
+  {
+   "run": "c13_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 53.01374640223415
+  },
+  {
+   "run": "c14_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 52.26071035624368
+  },
+  {
+   "run": "c15_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 56.048109972217354
+  },
+  {
+   "run": "c16_L1334_N0315",
+   "output": 129,
+   "z": 0.015398696566174097,
+   "lowest_edge_particles": 53.66437202365058
+  },
+  {
+   "run": "c17_L1334_N0315",
+   "output": 9,
+   "z": 3.369503106202492,
+   "lowest_edge_particles": null
+  },
+  {
+   "run": "c18_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 52.83590115751354
+  },
+  {
+   "run": "c19_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 54.788358818852565
+  },
+  {
+   "run": "c20_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 51.00002385951053
+  },
+  {
+   "run": "c21_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 54.66287656121494
+  },
+  {
+   "run": "c22_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 54.97379712993174
+  },
+  {
+   "run": "c23_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 50.05739149795832
+  },
+  {
+   "run": "c24_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 55.25451851111962
+  },
+  {
+   "run": "c25_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 51.86141675737241
+  },
+  {
+   "run": "c26_L1334_N0315",
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 50.550082748959056
   }
  ]
 }

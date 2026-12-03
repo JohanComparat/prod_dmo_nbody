@@ -1,5 +1,16 @@
 # Session log
 
+## 2026-12-03 (night) — fetch of products only
+
+**Done.**
+- `jobs/fetch.sh` brings the products without their stored Fourier modes (staged on the cluster in `$PDN_DATA/fetch_stage`) and leaves out light-cone shells and the validation directory unless asked; the laptop copy went from 156 GB to 17 GB with the 27 `L1334_N0315` runs.
+- Six products are unreadable on Kraken: c04 out_032 and c17 out_008 recorded done (damaged after their write, R22), c03 out_036, c09 out_029, c13 out_023, c15 out_013 recorded failed.
+- `docs/validation/universality.md` regenerated: the 27 `L1334_N0315` runs reach z = 0 but contribute no bin (47–56 particles in the lowest bin, cut at 100).
+
+**Next.**
+- Decide what to do with the two damaged done outputs (c04, c17) and with c04, c09, c11.
+- Deploy and certify R21 in a new directory.
+
 ## 2026-12-03 (evening) — D38 read, 11 runs from their initial conditions, R21 in code
 
 **Done.**
