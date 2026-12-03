@@ -1,5 +1,18 @@
 # Session log
 
+## 2026-12-03 — second wave of D38 and the C8 dimension tests
+
+**Done.**
+- Certificate of 7a409ed issued (OAR 1872454); `~/software/wave_2026-12-02.sh` on kraken-cpu submitted from 10:51 until GRICAD's cap of 50 waiting jobs per user refused the rest (log `$PDN_DATA/logs/wave_2026-12-02.log`).
+- With the user's go: part 2 of c18–c23 `L1334_N0315` deleted (they need 10–20 outputs, one 8 h part); c06 (h = 0.8), c07 (n_s = 0.92) and the new c04 (Ω_b = 0.06, suite `$PDN_DATA/c8/c8_L0480_omb.yaml`) at 752³ in 480 Mpc/h queued, OAR 1876588–1876594: the dimension tests of CHK13.
+- `~/software/fill_2026-12-03.sh` on the frontend queues, as the cap allows, c25 `L1334` part 1, c21 and c26 752³, c26 `L1334`, then the next parts of c24 and c25 (log `$PDN_DATA/logs/fill_2026-12-03.log`).
+- CHK13 corrected: c at fixed ν depends on A_s as well as Ω_m (c10 +4.1 per cent); matching σ8(z) to a c00 output overshoots (c01 −3.5 at the same z, +29.8 at the same σ8). B2 of erc-cog-prop has a paragraph on what σ(M) carries (uncommitted there, 8 pages against 7).
+
+**Next.**
+- Check both logs; a restart of the frontend kills the fill script (start it again with `setsid nohup`).
+- Fetch c24 and c26 `L1334_N0315` again (cut on 2 December).
+- When c06, c07, c04 752³ end: `tools/universality_stats_page.py`; drop a dimension from c or dn/dM where the offset at fixed ν is zero.
+
 ## 2026-12-02 — D38 jobs ended, resubmission prepared, universality of every halo statistic (CHK13)
 
 **Done.**
