@@ -33,6 +33,8 @@ validation/c8_L0480
 validation/kraken_L1334
 validation/c8_blind
 validation/universality
+validation/universality_stats
+validation/d38_L1334
 testing
 runbook
 ```

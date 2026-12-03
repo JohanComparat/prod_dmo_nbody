@@ -457,6 +457,14 @@ class Nbody:
             self.delete_snapshot(k)
         t0 = time.time()
         for k in todo:
+            lost = self.lost_before(k, todo)
+            if lost:  # R21: Rockstar links k to k - 1, whose snapshot is gone and whose restart files are past it
+                self.ctx.ledger.start(self.ctx.id, output_item(k))
+                self.ctx.ledger.finish(self.ctx.id, output_item(k), "failed",
+                                       error=f"outputs {lost} before {k} were never analysed and their snapshots are "
+                                             "gone: the restart files are past them (R21); start the run again from "
+                                             "older restart files or from its initial conditions")
+                break
             if self.deadline is not None and \
                     time.time() + 1.3 * self.output_wall_s() > self.deadline - self.pace.post_margin_s:
                 break
@@ -469,6 +477,11 @@ class Nbody:
             if not ok:
                 break
         return time.time() - t0
+
+    def lost_before(self, k, todo):
+        """Return the outputs before `k` that are neither done nor waiting on disk to be analysed (R21)."""
+        done = self.done()
+        return [j for j in range(k) if j not in done and j not in todo]
 
     def time_for(self, seconds):
         """Return True if `seconds` of work still end ``post_margin_s`` before the deadline (always without one)."""

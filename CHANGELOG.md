@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased)
 
+- R21: the nbody stage stops before Rockstar when an output before the next one to analyse is neither done nor on disk (its snapshot is gone and the restart files are past it), and records that output failed with the reason; `Nbody.lost_before` lists them.
+- `tools/universality_stats_page.py` (CHK13) and `prod_dmo_nbody.analysis.universality` (`ratio_rows`, `conc_rows`, `hmf_rows`, `multiplicity`, `ref_at`, `offset_at`): P_hm / P_mm in bands of k, b, c and f(ν) of every cosmology against c00 at fixed ν and at fixed mass, with Tinker et al. (2010, 2008), Diemer & Joyce (2019) and Bhattacharya et al. (2013) on the same bins.
+- `tools/d38_page.py`: the state, gates and analysis cost of the `L1334_N0315` runs at the 27 cosmologies (`docs/validation/d38_L1334.md`).
 - The halo meshes of an output (one per mass bin of the halo spectra and of β^NL) are spread over the ranks of the analysis, which receive the matter modes from rank 0 (`parallel.bcast_array`); a run on several nodes analyses with 16 ranks per node, each with cores / 16 threads.
 - `tools/make_c8_suite.py` takes the cosmologies of the test.
 - `prod_dmo_nbody.resolution`: the mass quantisation of the bins of a box (its haloes have masses n m_p), the smooth deficit of a coarse box against particle number and peak height, and the particle number at which two cosmologies cancel to a tolerance; `tools/particle_cut.py` designs the particle cut of the ratio boxes from C8.

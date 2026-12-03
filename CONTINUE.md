@@ -1,5 +1,19 @@
 # Session log
 
+## 2026-12-03 (evening) — D38 read, 11 runs from their initial conditions, R21 in code
+
+**Done.**
+- Read at 17:40: 10 `L1334_N0315` runs done (c14, c18–c26); c06, c13, c15 running; 14 failed: Rockstar stopped on the halo files of an output never analysed after a resume (R21), truncated restart files (`my_fread`), and a /bettik window at 16:24–16:33 on three nodes (R22); c07 752³ failed in part 1 on `my_H5Fcreate`.
+- With the user's go: c00, c01, c02, c03, c05, c07, c08, c10, c12, c16, c17 started again from their initial conditions, keeping their outputs done and Rockstar files: restart files, GADGET-4 part logs and failed records moved to `$PDN_DATA/attic/2026-12-03_from_ics`; their waiting part 2 (and two new jobs for c00, OAR 1887717, 1887782) run them.
+- R21 in code: `Nbody.lost_before`; an output after one lost fails before Rockstar with the reason; not deployed.
+- `tools/d38_page.py` writes `docs/validation/d38_L1334.md`: the analysis of a run done takes 958–1250 core-h of node time, 1.8–2.3 times the prediction for the whole run.
+- `docs/status.md` refreshed (inputs `~/data/prod_dmo_nbody/kraken-cpu/status/2026-12-03/`); fetch of the 27 runs to the laptop running.
+
+**Next.**
+- c04, c09, c11 `L1334`: outputs missing between outputs done (33, 29, 30); analyse again from the first of them (move the later records, start from the initial conditions); the user's go.
+- When the fetch ends: `tools/universality_stats_page.py`, `tools/universality_page.py`; commit the pages.
+- Deploy and certify R21 when no job waits in `prod_dmo_nbody_c8` (or in a new directory); correct the cost model of the analysis.
+
 ## 2026-12-03 — second wave of D38 and the C8 dimension tests
 
 **Done.**

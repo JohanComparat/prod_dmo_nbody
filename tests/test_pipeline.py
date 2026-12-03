@@ -146,7 +146,7 @@ def test_an_output_never_written_fails_the_run(tiny, monkeypatch):
     monkeypatch.setenv("FAKE_SKIP", f"{ctx.suite['outputs']['a'][3]:.6f}")
     _, out = run_all(tiny, ctx)
     assert out["nbody"]["state"] == "failed"
-    assert out["nbody"]["info"]["error"] == "GADGET-4 reached TimeMax, but outputs [3] are not done"
+    assert out["nbody"]["info"]["error"].startswith("outputs failed: {4: 'outputs [3] before 4 were never analysed")
 
 
 def test_a_job_too_short_for_any_part_fails_at_once(tiny):
@@ -499,3 +499,25 @@ def test_wait_survives_a_failed_close_of_the_log(tmp_path):
     proc._pdn_log = Broken()
     assert codes.wait(proc) == 0
     assert codes.io_error("TERMINATE: my_fread failed") == "my_fread" and codes.io_error("all fine") is None
+
+
+def test_an_output_lost_before_a_resume_fails_the_next_one_before_rockstar(tiny):
+    """R21 (c00, c03 L1334_N0315, 2026-12-03): output 3 was never analysed and its snapshot is gone, while the
+    restart files are past it; output 4 is written after the resume and must not reach Rockstar."""
+    ctx = tiny.ctx()
+    run_all(tiny, ctx, stages=("setup",))
+    nb = Nbody(ctx, tiny.codes, chunk=2, pace=FAST)
+    nb.prepare()
+    for k in range(3):
+        ctx.ledger.finish(RUN, f"output_{k:03d}", "done")
+    from prod_dmo_nbody.io.snapshots import write_snapshot
+    write_snapshot(nb.snapdir(4), 4, 0.5, 100.0, 1e10, np.zeros((8, 3)), np.zeros((8, 3)), np.arange(8), 2, 0.3, 0.7)
+    (ctx.layout.logs / "gadget.p001.log").write_text(
+        "SNAPSHOT: writing snapshot file #4 @ time 0.5 ...\nSNAPSHOT: done with writing snapshot.\n")
+    assert nb.pending() == ([4], [])
+    assert nb.lost_before(4, [4]) == [3]
+    nb.analyse_pending()
+    assert nb.failed() == {4: "outputs [3] before 4 were never analysed and their snapshots are gone: the restart "
+                              "files are past them (R21); start the run again from older restart files or from its "
+                              "initial conditions"}
+    assert nb.on_disk() == {4}  # kept, as for any failed output
