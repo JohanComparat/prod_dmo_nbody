@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- `Nbody.prepare` links the snapshot directory of every output to the scratch of this part, those of outputs done as well: a run started again from its initial conditions writes them again, and the links of an earlier part point to the disk of another node.
 - `Nbody.rockstar` runs an output as the first snapshot of the run, without progenitors, when the binary haloes of the output before it are gone while that output is done; the ledger records `rockstar_linked` False for it.
 - `jobs/fetch.sh` brings each `out_*.h5` back without its stored Fourier modes (`spectra/modes`, `halostats/modes`), copied without them into `$PDN_DATA/fetch_stage` on the cluster, and leaves out the light-cone shells and the validation directory unless given `--lightcone` or `--validation`; a finished `L1334_N0315` run comes back in 675 MB of products instead of 7.2 GB, and 3.7 GB of shells.
 - R21: the nbody stage stops before Rockstar when an output before the next one to analyse is neither done nor on disk (its snapshot is gone and the restart files are past it), and records that output failed with the reason; `Nbody.lost_before` lists them.

@@ -221,6 +221,20 @@ def test_a_part_on_another_node_makes_the_targets_of_the_links(tiny, tmp_path):
                for k in range(ctx.n_outputs))
 
 
+def test_the_link_of_an_output_done_points_to_the_scratch_of_this_part(tiny, tmp_path):
+    """c00, c04 L1334_N0315 (2026-12-04): a run started again from its initial conditions writes the snapshots of
+    its outputs done again, through links that pointed to the disk of the node of an earlier part."""
+    ctx = tiny.ctx()
+    run_all(tiny, ctx, stages=("setup",))
+    nb = Nbody(ctx, tiny.codes, chunk=2, pace=FAST)
+    nb.prepare()
+    ctx.ledger.finish(RUN, "output_000", "done")
+    nb.snapdir(0).unlink()
+    nb.snapdir(0).symlink_to(tmp_path / "other_node" / "snapdir_000")
+    nb.prepare()
+    assert nb.snapdir(0).readlink() == ctx.layout.scratch / "snapdir_000" and nb.snapdir(0).is_dir()
+
+
 def test_written_again_after_a_resume_is_deleted_unread(tiny):
     ctx = tiny.ctx()
     run_all(tiny, ctx, stages=("setup",))

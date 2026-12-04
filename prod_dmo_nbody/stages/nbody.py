@@ -163,7 +163,8 @@ class Nbody:
 
         The parameter file is copied from ``config/`` until GADGET-4 has written restart files; from then on the
         stage edits only the parameters GADGET-4 accepts changed on a restart.
-        Each ``snapdir_NNN`` of an output not done yet is a link to ``$PDN_SCRATCH/<run>/snapdir_NNN``
+        Each ``snapdir_NNN`` is a link to ``$PDN_SCRATCH/<run>/snapdir_NNN``, that of an output done as well: a run
+        started again from its initial conditions writes those snapshots again (c00, c04 L1334_N0315, 2026-12-04)
         (GADGET-4's rank 0 creates the directory and ignores that it exists); the targets are created on every
         call, and a link to another scratch directory is replaced, since a part may start on another node.
         """
@@ -173,8 +174,7 @@ class Nbody:
         self.write_working_params()
         if lay.scratch.resolve() == self.work.resolve():
             return
-        done = set(self.ctx.ledger.outputs(self.ctx.id, "done"))
-        todo = [k for k in range(self.ctx.n_outputs) if k not in done]
+        todo = list(range(self.ctx.n_outputs))
         for k in todo:
             link = self.snapdir(k)
             target = lay.scratch / link.name
