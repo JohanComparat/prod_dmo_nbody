@@ -51,7 +51,10 @@ def merger_trees(ctx, ctrees):
 
     The catalogues are unpacked into ``$PDN_RESTART/<run>/ctrees``, ``do_merger_tree.pl`` and
     ``halo_trees_to_catalog.pl`` run there (:mod:`prod_dmo_nbody.config.ctrees`), and the trees and hlists are
-    gzipped into ``catalogues/``.  With fewer than two catalogues of at least
+    gzipped into ``catalogues/``.  The trees start at the last output whose Rockstar ran unlinked
+    (``rockstar_linked`` False in its ledger record): the output before it has no descendants, and
+    consistent-trees stops there on too few haloes (c00 L1334_N0315, output 39, 2026-12-04).
+    With fewer than two catalogues of at least
     :data:`~prod_dmo_nbody.config.ctrees.MIN_BYTES`, there is no tree to build.  Raise RuntimeError if
     consistent-trees fails.
     """
@@ -60,8 +63,12 @@ def merger_trees(ctx, ctrees):
     shutil.rmtree(work, ignore_errors=True)
     for d in ("outputs", "trees", "hlists"):
         (work / d).mkdir(parents=True)
+    first = max((k for k, rec in ctx.ledger.outputs(ctx.id, "done").items()
+                 if rec["info"].get("rockstar_linked") is False), default=0)
     cats = []
     for gz in lay.catalogues.glob("out_*.list.gz"):
+        if int(gz.name[4:-8]) < first:
+            continue
         plain = work / gz.name[:-3]
         with gzip.open(gz, "rb") as src, open(plain, "wb") as dst:
             shutil.copyfileobj(src, dst)
@@ -83,7 +90,7 @@ def merger_trees(ctx, ctrees):
         rep = timing.timed(["perl", script, cfg], ctrees, log)
         if rep["returncode"]:
             raise RuntimeError(f"consistent-trees failed in {script} (exit {rep['returncode']}); see {log}")
-    out = {"ctrees_wall_s": time.time() - t0, "tree_scales": len(lines)}
+    out = {"ctrees_wall_s": time.time() - t0, "tree_scales": len(lines), "tree_first_output": min(used)}
     for d in ("trees", "hlists"):
         files = sorted(p for p in (work / d).iterdir() if p.is_file())
         for f in files:

@@ -65,6 +65,7 @@ def test_run_to_the_end_then_rerun(tiny, monkeypatch):
     assert len(list((lay.catalogues / "hlists").glob("hlist_*.list.gz"))) == n_out - 1
     info = out["finalise"]["info"]
     assert info["trees"] == 1 and info["hlists"] == n_out - 1 and info["tree_scales"] == n_out - 1
+    assert info["tree_first_output"] == 1
     hist = out["nbody"]["info"]
     assert hist["n_done"] == n_out
     assert not lay.scratch.exists() and not (lay.output / "restartfiles").exists() and not lay.rockstar.exists()
@@ -494,6 +495,8 @@ def test_an_output_whose_previous_haloes_are_gone_runs_rockstar_unlinked(tiny, m
     assert out["finalise"]["state"] == "done"
     assert ctx.ledger.get(RUN, "output_003")["info"]["rockstar_linked"] is False
     assert "rockstar_linked" not in ctx.ledger.get(RUN, "output_004")["info"]
+    info = out["finalise"]["info"]  # the trees start at the unlinked output: 3, 4 and 5 of the 6
+    assert info["tree_first_output"] == 3 and info["tree_scales"] == 3 and info["hlists"] == 3
 
 
 def test_an_empty_halo_file_of_the_previous_output_runs_rockstar_unlinked(tiny, monkeypatch):
