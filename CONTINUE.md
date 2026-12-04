@@ -1,5 +1,16 @@
 # Session log
 
+## 2026-12-04 — c04, c09, c11 from their gaps; R21 deployed
+
+**Done.**
+- The gaps of c04 out_032 and c17 out_008 are accepted.
+- `Nbody.rockstar` runs an output unlinked (`STARTING_SNAP = k`) when the binary haloes of the output before it are gone while that output is done (`rockstar_linked` False in the ledger); read in `fun_times.c` and `server.c` of rockstar-galaxies that a snapshot equal to STARTING_SNAP loads no previous haloes.
+- c04, c09, c11 `L1334_N0315`: waiting part 2 jobs deleted (1876214, 1876346, 1876360); restart files, part logs and the records from output 33 (c04) and 29 (c09) on moved to `$PDN_DATA/attic/2026-12-04_gaps`.
+- 35879df deployed to `~/software/prod_dmo_nbody_r21`; certificate job 1904520; `~/software/gaps_2026-12-04.sh` submits the three runs when the certificate exists (log `$PDN_DATA/logs/gaps_2026-12-04.log`).
+
+**Next.**
+- Check the certificate and the submission; the other runs still run from `prod_dmo_nbody_c8` without R21: their next parts should go from `prod_dmo_nbody_r21`.
+
 ## 2026-12-03 (night) — fetch of products only
 
 **Done.**
