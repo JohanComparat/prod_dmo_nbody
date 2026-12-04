@@ -8,6 +8,9 @@
 - c04, c09, c11 `L1334_N0315`: waiting part 2 jobs deleted (1876214, 1876346, 1876360); restart files, part logs and the records from output 33 (c04) and 29 (c09) on moved to `$PDN_DATA/attic/2026-12-04_gaps`.
 - 35879df deployed to `~/software/prod_dmo_nbody_r21`; certificate job 1904520; `~/software/gaps_2026-12-04.sh` submits the three runs when the certificate exists (log `$PDN_DATA/logs/gaps_2026-12-04.log`).
 
+- The restarts failed at snapshot 000 (`my_H5Fcreate`, links of outputs done to another node's disk); fixed in 7125c2b, deployed to `prod_dmo_nbody_r21`, certificate job 1904651; `~/software/ics_2026-12-04.sh` submits the 14 runs from their initial conditions when it exists (log `$PDN_DATA/logs/ics_2026-12-04.log`); 14 waiting jobs on the old code deleted.
+- `docs/status.md` and `docs/validation/d38_L1334.md` refreshed at 2026-12-04 06:58; the fetch mirrors the ledger.
+
 **Next.**
 - Check the certificate and the submission; the other runs still run from `prod_dmo_nbody_c8` without R21: their next parts should go from `prod_dmo_nbody_r21`.
 

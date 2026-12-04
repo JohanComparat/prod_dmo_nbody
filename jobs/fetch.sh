@@ -32,8 +32,10 @@ while [[ "${1:-}" == --* ]]; do
   shift
 done
 dirs=(ledger logs certificates); [[ $validation == 1 ]] && dirs+=(validation)
+# the ledger is a mirror of the cluster's: records moved out of it there (to an attic) go here too
 for d in "${dirs[@]}"; do
-  rsync -a -e "${SSH[*]}" "$HOST:$remote/$d" "$dest/" 2>/dev/null || true
+  del=(); [[ $d == ledger ]] && del=(--delete)
+  rsync -a "${del[@]}" -e "${SSH[*]}" "$HOST:$remote/$d" "$dest/" 2>/dev/null || true
 done
 runs=("$@")
 [[ ${#runs[@]} -gt 0 ]] || runs=($("${SSH[@]}" "$HOST" "ls $remote/runs 2>/dev/null" 2>/dev/null || true))
