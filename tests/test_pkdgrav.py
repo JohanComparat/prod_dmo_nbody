@@ -62,7 +62,7 @@ def test_run_par_values(suite):
     assert p["nGrid"] == 315 and p["iSeed"] == 7272 and p["bFixedAmpIC"] is True and p["iLPT"] == 2
     # D34: the 0 eV run of the suite takes the CLASS table too (radiation, the background of the neutrino runs)
     assert p["dRedFrom"] == 49.0 and p["bWriteIC"] is True and p["bClass"] is True and "achTfFile" not in p
-    assert p["achClassFilename"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/class_mnu000.hdf5"
+    assert p["achClassFilename"] == "/hoyt/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/class_mnu000.hdf5"
     assert "dOmegaRad" not in p and p["dNormalization"] == pytest.approx(2.0658668223059853e-9, rel=1e-12)
     assert p["dSoft"] == pytest.approx(1.0 / (40 * 315), rel=1e-7)
     assert len(p["nSteps"]) == len(p["dRedTo"]) == len(a) - 1 == 131
@@ -73,11 +73,11 @@ def test_run_par_values(suite):
     assert p["dTheta"] == "classic_theta_switch()" and p["nReplicas"] == "classic_replicas_switch()"
     assert p["bLightCone"] is True and p["nSideHealpix"] == 1024 and p["dRedshiftLCP"] == 2.0
     assert p["achIoPath"] == "/var/tmp/u/pdn/c00_L1334_N0315_pkd000/pkd/{name}.{step:05d}{type}"
-    assert p["achCheckpointPath"].startswith("/bettik/PROJECTS/proj/u/prod_dmo_nbody/restart/c00_L1334_N0315_pkd000/")
+    assert p["achCheckpointPath"].startswith("/hoyt/PROJECTS/proj/u/prod_dmo_nbody/restart/c00_L1334_N0315_pkd000/")
     assert meta["route"] == "class" and meta["resources"]["n_files"] == 16
     tf = dict(suite, policies=dict(suite["policies"], pkdgrav_linear="tf"))  # the route of the test suites
     q = cfg.read_params(run_config.files(tf, "c00_L1334_N0315_pkd000", gpu_site(), "abc")["run.par"])
-    assert q["achTfFile"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/pkdgrav_tf.txt" and "bClass" not in q
+    assert q["achTfFile"] == "/hoyt/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/pkdgrav_tf.txt" and "bClass" not in q
     assert q["dOmegaRad"] == 0.0 and q["dOmega0"] + q["dLambda"] == pytest.approx(1.0, abs=1e-12)
     assert q["dSigma8"] == suite["cosmologies"][0]["sigma8"] and q["dSpectral"] == 0.9667
     with pytest.raises(ValueError, match=r"run c00_L1334_N0315_pkd030: the tf route has no neutrinos; Σmν = 0.3 eV"):
@@ -108,7 +108,7 @@ def test_class_route_of_a_massive_neutrino_run(suite):
     f = run_config.files(suite, "c00_L1334_N0315_pkd006", gpu_site(), "abc")
     p = cfg.read_params(f["run.par"])
     assert p["bClass"] is True and "achTfFile" not in p and "dSigma8" not in p and "dLambda" not in p
-    assert p["achClassFilename"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/class_mnu006.hdf5"
+    assert p["achClassFilename"] == "/hoyt/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/class_mnu006.hdf5"
     assert p["achLinSpecies"] == p["achPkSpecies"] == "g+ur+ncdm[0]+metric" and p["nGridLin"] == 315
     assert p["dNormalization"] == pytest.approx(2.0658668223059853e-9, rel=1e-12) and p["dPivot"] == 0.05
     assert json.loads(f["run.json"])["route"] == "class"

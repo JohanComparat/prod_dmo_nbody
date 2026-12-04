@@ -123,8 +123,8 @@ def test_one_node_run_files_on_kraken(suite):
     assert par["BoxSize"] == str(box) and par["NSample"] == "512" and par["MaxMemSize"] == "3500"
     assert float(par["SofteningComovingClass0"]) == pytest.approx(box / 512 / 40, rel=1e-5)
     assert float(par["Sigma8"]) == suite["cosmologies"][0]["sigma8"]
-    assert par["OutputDir"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/restart/c00_L3103_N0512"
-    assert par["PowerSpectrumFile"] == "/bettik/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/ngenic_pk.txt"
+    assert par["OutputDir"] == "/hoyt/PROJECTS/proj/u/prod_dmo_nbody/restart/c00_L3103_N0512"
+    assert par["PowerSpectrumFile"] == "/hoyt/PROJECTS/proj/u/prod_dmo_nbody/linear/c00/ngenic_pk.txt"
     assert par["MaxSizeTimestep"] == "0.006" and par["LightConeMassMapMaxRedshift"] == "2.0"
     assert "PMGRID=1024" in f["Config.sh"] and "NGENIC_FIX_MODE_AMPLITUDES" in f["Config.sh"]
     assert meta["config_hash"] == gadget.config_hash(f["Config.sh"])

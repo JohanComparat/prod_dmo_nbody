@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+- On Kraken `PDN_DATA` is `/hoyt/PROJECTS/<project>/<user>/prod_dmo_nbody` (fast scratch, purged after 60 days, mirrored daily to /bettik) instead of /bettik.
+- An output whose previous binary halo file is shorter than Rockstar's header of 256 bytes runs Rockstar unlinked, as when the file is gone.
 - `jobs/fetch.sh` mirrors the ledger (`rsync --delete`): records moved to an attic on the cluster leave the laptop too.
 - `Nbody.prepare` links the snapshot directory of every output to the scratch of this part, those of outputs done as well: a run started again from its initial conditions writes them again, and the links of an earlier part point to the disk of another node.
 - `Nbody.rockstar` runs an output as the first snapshot of the run, without progenitors, when the binary haloes of the output before it are gone while that output is done; the ledger records `rockstar_linked` False for it.

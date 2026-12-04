@@ -496,6 +496,17 @@ def test_an_output_whose_previous_haloes_are_gone_runs_rockstar_unlinked(tiny, m
     assert "rockstar_linked" not in ctx.ledger.get(RUN, "output_004")["info"]
 
 
+def test_an_empty_halo_file_of_the_previous_output_runs_rockstar_unlinked(tiny, monkeypatch):
+    """c00, c08, c17 L1334_N0315 (2026-12-04): one of the binary halo files of the output before is empty."""
+    monkeypatch.setenv("FAKE_ROCKSTAR_FAIL", "3")
+    ctx, out = run_all(tiny)
+    (ctx.layout.rockstar / "halos_002.1.bin").write_bytes(b"")
+    monkeypatch.delenv("FAKE_ROCKSTAR_FAIL")
+    ctx, out = run_all(tiny)
+    assert out["finalise"]["state"] == "done"
+    assert ctx.ledger.get(RUN, "output_003")["info"]["rockstar_linked"] is False
+
+
 def test_a_failed_output_is_tried_again_after_a_wait(tiny, monkeypatch):
     """Rockstar stops on a network IO failure once (L1334 runs, 2026-12-01): the output is analysed again (R22)."""
     from prod_dmo_nbody.stages import nbody as nbody_mod

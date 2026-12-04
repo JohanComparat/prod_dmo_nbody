@@ -293,16 +293,18 @@ class Nbody:
     def rockstar(self, k):
         """Run Rockstar on snapshot `k` alone and return the path of its catalogue and the timing reports.
 
-        Snapshot `k` is linked to the binary haloes of k - 1.  When they are gone while k - 1 is done (destroyed on
-        /bettik, or deleted by an analysis of k that left no record), `k` is run as the first snapshot of the run:
-        its haloes have no progenitors in k - 1 and the report says ``linked`` False.
+        Snapshot `k` is linked to the binary haloes of k - 1.  When they are gone or one of them is shorter than its
+        header while k - 1 is done (destroyed on /bettik, or deleted by an analysis of k that left no record), `k`
+        is run as the first snapshot of the run: its haloes have no progenitors in k - 1 and the report says
+        ``linked`` False.
         """
         lay = self.ctx.layout
         names = lay.rockstar / f"snapnames_{k:03d}.txt"
         write_text(names, rockstar.snapnames(k + 1))
         cfg = lay.rockstar / "rockstar_snap.cfg"
-        linked = k <= 1 or any(lay.rockstar.glob(f"halos_{rockstar.snapname(k - 1)}.*")) \
-            or (k - 1) not in self.done()
+        prev = list(lay.rockstar.glob(f"halos_{rockstar.snapname(k - 1)}.*"))
+        # a file shorter than Rockstar's header of 256 bytes is as good as gone (c00, c08, c17 L1334_N0315)
+        linked = k <= 1 or (k - 1) not in self.done() or (prev and all(p.stat().st_size >= 256 for p in prev))
         text = rockstar.snapshot_cfg((lay.config / "rockstar.cfg").read_text(), k, names, first=1 if linked else k)
         if self.nodes is not None:  # the server listens on this node
             text = text.replace(run_config.HEAD_NODE, self.nodes.head_address())

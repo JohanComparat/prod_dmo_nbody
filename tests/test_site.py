@@ -56,10 +56,10 @@ def test_kraken_refuses_to_resolve_without_a_project():
     assert "PDN_PROJECT" in loose.missing and "PDN_DATA" in loose.missing
 
 
-def test_kraken_with_a_project_writes_under_bettik():
+def test_kraken_with_a_project_writes_under_hoyt():
     s = site.resolve({**BASE, "PDN_PROJECT": "pr-x"}, hostname="kraken-c1")
-    assert s.get("PDN_DATA") == Path("/bettik/PROJECTS/pr-x/u/prod_dmo_nbody")
-    assert s.get("PDN_RESTART") == Path("/bettik/PROJECTS/pr-x/u/prod_dmo_nbody/restart")
+    assert s.get("PDN_DATA") == Path("/hoyt/PROJECTS/pr-x/u/prod_dmo_nbody")
+    assert s.get("PDN_RESTART") == Path("/hoyt/PROJECTS/pr-x/u/prod_dmo_nbody/restart")
     assert s.get("PDN_SCRATCH") == Path("/var/tmp/u/pdn")
     node = (s.get("PDN_CORES_PER_NODE"), s.get("PDN_MEM_PER_NODE_GB"), s.get("PDN_MAX_WALLTIME_H"))
     assert node == (192, 672.0, 48.0)

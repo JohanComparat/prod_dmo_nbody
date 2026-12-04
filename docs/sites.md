@@ -39,4 +39,6 @@ Another cluster uses the `generic` site, which requires `PDN_DATA`, `PDN_CONDA` 
 ```{include} _generated/sites.md
 ```
 
-On Kraken, snapshots go to the node-local disk (`/var/tmp`), which survives only the job that wrote it, and restart files go to `/bettik`, which every job sees.
+On Kraken, snapshots go to the node-local disk (`/var/tmp`), which survives only the job that wrote it, and restart files, products and the ledger go to `/hoyt/PROJECTS/<project>/<user>/prod_dmo_nbody`, which every job sees.
+`/hoyt` is purged of files untouched for 60 days, so a daily job on the frontend mirrors the products, the ledger and the certificates to `/bettik/PROJECTS/<project>/<user>/prod_dmo_nbody`, which is not purged.
+Until 4 December 2026 everything was on `/bettik`, which failed for minutes at a time (R22).

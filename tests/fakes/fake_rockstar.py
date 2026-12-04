@@ -96,6 +96,6 @@ cat.update({"ID": np.arange(n) + 1000 * k, "DescID": -np.ones(n), "Mvir": mvir, 
             "Rvir": 1e3 * (3.0 * mvir / (4.0 * np.pi * 330.0 * 2.775e11 * 0.3)) ** (1.0 / 3.0), "Rs": np.full(n, 30.0),
             "X": rng.uniform(0, box, n), "Y": rng.uniform(0, box, n), "Z": rng.uniform(0, box, n)})
 write_out_list(outbase / f"out_{k}.list", a, cat)
-(outbase / f"halos_{names[k]}.0.bin").write_bytes(b"fake")
+(outbase / f"halos_{names[k]}.0.bin").write_bytes(b"fake".ljust(256, b"\0"))  # as long as the header
 (outbase / "auto-rockstar.cfg").write_text(cfg_path.read_text())
 print(f"fake Rockstar: {n} haloes at snapshot {k}", flush=True)

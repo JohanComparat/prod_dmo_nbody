@@ -34,13 +34,15 @@ class Var:
     kind: str = "str"  # str, path, int, float
 
 
-_BETTIK = "/bettik/PROJECTS/{PDN_PROJECT}/{USER}/prod_dmo_nbody"
+# /hoyt, the fast scratch of Kraken (BeeGFS, purged after 60 days), since 2026-12-04: /bettik failed for minutes at a
+# time (R22) and wrote at 11.5 MiB/s against 1745 MiB/s; the products and ledger are mirrored to /bettik
+_HOYT = "/hoyt/PROJECTS/{PDN_PROJECT}/{USER}/prod_dmo_nbody"
 _LAPTOPS = ("laptop", "generic")
 
 VARIABLES = (
     Var("PDN_PROJECT", "OAR project charged for the jobs (`oarsub --project`); no default", {}, KRAKEN),
     Var("PDN_DATA", "persistent outputs: products, ledger, catalogues, releases",
-        {"laptop": "{HOME}/data/prod_dmo_nbody", "kraken-cpu": _BETTIK, "kraken-gpu": _BETTIK},
+        {"laptop": "{HOME}/data/prod_dmo_nbody", "kraken-cpu": _HOYT, "kraken-gpu": _HOYT},
         SITES, "path"),
     Var("PDN_SCRATCH", "transient snapshots, deleted once analysed (node-local disk on Kraken)",
         {"laptop": "{PDN_DATA}/scratch", "generic": "{PDN_DATA}/scratch",
