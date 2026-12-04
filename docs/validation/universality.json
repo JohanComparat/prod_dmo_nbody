@@ -7423,33 +7423,33 @@
   },
   {
    "run": "c01_L1334_N0315",
-   "output": 45,
-   "z": 1.1306483505106097,
-   "lowest_edge_particles": 50.96087009635091
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 52.98840934485594
   },
   {
    "run": "c02_L1334_N0315",
-   "output": 37,
-   "z": 1.3893858641157584,
-   "lowest_edge_particles": 51.35708600912587
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 53.51505704458507
   },
   {
    "run": "c03_L1334_N0315",
-   "output": 35,
-   "z": 1.463539290749683,
-   "lowest_edge_particles": 53.113700696310715
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 53.97320692900958
   },
   {
    "run": "c04_L1334_N0315",
-   "output": 81,
-   "z": 0.45967405625728985,
-   "lowest_edge_particles": 54.191253280144075
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 52.839452461346696
   },
   {
    "run": "c05_L1334_N0315",
-   "output": 31,
-   "z": 1.6288454212127133,
-   "lowest_edge_particles": null
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 54.18808646694919
   },
   {
    "run": "c06_L1334_N0315",
@@ -7459,9 +7459,9 @@
   },
   {
    "run": "c07_L1334_N0315",
-   "output": 31,
-   "z": 1.6288454212127133,
-   "lowest_edge_particles": 49.89936480496456
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 54.216382225295376
   },
   {
    "run": "c08_L1334_N0315",
@@ -7471,27 +7471,27 @@
   },
   {
    "run": "c09_L1334_N0315",
-   "output": 64,
-   "z": 0.713721343503732,
-   "lowest_edge_particles": 50.9012822448577
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 53.88861143971156
   },
   {
    "run": "c10_L1334_N0315",
-   "output": 31,
-   "z": 1.6288454212127133,
-   "lowest_edge_particles": 50.10799094746524
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 53.322325563079566
   },
   {
    "run": "c11_L1334_N0315",
-   "output": 30,
-   "z": 1.679543438628908,
-   "lowest_edge_particles": null
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 51.413537323119336
   },
   {
    "run": "c12_L1334_N0315",
-   "output": 25,
-   "z": 1.936840843180236,
-   "lowest_edge_particles": null
+   "output": 131,
+   "z": 2.220446049250313e-16,
+   "lowest_edge_particles": 51.49696618538375
   },
   {
    "run": "c13_L1334_N0315",
