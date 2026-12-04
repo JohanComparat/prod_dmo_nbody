@@ -14,7 +14,11 @@
 - 20 of 27 `L1334_N0315` runs done and fetched with c00 to output 121; status, D38 and universality pages refreshed (62ac820).
 - CHK13 second iteration with the `L1334` runs (`docs/validation/universality_stats.md`); the page now summarises each geometry apart (its 752³ conclusions had quoted ranges over the `L1334` runs too).
 
+- Merger trees start at the last output whose Rockstar ran unlinked (c255d7e, pushed); deployed to `~/software/prod_dmo_nbody_cm` with the c(M) set CHK14 (certificate job 1931805); c00 `L1334_N0315` finalises from it.
+- /hoyt against /bettik, median analysis wall time per `L1334` output: 82–105 s against 104–162 s, Rockstar 20–22 s against 24–37 s.
+
 **Next.**
+- CHK14: check the submission of the 27 runs and of c00 `L1334` finalise in `$PDN_DATA/logs/cm_2026-12-04.log`.
 - CHK13: is the f(ν) departure at low σ8 the interpolation of c00 in the tail? Rerun when c00 `L1334` reaches z = 0.
 - c04 `L0480_N0752`: the analysis of output 8 was killed by memory (exit 137); OAR 1920559 retries it; if it fails again, the memory of the analysis.
 - The first mirror on 5 December 03:30: check it.
