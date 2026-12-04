@@ -10,7 +10,12 @@
 - With the user's go: c00, c08, c16, c17 `L1334_N0315` and c21 `L0480_N0752` start again from their initial conditions (their failed outputs had used their three attempts on the empty halo files and their snapshots are gone; c21 had no halo files of output 2 and lost output 3): restart files, part logs and failed records in `$PDN_DATA/attic/2026-12-04_from_ics`; two parts each, OAR 1921472–1921570.
 - With the user's go: gaps accepted and recorded done with `gap` in the ledger: c06 out_031 (snapshot lost), c13 out_023 and c15 out_013 (products damaged); their waiting jobs (1920172, 1920434, 1920436) finish the runs.
 
+- Evening: c16, c17 `L1334_N0315` and c07, c26 `L0480_N0752` failed on products not yet copied to /hoyt (or, for c26, the missing halo files of output 2) and start again from their initial conditions (`~/software/redo_2026-12-04.sh`, records in `$PDN_DATA/attic/2026-12-04_from_ics_2`).
+- 20 of 27 `L1334_N0315` runs done and fetched with c00 to output 121; status, D38 and universality pages refreshed (62ac820).
+- CHK13 second iteration with the `L1334` runs (`docs/validation/universality_stats.md`); the page now summarises each geometry apart (its 752³ conclusions had quoted ranges over the `L1334` runs too).
+
 **Next.**
+- CHK13: is the f(ν) departure at low σ8 the interpolation of c00 in the tail? Rerun when c00 `L1334` reaches z = 0.
 - c04 `L0480_N0752`: the analysis of output 8 was killed by memory (exit 137); OAR 1920559 retries it; if it fails again, the memory of the analysis.
 - The first mirror on 5 December 03:30: check it.
 - Refresh `docs/status.md` and the D38 page when the `L1334` runs end; then CHK13.

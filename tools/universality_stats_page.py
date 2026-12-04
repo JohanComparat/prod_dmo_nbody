@@ -308,23 +308,33 @@ def ofs(o):
     return "–" if not o["n"] else f"{100 * o['mean']:+.1f} ± {100 * o['err']:.1f}"
 
 
+GEOMS = (("L0480", 752), ("L1334", 315))
+"""The geometries of 300³ particles or more, summarised apart: their mass ranges in particles and their outputs differ."""
+REF_GEOM = "L0480_N752"
+"""The geometry of the conclusions on the C8 runs and of the evolution in c00."""
+
+
+def geom(r):
+    return f"{r['set']}_N{r['N']}"
+
+
 def summary(res, evo):
     out = {"by_stat": {}}
     for mdef in MDEFS:
-        for st in STATS:
-            q = [r for r in res if r["stat"] == st and r["mdef"] == mdef and r["N"] >= 300 and r["nu_offset"]["n"]]
+        for st, g in ((st, f"{s}_N{n}") for st in STATS for s, n in GEOMS):
+            q = [r for r in res if r["stat"] == st and r["mdef"] == mdef and geom(r) == g and r["nu_offset"]["n"]]
             if not q:
                 continue
             nu = [r["nu_offset"]["mean"] for r in q]
             ms = [r["mass_offset"]["mean"] for r in q if r["mass_offset"]["n"]]
-            out["by_stat"][f"{st}/{mdef}"] = {
+            out["by_stat"][f"{st}/{mdef}/{g}"] = {
                 "runs": len(q), "nu_min": float(min(nu)), "nu_max": float(max(nu)),
                 "mass_min": float(min(ms)) if ms else None, "mass_max": float(max(ms)) if ms else None,
                 "chi2": float(sum(r["nu_offset"]["chi2"] for r in q)), "bins": int(sum(r["nu_offset"]["n"] for r in q)),
                 "worst": max(q, key=lambda r: abs(r["nu_offset"]["mean"]))["run"]}
     out["evolution"] = {}
     for st in ("b", "conc", "hmf"):
-        q = [r for r in evo if r["stat"] == st and r["N"] >= 300 and r["offset"]["n"]]
+        q = [r for r in evo if r["stat"] == st and geom(r) == REF_GEOM and r["offset"]["n"]]
         if q:
             hi = max(q, key=lambda r: r["z"])
             out["evolution"][st] = {"z_max": hi["z"], "offset_at_z_max": hi["offset"], **{k: hi[k] for k in hi if k.startswith("pred_")}}
@@ -351,10 +361,10 @@ def page(res, evo, summ, beta, curves_fig, sets):
          "The same offsets are predicted, on the same bins and with the same weights, by four fits through colossus: Tinker et al. (2010, `TinkerRobertsonKravtsov_2010ApJ...724..878T`) for b, Tinker et al. (2008, `TinkerKravtsovKlypin_2008ApJ...688..709T`) for f(ν), Diemer & Joyce (2019, `DiemerJoyce_2019ApJ...871..168D`) and Bhattacharya et al. (2013, `BhattacharyaHabibHeitmann_2013ApJ...766...32B`) for c.",
          "The prediction at fixed ν maps each bin to the mass of the same ν in c00 with the σ(M) of colossus.", ""]
     L += ["## Results", "", "### Offsets from c00 (runs of 300³ particles or more)", "",
-          "| statistic | mdef | runs | at fixed ν, per cent | at fixed mass, per cent | χ² / bins at fixed ν | largest |", "|---|---|---|---|---|---|---|"]
+          "| geometry | statistic | mdef | runs | at fixed ν, per cent | at fixed mass, per cent | χ² / bins at fixed ν | largest |", "|---|---|---|---|---|---|---|---|"]
     for key, s in summ["by_stat"].items():
-        st, md = key.split("/")
-        L.append(f"| {LABEL[st]} | {md} | {s['runs']} | {pc(s['nu_min'])} to {pc(s['nu_max'])} | {pc(s['mass_min'])} to {pc(s['mass_max'])} | {s['chi2']:.0f} / {s['bins']} | `{s['worst']}` |")
+        st, md, g = key.split("/")
+        L.append(f"| {g} | {LABEL[st]} | {md} | {s['runs']} | {pc(s['nu_min'])} to {pc(s['nu_max'])} | {pc(s['mass_min'])} to {pc(s['mass_max'])} | {s['chi2']:.0f} / {s['bins']} | `{s['worst']}` |")
     L += ["", "### Per run, 200m", "",
           "| run | σ8 | Ω_m | P_hm/P_mm k ≤ 0.1 | P_hm/P_mm 0.3–1 | b | c | f(ν) | c ≥ 2 000 | b at fixed M | c at fixed M | f at fixed M |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     by = {}
@@ -398,14 +408,14 @@ def page(res, evo, summ, beta, curves_fig, sets):
           "- **β^NL.** Mead & Verde (2021) measure the beyond-linear bias in N-body simulations at one cosmology (MultiDark, as paper I uses it); the abstract says nothing of its dependence on cosmology, and paper I carries it to other cosmologies by the rescaling of Angulo & White, which assumes it depends on ν alone.", ""]
     S = summ["by_stat"]
 
-    def rng(key):
-        s_ = S.get(key)
+    def rng(key, g=REF_GEOM):
+        s_ = S.get(f"{key}/{g}")
         return f"{pc(s_['nu_min'])} to {pc(s_['nu_max'])} per cent at fixed ν, against {pc(s_['mass_min'])} to {pc(s_['mass_max'])} at fixed mass" if s_ else "not measured"
 
     E = summ["evolution"]
     ev = lambda st, k: pc(E[st].get(k)) if st in E and E[st].get(k) is not None else "–"  # noqa: E731
     evm = lambda st: ofs(E[st]["offset_at_z_max"]) if st in E else "–"  # noqa: E731
-    c2 = {r["cosmology"]: ofs(r["nu_offset"]) for r in res if r["stat"] == "conc_2000" and r["mdef"] == "200m" and r["N"] >= 300}
+    c2 = {r["cosmology"]: ofs(r["nu_offset"]) for r in res if r["stat"] == "conc_2000" and r["mdef"] == "200m" and geom(r) == REF_GEOM}
     c10c, c01c, c15c = (c2.get(k, "–") for k in ("c10", "c01", "c15"))
     L += ["## Conclusions", "",
           "For the runs of 752³ particles in 480 Mpc/h (c01, c02, c10, c15 against c00, z ≤ 3, 200m, at least 100 particles):", "",
@@ -416,7 +426,19 @@ def page(res, evo, summ, beta, curves_fig, sets):
           "- **β^NL is not universal in ν** (CHK12): it changes with Ω_m and not with A_s at fixed ν, which the rescaling of paper I does not capture.", "",
           "None of these results contradicts the literature: universality of b in ν and its failure for c were reported, at lower precision, by the papers whose fits paper I uses. What is new is the precision of the test of b (per cent, from runs sharing their phases with c00) and the size of the departures of c and β^NL from universality at fixed ν, which an emulator in ν alone would miss.",
           "The runs of 188³ particles are left out of these conclusions: their errors are larger and their f(ν) and c differ from the 752³ runs of the same cosmology by more than those errors, a dependence on resolution at 100–2 000 particles that CHK11 (R1) has to settle.",
-          "This is one iteration on the runs fetched so far; the `L1334_N0315` runs at the 27 cosmologies reach z = 0 after their resubmission of 2 December 2026, and the page is written again then with the same command.", ""]
+          ""]
+    G = "L1334_N315"
+    if f"b/200m/{G}" in S:
+        lo = {r["cosmology"]: r for r in res if r["stat"] == "hmf" and r["mdef"] == "200m" and geom(r) == G and r["nu_offset"]["n"]}
+        low = sorted(lo.values(), key=lambda r: r["sigma8"])[:3]
+        rng_z = summ.get("z_range", {}).get(G)
+        zt = f"{rng_z[0]:.2f} ≤ z ≤ {rng_z[1]:.2f}" if rng_z else "z ≤ 3"
+        nmax = summ.get("n_max", {}).get(G)
+        L += [f"For the runs of 315³ particles in 1334 Mpc/h ({S[f'b/200m/{G}']['runs']} cosmologies against c00 for b, {S[f'hmf/200m/{G}']['runs']} for f(ν), {zt}, 200m, haloes of 100 to {nmax:.0f} particles at the lower bin edge):", "",
+              f"- **b is universal in ν within their errors.** b differs from c00 by {rng('b/200m', G)} (χ² {S[f'b/200m/{G}']['chi2']:.0f} for {S[f'b/200m/{G}']['bins']} bins); P_hm / P_mm at k ≤ 0.1 h/Mpc by {rng('ratio_0.02-0.1/200m', G)}.",
+              f"- **f(ν) departs most where σ8 is lowest.** It differs by {rng('hmf/200m', G)}; the three runs of lowest σ8 depart by " + ", ".join(f"{ofs(r['nu_offset'])} per cent ({r['cosmology']}, σ8 = {r['sigma8']:.3f})" for r in low) + ". In those runs the bins of at least 100 particles lie at the highest ν, in the exponential tail where c00 has few haloes; the departure is not yet separated from the interpolation of the reference there.",
+              f"- **c is not tested here.** It differs by {rng('conc/200m', G)}, in haloes of fewer than 2 000 particles, below the convergence of D30.", ""]
+    L += ["This is one iteration on the runs fetched so far; c00 of `L1334_N0315` is being run again from its initial conditions, and the page is written again with the same command when it and the other runs reach z = 0.", ""]
     return "\n".join(L)
 
 
@@ -430,6 +452,13 @@ def main(argv=None):
     res, curves = analyse(data, meta, cos)
     evo = evolution(data, meta, cos)
     summ = summary(res, evo)
+    summ["z_range"], summ["n_max"] = {}, {}
+    for (rid, mdef, k), d in data.items():
+        g = f"{meta[rid][1]}_N{meta[rid][2]}"
+        if mdef == "200m" and d["b"]["z"].size and not rid.startswith("c00_") and ("c00" + rid[3:], mdef, k) in data:
+            z0, z1 = summ["z_range"].get(g, (np.inf, -np.inf))
+            summ["z_range"][g] = (min(z0, float(d["b"]["z"][0])), max(z1, float(d["b"]["z"][0])))
+            summ["n_max"][g] = max(summ["n_max"].get(g, 0.0), float(d["b"]["n_lo"].max()))
     curves_fig = fig_curves(curves, cos)
     fig_offsets(res, cos)
     b = chk12()
