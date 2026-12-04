@@ -291,17 +291,25 @@ class Nbody:
 
     # --- one output --------------------------------------------------------------------------------------
     def rockstar(self, k):
-        """Run Rockstar on snapshot `k` alone and return the path of its catalogue and the timing reports."""
+        """Run Rockstar on snapshot `k` alone and return the path of its catalogue and the timing reports.
+
+        Snapshot `k` is linked to the binary haloes of k - 1.  When they are gone while k - 1 is done (destroyed on
+        /bettik, or deleted by an analysis of k that left no record), `k` is run as the first snapshot of the run:
+        its haloes have no progenitors in k - 1 and the report says ``linked`` False.
+        """
         lay = self.ctx.layout
         names = lay.rockstar / f"snapnames_{k:03d}.txt"
         write_text(names, rockstar.snapnames(k + 1))
         cfg = lay.rockstar / "rockstar_snap.cfg"
-        text = rockstar.snapshot_cfg((lay.config / "rockstar.cfg").read_text(), k, names)
+        linked = k <= 1 or any(lay.rockstar.glob(f"halos_{rockstar.snapname(k - 1)}.*")) \
+            or (k - 1) not in self.done()
+        text = rockstar.snapshot_cfg((lay.config / "rockstar.cfg").read_text(), k, names, first=1 if linked else k)
         if self.nodes is not None:  # the server listens on this node
             text = text.replace(run_config.HEAD_NODE, self.nodes.head_address())
         write_text(cfg, text)
         rep = codes_mod.run_rockstar(self.codes, cfg, lay.rockstar, self.logs / "rockstar" / f"{k:03d}")
         names.unlink()
+        rep["linked"] = linked
         return rockstar_io.out_list(lay.rockstar, k), rep
 
     def tidy_catalogues(self, k):
@@ -410,6 +418,8 @@ class Nbody:
             if k >= 1:
                 catalogue, rep = self.rockstar(k)
                 info["rockstar_wall_s"] = rep["clients"].get("wall_time_s")
+                if not rep["linked"]:
+                    info["rockstar_linked"] = False
             path, pinfo = self.products(k, a, catalogue)
             verdicts = self.physics_gates(k, path) if k >= 1 else []
         except Exception as err:  # the snapshot stays for the next attempt

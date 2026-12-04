@@ -468,6 +468,20 @@ def test_a_part_ended_by_io_errors_twice_fails_once_the_waits_are_spent(tiny, mo
     assert sum(p.get("io_error") is not None for p in out["nbody"]["info"]["parts"]) == 1
 
 
+def test_an_output_whose_previous_haloes_are_gone_runs_rockstar_unlinked(tiny, monkeypatch):
+    """c04, c11 L1334_N0315 (2026-12-04): the binary haloes of the output before the next one were destroyed
+    while it is done; Rockstar runs the next one as the first snapshot of the run, without progenitors."""
+    monkeypatch.setenv("FAKE_ROCKSTAR_FAIL", "3")
+    ctx, out = run_all(tiny)
+    for p in ctx.layout.rockstar.glob("halos_002.*"):
+        p.unlink()
+    monkeypatch.delenv("FAKE_ROCKSTAR_FAIL")
+    ctx, out = run_all(tiny)
+    assert out["finalise"]["state"] == "done"
+    assert ctx.ledger.get(RUN, "output_003")["info"]["rockstar_linked"] is False
+    assert "rockstar_linked" not in ctx.ledger.get(RUN, "output_004")["info"]
+
+
 def test_a_failed_output_is_tried_again_after_a_wait(tiny, monkeypatch):
     """Rockstar stops on a network IO failure once (L1334 runs, 2026-12-01): the output is analysed again (R22)."""
     from prod_dmo_nbody.stages import nbody as nbody_mod

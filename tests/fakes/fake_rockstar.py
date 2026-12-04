@@ -10,6 +10,7 @@ snapshot name, as Rockstar does), and last ``auto-rockstar.cfg``.  The clients d
 On several nodes (NUM_WRITERS / FORK_PROCESSORS_PER_MACHINE > 1) the server needs the address of this node, and
 the client of node ``PDN_NODE`` checks that the blocks Rockstar's readers read there (block b on node
 b // (blocks per node)) are on its disk, ``$PDN_SCRATCH/<run>/snapdir_NNN``, with Rockstar's header.
+It fails, as Rockstar does, when snapshot k > STARTING_SNAP finds no binary haloes of k - 1.
 FAKE_ROCKSTAR_FAIL=<k> makes the server fail at snapshot k; FAKE_ROCKSTAR_SLEEP_S makes it wait first.
 """
 
@@ -79,6 +80,9 @@ with h5py.File(files[0], "r") as f:
     hdr = f["Header"].attrs
     a, box, m_p = float(hdr["Time"]), float(hdr["BoxSize"]), float(hdr["MassTable"][1]) * 1e10
     assert "NumPart_Total_HighWord" in hdr, "add_rockstar_header was not applied"
+if k > int(cfg.get("STARTING_SNAP", 1)) and not list(outbase.glob(f"halos_{names[k - 1]}.*.bin")):
+    print(f"[Error] cannot open halos_{names[k - 1]}.0.bin to link snapshot {k}", flush=True)  # as Rockstar
+    sys.exit(1)
 prev = outbase / f"out_{k - 1}.list"
 if list(outbase.glob(f"halos_{names[k - 1]}.*.bin")) and prev.exists():
     shutil.copy(prev, outbase / f".out_{k - 1}.tmp")

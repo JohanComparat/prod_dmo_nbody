@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- `Nbody.rockstar` runs an output as the first snapshot of the run, without progenitors, when the binary haloes of the output before it are gone while that output is done; the ledger records `rockstar_linked` False for it.
 - `jobs/fetch.sh` brings each `out_*.h5` back without its stored Fourier modes (`spectra/modes`, `halostats/modes`), copied without them into `$PDN_DATA/fetch_stage` on the cluster, and leaves out the light-cone shells and the validation directory unless given `--lightcone` or `--validation`; a finished `L1334_N0315` run comes back in 675 MB of products instead of 7.2 GB, and 3.7 GB of shells.
 - R21: the nbody stage stops before Rockstar when an output before the next one to analyse is neither done nor on disk (its snapshot is gone and the restart files are past it), and records that output failed with the reason; `Nbody.lost_before` lists them.
 - `tools/universality_stats_page.py` (CHK13) and `prod_dmo_nbody.analysis.universality` (`ratio_rows`, `conc_rows`, `hmf_rows`, `multiplicity`, `ref_at`, `offset_at`): P_hm / P_mm in bands of k, b, c and f(ν) of every cosmology against c00 at fixed ν and at fixed mass, with Tinker et al. (2010, 2008), Diemer & Joyce (2019) and Bhattacharya et al. (2013) on the same bins.
