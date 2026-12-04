@@ -1,5 +1,20 @@
 # Session log
 
+## 2026-12-04 — data moved to /hoyt; restarts and accepted gaps
+
+**Done.**
+- `PDN_DATA` on Kraken is `/hoyt/PROJECTS/pr-cosmo/<user>/prod_dmo_nbody` (c1b4fa0, deployed to `~/software/prod_dmo_nbody_hoyt`, certificate job 1911973); the test runs `c00_L0100_N0016`, `N0032` and `N0064` wrote their 6 products on /hoyt.
+- Every run copied from /bettik to /hoyt by `~/software/hoyt_move.sh` and `hoyt_resume.sh` (log `$PDN_DATA/logs/hoyt_move_2026-12-04.log`); the first script deleted held jobs and submitted at once, which OAR refused while the deleted job was still listed, so 19 runs were left without a job for an hour; the second waits for the deletion.
+- Daily mirror from /hoyt to /bettik at 03:30 in the crontab of kraken-cpu (`~/software/hoyt_mirror.sh`), against the 60-day purge of /hoyt.
+- `L1334_N0315` done: c01–c05, c07, c09–c12, c14, c18–c26.
+- With the user's go: c00, c08, c16, c17 `L1334_N0315` and c21 `L0480_N0752` start again from their initial conditions (their failed outputs had used their three attempts on the empty halo files and their snapshots are gone; c21 had no halo files of output 2 and lost output 3): restart files, part logs and failed records in `$PDN_DATA/attic/2026-12-04_from_ics`; two parts each, OAR 1921472–1921570.
+- With the user's go: gaps accepted and recorded done with `gap` in the ledger: c06 out_031 (snapshot lost), c13 out_023 and c15 out_013 (products damaged); their waiting jobs (1920172, 1920434, 1920436) finish the runs.
+
+**Next.**
+- c04 `L0480_N0752`: the analysis of output 8 was killed by memory (exit 137); OAR 1920559 retries it; if it fails again, the memory of the analysis.
+- The first mirror on 5 December 03:30: check it.
+- Refresh `docs/status.md` and the D38 page when the `L1334` runs end; then CHK13.
+
 ## 2026-12-04 — c04, c09, c11 from their gaps; R21 deployed
 
 **Done.**
