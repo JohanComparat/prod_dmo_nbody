@@ -20,7 +20,7 @@ DEST_REPO="${PDN_REMOTE_REPO:-software/prod_dmo_nbody}"
 CM="$HOME/.ssh/cm-%r@%h:%p"
 SSH=(ssh -o ControlMaster=auto -o "ControlPath=$CM" -o ControlPersist=4h)
 "${SSH[@]}" -O check "$HOST" 2>/dev/null || "${SSH[@]}" -fN "$HOST"
-remote="$("${SSH[@]}" "$HOST" "cd $DEST_REPO && bash -c 'source jobs/_env.sh && pdn_activate && python -m prod_dmo_nbody.cli site --shell'" 2>/dev/null \
+remote="$("${SSH[@]}" "$HOST" "cd $DEST_REPO && bash -c 'source jobs/_env.sh && pdn_activate && OMP_NUM_THREADS=1 python -m prod_dmo_nbody.cli site --shell'" 2>/dev/null \
   | sed -n "s/^export PDN_DATA=//p" | tr -d "'")"
 [[ -n "$remote" ]] || { echo "fetch: no PDN_DATA on $HOST" >&2; exit 1; }
 local_data="$(cd "$ROOT" && python3 -m prod_dmo_nbody.cli site --shell | sed -n "s/^export PDN_DATA=//p" | tr -d "'")"
@@ -75,7 +75,7 @@ for run in "${runs[@]}"; do
   rsync -a -e "${SSH[*]}" "${excl[@]}" "$HOST:$remote/runs/$run" "$dest/runs/" \
     || { echo "fetch: $run not on $HOST" >&2; continue; }
   stage="$remote/fetch_stage/$run/products"
-  "${SSH[@]}" "$HOST" "cd $DEST_REPO && bash -c 'source jobs/_env.sh && pdn_activate && python - $remote/runs/$run/products $stage'" <<< "$strip" \
+  "${SSH[@]}" "$HOST" "cd $DEST_REPO && bash -c 'source jobs/_env.sh && pdn_activate && OMP_NUM_THREADS=1 python - $remote/runs/$run/products $stage'" <<< "$strip" \
     && rsync -a -e "${SSH[*]}" "$HOST:$stage/" "$dest/runs/$run/products/" \
     || echo "fetch: products of $run not copied" >&2
 done

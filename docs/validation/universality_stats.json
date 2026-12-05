@@ -19,7 +19,7 @@
   ]
  ],
  "z_max": 3.0,
- "sets": "L0480 N188 (8 cosmologies against c00), L0480 N752 (4 cosmologies against c00), L1334 N315 (23 cosmologies against c00); found without a comparison (no c00 at the same output, or no bin of 100 particles): L0100 N16, L0100 N32, L0100 N33, L0100 N64, L0100 N65, L0120 N128, L0120 N32, L0200 N256, L0369 N256, L0500 N256",
+ "sets": "L0480 N188 (8 cosmologies against c00), L0480 N752 (4 cosmologies against c00), L1334 N315 (23 cosmologies against c00); found without a comparison (no c00 at the same output, or no bin of 100 particles): L0100 N16, L0100 N32, L0100 N33, L0100 N64, L0100 N65, L0120 N128, L0120 N32, L0200 N256, L0240 N752, L0369 N256, L0500 N256",
  "summary": {
   "by_stat": {
    "ratio_0.02-0.1/200m/L0480_N752": {

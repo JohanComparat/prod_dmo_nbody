@@ -279,7 +279,7 @@ def fig_curves(curves, cos, s="L0480", n=752, stats=("ratio_0.02-0.1", "ratio_0.
 def fig_offsets(res, cos):
     stats = ("ratio_0.02-0.1", "ratio_0.3-1", "b", "conc", "hmf")
     fig, ax = plt.subplots(1, len(stats), figsize=(4 * len(stats), 4), sharey=True)
-    mk = {"L0480": "o", "L0120": "s", "L1334": "D"}
+    mk = {"L0480": "o", "L0120": "s", "L1334": "D", "L0240": "v"}
     for j, st in enumerate(stats):
         for r in res:
             if r["stat"] != st or r["mdef"] != "200m":
@@ -308,7 +308,7 @@ def ofs(o):
     return "–" if not o["n"] else f"{100 * o['mean']:+.1f} ± {100 * o['err']:.1f}"
 
 
-GEOMS = (("L0480", 752), ("L1334", 315))
+GEOMS = (("L0480", 752), ("L1334", 315), ("L0240", 752))
 """The geometries of 300³ particles or more, summarised apart: their mass ranges in particles and their outputs differ."""
 REF_GEOM = "L0480_N752"
 """The geometry of the conclusions on the C8 runs and of the evolution in c00."""

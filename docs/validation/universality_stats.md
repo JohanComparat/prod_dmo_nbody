@@ -6,7 +6,7 @@ It extends CHK12 ([universality.md](universality.md)), which asked the question 
 
 ## Method
 
-The runs are those found on the laptop: L0480 N188 (8 cosmologies against c00), L0480 N752 (4 cosmologies against c00), L1334 N315 (23 cosmologies against c00); found without a comparison (no c00 at the same output, or no bin of 100 particles): L0100 N16, L0100 N32, L0100 N33, L0100 N64, L0100 N65, L0120 N128, L0120 N32, L0200 N256, L0369 N256, L0500 N256.
+The runs are those found on the laptop: L0480 N188 (8 cosmologies against c00), L0480 N752 (4 cosmologies against c00), L1334 N315 (23 cosmologies against c00); found without a comparison (no c00 at the same output, or no bin of 100 particles): L0100 N16, L0100 N32, L0100 N33, L0100 N64, L0100 N65, L0120 N128, L0120 N32, L0200 N256, L0240 N752, L0369 N256, L0500 N256.
 Each run is compared with c00 of the same box and particle number at the same output, for every output at z ≤ 3, so the two share the initial phases and their difference is free of most cosmic variance.
 We keep the mass bins whose lower edge holds at least 100 particles (`MIN_PARTICLES` of `prod_dmo_nbody/analysis/universality.py`).
 σ(M) is the top-hat rms of the linear P_cb of each output (`bnl/sigma`), at the Lagrangian radius of ρ̄_cb.
