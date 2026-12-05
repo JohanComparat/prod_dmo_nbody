@@ -312,6 +312,8 @@ def test_analyse_main_in_one_process(two_nodes, monkeypatch, tmp_path):
         assert analyse.main(args) == 0
         infos[k] = json.loads((work / "i.json").read_text())
     assert infos[0]["info"]["ranks"] == 1 and infos[0]["info"]["n_particles"] == ctx.n**3
+    peak = infos[0]["info"]["peak_rss_gib"]  # one rank: the sum over ranks is that rank's peak
+    assert peak["sum"] == peak["max_rank"] > 0
     assert seen == [3, 3]  # the FFTs of the analysis take every core of the node
     attrs, groups = store.read(infos[1]["product"])
     assert attrs["output"] == 1 and attrs["a"] == 0.5 and "bnl/200m" in {g.path for g in groups}

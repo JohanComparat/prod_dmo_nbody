@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased)
 
+- The analysis of an output on one node that the kernel kills for memory (`mpirun` exit 137) runs again at once with half the ranks, down to one, while its snapshot is still on the node; the ledger records the ranks killed (`ranks_killed`) and the peak resident memory of the analysis (`peak_rss_gib`, summed over the ranks and of the largest rank). Five `L0480_N0752` runs lost their snapshots to three tries at 16 ranks on 4 and 5 December 2026.
+- The merger trees start at the last output whose Rockstar ran unlinked; the ledger records `tree_first_output`.
+- `jobs/fetch.sh` runs Python on the frontend with `OMP_NUM_THREADS=1`: OpenBLAS could not allocate its threads under the 1 GiB per user of kraken-cpu.
 - On Kraken `PDN_DATA` is `/hoyt/PROJECTS/<project>/<user>/prod_dmo_nbody` (fast scratch, purged after 60 days, mirrored daily to /bettik) instead of /bettik.
 - An output whose previous binary halo file is shorter than Rockstar's header of 256 bytes runs Rockstar unlinked, as when the file is gone.
 - `jobs/fetch.sh` mirrors the ledger (`rsync --delete`): records moved to an attic on the cluster leave the laptop too.

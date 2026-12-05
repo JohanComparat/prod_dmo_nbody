@@ -116,6 +116,10 @@ ANALYSIS_RANKS_ONE_NODE = 16
 def analysis_ranks():
     """Return the ranks of the analysis of an output on one node (:data:`ANALYSIS_RANKS_ONE_NODE`)."""
     return int(os.environ.get("PDN_ANALYSIS_RANKS", ANALYSIS_RANKS_ONE_NODE))
+OOM_EXIT = 137
+"""Exit code of ``mpirun`` when the kernel kills a rank for memory (SIGKILL, 128 + 9): the analysis of the output is
+run again at once with half the ranks, its snapshot still on the node (c04, c06, c07, c21, c26 L0480_N0752 lost
+theirs to three tries at 16 ranks, 2026-12-04 and 5)."""
 ANALYSIS_RANKS_PER_NODE = 16
 """Ranks of the analysis on each node of a run on several nodes, each with cores / 16 threads: the halo meshes
 are spread over them (a 752^3 mesh takes 0.19 s per mesh on a Kraken node so, 0.76 s on one rank of 192 threads,
@@ -396,15 +400,26 @@ class Nbody:
         ctx = self.ctx
         inv_path, info_path = self.work / f"inventory_{k:03d}.json", self.work / f"products_{k:03d}.json"
         write_json(inv_path, nodeops.inventory(self.snapdir(k)))
-        cmd = [str(ctx.site.require("PDN_MPIRUN")), "-np", str(analysis_ranks()), "--oversubscribe",
-               "--bind-to", "none", sys.executable, "-m", "mpi4py", "-m", "prod_dmo_nbody.stages.analyse", ctx.id,
-               str(k), "--suite", str(ctx.suite_path.resolve()), "--inventory", str(inv_path), "--info",
-               str(info_path), "--catalogue", str(catalogue), "--local-dir", str(self.snapdir(k))]
-        codes_mod.run_checked(cmd, self.work, self.logs / "nodes" / f"products_{k:03d}.log",
-                              f"prod_dmo_nbody.stages.analyse {ctx.id}")
+        ranks, killed = analysis_ranks(), []
+        while True:
+            cmd = [str(ctx.site.require("PDN_MPIRUN")), "-np", str(ranks), "--oversubscribe",
+                   "--bind-to", "none", sys.executable, "-m", "mpi4py", "-m", "prod_dmo_nbody.stages.analyse",
+                   ctx.id, str(k), "--suite", str(ctx.suite_path.resolve()), "--inventory", str(inv_path), "--info",
+                   str(info_path), "--catalogue", str(catalogue), "--local-dir", str(self.snapdir(k))]
+            try:
+                codes_mod.run_checked(cmd, self.work, self.logs / "nodes" / f"products_{k:03d}.log",
+                                      f"prod_dmo_nbody.stages.analyse {ctx.id}")
+                break
+            except RuntimeError as err:
+                if getattr(err, "returncode", None) != OOM_EXIT or ranks == 1:
+                    raise
+                killed.append(ranks)  # out of memory: the same snapshot, still on this node, with half the ranks
+                ranks //= 2
         out = json.loads(info_path.read_text())
         info_path.unlink()
         inv_path.unlink()
+        if killed:
+            out["info"]["ranks_killed"] = killed
         return Path(out["product"]), out["info"]
 
     def analyse_output(self, k):

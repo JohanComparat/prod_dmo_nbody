@@ -12,6 +12,7 @@ Rank 0 then writes ``products/out_<NNN>.h5`` and, to `I`, what the ledger record
 
 import argparse
 import json
+import resource
 import sys
 from pathlib import Path
 
@@ -68,12 +69,22 @@ def analyse(ctx, k, inv, catalogue=None, comm=None, node=0, local_dir=None):
                                    catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
                                    table_seed=halotable.seed(ctx.id, k), profile_seed=profiles.seed(ctx.id, k),
                                    comm=comm, own_files=True, workers=workers, **extra)
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20  # kB on Linux: GiB of this rank
+    peak_sum = parallel.sum_scalar(peak, comm)
+    peak_max = peak if comm is None else comm.allreduce(peak, op=_max_op())
     if rank != 0:
         return None
     path = ctx.layout.products / f"out_{k:03d}.h5"
     store.write(path, output.root_attrs(ctx.id, k, inv["a"], ctx.suite_sha256, ctx.code_version()), groups)
     info["ranks"] = parallel.rank_size(comm)[1]
+    info["peak_rss_gib"] = {"sum": round(peak_sum, 2), "max_rank": round(peak_max, 2)}
     return path, info
+
+
+def _max_op():
+    from mpi4py import MPI
+
+    return MPI.MAX
 
 
 def main(argv=None):

@@ -208,7 +208,9 @@ def run_checked(cmd, cwd, log, what):
     rc = wait(spawn(cmd, cwd, log))
     if rc:
         tail = " | ".join(Path(log).read_text(errors="replace").strip().splitlines()[-3:])
-        raise RuntimeError(f"{what} failed (exit {rc}); see {log}: {tail}")
+        err = RuntimeError(f"{what} failed (exit {rc}); see {log}: {tail}")
+        err.returncode = rc
+        raise err
 
 
 ROCKSTAR_FATAL = ("Network IO Failure", "[Error]")
