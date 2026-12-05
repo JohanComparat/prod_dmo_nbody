@@ -1,5 +1,20 @@
 # Session log
 
+## 2026-12-05 — analysis memory; C8 restarts; c(M) set
+
+**Done.**
+- The 752³ analyses with 16 ranks ran out of memory (exit 137) at 1.3–1.5 million haloes: c04 (output 8), c06 (6), c07 (8), c21 (5), c26 (5) `L0480_N0752`; `PDN_ANALYSIS_RANKS=8` in `sites/site.local.sh` of `prod_dmo_nbody_hoyt` and `prod_dmo_nbody_cm` on Kraken (git-ignored; lost on the next deploy).
+- With the user's go, the five started again from their initial conditions from `prod_dmo_nbody_cm` (records in `$PDN_DATA/attic/2026-12-05_from_ics{,_2}`).
+- The c(M) set (CHK14): 23 of 27 running at 10:10, 13 at z = 1 after 5–8 h, no output failed, 4–8 min of analysis per output, up to 1.19 million haloes at z = 1.
+- With the user's go, `~/software/stop16_2026-12-05.sh` sends OAR's checkpoint signal to each c(M) job started before 06:40 (16 ranks) once its GADGET-4 part runs and has written no snapshot; the queued next part continues with 8 ranks (log `$PDN_DATA/logs/stop16_2026-12-05.log`); c00 and c03 stopped cleanly at 10:24.
+- c(M) at z = 3–5, haloes of at least 100 particles (scratch script, not in `docs/`): c at fixed ν follows σ8 (−13.7 to +16.6 per cent at z = 3), Diemer & Joyce (2019) give the sign and 30–60 per cent of the size; at fixed mass, Ω_m = 0.309, c06 +10.5 ± 0.2, c10 +2.1 ± 0.2 per cent.
+- `jobs/fetch.sh` runs Python on the frontend with `OMP_NUM_THREADS=1` (1 GiB per user on kraken-cpu).
+
+**Next.**
+- A code fix: the analysis ranks from the particles and haloes of the output, not a constant of 16.
+- CHK14: the c(M) page once the set reaches z = 0, with the 2 000-particle cut.
+- c06, c13, c15 `L1334`: their last jobs are still waiting.
+
 ## 2026-12-04 — data moved to /hoyt; restarts and accepted gaps
 
 **Done.**
