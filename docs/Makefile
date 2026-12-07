@@ -5,6 +5,7 @@
 #   make c8          write the page of the laptop cancellation test C8 again (tools/c8_page.py)
 #   make explorations  write again the pages that follow the fetched runs: universality, universality-stats, campaign
 #   make status STATUS=<dir>  write status.md and the D38 page from the files made on the frontend (tools/status_page.py)
+#   make simulations  write the page of the simulations run and their products from the fetched data (KRAKEN=<dir>)
 #   make c8-blind, make kraken  write the pages of the blind test and of the Kraken runs of November again
 DEV_PY := $(HOME)/software/miniforge3/envs/dev/bin/python
 PY ?= $(if $(wildcard $(DEV_PY)),$(DEV_PY),python)
@@ -14,7 +15,7 @@ VALID ?= $(HOME)/data/prod_dmo_nbody_validation
 KRAKEN ?= $(HOME)/data/prod_dmo_nbody/kraken-cpu
 
 .PHONY: html clean validation validation-L0200 validation-L0369 c8 explorations universality universality-stats \
-	campaign status c8-blind kraken help
+	campaign status simulations c8-blind kraken help
 
 html:
 	$(PY) -m sphinx $(SPHINXOPTS) -b html . $(BUILDDIR)/html
@@ -47,6 +48,9 @@ universality-stats:
 
 campaign:
 	cd .. && $(PY) tools/campaign_page.py --c8 $(VALID) --kraken $(KRAKEN)
+
+simulations:
+	cd .. && $(PY) tools/simulations_page.py $(KRAKEN)
 
 status:
 	@test -n "$(STATUS)" || { echo "give STATUS=<dir> (tools/status_page.py)"; exit 2; }

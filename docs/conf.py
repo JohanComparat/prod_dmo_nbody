@@ -2,12 +2,15 @@
 
 Read the Docs installs ``pip install .[docs]``.  The build computes nothing but the tables that
 ``_ext/pdn_tables.py`` writes from ``suite/suite.yaml`` and ``prod_dmo_nbody.site``.
+The package is imported from the checkout, beside which ``suite/suite.yaml`` lies: the copy that pip installs
+holds the package alone.
 """
 
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE / "_ext"))
 
 import prod_dmo_nbody  # noqa: E402

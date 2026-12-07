@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+- New page `simulations`, the simulations run on Kraken and the products of each, written by `tools/simulations_page.py` from `prod_dmo_nbody.inventory` (the ledger, the manifests and the product files of a data directory); `make -C docs simulations`.
+- `docs/conf.py` imports the package from the checkout: on Read the Docs the installed copy lies in `site-packages` without `suite/suite.yaml`, and the build stopped in `docs/_ext/pdn_tables.py`.
 - The suite has 246 runs in place of 278: the cosmologies c03, c04, c07 and c08 keep only `L1334_N0315` (`spec.DROPPED`, `PLAN.md` D39), which takes 2.77e6 predicted core-hours off the 4.74e7.
 - Documentation reviewed for Read the Docs, built from `production-software`: new pages `overview`, `install`, `codes`, `tutorial`, `recovery`, `explorations/index`, `cli` (written from the argument parser by `docs/_ext/pdn_tables.py`), `tools`, `glossary`, `campaigns` and `api/checks`; `suite`, `stages`, `runbook`, `sites`, `testing`, `products` and the README brought up to the code; the validation pages grouped under *Explorations*; `docs/Makefile` writes every page of `tools/*_page.py`.
 - The documentation, the docstrings and the descriptions of the product datasets write "power spectrum" and "power spectra" in full; the hand-written pages are revised against `STYLE.md`; new page `references` with the papers of the external codes, of the Python packages and of the methods, and a *References* section in the README.

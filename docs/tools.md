@@ -21,6 +21,7 @@ Each script writes a Markdown page, its figures and a JSON that holds every numb
 | Script | Page | Reads |
 |---|---|---|
 | `status_page.py` | [Status of the runs on Kraken](status.md) | `status --all --json` and `oarstat -u -J`, made on the frontend |
+| `simulations_page.py` | [Simulations run and products available](simulations.md) | the ledger, the manifests and the product files fetched to the laptop |
 | `validation_page.py` | [c00_L0200_N0256](validation/c00_L0200_N0256.md), [c00_L0369_N0256](validation/c00_L0369_N0256.md) | the products of a laptop run |
 | `c8_page.py` | [C8 on the laptop](validation/c8_L0120.md) | the runs of `make check-c8` |
 | `c8_products_page.py` | [C8 at 480 Mpc/h](validation/c8_L0480.md) | the fetched C8 runs and the JSONs of the three scripts below |

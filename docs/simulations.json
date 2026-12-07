@@ -1,0 +1,2958 @@
+{
+ "host": "kraken-cpu",
+ "time": "2026-12-06T15:55:41",
+ "sets": [
+  {
+   "set": "suite",
+   "geometry": "L1334_N0315",
+   "code": "GADGET-4",
+   "box": 1334,
+   "n": 315,
+   "runs": 27,
+   "runs_done": 24,
+   "cosmologies": [
+    "c00",
+    "c01",
+    "c02",
+    "c03",
+    "c04",
+    "c05",
+    "c06",
+    "c07",
+    "c08",
+    "c09",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c14",
+    "c15",
+    "c16",
+    "c17",
+    "c18",
+    "c19",
+    "c20",
+    "c21",
+    "c22",
+    "c23",
+    "c24",
+    "c25",
+    "c26"
+   ],
+   "outputs_done": 3564,
+   "product_files": 3559,
+   "z_min": 0.0,
+   "kept_bytes": {
+    "products": 181400261652,
+    "catalogues": 1664349885,
+    "lightcone": 101781565568
+   }
+  },
+  {
+   "set": "suite",
+   "geometry": "L1334_N0315",
+   "code": "PKDGRAV3",
+   "box": 1334,
+   "n": 315,
+   "runs": 3,
+   "runs_done": 2,
+   "cosmologies": [
+    "c00"
+   ],
+   "outputs_done": 392,
+   "product_files": 392,
+   "z_min": 0.0,
+   "kept_bytes": {
+    "products": 15052128668,
+    "catalogues": 0,
+    "lightcone": 41977608576
+   }
+  },
+  {
+   "set": "c8",
+   "geometry": "L0480_N0188",
+   "code": "GADGET-4",
+   "box": 480,
+   "n": 188,
+   "runs": 9,
+   "runs_done": 9,
+   "cosmologies": [
+    "c00",
+    "c01",
+    "c02",
+    "c06",
+    "c07",
+    "c10",
+    "c15",
+    "c21",
+    "c26"
+   ],
+   "outputs_done": 81,
+   "product_files": 81,
+   "z_min": 0.0,
+   "kept_bytes": {
+    "products": 1822769896,
+    "catalogues": 348097730,
+    "lightcone": 0
+   }
+  },
+  {
+   "set": "c8",
+   "geometry": "L0480_N0752",
+   "code": "GADGET-4",
+   "box": 480,
+   "n": 752,
+   "runs": 10,
+   "runs_done": 10,
+   "cosmologies": [
+    "c00",
+    "c01",
+    "c02",
+    "c04",
+    "c06",
+    "c07",
+    "c10",
+    "c15",
+    "c21",
+    "c26"
+   ],
+   "outputs_done": 90,
+   "product_files": 90,
+   "z_min": 0.0,
+   "kept_bytes": {
+    "products": 2740322880,
+    "catalogues": 36298183160,
+    "lightcone": 0
+   }
+  },
+  {
+   "set": "cm",
+   "geometry": "L0240_N0752",
+   "code": "GADGET-4",
+   "box": 240,
+   "n": 752,
+   "runs": 27,
+   "runs_done": 4,
+   "cosmologies": [
+    "c00",
+    "c01",
+    "c02",
+    "c03",
+    "c04",
+    "c05",
+    "c06",
+    "c07",
+    "c08",
+    "c09",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c14",
+    "c15",
+    "c16",
+    "c17",
+    "c18",
+    "c19",
+    "c20",
+    "c21",
+    "c22",
+    "c23",
+    "c24",
+    "c25",
+    "c26"
+   ],
+   "outputs_done": 176,
+   "product_files": 176,
+   "z_min": 0.0,
+   "kept_bytes": {
+    "products": 530631904,
+    "catalogues": 16038049618,
+    "lightcone": 0
+   }
+  }
+ ],
+ "runs": [
+  {
+   "run": "c00_L0240_N0752",
+   "cosmology": "c00",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:24:35",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 47878616,
+   "catalogues": 4,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c00_L0480_N0188",
+   "cosmology": "c00",
+   "geometry": "L0480_N0188",
+   "box": 480,
+   "n": 188,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-18T17:54:25",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 31846240,
+   "catalogues": 8,
+   "trees": 3,
+   "hlists": 6,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 202157476
+    },
+    "catalogues": {
+     "files": 17,
+     "bytes": 31579345
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "94c8b75",
+   "set": "c8"
+  },
+  {
+   "run": "c00_L0480_N0752",
+   "cosmology": "c00",
+   "geometry": "L0480_N0752",
+   "box": 480,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-19T13:57:30",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 95651848,
+   "catalogues": 8,
+   "trees": 0,
+   "hlists": 3,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 268472916
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3488875325
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "94c8b75",
+   "set": "c8"
+  },
+  {
+   "run": "c00_L1334_N0315",
+   "cosmology": "c00",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T23:00:36",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [
+    40
+   ],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 696058424,
+   "catalogues": 119,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7550006616
+    },
+    "catalogues": {
+     "files": 226,
+     "bytes": 1664349885
+    },
+    "lightcone": {
+     "files": 1472,
+     "bytes": 4647076352
+    }
+   },
+   "shells": 72,
+   "git_hash": "c255d7e",
+   "set": "suite"
+  },
+  {
+   "run": "c00_L1334_N0315_pkd000",
+   "cosmology": "c00",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "PKDGRAV3",
+   "twin": false,
+   "mnu_ev": 0.0,
+   "last_record": null,
+   "outputs": 0,
+   "outputs_done": 0,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 682722132,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7529408260
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 6533,
+     "bytes": 20988804288
+    }
+   },
+   "shells": null,
+   "git_hash": null,
+   "set": "suite"
+  },
+  {
+   "run": "c00_L1334_N0315_pkd006",
+   "cosmology": "c00",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "PKDGRAV3",
+   "twin": false,
+   "mnu_ev": 0.06,
+   "last_record": null,
+   "outputs": 0,
+   "outputs_done": 0,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 681949316,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7522720408
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 6533,
+     "bytes": 20988804288
+    }
+   },
+   "shells": null,
+   "git_hash": null,
+   "set": "suite"
+  },
+  {
+   "run": "c00_L1334_N0315_pkd030",
+   "cosmology": "c00",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "PKDGRAV3",
+   "twin": false,
+   "mnu_ev": 0.3,
+   "last_record": null,
+   "outputs": 0,
+   "outputs_done": 0,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.028,
+   "z_max": 49.0,
+   "product_files": 128,
+   "product_bytes": 657725564,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "pending",
+   "kept": null,
+   "shells": null,
+   "git_hash": null,
+   "set": "suite"
+  },
+  {
+   "run": "c01_L0240_N0752",
+   "cosmology": "c01",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T11:12:18",
+   "outputs": 8,
+   "outputs_done": 8,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.248,
+   "z_max": 49.0,
+   "product_files": 8,
+   "product_bytes": 70635876,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c01_L0480_N0188",
+   "cosmology": "c01",
+   "geometry": "L0480_N0188",
+   "box": 480,
+   "n": 188,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-30T12:40:57",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 31451504,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 201601004
+    },
+    "catalogues": {
+     "files": 16,
+     "bytes": 17062267
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c28b5ad",
+   "set": "c8"
+  },
+  {
+   "run": "c01_L0480_N0752",
+   "cosmology": "c01",
+   "geometry": "L0480_N0752",
+   "box": 480,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-01T06:28:27",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 84915260,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 257206408
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 2645778756
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c28b5ad",
+   "set": "c8"
+  },
+  {
+   "run": "c01_L1334_N0315",
+   "cosmology": "c01",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T11:03:51",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 686904368,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7469503964
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1616,
+     "bytes": 5101712000
+    }
+   },
+   "shells": 77,
+   "git_hash": "7125c2b",
+   "set": "suite"
+  },
+  {
+   "run": "c02_L0240_N0752",
+   "cosmology": "c02",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T11:40:37",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 56553236,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c02_L0480_N0188",
+   "cosmology": "c02",
+   "geometry": "L0480_N0188",
+   "box": 480,
+   "n": 188,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-18T17:54:44",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 32279080,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 202740924
+    },
+    "catalogues": {
+     "files": 17,
+     "bytes": 46480946
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "94c8b75",
+   "set": "c8"
+  },
+  {
+   "run": "c02_L0480_N0752",
+   "cosmology": "c02",
+   "geometry": "L0480_N0752",
+   "box": 480,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-19T18:36:39",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 105181844,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 278464228
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 4267745848
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "94c8b75",
+   "set": "c8"
+  },
+  {
+   "run": "c02_L1334_N0315",
+   "cosmology": "c02",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T12:05:15",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 707077716,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7619917116
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1296,
+     "bytes": 4091472000
+    }
+   },
+   "shells": 68,
+   "git_hash": "7125c2b",
+   "set": "suite"
+  },
+  {
+   "run": "c03_L0240_N0752",
+   "cosmology": "c03",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:25:37",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 50610508,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c03_L1334_N0315",
+   "cosmology": "c03",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T12:06:46",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 700133000,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7577476256
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1408,
+     "bytes": 4445056000
+    }
+   },
+   "shells": 72,
+   "git_hash": "7125c2b",
+   "set": "suite"
+  },
+  {
+   "run": "c04_L0240_N0752",
+   "cosmology": "c04",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:26:38",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 44483704,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c04_L0480_N0752",
+   "cosmology": "c04",
+   "geometry": "L0480_N0752",
+   "box": 480,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T22:22:07",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 96236440,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 268842084
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3224942614
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c255d7e",
+   "set": "c8"
+  },
+  {
+   "run": "c04_L1334_N0315",
+   "cosmology": "c04",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T13:40:13",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [
+    33
+   ],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 131,
+   "product_bytes": 687728652,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7516936000
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1920,
+     "bytes": 6061440000
+    }
+   },
+   "shells": 72,
+   "git_hash": "7125c2b",
+   "set": "suite"
+  },
+  {
+   "run": "c05_L0240_N0752",
+   "cosmology": "c05",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T12:01:51",
+   "outputs": 8,
+   "outputs_done": 8,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.248,
+   "z_max": 49.0,
+   "product_files": 8,
+   "product_bytes": 74386988,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c05_L1334_N0315",
+   "cosmology": "c05",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T13:40:56",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 690022856,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7487700164
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1344,
+     "bytes": 4243008000
+    }
+   },
+   "shells": 72,
+   "git_hash": "7125c2b",
+   "set": "suite"
+  },
+  {
+   "run": "c06_L0240_N0752",
+   "cosmology": "c06",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T12:09:57",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 57400844,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c06_L0480_N0188",
+   "cosmology": "c06",
+   "geometry": "L0480_N0188",
+   "box": 480,
+   "n": 188,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-30T12:54:18",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 32350164,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 202831940
+    },
+    "catalogues": {
+     "files": 18,
+     "bytes": 46715121
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c28b5ad",
+   "set": "c8"
+  },
+  {
+   "run": "c06_L0480_N0752",
+   "cosmology": "c06",
+   "geometry": "L0480_N0752",
+   "box": 480,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-06T01:02:26",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 111332216,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 284671316
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 4243219961
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c255d7e",
+   "set": "c8"
+  },
+  {
+   "run": "c06_L1334_N0315",
+   "cosmology": "c06",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T17:05:44",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [
+    31
+   ],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 131,
+   "product_bytes": 707295544,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "failed",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c1b4fa0",
+   "set": "suite"
+  },
+  {
+   "run": "c07_L0240_N0752",
+   "cosmology": "c07",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:27:39",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 46004348,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c07_L0480_N0188",
+   "cosmology": "c07",
+   "geometry": "L0480_N0188",
+   "box": 480,
+   "n": 188,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-30T12:37:29",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 31779960,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 202058560
+    },
+    "catalogues": {
+     "files": 16,
+     "bytes": 28808772
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c28b5ad",
+   "set": "c8"
+  },
+  {
+   "run": "c07_L0480_N0752",
+   "cosmology": "c07",
+   "geometry": "L0480_N0752",
+   "box": 480,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T22:59:01",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 98506104,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 271221956
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3221996025
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c255d7e",
+   "set": "c8"
+  },
+  {
+   "run": "c07_L1334_N0315",
+   "cosmology": "c07",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T13:53:17",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 696373896,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7546794744
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1280,
+     "bytes": 4040960000
+    }
+   },
+   "shells": 72,
+   "git_hash": "7125c2b",
+   "set": "suite"
+  },
+  {
+   "run": "c08_L0240_N0752",
+   "cosmology": "c08",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:28:41",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 49307092,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c08_L1334_N0315",
+   "cosmology": "c08",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T21:51:59",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [
+    30
+   ],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 697796992,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7555485356
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1312,
+     "bytes": 4141956352
+    }
+   },
+   "shells": 72,
+   "git_hash": "c1b4fa0",
+   "set": "suite"
+  },
+  {
+   "run": "c09_L0240_N0752",
+   "cosmology": "c09",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:29:42",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 44052096,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c09_L1334_N0315",
+   "cosmology": "c09",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T14:11:08",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 691785320,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7502924804
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1744,
+     "bytes": 5505808000
+    }
+   },
+   "shells": 72,
+   "git_hash": "7125c2b",
+   "set": "suite"
+  },
+  {
+   "run": "c10_L0240_N0752",
+   "cosmology": "c10",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:35:50",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 51881216,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c10_L0480_N0188",
+   "cosmology": "c10",
+   "geometry": "L0480_N0188",
+   "box": 480,
+   "n": 188,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-18T17:54:24",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 32077128,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 202477236
+    },
+    "catalogues": {
+     "files": 17,
+     "bytes": 37863067
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "94c8b75",
+   "set": "c8"
+  },
+  {
+   "run": "c10_L0480_N0752",
+   "cosmology": "c10",
+   "geometry": "L0480_N0752",
+   "box": 480,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-19T16:44:28",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 100432732,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 273463160
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3727201146
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "94c8b75",
+   "set": "c8"
+  },
+  {
+   "run": "c10_L1334_N0315",
+   "cosmology": "c10",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T14:24:53",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 704702816,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7606504060
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1280,
+     "bytes": 4040960000
+    }
+   },
+   "shells": 72,
+   "git_hash": "7125c2b",
+   "set": "suite"
+  },
+  {
+   "run": "c11_L0240_N0752",
+   "cosmology": "c11",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T11:27:28",
+   "outputs": 8,
+   "outputs_done": 8,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.248,
+   "z_max": 49.0,
+   "product_files": 8,
+   "product_bytes": 68934424,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c11_L1334_N0315",
+   "cosmology": "c11",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T14:28:45",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [
+    30
+   ],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 689143672,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7475248024
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1376,
+     "bytes": 4344032000
+    }
+   },
+   "shells": 77,
+   "git_hash": "7125c2b",
+   "set": "suite"
+  },
+  {
+   "run": "c12_L0240_N0752",
+   "cosmology": "c12",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:31:44",
+   "outputs": 8,
+   "outputs_done": 8,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.248,
+   "z_max": 49.0,
+   "product_files": 8,
+   "product_bytes": 63464320,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c12_L1334_N0315",
+   "cosmology": "c12",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T14:41:11",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 685561276,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7424586684
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1344,
+     "bytes": 4243008000
+    }
+   },
+   "shells": 77,
+   "git_hash": "7125c2b",
+   "set": "suite"
+  },
+  {
+   "run": "c13_L0240_N0752",
+   "cosmology": "c13",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:30:43",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 45190116,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c13_L1334_N0315",
+   "cosmology": "c13",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T17:05:44",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [
+    23
+   ],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 131,
+   "product_bytes": 690660660,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "failed",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c1b4fa0",
+   "set": "suite"
+  },
+  {
+   "run": "c14_L0240_N0752",
+   "cosmology": "c14",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T13:52:58",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 56905520,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c14_L1334_N0315",
+   "cosmology": "c14",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-03T16:50:01",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 706727184,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7664743876
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1232,
+     "bytes": 3889424000
+    }
+   },
+   "shells": 77,
+   "git_hash": "7a409ed",
+   "set": "suite"
+  },
+  {
+   "run": "c15_L0240_N0752",
+   "cosmology": "c15",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:57:06",
+   "outputs": 8,
+   "outputs_done": 8,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.248,
+   "z_max": 49.0,
+   "product_files": 8,
+   "product_bytes": 52113484,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c15_L0480_N0188",
+   "cosmology": "c15",
+   "geometry": "L0480_N0188",
+   "box": 480,
+   "n": 188,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-24T11:37:32",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 31147380,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 201118216
+    },
+    "catalogues": {
+     "files": 15,
+     "bytes": 3145262
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "2b04689",
+   "set": "c8"
+  },
+  {
+   "run": "c15_L0480_N0752",
+   "cosmology": "c15",
+   "geometry": "L0480_N0752",
+   "box": 480,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-25T05:45:00",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 67168792,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 238625528
+    },
+    "catalogues": {
+     "files": 18,
+     "bytes": 1324983917
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "b6abdea",
+   "set": "c8"
+  },
+  {
+   "run": "c15_L1334_N0315",
+   "cosmology": "c15",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T17:05:44",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [
+    13
+   ],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 131,
+   "product_bytes": 680880580,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "failed",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c1b4fa0",
+   "set": "suite"
+  },
+  {
+   "run": "c16_L0240_N0752",
+   "cosmology": "c16",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:32:46",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 34419808,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c16_L1334_N0315",
+   "cosmology": "c16",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-04T21:36:14",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [
+    130
+   ],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 678083580,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7424708764
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 2448,
+     "bytes": 7728306432
+    }
+   },
+   "shells": 77,
+   "git_hash": "c1b4fa0",
+   "set": "suite"
+  },
+  {
+   "run": "c17_L0240_N0752",
+   "cosmology": "c17",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:59:08",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 44638644,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c17_L1334_N0315",
+   "cosmology": "c17",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T00:20:43",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [
+    10
+   ],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 131,
+   "product_bytes": 694385288,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7557748236
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1232,
+     "bytes": 3889394432
+    }
+   },
+   "shells": 77,
+   "git_hash": "c1b4fa0",
+   "set": "suite"
+  },
+  {
+   "run": "c18_L0240_N0752",
+   "cosmology": "c18",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:33:47",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 40712268,
+   "catalogues": 2,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c18_L1334_N0315",
+   "cosmology": "c18",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-03T14:43:05",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 677676788,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7460108628
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1232,
+     "bytes": 3889424000
+    }
+   },
+   "shells": 77,
+   "git_hash": "7a409ed",
+   "set": "suite"
+  },
+  {
+   "run": "c19_L0240_N0752",
+   "cosmology": "c19",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T12:08:56",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 45661108,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c19_L1334_N0315",
+   "cosmology": "c19",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-03T14:48:42",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 681944508,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7505281136
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1088,
+     "bytes": 3434816000
+    }
+   },
+   "shells": 68,
+   "git_hash": "7a409ed",
+   "set": "suite"
+  },
+  {
+   "run": "c20_L0240_N0752",
+   "cosmology": "c20",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T15:22:49",
+   "outputs": 6,
+   "outputs_done": 6,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.997,
+   "z_max": 49.0,
+   "product_files": 6,
+   "product_bytes": 57015880,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c20_L1334_N0315",
+   "cosmology": "c20",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-03T14:42:55",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 695486536,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7612676672
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1088,
+     "bytes": 3434816000
+    }
+   },
+   "shells": 68,
+   "git_hash": "7a409ed",
+   "set": "suite"
+  },
+  {
+   "run": "c21_L0240_N0752",
+   "cosmology": "c21",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:34:48",
+   "outputs": 2,
+   "outputs_done": 2,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 4.977,
+   "z_max": 49.0,
+   "product_files": 2,
+   "product_bytes": 9721292,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c21_L0480_N0188",
+   "cosmology": "c21",
+   "geometry": "L0480_N0188",
+   "box": 480,
+   "n": 188,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-24T12:02:12",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 33284224,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 204032852
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 69206485
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "2b04689",
+   "set": "c8"
+  },
+  {
+   "run": "c21_L0480_N0752",
+   "cosmology": "c21",
+   "geometry": "L0480_N0752",
+   "box": 480,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-06T05:19:44",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 127334888,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 301233176
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 4981145432
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c255d7e",
+   "set": "c8"
+  },
+  {
+   "run": "c21_L1334_N0315",
+   "cosmology": "c21",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-03T15:50:57",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 730893848,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7788411328
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1088,
+     "bytes": 3434816000
+    }
+   },
+   "shells": 68,
+   "git_hash": "7a409ed",
+   "set": "suite"
+  },
+  {
+   "run": "c22_L0240_N0752",
+   "cosmology": "c22",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-05T10:36:51",
+   "outputs": 2,
+   "outputs_done": 2,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 4.977,
+   "z_max": 49.0,
+   "product_files": 2,
+   "product_bytes": 8445508,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "stopped",
+   "kept": null,
+   "shells": null,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c22_L1334_N0315",
+   "cosmology": "c22",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-03T15:29:24",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 707535268,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7671226688
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1088,
+     "bytes": 3434816000
+    }
+   },
+   "shells": 68,
+   "git_hash": "7a409ed",
+   "set": "suite"
+  },
+  {
+   "run": "c23_L0240_N0752",
+   "cosmology": "c23",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-06T05:35:27",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 103388104,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 125383764
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3536492761
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c23_L1334_N0315",
+   "cosmology": "c23",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-03T15:03:30",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 688109052,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7559039552
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1088,
+     "bytes": 3434816000
+    }
+   },
+   "shells": 68,
+   "git_hash": "7a409ed",
+   "set": "suite"
+  },
+  {
+   "run": "c24_L0240_N0752",
+   "cosmology": "c24",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-06T03:48:26",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 97314140,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 119287008
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3638236761
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c24_L1334_N0315",
+   "cosmology": "c24",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-03T14:54:58",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 679012468,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7475188196
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1088,
+     "bytes": 3434816000
+    }
+   },
+   "shells": 68,
+   "git_hash": "7a409ed",
+   "set": "suite"
+  },
+  {
+   "run": "c25_L0240_N0752",
+   "cosmology": "c25",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-06T09:35:57",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 113427732,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 135467236
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 4173168723
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c25_L1334_N0315",
+   "cosmology": "c25",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-03T16:22:34",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 695034408,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7604695840
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1088,
+     "bytes": 3434816000
+    }
+   },
+   "shells": 68,
+   "git_hash": "7a409ed",
+   "set": "suite"
+  },
+  {
+   "run": "c26_L0240_N0752",
+   "cosmology": "c26",
+   "geometry": "L0240_N0752",
+   "box": 240,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-06T15:55:41",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 128390572,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 150493896
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 4690151373
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c255d7e",
+   "set": "cm"
+  },
+  {
+   "run": "c26_L0480_N0188",
+   "cosmology": "c26",
+   "geometry": "L0480_N0188",
+   "box": 480,
+   "n": 188,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-11-30T12:52:44",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 33066592,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 203751688
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 67236465
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c28b5ad",
+   "set": "c8"
+  },
+  {
+   "run": "c26_L0480_N0752",
+   "cosmology": "c26",
+   "geometry": "L0480_N0752",
+   "box": 480,
+   "n": 752,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-06T04:30:57",
+   "outputs": 9,
+   "outputs_done": 9,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 9,
+   "product_bytes": 124328448,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 298122108
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 5172294136
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "c255d7e",
+   "set": "c8"
+  },
+  {
+   "run": "c26_L1334_N0315",
+   "cosmology": "c26",
+   "geometry": "L1334_N0315",
+   "box": 1334,
+   "n": 315,
+   "code": "GADGET-4",
+   "twin": false,
+   "mnu_ev": null,
+   "last_record": "2026-12-03T16:31:49",
+   "outputs": 132,
+   "outputs_done": 132,
+   "gaps": [],
+   "unlinked": [],
+   "z_min": 0.0,
+   "z_max": 49.0,
+   "product_files": 132,
+   "product_bytes": 721568436,
+   "catalogues": 0,
+   "trees": 0,
+   "hlists": 0,
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7743348948
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1088,
+     "bytes": 3434816000
+    }
+   },
+   "shells": 68,
+   "git_hash": "7a409ed",
+   "set": "suite"
+  }
+ ],
+ "product_groups": {
+  "file": "c00_L1334_N0315/products/out_131.h5",
+  "groups": {
+   "alignments": [
+    "b_k",
+    "b_k_err",
+    "b_to_a_median",
+    "c_to_a_median",
+    "cos2",
+    "mass_edges",
+    "n_shape",
+    "r_smooth"
+   ],
+   "bias": [
+    "200c",
+    "200m",
+    "500c",
+    "vir"
+   ],
+   "bias_thr": [
+    "200c",
+    "200m",
+    "500c",
+    "vir"
+   ],
+   "bnl": [
+    "200c",
+    "200m",
+    "500c",
+    "sigma",
+    "vir"
+   ],
+   "conc": [
+    "200c",
+    "200m",
+    "500c",
+    "vir"
+   ],
+   "halostats": [
+    "bias2",
+    "secondary"
+   ],
+   "halotable": [
+    "mc",
+    "mxs",
+    "table"
+   ],
+   "hmf": [
+    "200c",
+    "200m",
+    "500c",
+    "vir"
+   ],
+   "profiles": [
+    "200m"
+   ],
+   "spectra": [
+    "hh",
+    "hh_thr",
+    "hm",
+    "hm_thr",
+    "mm"
+   ],
+   "subhalos": [
+    "counts",
+    "mass_edges",
+    "mu_complete",
+    "mu_edges",
+    "n_hosts",
+    "r_edges"
+   ]
+  }
+ },
+ "releases": []
+}

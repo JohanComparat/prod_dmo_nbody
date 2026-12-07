@@ -10,7 +10,7 @@ The documentation has five parts.
 
 - *Getting started*: [what the package does](overview.md), [its installation](install.md), [the external codes](codes.md) and [a first run on a laptop](tutorial.md).
 - *The suite and its runs*: [the suite](suite.md), [the settings of each machine](sites.md), [the stages of a run](stages.md), [the commands on Kraken](runbook.md) and [what to do when a run fails](recovery.md).
-- *Products*: [the product files](products.md) and [the releases and their loaders](using_outputs.md).
+- *Products*: [the product files](products.md), [the releases and their loaders](using_outputs.md) and [the simulations run with the products of each](simulations.md).
 - *Explorations*: [the validation runs and the checks made so far](explorations/index.md), each with its question, its runs and its result.
 - *Reference*: [the commands](cli.md), [the scripts](tools.md), [the glossary](glossary.md), [the references of the codes and papers](references.md) and the API.
 
@@ -52,6 +52,7 @@ status
 
 products
 using_outputs
+simulations
 ```
 
 ```{toctree}

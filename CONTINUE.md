@@ -1,5 +1,17 @@
 # Session log
 
+## 2026-12-07 — page of the simulations run; first build on Read the Docs
+
+**Done.**
+- The references of `docs/references.md` checked against ADS (27 of 28 have a record) and the project links fetched; the link of CLASS replaced.
+- The first build on Read the Docs (36451466, `latest` from `main`) stopped in `docs/_ext/pdn_tables.py`: the installed package has no `suite/suite.yaml` beside it. `docs/conf.py` now imports the package from the checkout.
+- New page `docs/simulations.md` (`tools/simulations_page.py`, `prod_dmo_nbody/inventory.py`, `tests/test_inventory.py`): 76 runs under `$PDN_DATA/kraken-cpu`, 49 done, 4 298 product files, with the last ledger record of 6 December 2026 15:55.
+
+**Next.**
+- The user: in the Read the Docs project, set the default branch to `production-software` and build again.
+- `c04_L1334_N0315` and `c17_L1334_N0315` each lack one product file on the laptop that the manifest lists on Kraken: fetch them again.
+- `make -C docs simulations` after each fetch.
+
 ## 2026-12-07 — D39: four cosmologies leave the ratio boxes
 
 **Done.**
