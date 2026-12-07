@@ -1,5 +1,7 @@
 # prod_dmo_nbody
 
+[![Documentation](https://readthedocs.org/projects/prod-dmo-nbody/badge/?version=latest)](https://prod-dmo-nbody.readthedocs.io/en/latest/)
+
 `prod_dmo_nbody` runs the dark-matter-only N-body suite of WP1 (the halo layer) of the UNCUT project on GRICAD Kraken, and turns each output into the halo and matter statistics that the emulators of the halo layer are trained on.
 The suite is 246 runs, every box from fixed amplitudes:
 
