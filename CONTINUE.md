@@ -4,9 +4,10 @@
 
 **Done.**
 - D39 decided by the user: c03, c04, c07 and c08 (the axial points in Ω_b and n_s) keep only `L1334_N0315`; `spec.DROPPED`, `suite/suite.yaml` regenerated (246 runs, 4.46e7 core-h, sha256 c725d7d2…), tests and pages brought to the new counts.
+- 45b48d4 deployed to `~/software/prod_dmo_nbody` on `kraken-cpu` after `make check-codes` (1 passed), from a clean worktree; the copy now resolves /hoyt; its certificate is written (job 1953616); the status there gives 24 of 246 runs done.
+- The waiting jobs of the c(M) set run from `prod_dmo_nbody_cm`, which is not redeployed.
 
 **Next.**
-- Deploy to Kraken and issue a certificate of the new hash (`make check-codes`, `jobs/deploy.sh`, `prod-dmo-nbody certify`); no run of the 32 left out was ever submitted.
 - The eight corners (15 cosmologies, 3.91e7 core-h) when c00 `L0240_N0752` reaches z = 0.
 
 ## 2026-12-06 — documentation review for Read the Docs
