@@ -74,7 +74,7 @@ def local_slope(counts, edges):
 def peak_height(m, a, plin, omega_m):
     """Return nu = delta_c / sigma(M, a) of masses `m` (Msun/h).
 
-    `plin` is the linear spectrum at z = 0 (:class:`~prod_dmo_nbody.linear.LinearPower`).
+    `plin` is the linear power spectrum at z = 0 (:class:`~prod_dmo_nbody.linear.LinearPower`).
     """
     r = (3.0 * np.asarray(m, float) / (4.0 * np.pi * cosmology.rho_m(omega_m))) ** (1.0 / 3.0)
     return DELTA_C / (linear.sigma_r(plin.k, plin.pk, r) * cosmology.growth_factor(a, omega_m))
@@ -123,7 +123,7 @@ def ratio_err(theta, cov, n_c, nu_c, n_p, nu_p, eps=1e-6):
 
 
 def required_particles(theta, cov, cases, tol=0.01, n_grid=None, k_sigma=1.0):
-    """Return the smallest particle number at Planck at which every case keeps |S_c / S_P - 1| + k_sigma err <= tol.
+    """Return the smallest particle number at Planck at which every case keeps ``|S_c / S_P - 1| + k_sigma err <= tol``.
 
     Parameters
     ----------

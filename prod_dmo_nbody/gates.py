@@ -2,7 +2,7 @@
 
 * :func:`disk` (before each part of GADGET-4): the scratch disk holds the snapshots of a part, :data:`SNAPSHOT_BYTES`
   per particle shared over the nodes; a shortfall fails the stage, which the next job retries.
-* :func:`growth` (every output after the first): the matter spectrum of the largest scales grows as linear theory
+* :func:`growth` (every output after the first): the matter power spectrum of the largest scales grows as linear theory
   from output 0.
   The ratio of the fold-1 shells with k <= :data:`GROWTH_KMAX` (or of the first shell, in a box too small for any)
   to those of output 0, weighted by their modes and divided by (D(a) / D(a_0))^2, departs from 1 by at most

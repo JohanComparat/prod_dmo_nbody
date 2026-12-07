@@ -53,6 +53,6 @@ html_theme = "furo"
 html_title = f"prod_dmo_nbody {release}"
 html_theme_options = {
     "source_repository": "https://github.com/JohanComparat/prod_dmo_nbody",
-    "source_branch": "main",
+    "source_branch": "production-software",
     "source_directory": "docs/",
 }

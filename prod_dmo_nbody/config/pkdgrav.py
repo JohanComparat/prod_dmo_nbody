@@ -16,7 +16,7 @@ Two routes give the linear input, chosen by the suite's policy ``pkdgrav_linear`
   consistent; the table is made outside this package (CONCEPT's ``class`` utility) and the setup stage refuses a run
   without it;
 - ``tf``, the small test suites only (:func:`prod_dmo_nbody.suite.spec.test_suite`), Σmν = 0: a transfer function
-  T(k) = sqrt(P_lin(k) / k^n_s) of the CAMB spectrum of the setup stage, normalised by PKDGRAV3 to the frozen
+  T(k) = sqrt(P_lin(k) / k^n_s) of the CAMB power spectrum of the setup stage, normalised by PKDGRAV3 to the frozen
   sigma_8, with no radiation (``dOmegaRad = 0``), the background of a GADGET-4 twin.
 
 The output times are those of the GADGET-4 runs (D9): one stage of ``nSteps``/``dRedTo`` per output after the
@@ -196,7 +196,7 @@ def params(*, box, n, seed, omega_particles, omega_b, h, n_s, sigma8, a_out, sof
     work, scratch : str
         The run's working directory (``$PDN_RESTART/<run>``) and its node-local snapshot directory.
     fixed_amplitudes : bool
-        ``bFixedAmpIC``: every mode at the amplitude of the spectrum, the phases random.
+        ``bFixedAmpIC``: every mode at the amplitude of the power spectrum, the phases random.
     tf_file : str, optional
         The transfer function of the ``tf`` route.
     class_file : str, optional

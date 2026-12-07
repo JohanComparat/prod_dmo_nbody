@@ -9,7 +9,7 @@ finalise stage is done (or of one stage of the suite) and writes ``$PDN_DATA/rel
   density of the cb field, the multiplicity f(sigma) = (dn/dln M) (M / rho_cb) / abs(dln sigma / dln M) with its
   Poisson error, and the particles per halo at the bin's mean mass, so that a resolution cut is made at load
   time; the per-output groups follow, as in the other files;
-* ``pk_mm.h5``, ``pk_hm_<mdef>.h5`` and ``pk_hh_<mdef>.h5``: the spectra as one table each (group ``table``), one
+* ``pk_mm.h5``, ``pk_hm_<mdef>.h5`` and ``pk_hh_<mdef>.h5``: the power spectra as one table each (group ``table``), one
   row per run and output (and mass bin, for the haloes), on the k grid of emu_pk (:func:`k_grid`, 411 nodes from
   1e-4 to 300 h/Mpc), each node the mode-weighted mean of the shells between it and its neighbours and NaN without
   one, with the Nyquist frequency of the particles of the run, so that a loader cuts at a multiple of it;
@@ -26,7 +26,7 @@ The matter and halo modes (``spectra/modes``, ``halostats/modes``) are left out 
 the largest groups and no emulator is trained on them.
 A release is built from the product files alone, and the same products give files with the same bytes; it is
 written to a temporary directory and renamed, and an existing release is never replaced.
-sigma(M) is that of the linear spectrum of the setup stage, the spectrum of the cb field in the runs without
+sigma(M) is that of the linear power spectrum of the setup stage, the power spectrum of the cb field in the runs without
 massive neutrinos, which are the only runs built so far (the PKDGRAV3 runs come with phase P5).
 """
 
@@ -76,7 +76,7 @@ def rebin(k, pk, n_modes, grid=None):
     """Return (P, modes) on the nodes of `grid` (:func:`k_grid` by default): the mode-weighted mean of the shells
     whose k lies between the geometric midpoints around each node, NaN at a node without a shell.
 
-    `pk` is one spectrum (n_shells,) or several (n, n_shells); a spectrum of NaN stays NaN.
+    `pk` is one power spectrum (n_shells,) or several (n, n_shells); a power spectrum of NaN stays NaN.
     """
     grid = k_grid() if grid is None else np.asarray(grid)
     lg = np.log(grid)
@@ -140,7 +140,7 @@ def omega_cb(cosmo):
 def sigma_and_slope(k, pk, m, a, omega_m, rho):
     """Return sigma(M) and dln sigma / dln M at scale factor `a`, for masses `m` (Msun/h) of mean density `rho`.
 
-    `k` and `pk` are the linear spectrum at z = 0 (h/Mpc, (Mpc/h)^3), grown with the growth factor of
+    `k` and `pk` are the linear power spectrum at z = 0 (h/Mpc, (Mpc/h)^3), grown with the growth factor of
     :func:`prod_dmo_nbody.cosmology.growth_factor`.
     """
     def sig(mm):

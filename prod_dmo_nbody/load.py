@@ -4,7 +4,7 @@
   as arrays shaped for ``emu_hmf``: ``theta`` of shape (n, 8) in the order of ``emu_hmf.box.PARAMS``, and
   ``sigma``, ``z`` and the measured multiplicity ``f`` of shape (n,), so that
   ``HmfCorrection().fsigma(sigma[i], theta[i], z[i])`` is compared with ``f[i]``;
-* :func:`load_spectra` returns the matter or halo spectra of a release on the k grid of emu_pk, cut at a multiple
+* :func:`load_spectra` returns the matter or halo power spectra of a release on the k grid of emu_pk, cut at a multiple
   of the Nyquist frequency of each run's particles;
 * :func:`ratio_pairs` pairs each run of a release with its twin at the Planck cosmology (the same geometry and
   phases), whose ratio cancels the resolution and the cosmic variance;
@@ -102,7 +102,7 @@ def load_training_set(kind="hmf", mdef="200m", zmax=2.0, min_particles=20, relea
 
 
 def load_spectra(kind="mm", mdef="200m", zmax=2.0, nyquist_factor=1.0, release=None, data=None):
-    """Return the spectra of a release on the k grid of emu_pk as a dict of arrays.
+    """Return the power spectra of a release on the k grid of emu_pk as a dict of arrays.
 
     Parameters
     ----------
@@ -113,8 +113,8 @@ def load_spectra(kind="mm", mdef="200m", zmax=2.0, nyquist_factor=1.0, release=N
     zmax : float
         Largest redshift kept.
     nyquist_factor : float
-        The spectra are NaN beyond this multiple of the Nyquist frequency of the particles of each run; the matter
-        spectrum is stored to 4, the halo spectra to 1.
+        The power spectra are NaN beyond this multiple of the Nyquist frequency of the particles of each run; the matter
+        power spectrum is stored to 4, the halo power spectra to 1.
 
     Returns
     -------

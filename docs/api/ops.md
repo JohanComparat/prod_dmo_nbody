@@ -70,3 +70,9 @@
 .. automodule:: prod_dmo_nbody.timing
 .. automodule:: prod_dmo_nbody.provenance
 ```
+
+## `prod_dmo_nbody.cli`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.cli
+```

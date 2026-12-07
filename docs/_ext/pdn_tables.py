@@ -2,18 +2,20 @@
 
 Every number a page shows about the suite or the sites comes from here, so that no page carries a
 hand-typed copy:
-  _generated/suite_geometries.md   the ten box geometries
+  _generated/suite_geometries.md   the 17 box geometries
   _generated/suite_cosmologies.md  the 27 cosmologies
   _generated/suite_stages.md       runs and predicted cost per stage
   _generated/sites.md              the PDN_* variables and their default on each site
   _generated/products_schema.md    the groups and datasets of a product file
   _generated/suite_lightcone.md    the depth of the mass shells of each geometry
-  _generated/suite_folds.md        the mesh, the largest k and the folds of the spectra of each geometry
+  _generated/suite_folds.md        the mesh, the largest k and the folds of the power spectra of each geometry
+  _generated/cli.md                the commands of prod-dmo-nbody and their options
 """
 
+import argparse
 from pathlib import Path
 
-from prod_dmo_nbody import site
+from prod_dmo_nbody import cli, site
 from prod_dmo_nbody.analysis import output
 from prod_dmo_nbody.config import gadget
 from prod_dmo_nbody.io import schema
@@ -104,7 +106,7 @@ def lightcone_table(s):
 
 
 def folds_table(s):
-    """Return the mesh, the reach and the folds of the matter and halo spectra of each geometry, as Markdown."""
+    """Return the mesh, the reach and the folds of the matter and halo power spectra of each geometry, as Markdown."""
     rows = []
     for g in s["geometries"]:
         box, n = g["box"], g["N"]
@@ -114,7 +116,33 @@ def folds_table(s):
                      ", ".join(map(str, output.folds_for(box, ng, km))), f"{kh:.3g}",
                      ", ".join(map(str, output.folds_for(box, ng, kh)))])
     return _table(["Geometry", "Mesh", r"$k_{\rm Nyq}$ of the particles", r"$P_{\rm mm}$ to", "Folds",
-                   "Halo spectra to", "Folds"], rows)
+                   "Halo power spectra to", "Folds"], rows)
+
+
+def cli_reference(parser=None):
+    """Return the commands of ``prod-dmo-nbody`` as Markdown: one section per command, one row per argument."""
+    parser = cli.parser() if parser is None else parser
+    sub = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+    helps = {c.dest: c.help for c in sub._choices_actions}
+    out = []
+    for name, p in sub.choices.items():
+        rows = []
+        for a in p._actions:
+            if isinstance(a, argparse._HelpAction) or a.help == argparse.SUPPRESS:
+                continue
+            if a.option_strings:
+                flag = ", ".join(a.option_strings)
+                arg = f"`{flag}`" if a.nargs == 0 else f"`{flag} <{a.dest}>`"
+            else:
+                arg = f"`<{a.dest}>`"
+            text = a.help or ""
+            if a.choices:
+                text = (text + "; " if text else "") + "one of " + ", ".join(f"`{c}`" for c in a.choices)
+            rows.append([arg, text.replace("|", "\\|") or "—"])
+        out.append(f"## `prod-dmo-nbody {name}`\n\n{helps[name][0].upper()}{helps[name][1:]}.\n")
+        if rows:
+            out.append(_table(["Argument", "Meaning"], rows))
+    return "\n".join(out)
 
 
 def write_all(outdir):
@@ -127,6 +155,7 @@ def write_all(outdir):
     tables["products_schema"] = products_table()
     tables["suite_lightcone"] = lightcone_table(s)
     tables["suite_folds"] = folds_table(s)
+    tables["cli"] = cli_reference()
     for stem, text in tables.items():
         (outdir / f"{stem}.md").write_text(text)
 

@@ -3,7 +3,7 @@ subhaloes and alignments (items B2-B5 of the work plan).
 
 The catalogue of an output is not kept (except in the runs that keep their catalogues), so they are measured at
 the output, after the other products.
-The distinct haloes are binned in M200m (Rockstar's ``M200b``) with the adaptive bins of the halo spectra
+The distinct haloes are binned in M200m (Rockstar's ``M200b``) with the adaptive bins of the halo power spectra
 (:func:`~prod_dmo_nbody.analysis.bias.adaptive_edges`, at least 200 haloes from 50 particles), so that the bins of
 ``halostats/bias2``, ``subhalos`` and ``alignments`` are those of ``bias/200m``.
 The initial field is the matter modes of output 0 grown to the output with the linear growth factor; without it,

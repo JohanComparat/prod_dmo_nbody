@@ -1,4 +1,4 @@
-"""The setup stage: the linear spectrum of the cosmology, the configuration of the run and its executables.
+"""The setup stage: the linear power spectrum of the cosmology, the configuration of the run and its executables.
 
 1. P_lin at z = 0 from CAMB (:func:`prod_dmo_nbody.linear.camb_power`), shared by the runs of a cosmology:
    ``$PDN_DATA/linear/<cosmology>/ngenic_pk.txt`` (the N-GenIC table) and ``plin.json`` (k, P, sigma_8 and the
@@ -50,7 +50,8 @@ def pkdgrav_inputs(ctx):
 
     On the ``class`` route (:func:`prod_dmo_nbody.config.pkdgrav.route`, every run of the suite, Σmν = 0 included)
     it is the CLASS table of the neutrino mass, made outside this package, which must exist; on the ``tf`` route of
-    the test suites the transfer function of the cosmology's CAMB spectrum (``pkdgrav_tf.txt``, from ``plin.json``).
+    the test suites the transfer function of the cosmology's CAMB power spectrum (``pkdgrav_tf.txt``, from
+    ``plin.json``).
     Raise FileNotFoundError naming the table if it is missing.
     """
     m_nu = float(ctx.run.get("m_nu_eV", 0.0))

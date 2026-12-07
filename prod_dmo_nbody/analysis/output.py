@@ -8,10 +8,10 @@ sums the meshes over the MPI ranks (each rank reads its share of the files), and
 * for the distinct haloes of the catalogue, when there is one (every output but the initial conditions), at the
   four mass definitions: ``hmf/<mdef>``, ``spectra/hm/<mdef>``, ``spectra/hh/<mdef>``, ``bias/<mdef>``, and
   for the mass thresholds ``spectra/hm_thr/<mdef>``, ``spectra/hh_thr/<mdef>`` and ``bias_thr/<mdef>``, the
-  halo spectra joined over the foldings up to :func:`kmax_halo` (:mod:`~prod_dmo_nbody.analysis.bias`), and
+  halo power spectra joined over the foldings up to :func:`kmax_halo` (:mod:`~prod_dmo_nbody.analysis.bias`), and
   ``conc/<mdef>`` (:mod:`~prod_dmo_nbody.analysis.conc`);
 * with P_lin given, ``bnl/<mdef>`` and ``bnl/sigma`` (:mod:`~prod_dmo_nbody.analysis.bnl`), which also use the
-  modes and the spectrum of output 0 when given;
+  modes and the power spectrum of output 0 when given;
 * ``halotable/...``, the halo properties (:mod:`~prod_dmo_nbody.analysis.halotable`);
 * ``halostats/...``, ``subhalos`` and ``alignments`` (:mod:`~prod_dmo_nbody.analysis.halostats`), whose
   quadratic, tidal and secondary bias and alignments use the modes of output 0 when given;
@@ -34,12 +34,12 @@ from prod_dmo_nbody.io.schema import FORMAT, MASS_DEFINITIONS
 FOLD_STEP = 4
 """Ratio of consecutive folding factors of the meshes (Jenkins et al. 1998): 1, 4, 16, 64, ..."""
 K_MAX = 300.0
-"""Largest k of any spectrum, in h/Mpc: the top of the k grid of emu_pk (``emu_pk.grid.K_MAX``)."""
+"""Largest k of any power spectrum, in h/Mpc: the top of the k grid of emu_pk (``emu_pk.grid.K_MAX``)."""
 NYQUIST_FACTOR = 4.0
-"""The matter spectrum is measured to this multiple of the Nyquist frequency of the particles; a loader cuts it
+"""The matter power spectrum is measured to this multiple of the Nyquist frequency of the particles; a loader cuts it
 lower, the frequency being stored."""
 K_MAX_HALO = 10.0
-"""Largest k of the halo spectra, in h/Mpc: the top of the range emu_pk is trusted in."""
+"""Largest k of the halo power spectra, in h/Mpc: the top of the range emu_pk is trusted in."""
 NG_MAX = 1024
 """Largest mesh side on one rank (2 x 1024^3 doubles, 17 GB per fold); the distributed mesh of P4 lifts it."""
 K_MODES, K_MODES_SMALL, K_MODES_LARGE = 0.5, 1.0, 0.2
@@ -58,13 +58,13 @@ def k_nyquist_particles(box, n):
 
 
 def kmax_matter(box, n):
-    """Return the largest k of the matter spectrum: :data:`NYQUIST_FACTOR` times the particles' Nyquist frequency,
+    """Return the largest k of the matter power spectrum: :data:`NYQUIST_FACTOR` times the particles' Nyquist frequency,
     at most :data:`K_MAX`."""
     return min(K_MAX, NYQUIST_FACTOR * k_nyquist_particles(box, n))
 
 
 def kmax_halo(box, n):
-    """Return the largest k of the halo spectra: the particles' Nyquist frequency, at most :data:`K_MAX_HALO`."""
+    """Return the largest k of the halo power spectra: the particles' Nyquist frequency, at most :data:`K_MAX_HALO`."""
     return min(K_MAX_HALO, k_nyquist_particles(box, n))
 
 
@@ -163,7 +163,7 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
         Seed of the random draw of the haloes profiled (:func:`prod_dmo_nbody.analysis.profiles.seed`).
     folds : tuple of int, optional
         Folding factors of the meshes; by default those reaching :func:`kmax_matter` (:func:`folds_for`).
-        The halo spectra take those of them that reach :func:`kmax_halo`.
+        The halo power spectra take those of them that reach :func:`kmax_halo`.
     ng : int, optional
         Mesh side; :func:`mesh_size` of `n` by default.
     comm : mpi4py communicator, optional

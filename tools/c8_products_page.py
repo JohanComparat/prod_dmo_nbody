@@ -126,7 +126,7 @@ def fig_spectra_h(p, out, kind):
         ax[j].set(xlabel="k [h/Mpc]", title=f"M200m near {m:.2g} Msun/h")
     ax[0].set_ylabel("|P_hm|" if kind == "hm" else "|P_hh - V/N|")
     ax[0].legend(fontsize=7, ncol=2)
-    fig.suptitle(("Halo-matter" if kind == "hm" else "Halo-halo") + " spectra (200m), z = 0")
+    fig.suptitle(("Halo-matter" if kind == "hm" else "Halo-halo") + " power spectra (200m), z = 0")
     save(fig, out, f"spectra_{kind}")
 
 
@@ -375,8 +375,8 @@ def page(name, cut, joint, cost, pred, rec):
     a("")
     for f, t in (("spectra_mm", "Matter power spectrum, and the coarse box over the fine one."),
                  ("hmf", "Mass function at 200m above 20 particles, and the coarse counts over the fine ones per bin."),
-                 ("spectra_hm", "Halo-matter spectra in three mass bins."),
-                 ("spectra_hh", "Halo-halo spectra, shot noise removed."),
+                 ("spectra_hm", "Halo-matter power spectra in three mass bins."),
+                 ("spectra_hh", "Halo-halo power spectra, shot noise removed."),
                  ("bias", "Large-scale bias at z = 0 and z = 1 (fit of b0 + b2 k² to P_hm/P_mm)."),
                  ("conc", "Concentration c200m above 1 000 particles."),
                  ("bnl", "Bias against peak height in the bins of β^NL, and β^NL of the middle bin."),
@@ -450,7 +450,7 @@ def page(name, cut, joint, cost, pred, rec):
     a("## Analysis cost")
     a("")
     a(f"On one node the analysis of the nine outputs took {min(r['analysis_wall_h'] for r in fine):.2f}-{max(r['analysis_wall_h'] for r in fine):.2f} h for the 752³ runs and {min(r['analysis_wall_h'] for r in coarse):.2f}-{max(r['analysis_wall_h'] for r in coarse):.2f} h for the 188³ runs, {min(r['ratio_to_model'] for r in cost['runs']):.1f}-{max(r['ratio_to_model'] for r in cost['runs']):.1f} times the cost model of the feasibility study.")
-    a("Most of it is the halo meshes: the halo spectra take one mesh per mass bin, mass definition and fold, β^NL one per bin of peak height, all on rank 0 and, in those runs, on one FFT thread.")
+    a("Most of it is the halo meshes: the halo power spectra take one mesh per mass bin, mass definition and fold, β^NL one per bin of peak height, all on rank 0 and, in those runs, on one FFT thread.")
     if pred:
         cal = pred["calibration"]
         a(f"The model of `prod_dmo_nbody.costmodel`, with mesh times measured on a Kraken node and the other parts from these runs ({cal['read_s_per_particle_node'] * 752**3:.0f} s per output to read and transform 752³ particles, {cal['rockstar_s_per_particle_node'] * 752**3:.0f} s of Rockstar), predicts the analysis of the suite:")

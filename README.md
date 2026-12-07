@@ -1,29 +1,45 @@
 # prod_dmo_nbody
 
 `prod_dmo_nbody` runs the dark-matter-only N-body suite of WP1 (the halo layer) of the UNCUT project on GRICAD Kraken, and turns each output into the halo and matter statistics that the emulators of the halo layer are trained on.
-The suite is 278 runs: the nine ratio geometries at each of 27 flat ΛCDM cosmologies, eight reference geometries at Planck 2015, and the nine ratio geometries at Planck rerun with PKDGRAV3 at Σmν = 0, 0.06 and 0.3 eV, every box from fixed amplitudes.
-Each run writes 132 outputs from z = 49 to 0; each output is analysed as it is written and then deleted, and its products are kept.
+The suite is 278 runs, every box from fixed amplitudes:
 
-Version 0.1.0 provides the suite specification (`suite/suite.yaml`), the site profiles, the stages of a run (setup, N-body with each output analysed and deleted, finalise), the per-output products, the ledger and `status`, and the OAR scheduler, deployment and certification on Kraken.
-The multi-node runs, the PKDGRAV3 stage and the releases for emulator training follow the phases of `PLAN.md`.
-The set of runs was revised on 16 November 2026 (`PLAN.md`, D30); the revised code is deployed and certified again before the first run.
+- the nine ratio geometries at each of 27 flat ΛCDM cosmologies;
+- eight reference geometries at Planck 2015;
+- the nine ratio geometries at Planck, run again with PKDGRAV3 at Σmν = 0, 0.06 and 0.3 eV.
+
+Each run writes 132 outputs from z = 49 to 0.
+Each output is analysed as it is written, its particles are deleted and its products are kept.
+
+Version 0.1.0 provides:
+
+- the suite specification (`suite/suite.yaml`) and the site profiles;
+- the stages of a run (setup, N-body with each output analysed and deleted, finalise), with GADGET-4 on one or several nodes and with PKDGRAV3 on a GPU node;
+- the per-output products, the ledger and `status`;
+- the OAR scheduler, the deployment and the certification on Kraken;
+- the releases for emulator training.
+
+The documentation is at <https://prod-dmo-nbody.readthedocs.io>.
+It covers the installation, a first run on a laptop, the commands on Kraken, the recovery of a run, the product files, and the explorations made before production.
+`PLAN.md` holds the decisions and the Tracker, and `docs/status.md` the state of the runs.
 
 <!-- install-start -->
 ## Installation
 
-`prod_dmo_nbody` needs Python ≥ 3.11, NumPy and PyYAML.
+`prod_dmo_nbody` needs Python ≥ 3.11, NumPy, SciPy, h5py, numba and PyYAML.
+The extras `cosmo` (CAMB) and `mpi` (mpi4py) serve the stages of a run.
 
 ```bash
 git clone git@github.com:JohanComparat/prod_dmo_nbody.git
 cd prod_dmo_nbody
-pip install -e ".[dev]"
+pip install -e ".[dev,cosmo,mpi]"
 ```
 
-On the maintainer's laptop the package is installed editable in the shared `dev` environment, and no other environment is created.
-On Kraken, the jobs use the env `dev-full`, built from `~/software/dev_env` on each frontend (`kraken-cpu` and `kraken-gpu` have separate homes), and run this package from the copy that `jobs/deploy.sh` sends, through `PYTHONPATH`.
+On the maintainer's laptop the package is installed editable in the shared `dev` environment.
+On Kraken, the jobs use the env `dev-full`, built from `~/software/dev_env` on each frontend (`kraken-cpu` and `kraken-gpu` have separate homes).
+They run this package from the copy that `jobs/deploy.sh` sends, through `PYTHONPATH`.
 The external codes (GADGET-4, Rockstar, consistent-trees, PKDGRAV3) are built from source in `$PDN_CODES` by the scripts of `nbody/`.
 
-Every path and account setting is a `PDN_*` environment variable (docs: *Sites and environment variables*).
+Every path and account setting is a `PDN_*` environment variable (docs: *Sites and environment variables*, *Installation*).
 On a new machine, copy the template of the account settings and fill it in:
 
 ```bash
@@ -45,7 +61,7 @@ prod-dmo-nbody status               # what is done and what remains, from the le
 prod-dmo-nbody release build v0.1   # the tables for emulator training, from the finished runs
 ```
 
-A run of the laptop test suite exercises the same stages in a few minutes:
+A run of the laptop test suite exercises the same stages (docs: *A first run on a laptop*):
 
 ```bash
 prod-dmo-nbody suite tests --path $PDN_DATA/tests.yaml --every 11
@@ -53,12 +69,27 @@ prod-dmo-nbody setup c00_L0100_N0032 --suite $PDN_DATA/tests.yaml
 prod-dmo-nbody run c00_L0100_N0032 --suite $PDN_DATA/tests.yaml --stage all --mpi-extra="--bind-to none"
 ```
 
-On Kraken, `jobs/deploy.sh` sends the committed tree from the laptop, `prod-dmo-nbody certify --submit` certifies it in a job, and `prod-dmo-nbody submit <run>` queues the run (docs: *Running on Kraken*).
+On Kraken, `jobs/deploy.sh` sends the committed tree from the laptop, `prod-dmo-nbody certify --submit` certifies it in a job, and `prod-dmo-nbody submit <run>` queues the run (docs: *Running on Kraken*, *Recovery of a run*).
 <!-- quickstart-end -->
 
 ## Documentation
 
-The documentation is built with Sphinx from `docs/` (`make docs`) and published on Read the Docs.
+The documentation is built with Sphinx from `docs/` (`make docs`, warnings as errors) and published on Read the Docs from the branch `production-software`.
+
+## References
+
+A publication that uses the products of the suite cites the codes they come from.
+The documentation gives the full list, with the Python packages and the papers of the methods (*References*).
+
+| Code | Use | Reference |
+|---|---|---|
+| GADGET-4 | gravity, initial conditions, light-cone shells | Springel V., Pakmor R., Zier O., Reinecke M., 2021, MNRAS, 506, 2871 |
+| PKDGRAV3 | gravity of the runs with massive neutrinos | Potter D., Stadel J., Teyssier R., 2017, Comput. Astrophys. Cosmol., 4, 2 |
+| Rockstar | haloes | Behroozi P. S., Wechsler R. H., Wu H.-Y., 2013, ApJ, 762, 109 |
+| consistent-trees | merger trees | Behroozi P. S., et al., 2013, ApJ, 763, 18 |
+| CAMB | linear power spectrum | Lewis A., Challinor A., Lasenby A., 2000, ApJ, 538, 473 |
+| CLASS | linear species of the PKDGRAV3 runs | Blas D., Lesgourgues J., Tram T., 2011, JCAP, 07, 034 |
+| HEALPix | pixels of the light-cone shells | Górski K. M., et al., 2005, ApJ, 622, 759 |
 
 ## Licence
 

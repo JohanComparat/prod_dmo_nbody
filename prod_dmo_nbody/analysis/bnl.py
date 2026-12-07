@@ -31,7 +31,7 @@ NU_EDGES = np.round(np.arange(0.3, 5.1001, 0.2), 6)
 MIN_PARTICLES = 50
 """Smallest halo, in particles of the definition's mass (the paper's lower limit, its sect. 3.2)."""
 KMAX = 1.5
-"""Largest k of the spectra, in h/Mpc (MDR1 reaches 0.74, its folded variant 1.48)."""
+"""Largest k of the power spectra, in h/Mpc (MDR1 reaches 0.74, its folded variant 1.48)."""
 K_BIAS = 0.08
 """Largest k of the measurement of b and of the use of P_lin_box, in h/Mpc."""
 NG_MAX = 512
@@ -151,7 +151,7 @@ def beta_of(p_hh, shot, b, plin_den, n_modes):
 
 
 def merge(p_hh, n, groups):
-    """Return the raw cross spectra and counts of merged bins (`groups` lists the fine bins of each).
+    """Return the raw cross power spectra and counts of merged bins (`groups` lists the fine bins of each).
 
     The field of a merged bin is the count-weighted sum of its parts, so P_AB = sum N_i N_j P_ij / (N_A N_B),
     shot noise included.
@@ -247,7 +247,7 @@ _UNITS = {"nu_edges": ("1", "edges of the bins in peak height nu = delta_c / sig
           "mass_mean": ("Msun/h", "mean mass of the haloes of a bin"),
           "r_mean": ("Mpc/h", "mean comoving R_Delta of the haloes of a bin"),
           "shot_noise": ("(Mpc/h)^3", "V / N of each bin"),
-          "p_hh": ("(Mpc/h)^3", "cross spectra of the bins [i, j, shell], symmetric; shot noise in the autos"),
+          "p_hh": ("(Mpc/h)^3", "cross power spectra of the bins [i, j, shell], symmetric; shot noise in the autos"),
           "p_hm": ("(Mpc/h)^3", "cross of each bin with the final matter modes"),
           "p_hl": ("(Mpc/h)^3", "cross of each bin with the initial-field modes grown to the output"),
           "b_auto": ("1", "sqrt(sum n (P_ii - V/N) / sum n P_lin_box) at k <= k_bias"),
@@ -267,7 +267,7 @@ def group(mdef, res, sm, plin, plin_box, p_mm, p_ll, n_low, ng, min_particles=MI
     data.update({
         "k": Column(sm.k, "h/Mpc", "mode-weighted mean |k| of each shell of width k_f"),
         "n_modes": Column(sm.n_modes, "1", "modes in each shell, full sphere"),
-        "p_lin": Column(plin, "(Mpc/h)^3", "linear spectrum at the output, shell average"),
+        "p_lin": Column(plin, "(Mpc/h)^3", "linear power spectrum at the output, shell average"),
         "p_lin_box": Column(nan if plin_box is None else plin_box, "(Mpc/h)^3",
                             "power of the box's initial field grown to the output"),
         "p_mm": Column(p_mm, "(Mpc/h)^3", "matter power of the final modes, shot noise included"),
@@ -301,7 +301,7 @@ def products(*, box, n_run, a, omega_m, particle_mass, pos, masses, d_m, plin, i
         (k, P_lin) at z = 0, in h/Mpc and (Mpc/h)^3.
     initial : dict, optional
         The initial field: ``a`` of output 0, ``index`` and ``delta`` of its modes, ``k`` and ``pk`` of its matter
-        spectrum (shot noise included).
+        power spectrum (shot noise included).
     workers : int, optional
         Threads of the FFTs.
     comm : mpi4py communicator, optional

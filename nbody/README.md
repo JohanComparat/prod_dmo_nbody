@@ -1,10 +1,11 @@
 # External codes
 
-The codes are checked out in `$PDN_CODES` (default `~/software/nbody_codes`) at the commits below and built by the scripts of this directory; their source is never committed here.
+The codes are checked out in `$PDN_CODES` (default `~/software/nbody_codes`) at the commits below and built by the scripts of this directory.
+Their source stays outside this repository.
 
 | Code | Directory in `$PDN_CODES` | Commit | Build |
 |---|---|---|---|
-| GADGET-4 | `gadget4` | 6fb393b | `gadget4/build.sh <dir>`, one build per Config.sh in `builds/gadget4-<hash>` (`prod-dmo-nbody build`) |
+| GADGET-4 | `gadget4` | 6fb393b | `gadget4/build.sh <dir>`, one build per Config.sh in `builds/gadget4-<hash>` (`prod-dmo-nbody setup`) |
 | rockstar-galaxies | `rockstar-galaxies` | 18ac0a8 | `rockstar/build.sh` |
 | consistent-trees | `consistent-trees` | 7c20add | `consistent_trees/build.sh` |
 | PKDGRAV3 | `pkdgrav3` | dcce745f | `pkdgrav3/build.sh` (with `PDN_ENV=dev-full` on the laptop), one build in `pkdgrav3/build`, CUDA architecture `PDN_CUDA_ARCH` |

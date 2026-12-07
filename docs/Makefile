@@ -3,13 +3,18 @@
 #   make clean       remove _build and _generated
 #   make validation  write the pages of the laptop validation runs again (needs its data, see tools/validation_page.py)
 #   make c8          write the page of the laptop cancellation test C8 again (tools/c8_page.py)
+#   make explorations  write again the pages that follow the fetched runs: universality, universality-stats, campaign
+#   make status STATUS=<dir>  write status.md and the D38 page from the files made on the frontend (tools/status_page.py)
+#   make c8-blind, make kraken  write the pages of the blind test and of the Kraken runs of November again
 DEV_PY := $(HOME)/software/miniforge3/envs/dev/bin/python
 PY ?= $(if $(wildcard $(DEV_PY)),$(DEV_PY),python)
 SPHINXOPTS ?= -W --keep-going
 BUILDDIR = _build
 VALID ?= $(HOME)/data/prod_dmo_nbody_validation
+KRAKEN ?= $(HOME)/data/prod_dmo_nbody/kraken-cpu
 
-.PHONY: html clean validation validation-L0200 validation-L0369 c8 help
+.PHONY: html clean validation validation-L0200 validation-L0369 c8 explorations universality universality-stats \
+	campaign status c8-blind kraken help
 
 html:
 	$(PY) -m sphinx $(SPHINXOPTS) -b html . $(BUILDDIR)/html
@@ -32,5 +37,26 @@ validation-L0369:
 c8:
 	cd .. && $(PY) tools/c8_page.py $(VALID)/c8_L0120/data $(VALID)/c8_L0120/c8.yaml c8_L0120
 
+explorations: universality universality-stats campaign
+
+universality:
+	cd .. && $(PY) tools/universality_page.py --c8 $(VALID) --kraken $(KRAKEN)
+
+universality-stats:
+	cd .. && $(PY) tools/universality_stats_page.py --c8 $(VALID) --kraken $(KRAKEN)
+
+campaign:
+	cd .. && $(PY) tools/campaign_page.py --c8 $(VALID) --kraken $(KRAKEN)
+
+status:
+	@test -n "$(STATUS)" || { echo "give STATUS=<dir> (tools/status_page.py)"; exit 2; }
+	cd .. && $(PY) tools/status_page.py $(STATUS) && $(PY) tools/d38_page.py $(STATUS) --data $(KRAKEN)
+
+c8-blind:
+	cd .. && $(PY) tools/c8_blind_page.py --dir $(VALID)/c8_L0480
+
+kraken:
+	cd .. && $(PY) tools/kraken_l1334_page.py --data $(KRAKEN)
+
 help:
-	@sed -n "1,5p" Makefile
+	@sed -n "1,8p" Makefile

@@ -1,0 +1,54 @@
+# Explorations
+
+Before the production runs, we made three sets of explorations.
+We tested this package on small boxes on a laptop.
+We tested the ratio scheme of the suite on pairs of boxes on Kraken.
+We ran the cheapest geometry of the suite at the 27 cosmologies.
+This page lists the ten pages that report them, each with its question, its runs and its result.
+A script of `tools/` writes each page with its figures and a JSON that holds every number the page quotes ([Scripts](../tools.md)).
+The pages marked *live* are written again as runs finish, and the numbers below are those of 6 December 2026.
+
+## Does the pipeline produce every product?
+
+| Page | Runs | Result |
+|---|---|---|
+| [c00_L0200_N0256](../validation/c00_L0200_N0256.md) | c00, 200 Mpc/h, $256^3$ particles, 132 outputs, on a laptop | every product is written and shown; the measured error of ${\rm d}n/{\rm d}M$ is 1.01 times the formula the suite was sized with (median of five windows); $b_0$ is unmeasured, since the box holds two shells below 0.08 h/Mpc |
+| [c00_L0369_N0256](../validation/c00_L0369_N0256.md) | c00, 369 Mpc/h, $256^3$ particles, on a laptop, with the two other laptop boxes | the same products in the side of a ratio box of the suite; $b_0$ is measured, with an error 3.50 times the formula (median of four windows) |
+
+## Does the deficit of small haloes cancel between cosmologies?
+
+The ratio boxes resolve the lower edge of a mass window with 20 particles, where the mass function is about 20% low.
+They rely on that deficit being the same at every cosmology: $D_c = 1$ within 1% (R1 of `PLAN.md`).
+
+| Page | Runs | Result |
+|---|---|---|
+| [C8 on the laptop](../validation/c8_L0120.md) | 120 Mpc/h, $32^3$ and $128^3$ particles, c00, c02 and c10 | the coarse and fine boxes share their modes and the cosmologies their phases; $D_c$ is consistent with 1, with errors of 11–19% at $z=0$, too large to test 1% |
+| [C8 at 480 Mpc/h](../validation/c8_L0480.md) | 480 Mpc/h, $188^3$ and $752^3$ particles, c00, c02 and c10, on Kraken | at 20–50 particles and $z\le0.5$, $D_c = 0.9870 \pm 0.0070$ for c02 and $1.0214 \pm 0.0061$ for c10: the deficit departs from cancellation by more than 1% at 20 particles, and a particle cut per cosmology is designed |
+| [The blind test](../validation/c8_blind.md) (CHK11) | the same pair at c01, against a prediction frozen on 30 November 2026 | fails: $D_c = 1.134 \pm 0.008$ measured against $0.988$ predicted at 20–50 particles; the linear model in $\ln\sigma_8$ and $\Omega_{\rm m}$ fails on five cosmologies ($\chi^2 = 227.3$ for two degrees of freedom) |
+
+The particle cut is therefore open, and the ratio boxes other than `L1334_N0315` wait for it.
+
+## Does the production software hold on Kraken?
+
+| Page | Runs | Result |
+|---|---|---|
+| [Kraken runs at L1334_N0315](../validation/kraken_L1334.md) | the pilot `c00_L1334_N0315`, its three PKDGRAV3 runs and one C8 corner, read on 27 November 2026 | the PKDGRAV3 runs at 0 and 0.06 eV finish with every gate passed; the pilot and the corner stop on reads of restart files from /bettik |
+| [L1334_N0315 at the 27 cosmologies](../validation/d38_L1334.md) (D38, *live*) | the cheapest ratio geometry at every cosmology, GADGET-4, one node each | 24 of 27 runs done; the analysis alone takes 755–1 250 core-h per run, 1.4 to 2.3 times the prediction for the whole run; five outputs are accepted gaps |
+
+From these runs come the waits on storage faults, the stop before a lost output, the storage on /hoyt and the halving of the analysis ranks ([Recovery of a run](../recovery.md)).
+
+## Which statistics are universal in peak height?
+
+For a statistic that depends on cosmology through $\nu = \delta_c/\sigma(M, z)$ alone, $\sigma(M)$ carries the whole dependence on cosmology.
+
+| Page | Runs | Result |
+|---|---|---|
+| [Universality of the halo bias](../validation/universality.md) (CHK12, *live*) | every run fetched, each against c00 of the same box and output | at $752^3$ particles, $b$ at fixed $\nu$ departs from c00 by −0.6 to +0.5%, against −52.2 to +182.4% at fixed mass; $\beta^{\rm NL}$ varies with cosmology |
+| [Universality of the halo statistics](../validation/universality_stats.md) (CHK13, *live*) | the same, for every product tabulated against mass | universal in $\nu$: $b$, $P_{\rm hm}/P_{\rm mm}$ at $k\le0.1$ h/Mpc, the converged scatter of $\ln c$, $b_2$, $b_{s^2}$, spin and shape; varying with cosmology: $c$, $f(\nu)$ at 5–10%, $P_{\rm hm}/P_{\rm mm}$ above 0.3 h/Mpc, the subhaloes, $\beta^{\rm NL}$ |
+| [Cosmologies of the suite](../validation/campaign.md) (CHK15, *live*) | the offsets of CHK13 regressed on the parameters and on two variables of linear theory | a model fitted on six runs predicts the four runs in $\Omega_{\rm b}$ and $n_{\rm s}$ to 0.47% on $c$ and 0.20% on $f(\nu)$; a proposal, D39 of `PLAN.md`, awaiting a decision |
+
+## Explorations in progress
+
+The c(M) set, $752^3$ particles in 240 Mpc/h at the 27 cosmologies (CHK14), runs on Kraken.
+Its page is written when c00 reaches $z=0$.
+[Status of the runs on Kraken](../status.md) gives the state of every run.

@@ -40,11 +40,16 @@ def cosmologies():
 
 
 def runs(dirs):
-    """Yield (run id, cosmology, box, N, products dir) of every run found under `dirs`."""
-    for d in dirs:
+    """Yield (run id, cosmology, box, N, products dir) of every run found under `dirs`, once each.
+
+    A run found under two directories is read from the last of them (the copy fetched from Kraken).
+    """
+    seen = set()
+    for d in reversed(list(dirs)):
         for p in sorted(Path(d).glob("**/runs/*/products")):
             m = RUN.match(p.parent.name)
-            if m:
+            if m and p.parent.name not in seen and any(p.glob("out_*.h5")):
+                seen.add(p.parent.name)
                 yield p.parent.name, m.group(1), int(m.group(2)), int(m.group(3)), p
 
 

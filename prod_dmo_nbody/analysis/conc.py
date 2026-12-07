@@ -3,7 +3,7 @@
 The concentration of a halo at mass definition Delta is c_Delta = R_Delta / r_s, with R_Delta from Rockstar's
 M_Delta (:func:`prod_dmo_nbody.cosmology.radius`) and r_s the NFW scale radius Rockstar fits (``Rs``), both
 comoving; this is the feasibility study's estimator (``wp1feas/products.py``, ``measure_definitions``).
-The mass bins are those of the halo spectra (:func:`prod_dmo_nbody.analysis.bias.adaptive_edges`).
+The mass bins are those of the halo power spectra (:func:`prod_dmo_nbody.analysis.bias.adaptive_edges`).
 Per mass bin the product keeps the number of haloes, the mean, error of the mean and scatter of ln c, and the
 16th, 50th and 84th percentiles of c; a bin with fewer than :data:`MIN_HALOES` haloes is NaN.
 Haloes without a scale radius (``Rs <= 0``) are left out.

@@ -6,6 +6,9 @@
 #   jobs/fetch.sh <run> [<run>]    # these runs only
 #   jobs/fetch.sh --lightcone ...  # with the light-cone shells
 #   jobs/fetch.sh --validation ... # with the validation directory of the cluster
+#   jobs/fetch.sh --no-catalogues ... # without the halo catalogues and trees (1 GB or more per 752^3 run)
+#
+# PDN_REMOTE_REPO names the deployed copy whose site settings give the cluster's PDN_DATA.
 #
 # Snapshots, restart files and scratch never come back.  Each out_*.h5 comes back without its stored Fourier modes
 # (spectra/modes, halostats/modes: about 54 of 58 MB at L1334_N0315), copied without them on the cluster into
@@ -26,9 +29,9 @@ remote="$("${SSH[@]}" "$HOST" "cd $DEST_REPO && bash -c 'source jobs/_env.sh && 
 local_data="$(cd "$ROOT" && python3 -m prod_dmo_nbody.cli site --shell | sed -n "s/^export PDN_DATA=//p" | tr -d "'")"
 dest="$local_data/$HOST"
 mkdir -p "$dest/runs"
-lightcone=0; validation=0
+lightcone=0; validation=0; catalogues=1
 while [[ "${1:-}" == --* ]]; do
-  case "$1" in --lightcone) lightcone=1 ;; --validation) validation=1 ;; *) echo "fetch: unknown option $1" >&2; exit 2 ;; esac
+  case "$1" in --lightcone) lightcone=1 ;; --validation) validation=1 ;; --no-catalogues) catalogues=0 ;; *) echo "fetch: unknown option $1" >&2; exit 2 ;; esac
   shift
 done
 dirs=(ledger logs certificates); [[ $validation == 1 ]] && dirs+=(validation)
@@ -41,6 +44,7 @@ runs=("$@")
 [[ ${#runs[@]} -gt 0 ]] || runs=($("${SSH[@]}" "$HOST" "ls $remote/runs 2>/dev/null" 2>/dev/null || true))
 excl=(--exclude=scratch --exclude=restart --exclude=/*/products/out_*.h5)
 [[ $lightcone == 1 ]] || excl+=(--exclude=lightcone)
+[[ $catalogues == 1 ]] || excl+=(--exclude=catalogues)
 # copy of every out_*.h5 newer than its staged copy, without the groups named modes
 strip='
 import os, sys, h5py

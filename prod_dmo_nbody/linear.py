@@ -1,8 +1,8 @@
 """Linear matter power spectrum of a suite cosmology, from CAMB, and the N-GenIC table that seeds the runs.
 
 :func:`camb_power` solves CAMB at z = 0 with the cosmology's own A_s, massless neutrinos and no
-non-linear correction, and returns P_lin(k) with the sigma_8 of that same spectrum.
-:func:`ngenic_table` writes the spectrum in the format of GADGET-4's N-GenIC (log10 k, log10 Delta^2).
+non-linear correction, and returns P_lin(k) with the sigma_8 of that same power spectrum.
+:func:`ngenic_table` writes the power spectrum in the format of GADGET-4's N-GenIC (log10 k, log10 Delta^2).
 The runs set ``Sigma8`` to the sigma_8 returned here, so N-GenIC's renormalisation
 (``ReNormalizeInputSpectrum 1``) leaves the amplitude unchanged and the initial conditions follow A_s.
 :func:`check_sigma8` compares that sigma_8 with the value frozen in ``suite/suite.yaml``.
@@ -111,7 +111,8 @@ def sigma_r(k, pk, r):
 
 
 def ngenic_table(k, pk):
-    """Return the N-GenIC table of a spectrum: lines of log10 k (h/Mpc) and log10 Delta^2 = log10(k^3 P / 2 pi^2)."""
+    """Return the N-GenIC table of a power spectrum: lines of log10 k (h/Mpc) and log10 Delta^2 = log10(k^3 P / 2 pi^2).
+    """
     delta2 = np.asarray(k) ** 3 * np.asarray(pk) / (2.0 * np.pi**2)
     return "".join(f"{a:.8e} {b:.8e}\n" for a, b in zip(np.log10(k), np.log10(delta2), strict=True))
 

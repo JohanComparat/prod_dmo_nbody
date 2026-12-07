@@ -1,56 +1,100 @@
 # The suite
 
 The suite is 278 runs over 17 box geometries and 27 cosmologies, specified once in `suite/suite.yaml`.
-This page gives the cosmologies, the geometries, the output times and the order in which the runs are submitted.
+This page gives the cosmologies, the geometries, the runs with massive neutrinos, the output times, the order in which the runs are submitted, the runs released for production and the sets of runs outside the suite.
 The tables are written from `suite/suite.yaml` when the documentation is built.
 
 ## Cosmologies
 
-The 27 cosmologies are flat ΛCDM with massless neutrinos, $w_0=-1$ and $w_a=0$.
-c00 is the Planck 2015 cosmology of Uchuu; c01–c10 move one parameter to a face of the box of `emu_hmf`, with the others at Planck; c11–c26 are the corners of the half fraction $2^{5-1}$ of the five parameters, with $E = ABCD$.
+The 27 cosmologies are flat ΛCDM with $w_0=-1$ and $w_a=0$.
+The neutrinos are massless in all but 18 runs of the neutrino stage.
+
+- c00 is the Planck 2015 cosmology (Planck Collaboration XIII 2016) of Uchuu (Ishiyama et al. 2021).
+- c01–c10 move one parameter to a face of the box of `emu_hmf`, with the others at Planck.
+- c11–c26 are the corners of the half fraction $2^{5-1}$ of the five parameters, with $E = ABCD$.
+
 With Planck, the 27 points determine a full quadratic in $\Omega_{\rm m}$, $\Omega_{\rm b}$, $h$, $n_{\rm s}$ and $A_{\rm s}$ (21 coefficients), with six to spare.
-$\sigma_8$ is derived; it comes from the feasibility study (ggah_mod `CambPk`), and CAMB 1.6.6 reproduces it to $4\times10^{-4}$ (`tests/test_design.py`).
+$\sigma_8$ is derived.
+Its value comes from the feasibility study (ggah_mod `CambPk`), and CAMB 1.6.6 reproduces it to $4\times10^{-4}$ (`tests/test_design.py`).
 
 ```{include} _generated/suite_cosmologies.md
 ```
 
 ## Box geometries
 
-Eight reference boxes at Planck give the level of $\dd n/\dd M$, $b$ and $c$, and nine ratio boxes, run at every cosmology, give their dependence on cosmology as ratios to Planck.
-A reference box resolves the lower edge of a $0.5$-dex window of $M_{200{\rm m}}$ with 500 particles for $\dd n/\dd M$, 200 for $b$ and 2 000 for $c$; a ratio box with 20, 20 and 2 000.
-The boxes are sized so that the statistical error of one cosmology, the reference and the ratio added in quadrature, stays within the tolerance of the halo layer in every window (feasibility study, `docs/24_suite_errors.md`).
-In a ratio box the particle mass scales with $\Omega_{\rm m}$, while the box side and the number of particles stay fixed, and all cosmologies share the phases of Planck (seed 7272).
-Every box starts from fixed amplitudes (`NGENIC_FIX_MODE_AMPLITUDES`; Angulo & Pontzen 2016, MNRAS 462, L1), under which the halo counts of a periodic box scatter as Poisson.
-The side is a whole number of Mpc/h and $N$ a 7-smooth number, the softening is $1/40$ of the mean interparticle spacing and PMGRID is $2N$.
+Eight reference boxes at Planck give the level of $\dd n/\dd M$, $b$ and $c$.
+Nine ratio boxes, run at every cosmology, give their dependence on cosmology as ratios to Planck.
+A reference box resolves the lower edge of a $0.5$-dex window of $M_{200{\rm m}}$ with 500 particles for $\dd n/\dd M$, 200 for $b$ and 2 000 for $c$.
+A ratio box resolves it with 20, 20 and 2 000 particles.
+The error of one cosmology is the statistical errors of the reference and of the ratio, added in quadrature.
+The boxes are sized so that it stays within the tolerance of the halo layer in every window (feasibility study, `docs/24_suite_errors.md`).
+In a ratio box the particle mass scales with $\Omega_{\rm m}$, while the box side and the number of particles stay fixed.
+All cosmologies share the phases of Planck (seed 7272).
+Every box starts from fixed amplitudes (`NGENIC_FIX_MODE_AMPLITUDES`; Angulo & Pontzen 2016), under which the halo counts of a periodic box scatter as Poisson.
+The side is a whole number of Mpc/h and $N$ a 7-smooth number.
+The softening is $1/40$ of the mean interparticle spacing and PMGRID is $2N$.
 The geometries and the predicted core-hours are frozen from the feasibility study (`prod_dmo_nbody/suite/data/feasibility.json`, written by `tools/import_feasibility.py`).
 
 ```{include} _generated/suite_geometries.md
 ```
 
+## Runs with massive neutrinos
+
+The nine ratio geometries are run again at Planck with PKDGRAV3 (Potter et al. 2017) at $\sum m_\nu = 0$, 0.06 and 0.3 eV.
+These 27 runs are named `c00_<geometry>_pkd000`, `_pkd006` and `_pkd030`.
+We fix the total $\Omega_{\rm m}$ at the value of c00, so the particles carry $\Omega_{\rm cb}=\Omega_{\rm m}-\Omega_\nu$.
+They are 0.45% and 2.27% lighter at 0.06 and 0.3 eV.
+Every PKDGRAV3 run, the one at 0 eV included, takes its background and linear species from a CLASS table with radiation, so that the ratios between neutrino masses are consistent.
+PKDGRAV3 makes its own initial conditions from the seed of the suite, with fixed amplitudes.
+A run named `<cosmology>_<geometry>_twin000` is GADGET-4 started from output 0 of the PKDGRAV3 run at 0 eV, so that the two codes share their phases.
+The test suites add one twin per box with `--pkdgrav`; the frozen suite holds none ([Stages of a run](stages.md), *PKDGRAV3 runs*).
+
 ## Output times
 
-Every run starts at $z=49$ and writes 131 outputs from $z=5$ to $0$, uniform in cosmic time between $z = 5, 4, 3, 2, 1, 0.5$, the Uchuu-UM time ($a = 0.80122$) and $z=0$, at most 100 Myr and at least 50 Myr apart.
+Every run starts at $z=49$ and writes 131 outputs from $z=5$ to $0$.
+The outputs are uniform in cosmic time between $z = 5, 4, 3, 2, 1, 0.5$, the Uchuu-UM time ($a = 0.80122$) and $z=0$, at most 100 Myr and at least 50 Myr apart.
 The times are computed at Planck and shared by every run, so that a ratio box and its Planck twin are compared at the same scale factor.
 GADGET-4's `MaxSizeTimestep` is $0.006$ in $\ln a$ below $z=5$ (0.9 of the smallest output spacing) and $0.025$ above it.
 
 ## Stages and order of submission
 
-The runs are grouped in four stages: Planck (the 17 c00 runs), axial, corners and neutrinos.
-Within a stage, the cheapest run goes first, so the first run of the suite is `c00_L1334_N0315`, 529 core-hours.
+The runs are grouped in four stages: Planck (the 17 runs at c00), axial, corners and neutrinos.
+Within a stage, the cheapest run goes first.
+The first run of the suite is therefore `c00_L1334_N0315`, of 529 core-hours.
 `prod-dmo-nbody suite show` prints the runs in this order.
 
 ```{include} _generated/suite_stages.md
 ```
 
-The 17 GADGET-4 runs at Planck keep their full Rockstar catalogues; every other run keeps its products only.
+The 17 GADGET-4 runs at Planck keep their full Rockstar catalogues.
+Every other run keeps its products only.
 Every run writes HEALPix mass-shell maps of its light-cone.
 
 ## Changing the suite
 
 `suite/suite.yaml` is generated by `prod-dmo-nbody suite generate` and committed.
-`prod-dmo-nbody suite check` compares the committed file with what the code builds, and every run records the sha256 of the file it was set up from.
+`prod-dmo-nbody suite check` compares the committed file with what the code builds.
+Every run records the sha256 of the file it was set up from.
 A change to the suite is a change to the code, recorded in `PLAN.md`.
 It changes the hash of the code, so the new code is deployed and certified again before a run of the new suite is submitted.
 
-The set of runs was revised on 16 November 2026 (`PLAN.md`, D30): the feasibility study found that the ten planned geometries miss the tolerance on $b$, and the 17 geometries above meet it.
-The revised code is deployed and certified again before the first run is submitted.
+We revised the set of runs on 16 November 2026 (`PLAN.md`, D30).
+In the feasibility study the ten geometries first planned miss the tolerance on $b$, and the 17 geometries above meet it.
+
+## Runs released for production
+
+A run of the frozen suite is submitted once a decision of `PLAN.md` releases it.
+On 6 December 2026 these are the reference boxes at Planck, the PKDGRAV3 runs of `L1334_N0315` (D37), and `L1334_N0315` at the 27 cosmologies (D38).
+The other ratio boxes wait for the particle cut of the ratio scheme ([Explorations](explorations/index.md)).
+[Status of the runs on Kraken](status.md) gives the state of each run.
+
+## Sets outside the frozen suite
+
+Three sets of runs use the stages of this package from their own specification file, given to every command with `--suite`.
+They run without a certificate, and they are outside `suite/suite.yaml`.
+
+| Set | Specification | Runs | Purpose |
+|---|---|---|---|
+| laptop test suite | `prod-dmo-nbody suite tests --path <file>` | c00 in 100 Mpc/h with $16^3$, $32^3$ and $64^3$ particles, shells at $N_{\rm side}=64$ | the tests of tier 2 and [a first run](tutorial.md) |
+| cancellation test C8 | `tools/make_c8_suite.py` | pairs of $188^3$ and $752^3$ particles in 480 Mpc/h, from the same modes, nine outputs, full catalogues, no light-cone | whether the deficit of haloes of 20 particles cancels between cosmologies |
+| c(M) set | `tools/make_c8_suite.py` at 240 Mpc/h | $752^3$ particles in 240 Mpc/h at the 27 cosmologies, nine outputs from $z=5$ | the concentration–mass relation across the cosmology space |

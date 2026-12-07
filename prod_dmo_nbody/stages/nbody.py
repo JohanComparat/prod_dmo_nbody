@@ -94,7 +94,7 @@ def sha256(path):
 
 
 def initial_field(ctx):
-    """Return output 0 of a run for beta^NL and the halo statistics: its scale factor, matter modes and spectrum.
+    """Return output 0 of a run for beta^NL and the halo statistics: its scale factor, matter modes and power spectrum.
 
     None if output 0 has no product file.
     """

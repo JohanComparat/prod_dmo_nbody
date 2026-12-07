@@ -121,3 +121,119 @@ def test_hmf_rows_keep_bins_of_100_particles(tmp_path):
     r = U.hmf_rows(path, 1e11, OM)
     assert r["value"].size == 4
     assert r["err"] / r["value"] == pytest.approx(0.1)
+
+
+def stats_product(path, nbin=6):
+    """A product with the groups the third iteration of CHK13 reads, of known values."""
+    r = np.geomspace(0.5, 30.0, 64)
+    edges = np.geomspace(1e12, 1e15, nbin + 1)
+    mean = np.sqrt(edges[1:] * edges[:-1])
+    k = np.array([0.03, 0.05, 0.08, 0.15, 0.25, 0.5])
+    with h5py.File(path, "w") as f:
+        f.attrs["z"] = 0.5
+        f["bnl/sigma/r"], f["bnl/sigma/sigma"] = r, 2.0 * r**-0.6
+        f["bnl/200m/k"], f["bnl/200m/p_lin"] = k, 1000.0 / k
+        mm = f.create_group("spectra/mm")
+        mm["k"], mm["pk"] = k, 2000.0 / k
+        mm.attrs["shot_noise"] = 50.0
+        g = f.create_group("spectra/hh/200m")
+        g["k"], g["n_modes"], g["mass_edges"] = k, np.full(k.size, 100), edges
+        g["n_halos"], g["shot_noise"] = np.full(nbin, 500), np.full(nbin, 300.0)
+        g["pk"] = 4.0 * (2000.0 / k)[None, :] + 300.0 + np.zeros((nbin, 1))
+        c = f.create_group("conc/200m")
+        c["mass_edges"], c["mean_mass"], c["n_halos"] = edges, mean, np.full(nbin, 51)
+        c["sigma_lnc"] = np.full(nbin, 0.3)
+        b = f.create_group("halostats/bias2")
+        b["mass_edges"], b["mean_mass"], b["n_halos"] = edges, mean, np.full(nbin, 500)
+        b["r_smooth"] = np.array([2.5, 5.0, 10.0])
+        b["b2"] = np.arange(3)[:, None] + np.linspace(-1, 1, nbin)[None, :]
+        b["bs2"] = -b["b2"][()]
+        b["cov"] = np.broadcast_to(np.diag([0.01, 0.04, 0.09]), (3, nbin, 3, 3)).copy()
+        s = f.create_group("halostats/secondary")
+        s.attrs["properties"] = ",".join(U.PROPERTIES)
+        s["mass_edges"] = edges
+        bb = np.zeros((5, nbin, 3))
+        bb[..., 1], bb[..., 2] = 1.0, 1.5
+        s["b"], s["b_err"] = bb, np.full((5, nbin, 3), 0.3)
+        s["property_median"] = np.stack([np.full((5, nbin), 2.0), np.full((5, nbin), 8.0)], axis=-1)
+        h = f.create_group("hmf/200m")
+        h["mass_edges"], h["mean_mass"], h["counts"] = edges, mean, np.full(nbin, 500)
+        u = f.create_group("subhalos")
+        u["mass_edges"], u["n_hosts"] = edges, np.full(nbin, 100)
+        u["mu_edges"], u["r_edges"] = np.array([-3.0, -2.0, -1.0, 0.0]), np.array([0.01, 0.5, 1.0, 2.0])
+        u["counts"] = np.full((nbin, 3, 3), 50)
+        u["mu_complete"] = np.array([-1.0, -1.0, -2.0, -2.0, -3.0, -3.0])
+        a = f.create_group("alignments")
+        a["mass_edges"], a["r_smooth"] = edges, np.array([2.5, 5.0, 10.0])
+        a["b_k"], a["b_k_err"] = np.full((3, nbin), -0.3), np.full((3, nbin), 0.02)
+        a["b_to_a_median"], a["c_to_a_median"] = np.full(nbin, 0.7), np.full(nbin, 0.5)
+    return path
+
+
+def test_hh_rows_subtract_the_shot_noise(tmp_path):
+    """P_hh = 4 P_mm + V/N gives (P_hh - V/N) / P_mm = 4 in both bands."""
+    r = U.hh_rows(stats_product(tmp_path / "p.h5"), 1e11, OM)
+    assert set(r) == {(0.02, 0.1), (0.1, 0.3)}
+    assert r[(0.02, 0.1)]["value"] == pytest.approx(4.0)
+    assert r[(0.1, 0.3)]["value"].size == 4  # the bins from 100 particles (1e13 Msun/h) up
+
+
+def test_scatter_rows_carry_the_gaussian_error(tmp_path):
+    r = U.scatter_rows(stats_product(tmp_path / "p.h5"), 1e11, OM)
+    assert r["value"] == pytest.approx(0.3)
+    assert r["err"] == pytest.approx(0.3 / np.sqrt(2 * 50))
+
+
+def test_halostat_rows_of_a_known_product(tmp_path):
+    r = U.halostat_rows(stats_product(tmp_path / "p.h5"), 1e11, OM)
+    assert r["b2"]["value"] == pytest.approx(1.0 + np.linspace(-1, 1, 6)[2:])  # the radius of 5 Mpc/h
+    assert r["b2"]["err"] == pytest.approx(0.2) and r["bs2"]["err"] == pytest.approx(0.3)
+    assert r["dbias_c200m"]["value"] == pytest.approx(0.5)
+    assert r["dbias_c200m"]["err"] == pytest.approx(np.hypot(0.3, 0.3))
+    assert r["med_t_u"]["value"] == pytest.approx(4.0) and np.isnan(r["med_t_u"]["err"]).all()
+    # mu >= 0.01 and r <= R200m: 2 x 2 cells of 50 subhaloes over 100 hosts, in the four bins complete to 0.01
+    assert r["nsub"]["value"] == pytest.approx(2.0) and r["nsub"]["value"].size == 4
+    assert r["nsub"]["err"] == pytest.approx(np.sqrt(200.0) / 100.0)
+    assert r["b_k"]["value"] == pytest.approx(-0.3) and r["c_to_a"]["value"] == pytest.approx(0.5)
+
+
+def test_mean_mass_between_weights_by_the_overlap():
+    edges, mean, counts = np.array([1.0, 10.0, 100.0]), np.array([3.0, 30.0]), np.array([100, 100])
+    assert U.mean_mass_between(edges, mean, counts, 1.0, 10.0) == pytest.approx(3.0)
+    assert U.mean_mass_between(edges, mean, counts, 1.0, 100.0) == pytest.approx(16.5)
+    assert U.mean_mass_between(edges, mean, counts, np.sqrt(10.0), 100.0) == pytest.approx((0.5 * 3 + 30) / 1.5)
+    assert np.isnan(U.mean_mass_between(edges, mean, counts, 200.0, 300.0))
+
+
+def test_boost_rows_keep_the_shells_above_the_shot_noise(tmp_path):
+    """P_mm = 2 P_lin gives a boost of 2; the shell at 0.5 h/Mpc (P_mm = 80 V/N_p) is alone in its band."""
+    b = U.boost_rows(stats_product(tmp_path / "p.h5"))
+    assert set(b) == {(0.02, 0.1), (0.1, 0.3)}
+    z, v, e = b[(0.02, 0.1)]
+    assert (z, v) == (0.5, pytest.approx(2.0)) and e == pytest.approx(0.0, abs=1e-12)
+    assert set(U.boost_rows(tmp_path / "p.h5", min_signal=200.0)) == {(0.02, 0.1)}  # P_mm >= 1e4 at k <= 0.2
+
+
+def test_ref_linear_and_difference():
+    x = np.array([1.0, 2.0, 4.0])
+    ref, ok = U.ref_linear([np.sqrt(2.0), 8.0], x, [-1.0, 0.0, 1.0])
+    assert ref[0] == pytest.approx(-0.5) and ok.tolist() == [True, False]
+    assert not U.ref_linear([2.0], x[:2], [0.0, 1.0])[1].any()  # fewer than three bins
+    d = U.difference([1.1, 0.9, 1.3], [0.1, 0.1, 0.1], 1.0)
+    assert d["mean"] == pytest.approx(0.1) and d["err"] == pytest.approx(0.1 / np.sqrt(3))
+    assert d["chi2"] == pytest.approx(11.0)
+    d = U.difference([1.1, 0.9, 1.3], [np.nan] * 3, 1.0)
+    assert d["mean"] == pytest.approx(0.1) and d["err"] == pytest.approx(0.2 / np.sqrt(3)) and np.isnan(d["chi2"])
+    assert U.difference([], [], 0.0)["n"] == 0
+
+
+def test_sensitivity_recovers_the_gradients():
+    rng = np.random.default_rng(3)
+    a = rng.uniform(-0.5, 0.5, (12, 3))
+    g = np.array([0.10, -0.05, 0.02])
+    fit = U.sensitivity(a @ g, np.full(12, 0.01), a)
+    assert fit["g"] == pytest.approx(g) and fit["dof"] == 9 and fit["rms"] < 1e-12
+    noisy = U.sensitivity(a @ g + 0.05 * rng.standard_normal(12), np.full(12, 0.01), a)
+    assert noisy["chi2"] / noisy["dof"] > 1.0 and noisy["g_err"][0] > fit["g_err"][0]
+    with pytest.raises(ValueError, match=r"needs more runs \(3\) than parameters \(3\)"):
+        U.sensitivity(np.zeros(3), np.ones(3), a[:3])

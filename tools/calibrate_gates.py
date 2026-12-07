@@ -1,9 +1,10 @@
 """Measure, on the runs of the feasibility study, what the physics gates of prod_dmo_nbody.gates test.
 
 For each run of the feasibility data directory (default ~/data/cog-prop-wp1-feasibility/kraken) with matter
-spectra (products/spectra_<NNN>.npz) and mass functions (products/measure_<NNN>.json), writes to
+power spectra (products/spectra_<NNN>.npz) and mass functions (products/measure_<NNN>.json), writes to
 $PDN_DATA/validation/gates_calibration.json:
-  * growth: at every output, the ratio of the matter spectrum in each of the first three shells to that of output 0,
+  * growth: at every output, the ratio of the matter power spectrum in each of the first three shells to that of
+    output 0,
     divided by (D(a) / D(a_0))^2 (prod_dmo_nbody.cosmology.growth_factor), and the largest departure from 1; and the
     ratio the gate itself takes (the shells with k <= gates.GROWTH_KMAX, weighted by their modes) with its limit;
   * hmf: at outputs 10, 40, 60, 92 and 131 (z = 3.24, 1.28, 0.79, 0.33 and 0), the median ratio of dn/dln M at

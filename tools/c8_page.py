@@ -388,7 +388,7 @@ A synthetic lattice with fixed amplitudes painted in the same way gives the same
 
 ![amplitudes](c8_L0120/ic_amplitudes.png)
 
-*Figure 2.* Power of each mode at z = 49 over the linear spectrum of CAMB grown back to z = 49, at c00.
+*Figure 2.* Power of each mode at z = 49 over the linear power spectrum of CAMB grown back to z = 49, at c00.
 In the fine boxes the mean is {m2} and the scatter {min(x['scatter'] for x in t2f):.3f}–{max(x['scatter'] for x in t2f):.3f} over the three cosmologies, against 1 for random amplitudes (grey band); in the coarse boxes the scatter is {min(x['scatter'] for x in t2c):.3f}–{max(x['scatter'] for x in t2c):.3f}, from the aliasing of Fig. 1.
 
 ## Mass functions

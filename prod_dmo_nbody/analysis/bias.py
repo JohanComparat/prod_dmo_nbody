@@ -1,4 +1,4 @@
-"""Halo-matter and halo-halo spectra per halo mass bin and per mass threshold, and the large-scale bias with its
+"""Halo-matter and halo-halo power spectra per halo mass bin and per mass threshold, and the large-scale bias with its
 k -> 0 limit.
 
 The mass bins are those of :func:`adaptive_edges`, at least 200 haloes each.
@@ -75,7 +75,7 @@ ESTIMATOR = ("CIC, interlaced, window-divided, folded meshes joined; b(k) = P_hm
 
 def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FRACTION, workers=None, fold=1,
                  comm=None, thresholds=None):
-    """Return the shell spectra of the matter modes `d_m` and of the haloes of each mass bin and of each mass
+    """Return the shell power spectra of the matter modes `d_m` and of the haloes of each mass bin and of each mass
     threshold, on one folded mesh.
 
     Parameters
@@ -99,7 +99,7 @@ def halo_spectra(d_m, box, ng, pos, masses, edges, kmax_fraction=spectra.KMAX_FR
     fold : int
         Folding factor of the meshes.
     comm : mpi4py communicator, optional
-        Ranks that share the samples, each holding `d_m`; the spectra are complete on rank 0 only.
+        Ranks that share the samples, each holding `d_m`; the power spectra are complete on rank 0 only.
     thresholds : numpy.ndarray, optional
         Lower mass limits, in Msun/h, of the threshold samples M >= M_min (:func:`thresholds_of`); none by default.
 
@@ -282,9 +282,9 @@ def groups(mdef, res, edges, kfit=KFIT, kmax_fraction=spectra.KMAX_FRACTION, ng=
              "folds": list(res.get("folds", [res.get("folding", 1)])), "kmax_fraction": float(kmax_fraction),
              "kmax": float(kmax)}
     hm = Group(f"spectra/hm/{mdef}", {**common, "pk": Column(res["p_hm"], "(Mpc/h)^3",
-                                                             "halo-matter cross-spectrum")}, dict(attrs))
+                                                             "halo-matter cross power spectrum")}, dict(attrs))
     hh = Group(f"spectra/hh/{mdef}", {**common, "pk": Column(res["p_hh"], "(Mpc/h)^3",
-                                                             "halo auto-spectrum, shot noise not subtracted")},
+                                                             "halo auto power spectrum, shot noise not subtracted")},
                dict(attrs))
     bias = Group(f"bias/{mdef}", {
         "mass_edges": common["mass_edges"], "n_halos": common["n_halos"],
@@ -310,9 +310,10 @@ def threshold_groups(mdef, res, methods, attrs, kfit):
               "n_halos": Column(thr["n_halos"], "1", "distinct haloes above the threshold"),
               "shot_noise": Column(thr["shot_noise"], "(Mpc/h)^3", "V / N of the sample")}
     hm = Group(f"spectra/hm_thr/{mdef}", {**common, "pk": Column(thr["p_hm"], "(Mpc/h)^3",
-                                                                 "halo-matter cross-spectrum")}, dict(attrs))
-    hh = Group(f"spectra/hh_thr/{mdef}", {**common, "pk": Column(thr["p_hh"], "(Mpc/h)^3",
-                                                                 "halo auto-spectrum, shot noise not subtracted")},
+                                                                 "halo-matter cross power spectrum")}, dict(attrs))
+    hh = Group(f"spectra/hh_thr/{mdef}",
+               {**common,
+                "pk": Column(thr["p_hh"], "(Mpc/h)^3", "halo auto power spectrum, shot noise not subtracted")},
                dict(attrs))
     bias = Group(f"bias_thr/{mdef}", {
         "mass_min": common["mass_min"], "n_halos": common["n_halos"],

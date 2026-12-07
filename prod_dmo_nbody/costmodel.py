@@ -4,7 +4,7 @@ The analysis of one output (:func:`prod_dmo_nbody.analysis.output.products`) has
 
 * the matter meshes, painted from the snapshot files of every node and transformed on rank 0 (one per fold);
 * Rockstar, on every node;
-* the halo products, whose cost is one mesh of the halo field per mass bin: the halo spectra and b(k) take one
+* the halo products, whose cost is one mesh of the halo field per mass bin: the halo power spectra and b(k) take one
   ng^3 mesh per bin of :func:`prod_dmo_nbody.analysis.bias.adaptive_edges` (at least 200 haloes in slices of
   0.05 dex above 50 particles) and one per threshold at the lower edge of each bin, per mass definition and per
   fold that reaches the halo spectra's k_max;

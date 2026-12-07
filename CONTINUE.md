@@ -1,5 +1,37 @@
 # Session log
 
+## 2026-12-06 — documentation review for Read the Docs
+
+**Done.**
+- The site has five parts (Getting started, The suite and its runs, Products, Explorations, Reference); eleven new pages, among them `tutorial` (the laptop test run with its real outputs), `recovery` (each state of a run and what the operator does) and `explorations/index` (the ten validation pages with their question and result).
+- `cli.md` is written from the argument parser at build time (`docs/_ext/pdn_tables.py`, tested in `tests/test_cli.py`).
+- `suite`, `stages`, `runbook`, `sites`, `testing`, `products`, `configuration`, `using_outputs`, the README and `nbody/README.md` brought up to the code; `conf.py` links to `production-software`.
+- R24: a release stops on an output with `gap` and on fetched product files without their modes.
+- 7 December: "power spectrum" and "power spectra" written in full in the pages, the page scripts of `tools/`, the docstrings and the descriptions of the product datasets (`io/schema.py`, `analysis/bias.py`, `analysis/bnl.py`); the hand-written pages revised against `STYLE.md`; new page `references` and a *References* section in the README.
+
+**Next.**
+- The user: commit (the new pages and six figures are untracked), push, and set `production-software` as default branch and version of the Read the Docs project.
+- R24 in `prod_dmo_nbody/release.py`.
+- A page for CHK14 (the c(M) set) when c00 reaches z = 0.
+
+## 2026-12-06 — state on Kraken; CHK13 on every tabulated product
+
+**Done.**
+- State on Kraken at 20:52: 24 of 27 `L1334_N0315` done (c06, c13, c15 have 132/132 outputs and wait for their last jobs 1920172, 1920434, 1920436), the 10 `L0480_N0752` done, 4 of 27 `L0240_N0752` done (c23–c26); 26 jobs waiting, none running, for more than 24 h; `docs/status.md` and `docs/validation/d38_L1334.md` refreshed.
+- Products of every run fetched from /hoyt without catalogues (`PDN_REMOTE_REPO=software/prod_dmo_nbody_cm jobs/fetch.sh --no-catalogues`; the default copy `~/software/prod_dmo_nbody` on Kraken still resolves `PDN_DATA` to /bettik); 30 GB on the laptop.
+- CHK13 third iteration (`docs/validation/universality_stats.md`): every tabulated product against c00, regression on the five parameters, splits in redshift and ν; CHK12 page rebuilt on the same runs.
+- R23: the median X_off / R_vir of the products is not physical.
+- CHK15 (`docs/validation/campaign.md`): Ω_b and n_s act through n_eff; D39 proposed (23 cosmologies now, 15 to decide), `suite/suite.yaml` unchanged.
+- B2 of the proposal (`~/software/erc-cog-prop`, on the user's request): the WP1 paragraph rewritten from CHK13, in purple.
+
+**Next.**
+- D39: the user's decision; if taken, `suite generate`, deploy, certify.
+- CHK15 again at z < 1 when c00 `L0240_N0752` reaches z = 0; f(ν) at fixed ν against the particle number (R1).
+- Why the queue of kraken-cpu does not start our jobs (karma 0.12, no scheduled start).
+- R23: read Rockstar's `Xoff` in one catalogue against `Rvir` (units, bound or all particles).
+- CHK13 and CHK14 again when c00 `L0240_N0752` reaches z = 0.
+- The analysis ranks from the particles and haloes of the output, not a constant of 16 (still open from 2026-12-05).
+
 ## 2026-12-05 — analysis memory; C8 restarts; c(M) set
 
 **Done.**

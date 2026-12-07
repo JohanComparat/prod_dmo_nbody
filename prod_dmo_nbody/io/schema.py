@@ -97,19 +97,19 @@ def _bias_method_fields(dim="mass"):
 
 SCHEMAS = (
     GroupSchema("spectra/mm", _SPECTRUM, _SPECTRUM_ATTRS,
-                "matter auto-spectrum, shot noise not subtracted (attribute shot_noise = V / N_particles)"),
+                "matter auto power spectrum, shot noise not subtracted (attribute shot_noise = V / N_particles)"),
     GroupSchema("spectra/hm/{mdef}", _HALO_SPECTRUM, ("mass_definition", "estimator", "ng", "folds", "kmax_fraction",
                                                       "kmax"),
-                "halo-matter cross-spectrum per halo mass bin; NaN in a bin without haloes"),
+                "halo-matter cross power spectrum per halo mass bin; NaN in a bin without haloes"),
     GroupSchema("spectra/hh/{mdef}", _HALO_SPECTRUM, ("mass_definition", "estimator", "ng", "folds", "kmax_fraction",
                                                       "kmax"),
-                "halo auto-spectrum per halo mass bin, shot noise not subtracted; NaN in a bin without haloes"),
+                "halo auto power spectrum per halo mass bin, shot noise not subtracted; NaN in a bin without haloes"),
     GroupSchema("spectra/hm_thr/{mdef}", _HALO_SPECTRUM_THR, ("mass_definition", "estimator", "ng", "folds",
                                                               "kmax_fraction", "kmax"),
-                "halo-matter cross-spectrum of the distinct haloes above each mass threshold"),
+                "halo-matter cross power spectrum of the distinct haloes above each mass threshold"),
     GroupSchema("spectra/hh_thr/{mdef}", _HALO_SPECTRUM_THR, ("mass_definition", "estimator", "ng", "folds",
                                                               "kmax_fraction", "kmax"),
-                "halo auto-spectrum of the distinct haloes above each mass threshold, shot noise not subtracted"),
+                "halo auto power spectrum of the distinct haloes above each mass threshold, shot noise not subtracted"),
     GroupSchema("bias_thr/{mdef}", {
         "mass_min": Field("Msun/h", ("threshold",)),
         "n_halos": Field("1", ("threshold",), "i"),
@@ -156,7 +156,7 @@ SCHEMAS = (
         "p_mm": Field("(Mpc/h)^3", ("k",)),
         "p_ll": Field("(Mpc/h)^3", ("k_low",)),
     }, ("mass_definition", "estimator", "delta_c", "k_bias", "ng", "min_particles", "n_low"),
-        "beyond-linear halo bias of Mead & Verde (2021) in bins of peak height, with the halo cross spectra and "
+        "beyond-linear halo bias of Mead & Verde (2021) in bins of peak height, with the halo cross power spectra and "
         "three large-scale bias estimators; NaN in an empty bin"),
     GroupSchema("bnl/sigma", {
         "r": Field("Mpc/h", ("r",)),

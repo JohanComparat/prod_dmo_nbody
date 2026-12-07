@@ -3,7 +3,7 @@
     python tools/bench_mesh.py <out.json> [--ng 460,752,1024] [--threads 1,8,24,48,96,192] [--procs 1,2,4,8,16]
 
 Each step is what :func:`prod_dmo_nbody.analysis.bias.halo_spectra` does per mass bin: the haloes of the bin
-painted on two interlaced meshes, :meth:`~prod_dmo_nbody.analysis.mesh.Mesh.modes` and the shells of the spectrum.
+painted on two interlaced meshes, :meth:`~prod_dmo_nbody.analysis.mesh.Mesh.modes` and the shells of the power spectrum.
 ``single`` holds the wall time of one step per mesh side and thread count (the median of `repeat`); ``concurrent``
 the throughput of `procs` processes sharing the cores of the node, each with cores / procs threads, at each side.
 """

@@ -35,3 +35,17 @@ def test_site_on_a_laptop_and_on_kraken(monkeypatch, capsys):
     assert "MISSING (required)" in capsys.readouterr().out
     assert cli.main(["site", "--shell"]) == 2
     assert "PDN_PROJECT" in capsys.readouterr().err
+
+
+def test_documented_commands_are_those_of_the_parser(monkeypatch):
+    import argparse
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "docs" / "_ext"))
+    import pdn_tables
+
+    text = pdn_tables.cli_reference()
+    sub = next(a for a in cli.parser()._actions if isinstance(a, argparse._SubParsersAction))
+    assert [line.split()[-1].strip("`") for line in text.splitlines() if line.startswith("## ")] == list(sub.choices)
+    assert "| `--chunk <chunk>` |" in text
+    assert "--reserve-s" not in text  # the pacing options of the tests are not documented

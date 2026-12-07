@@ -121,7 +121,7 @@ def large_scale_bias(p, mp, kmax=K_LS, min_halos=100, method="hm"):
 
 
 def sigma_of(run, lin, m, z, mdef):
-    """Return sigma(M, z) of the run's linear spectrum (total matter, the masses taken as Lagrangian)."""
+    """Return sigma(M, z) of the run's linear power spectrum (total matter, the masses taken as Lagrangian)."""
     from prod_dmo_nbody.release import sigma_and_slope
 
     om = run.cosmo["omega_m"]
@@ -298,8 +298,8 @@ def figures(run, out, lin):
             a_.legend(fontsize=5)
         figs.append((f"spectra/{kind}/<mdef>", save(fig, out, f"spectra_{kind}"),
                      f"The {lab_} power spectrum at 200m in five mass bins of at least 200 haloes, folds joined, "
-                     "with the matter spectrum; dotted, b P_mm (hm) or b^2 P_mm (hh) with b of Tinker et al. (2010) "
-                     "at the centre of the bin."))
+                     "with the matter power spectrum; dotted, b P_mm (hm) or b^2 P_mm (hh) with b of Tinker et al. "
+                     "(2010) at the centre of the bin."))
 
     # hmf, all four definitions
     fig, ax = plt.subplots(2, 4, figsize=(12, 5), sharex=True, gridspec_kw={"height_ratios": (2, 1)})

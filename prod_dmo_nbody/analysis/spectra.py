@@ -5,7 +5,7 @@ The modes of an ng^3 mesh in a box of side L / fold sit at k = fold k_f q, with 
 modes with ``i + 1/2 <= |q| < i + 3/2``, up to the Nyquist frequency, and the rfft modes with
 0 < q_z < ng/2 count twice (the full sphere).
 The sums run in numba over the mesh, without storing ``|k|``, so the memory is that of the modes.
-:func:`combine` joins the spectra of increasing foldings: each fold contributes the shells with
+:func:`combine` joins the power spectra of increasing foldings: each fold contributes the shells with
 k <= kmax_fraction k_Nyq(fold) above the last k kept from the fold before, up to a largest k if given.
 :func:`low_modes` returns the modes with ``0 < |k| <= kmax``, kept to build the linear modes of the run.
 """
@@ -70,7 +70,7 @@ class Spectrum:
 
 
 def shells(d1, box, ng, fold=1, d2=None):
-    """Return the :class:`Spectrum` of the modes `d1` (and `d2` for a cross-spectrum) of a folded mesh.
+    """Return the :class:`Spectrum` of the modes `d1` (and `d2` for a cross power spectrum) of a folded mesh.
 
     Parameters
     ----------
@@ -92,7 +92,7 @@ def shells(d1, box, ng, fold=1, d2=None):
 
 
 def combine(spectra, box, ng, kmax_fraction=KMAX_FRACTION, kmax=np.inf):
-    """Join the spectra of increasing foldings into one :class:`Spectrum`.
+    """Join the power spectra of increasing foldings into one :class:`Spectrum`.
 
     Fold f contributes the shells with k <= kmax_fraction pi ng f / L whose k exceeds the largest k kept from
     the folds before it; the first fold contributes from its first shell; no shell beyond `kmax` (h/Mpc) is kept.

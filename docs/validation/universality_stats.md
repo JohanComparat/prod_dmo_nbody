@@ -1,24 +1,37 @@
 # Universality of the halo statistics in peak height (CHK13)
 
-We ask, for every halo statistic of the products, whether its dependence on cosmology is carried entirely by σ(M): at fixed peak height ν = δc / σ(M, z), is it the same in every cosmology?
+We ask, for every statistic the products tabulate against mass and redshift, how it depends on cosmology, and whether that dependence is carried entirely by σ(M): at fixed peak height ν = δc / σ(M, z), is it the same in every cosmology?
 `tools/universality_stats_page.py` writes this page; every number quoted is in `docs/validation/universality_stats.json`.
 It extends CHK12 ([universality.md](universality.md)), which asked the question of the large-scale bias alone.
 
 ## Method
 
-The runs are those found on the laptop: L0480 N188 (8 cosmologies against c00), L0480 N752 (4 cosmologies against c00), L1334 N315 (23 cosmologies against c00); found without a comparison (no c00 at the same output, or no bin of 100 particles): L0100 N16, L0100 N32, L0100 N33, L0100 N64, L0100 N65, L0120 N128, L0120 N32, L0200 N256, L0240 N752, L0369 N256, L0500 N256.
-Each run is compared with c00 of the same box and particle number at the same output, for every output at z ≤ 3, so the two share the initial phases and their difference is free of most cosmic variance.
+The runs are those found on the laptop: L0240 N752 (26 cosmologies against c00), L0480 N188 (8 cosmologies against c00), L0480 N752 (9 cosmologies against c00), L1334 N315 (25 cosmologies against c00); left out, their redshift differing from that of c00 by more than 0.001: `c06_L0480_N0752` output 2 (z = 3.976 against 3.995); found without a comparison (no c00 at the same output, or no bin of 100 particles): L0100 N16, L0100 N32, L0100 N33, L0100 N64, L0100 N65, L0120 N128, L0120 N32, L0200 N256, L0369 N256, L0500 N256.
+Each run is compared with c00 of the same box and particle number at the same output, for every output at z ≤ 5.5, so the two share the initial phases and their difference is free of most cosmic variance.
 We keep the mass bins whose lower edge holds at least 100 particles (`MIN_PARTICLES` of `prod_dmo_nbody/analysis/universality.py`).
 σ(M) is the top-hat rms of the linear P_cb of each output (`bnl/sigma`), at the Lagrangian radius of ρ̄_cb.
-The statistics are:
+The statistics tabulated at the four mass definitions are:
 
-- P_hm / P_mm, averaged over the shells of four bands of k (0.02–0.1, 0.1–0.3, 0.3–1 and 1–3 h/Mpc), with P_mm interpolated to the shells of P_hm; its error is the Gaussian one with the shot noise of the bin, without the cancellation between the two spectra, so it is an upper bound;
+- P_hm / P_mm, averaged over the shells of four bands of k (0.02–0.1, 0.1–0.3, 0.3–1 and 1–3 h/Mpc), with P_mm interpolated to the shells of P_hm; its error is the Gaussian one with the shot noise of the bin, without the cancellation between the two power spectra, so it is an upper bound;
+- (P_hh − V/N) / P_mm in the two bands below 0.3 h/Mpc, with the Gaussian error of the auto power spectrum;
 - the large-scale bias b, the b0 of b(k) = b0 + b2 k² fitted to P_hm / P_mm (`bias/<mdef>/b_fit_hm`);
-- the concentration exp⟨ln c⟩ of `conc/<mdef>`, whose convergence the suite sets at 2000 particles (D30), so the bins of 100–2 000 particles test universality with an unconverged c that is biased in the same way in every cosmology of the same particle mass only;
+- the concentration exp⟨ln c⟩ of `conc/<mdef>` and its scatter σ(ln c), whose convergence the suite sets at 2000 particles (D30), so the bins of 100–2 000 particles test universality with an unconverged c that is biased in the same way in every cosmology of the same particle mass only;
 - the multiplicity f(ν) = (M / ρ̄_cb) (dn/dln M) / (d ln ν / d ln M) of `hmf/<mdef>`, which is the same function in every cosmology if the mass function is universal; its error is Poissonian.
 
-For b, c00 is fitted as ln X quadratic in ln ν (or in ln M), weighted by X / σ_X; for the other statistics, precise enough that a quadratic leaves a residual (the exponential tail of f(ν)), ln X of c00 is interpolated linearly in ln ν between its bins; each bin of the run inside the range of c00 gives X / X_c00 − 1.
+The statistics tabulated in bins of M_200m only are:
+
+- the quadratic bias b2 and the tidal bias b_s² of `halostats/bias2`, at the smoothing radius of 5 Mpc/h, with the errors of their covariance;
+- the secondary bias of `halostats/secondary`, as the bias of the upper quartile minus that of the lower quartile of c_200m, of the Bullock spin λ', of X_off / R_vir, of c/a and of T/|U|, and the median of each property (the geometric mean of the medians of the two quartiles);
+- the subhaloes per host with M_vir,sub / M_200m,host ≥ 0.01 inside R_200m (`subhalos`), in the host bins complete to that ratio, with the Poisson error;
+- the alignment b_K of the major axis with the tidal field at 5 Mpc/h and the median b/a and c/a of the haloes above 500 particles (`alignments`).
+
+b2, b_s², the secondary bias and b_K change sign, so we quote their difference from c00; every other statistic is quoted as X / X_c00 − 1.
+The medians carry no error in the products: their bins are weighted equally and the error of an offset is the scatter of its bins.
+For b, c00 is fitted as ln X quadratic in ln ν (or in ln M), weighted by X / σ_X; for the other statistics ln X of c00 (X itself for the differences) is interpolated linearly in ln ν between its bins; each bin of the run inside the range of c00 gives one deviation.
 The offset of a run is the weighted mean of these over its bins and outputs; bins of the same haloes at several outputs are counted as independent, so its error is a lower bound and χ² an upper one.
+The matter boost P_mm / P_lin is compared with c00 at the same output in three bands of k (0.02–0.1, 0.1–0.3, 0.3–1 h/Mpc), at fixed k, over the shells where P_mm is at least 20 times the shot noise V/N_p of the particles.
+For each geometry with at least 8 cosmologies, the offsets of the runs are regressed on the differences from c00 of Ω_m, Ω_b, h, n_s and ln A_s, each divided by its range in the suite (0.24–0.40, 0.040–0.060, 0.60–0.80, 0.92–1.00, A_s = 1.7–2.5 × 10⁻⁹), by weighted least squares without a constant (`sensitivity`).
+A coefficient is the change of the statistic across the range of one parameter, the others fixed; its error is scaled by √(χ² / dof) where that exceeds 1, and the rms of the residuals measures what a linear dependence leaves.
 The same offsets are predicted, on the same bins and with the same weights, by four fits through colossus: Tinker et al. (2010, `TinkerRobertsonKravtsov_2010ApJ...724..878T`) for b, Tinker et al. (2008, `TinkerKravtsovKlypin_2008ApJ...688..709T`) for f(ν), Diemer & Joyce (2019, `DiemerJoyce_2019ApJ...871..168D`) and Bhattacharya et al. (2013, `BhattacharyaHabibHeitmann_2013ApJ...766...32B`) for c.
 The prediction at fixed ν maps each bin to the mass of the same ν in c00 with the σ(M) of colossus.
 
@@ -26,93 +39,585 @@ The prediction at fixed ν maps each bin to the mass of the same ν in c00 with 
 
 ### Offsets from c00 (runs of 300³ particles or more)
 
-| geometry | statistic | mdef | runs | at fixed ν, per cent | at fixed mass, per cent | χ² / bins at fixed ν | largest |
+Offsets are in per cent, except for b2, b_s², Δb and b_K, which are differences.
+
+| geometry | statistic | mdef | runs | at fixed ν | at fixed mass | χ² / bins at fixed ν | largest |
 |---|---|---|---|---|---|---|---|
-| L0480_N752 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200m | 4 | -1.4 to +0.0 | -29.9 to +193.5 | 681 / 521 | `c15_L0480_N0752` |
-| L1334_N315 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200m | 16 | -7.5 to +4.1 | -59.9 to +28.0 | 407 / 262 | `c09_L1334_N0315` |
-| L0480_N752 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200m | 4 | -11.8 to +1.7 | -35.2 to +263.5 | 13550 / 521 | `c15_L0480_N0752` |
-| L1334_N315 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200m | 16 | -6.9 to +6.9 | -68.9 to +38.9 | 16363 / 262 | `c22_L1334_N0315` |
-| L0480_N752 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 200m | 4 | -27.5 to +9.0 | -47.5 to +597.3 | 1395863 / 521 | `c15_L0480_N0752` |
-| L1334_N315 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 200m | 16 | -14.2 to +4.8 | -73.6 to +43.3 | 47375 / 262 | `c22_L1334_N0315` |
-| L0480_N752 | P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 200m | 4 | -34.2 to +11.7 | -50.0 to +825.4 | 28778243 / 521 | `c15_L0480_N0752` |
-| L0480_N752 | b (fit_hm) | 200m | 4 | -2.3 to +0.8 | -28.2 to +161.6 | 234 / 521 | `c02_L0480_N0752` |
-| L1334_N315 | b (fit_hm) | 200m | 16 | -7.2 to +0.5 | -55.1 to +18.3 | 78 / 262 | `c21_L1334_N0315` |
-| L0480_N752 | c = exp⟨ln c⟩ | 200m | 4 | -23.9 to +13.9 | -43.9 to +23.8 | 206486 / 521 | `c15_L0480_N0752` |
-| L1334_N315 | c = exp⟨ln c⟩ | 200m | 16 | -4.0 to +24.1 | -3.9 to +28.6 | 2712 / 262 | `c26_L1334_N0315` |
-| L0480_N752 | c, ≥ 2 000 particles | 200m | 4 | -19.6 to +7.2 | -30.4 to +17.2 | 954 / 94 | `c15_L0480_N0752` |
-| L0480_N752 | f(ν) of dn/dM | 200m | 4 | -7.3 to +2.3 | -95.0 to +9.9 | 4316 / 431 | `c15_L0480_N0752` |
-| L1334_N315 | f(ν) of dn/dM | 200m | 23 | -56.4 to +9.1 | -97.9 to +1762.8 | 6115 / 5102 | `c12_L1334_N0315` |
-| L0480_N752 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | vir | 4 | -1.6 to +0.0 | -30.5 to +196.8 | 691 / 515 | `c15_L0480_N0752` |
-| L0480_N752 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | vir | 4 | -12.4 to +1.0 | -35.8 to +269.3 | 13067 / 515 | `c15_L0480_N0752` |
-| L0480_N752 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | vir | 4 | -27.4 to +7.7 | -48.3 to +614.2 | 1240645 / 515 | `c15_L0480_N0752` |
-| L0480_N752 | P_hm/P_mm, 1 < k ≤ 3 h/Mpc | vir | 4 | -32.8 to +10.2 | -50.8 to +859.6 | 24882102 / 515 | `c15_L0480_N0752` |
-| L0480_N752 | b (fit_hm) | vir | 4 | -2.4 to +0.8 | -28.4 to +164.1 | 239 / 515 | `c02_L0480_N0752` |
-| L0480_N752 | c = exp⟨ln c⟩ | vir | 4 | -31.1 to +18.3 | -45.9 to +27.4 | 307841 / 515 | `c15_L0480_N0752` |
-| L0480_N752 | c, ≥ 2 000 particles | vir | 3 | -10.9 to +12.4 | -17.5 to +21.7 | 1879 / 91 | `c02_L0480_N0752` |
-| L0480_N752 | f(ν) of dn/dM | vir | 4 | -12.6 to +5.0 | -95.7 to +14.3 | 8993 / 430 | `c15_L0480_N0752` |
-| L1334_N315 | f(ν) of dn/dM | vir | 23 | -49.4 to +5.5 | -98.1 to +2187.6 | 5744 / 4875 | `c12_L1334_N0315` |
-| L0480_N752 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200c | 4 | -1.5 to +0.8 | -31.0 to +202.2 | 655 / 489 | `c15_L0480_N0752` |
-| L0480_N752 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200c | 4 | -13.1 to +0.9 | -36.6 to +279.9 | 12188 / 489 | `c15_L0480_N0752` |
-| L0480_N752 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 200c | 4 | -28.2 to +6.6 | -49.3 to +642.2 | 1126977 / 489 | `c15_L0480_N0752` |
-| L0480_N752 | P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 200c | 4 | -31.9 to +8.8 | -51.9 to +910.7 | 20755773 / 489 | `c15_L0480_N0752` |
-| L0480_N752 | b (fit_hm) | 200c | 4 | -3.2 to -0.1 | -29.0 to +167.7 | 227 / 489 | `c02_L0480_N0752` |
-| L0480_N752 | c = exp⟨ln c⟩ | 200c | 4 | -31.3 to +20.5 | -47.2 to +30.7 | 246572 / 489 | `c15_L0480_N0752` |
-| L0480_N752 | c, ≥ 2 000 particles | 200c | 3 | -13.9 to +16.6 | -20.8 to +25.2 | 2319 / 76 | `c02_L0480_N0752` |
-| L0480_N752 | f(ν) of dn/dM | 200c | 4 | -18.1 to +8.4 | -96.2 to +20.9 | 15547 / 419 | `c15_L0480_N0752` |
-| L1334_N315 | f(ν) of dn/dM | 200c | 23 | -37.5 to +18.4 | -98.0 to +2986.7 | 5677 / 3976 | `c18_L1334_N0315` |
-| L0480_N752 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 500c | 4 | -4.5 to +0.3 | -32.0 to +210.1 | 614 / 423 | `c15_L0480_N0752` |
-| L0480_N752 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 500c | 4 | -18.1 to +2.0 | -37.8 to +297.4 | 15172 / 423 | `c15_L0480_N0752` |
-| L0480_N752 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 500c | 4 | -32.4 to +8.5 | -50.7 to +696.8 | 1157922 / 423 | `c15_L0480_N0752` |
-| L0480_N752 | P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 500c | 4 | -31.8 to +10.4 | -53.0 to +986.7 | 17137711 / 423 | `c15_L0480_N0752` |
-| L0480_N752 | b (fit_hm) | 500c | 4 | -3.4 to -0.7 | -29.9 to +167.3 | 220 / 423 | `c15_L0480_N0752` |
-| L0480_N752 | c = exp⟨ln c⟩ | 500c | 4 | -28.7 to +17.8 | -47.9 to +32.4 | 101356 / 423 | `c15_L0480_N0752` |
-| L0480_N752 | c, ≥ 2 000 particles | 500c | 3 | -16.1 to +18.1 | -20.2 to +26.7 | 1350 / 43 | `c02_L0480_N0752` |
-| L0480_N752 | f(ν) of dn/dM | 500c | 4 | -18.8 to +11.4 | -96.0 to +31.1 | 13572 / 377 | `c15_L0480_N0752` |
-| L1334_N315 | f(ν) of dn/dM | 500c | 21 | -43.2 to +25.1 | -92.0 to +6423.4 | 1710 / 1179 | `c05_L1334_N0315` |
+| L0480_N752 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200m | 9 | -1.4 to +2.0 | -55.9 to +193.5 | 1617 / 1264 | `c21_L0480_N0752` |
+| L1334_N315 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200m | 21 | -5.3 to +4.9 | -59.9 to +60.0 | 1662 / 782 | `c09_L1334_N0315` |
+| L0240_N752 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200m | 26 | -13.9 to +0.4 | -62.4 to +184.8 | 1150 / 2196 | `c21_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200m | 9 | -11.8 to +8.7 | -62.7 to +263.5 | 22212 / 1264 | `c15_L0480_N0752` |
+| L1334_N315 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200m | 21 | -9.3 to +10.4 | -69.0 to +91.3 | 67132 / 782 | `c17_L1334_N0315` |
+| L0240_N752 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200m | 26 | -9.2 to +4.4 | -67.1 to +257.5 | 5797 / 2196 | `c15_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 200m | 9 | -27.5 to +27.1 | -76.1 to +597.3 | 2408778 / 1264 | `c15_L0480_N0752` |
+| L1334_N315 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 200m | 21 | -13.8 to +13.4 | -73.6 to +112.3 | 137235 / 782 | `c22_L1334_N0315` |
+| L0240_N752 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 200m | 26 | -28.3 to +37.7 | -74.7 to +493.9 | 333530 / 2196 | `c21_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 200m | 9 | -34.2 to +28.5 | -79.9 to +825.4 | 58715500 / 1264 | `c15_L0480_N0752` |
+| L0240_N752 | P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 200m | 26 | -42.9 to +55.6 | -85.3 to +1052.4 | 16485852 / 2196 | `c21_L0240_N0752` |
+| L0480_N752 | b (fit_hm) | 200m | 9 | -2.3 to +0.8 | -52.2 to +161.6 | 556 / 1264 | `c02_L0480_N0752` |
+| L1334_N315 | b (fit_hm) | 200m | 21 | -6.2 to +4.2 | -55.0 to +37.8 | 251 / 782 | `c14_L1334_N0315` |
+| L0480_N752 | c = exp⟨ln c⟩ | 200m | 9 | -23.9 to +27.5 | -43.9 to +52.6 | 319944 / 1264 | `c26_L0480_N0752` |
+| L1334_N315 | c = exp⟨ln c⟩ | 200m | 21 | -12.5 to +21.2 | -10.3 to +27.1 | 7273 / 782 | `c21_L1334_N0315` |
+| L0240_N752 | c = exp⟨ln c⟩ | 200m | 26 | -26.2 to +31.6 | -38.7 to +37.0 | 317316 / 2196 | `c26_L0240_N0752` |
+| L0480_N752 | c, ≥ 2 000 particles | 200m | 9 | -19.6 to +22.1 | -30.4 to +55.0 | 3603 / 234 | `c21_L0480_N0752` |
+| L0240_N752 | c, ≥ 2 000 particles | 200m | 23 | -12.6 to +24.7 | -17.6 to +49.7 | 2849 / 281 | `c26_L0240_N0752` |
+| L0480_N752 | f(ν) of dn/dM | 200m | 9 | -7.3 to +4.7 | -95.0 to +13.0 | 6434 / 1144 | `c15_L0480_N0752` |
+| L1334_N315 | f(ν) of dn/dM | 200m | 25 | -44.7 to +7.6 | -98.2 to +1428.8 | 8132 / 7076 | `c12_L1334_N0315` |
+| L0240_N752 | f(ν) of dn/dM | 200m | 26 | -10.3 to +10.6 | -99.0 to +1302.4 | 12380 / 2197 | `c22_L0240_N0752` |
+| L0480_N752 | (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200m | 9 | -12.0 to +8.0 | -85.6 to +672.3 | 2889 / 1262 | `c26_L0480_N0752` |
+| L1334_N315 | (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200m | 21 | -61.3 to +203.8 | -87.4 to +392.8 | 4754 / 775 | `c24_L1334_N0315` |
+| L0240_N752 | (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200m | 26 | -18.7 to +14.0 | -89.0 to +727.3 | 3133 / 2196 | `c26_L0240_N0752` |
+| L0480_N752 | (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200m | 9 | -31.3 to +44.7 | -93.5 to +935.7 | 14449 / 1260 | `c15_L0480_N0752` |
+| L1334_N315 | (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200m | 21 | -91.1 to +73.0 | -93.2 to +829.7 | 4446 / 257 | `c22_L1334_N0315` |
+| L0240_N752 | (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200m | 26 | -21.0 to +50.8 | -94.0 to +1178.3 | 11104 / 2196 | `c21_L0240_N0752` |
+| L0480_N752 | σ(ln c) | 200m | 9 | -18.6 to +22.5 | -7.2 to +5.2 | 96301 / 1264 | `c15_L0480_N0752` |
+| L1334_N315 | σ(ln c) | 200m | 21 | -20.6 to +5.7 | -3.2 to +7.6 | 4860 / 782 | `c11_L1334_N0315` |
+| L0240_N752 | σ(ln c) | 200m | 26 | -31.9 to +33.1 | -8.3 to +7.5 | 138650 / 2196 | `c15_L0240_N0752` |
+| L0480_N752 | σ(ln c), ≥ 2 000 particles | 200m | 9 | -4.5 to +1.7 | -9.2 to +8.3 | 809 / 234 | `c06_L0480_N0752` |
+| L0240_N752 | σ(ln c), ≥ 2 000 particles | 200m | 23 | -5.3 to +3.0 | -5.3 to +5.8 | 511 / 281 | `c26_L0240_N0752` |
+| L0480_N752 | b2 (R = 5 Mpc/h) | 200m | 9 | -0.22 to +0.10 | -0.27 to +3.85 | 2454 / 1264 | `c15_L0480_N0752` |
+| L1334_N315 | b2 (R = 5 Mpc/h) | 200m | 21 | -5.97 to +3.23 | -24.97 to +27.70 | 36456 / 860 | `c21_L1334_N0315` |
+| L0240_N752 | b2 (R = 5 Mpc/h) | 200m | 26 | -11.43 to +0.18 | -40.09 to +7.04 | 4402 / 2196 | `c21_L0240_N0752` |
+| L0480_N752 | b_s² (R = 5 Mpc/h) | 200m | 9 | -0.56 to +0.26 | -0.03 to +0.18 | 2422 / 1264 | `c15_L0480_N0752` |
+| L1334_N315 | b_s² (R = 5 Mpc/h) | 200m | 21 | -6.39 to +5.98 | -4.09 to +3.01 | 20632 / 860 | `c21_L1334_N0315` |
+| L0240_N752 | b_s² (R = 5 Mpc/h) | 200m | 26 | -1.41 to +26.68 | -9.90 to +1.06 | 3405 / 2196 | `c21_L0240_N0752` |
+| L0480_N752 | Δb of the quartiles of c | 200m | 9 | -0.19 to +0.63 | -0.58 to +0.37 | 1998 / 911 | `c15_L0480_N0752` |
+| L0240_N752 | Δb of the quartiles of c | 200m | 25 | -0.24 to +0.85 | -0.55 to +0.35 | 2791 / 1494 | `c15_L0240_N0752` |
+| L0480_N752 | Δb of the quartiles of λ' | 200m | 9 | -0.34 to +0.12 | -0.35 to +0.44 | 1755 / 911 | `c15_L0480_N0752` |
+| L0240_N752 | Δb of the quartiles of λ' | 200m | 25 | -4.44 to +0.18 | -0.24 to +0.56 | 2516 / 1494 | `c22_L0240_N0752` |
+| L0480_N752 | Δb of the quartiles of X_off/R_vir | 200m | 9 | -0.01 to +0.28 | -0.09 to +0.29 | 571 / 911 | `c15_L0480_N0752` |
+| L0240_N752 | Δb of the quartiles of X_off/R_vir | 200m | 25 | -2.16 to +0.64 | -0.79 to +0.42 | 464 / 1494 | `c22_L0240_N0752` |
+| L0480_N752 | Δb of the quartiles of c/a | 200m | 9 | -0.09 to +0.09 | -0.09 to +0.06 | 1657 / 911 | `c26_L0480_N0752` |
+| L0240_N752 | Δb of the quartiles of c/a | 200m | 25 | -2.39 to +0.21 | -0.11 to +0.73 | 2333 / 1494 | `c22_L0240_N0752` |
+| L0480_N752 | Δb of the quartiles of T/|U| | 200m | 9 | -0.04 to +0.34 | -0.25 to +0.66 | 1551 / 911 | `c15_L0480_N0752` |
+| L0240_N752 | Δb of the quartiles of T/|U| | 200m | 25 | -0.09 to +0.95 | -0.36 to +0.79 | 2473 / 1494 | `c22_L0240_N0752` |
+| L0480_N752 | median c | 200m | 9 | -24.5 to +28.8 | -38.6 to +68.3 | – / 911 | `c21_L0480_N0752` |
+| L0240_N752 | median c | 200m | 25 | -29.3 to +35.0 | -30.9 to +52.5 | – / 1494 | `c26_L0240_N0752` |
+| L0480_N752 | median λ' | 200m | 9 | -3.5 to +5.6 | -5.2 to +2.8 | – / 911 | `c15_L0480_N0752` |
+| L0240_N752 | median λ' | 200m | 25 | -2.7 to +4.0 | -8.7 to +22.1 | – / 1494 | `c22_L0240_N0752` |
+| L0480_N752 | median X_off/R_vir | 200m | 9 | -91.3 to +6040.5 | -21.5 to +30.2 | – / 911 | `c15_L0480_N0752` |
+| L0240_N752 | median X_off/R_vir | 200m | 25 | -96.2 to +7576.1 | -27.2 to +37.2 | – / 1494 | `c15_L0240_N0752` |
+| L0480_N752 | median c/a | 200m | 9 | -1.2 to +1.7 | -15.0 to +16.4 | – / 911 | `c26_L0480_N0752` |
+| L0240_N752 | median c/a | 200m | 25 | -1.3 to +1.8 | -12.1 to +13.1 | – / 1494 | `c14_L0240_N0752` |
+| L0480_N752 | median T/|U| | 200m | 9 | -2.2 to +4.0 | -8.8 to +11.3 | – / 911 | `c15_L0480_N0752` |
+| L0240_N752 | median T/|U| | 200m | 25 | -2.9 to +4.3 | -8.0 to +10.4 | – / 1494 | `c15_L0240_N0752` |
+| L0480_N752 | subhaloes per host, μ ≥ 0.01 | 200m | 8 | -10.9 to +20.7 | -12.4 to +2.5 | 489 / 70 | `c21_L0480_N0752` |
+| L0240_N752 | subhaloes per host, μ ≥ 0.01 | 200m | 21 | -4.9 to +16.6 | -14.5 to +12.8 | 164 / 71 | `c26_L0240_N0752` |
+| L0480_N752 | alignment b_K (R = 5 Mpc/h) | 200m | 9 | -0.01 to +0.03 | -0.44 to +0.25 | 1546 / 667 | `c21_L0480_N0752` |
+| L0240_N752 | alignment b_K (R = 5 Mpc/h) | 200m | 24 | -0.04 to +0.09 | -0.50 to +0.30 | 2166 / 1023 | `c15_L0240_N0752` |
+| L0480_N752 | median b/a (≥ 500 particles) | 200m | 9 | -1.9 to +3.0 | -11.6 to +14.0 | – / 669 | `c15_L0480_N0752` |
+| L0240_N752 | median b/a (≥ 500 particles) | 200m | 24 | -3.0 to +6.2 | -7.9 to +10.4 | – / 1059 | `c15_L0240_N0752` |
+| L0480_N752 | median c/a (≥ 500 particles) | 200m | 9 | -0.4 to +1.2 | -16.3 to +19.2 | – / 669 | `c26_L0480_N0752` |
+| L0240_N752 | median c/a (≥ 500 particles) | 200m | 24 | -1.3 to +2.8 | -13.7 to +14.7 | – / 1059 | `c15_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | vir | 9 | -1.6 to +1.5 | -56.4 to +196.8 | 1659 / 1260 | `c15_L0480_N0752` |
+| L1334_N315 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | vir | 18 | -6.3 to +5.7 | -60.7 to +26.7 | 236 / 77 | `c09_L1334_N0315` |
+| L0240_N752 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | vir | 26 | -9.3 to +0.6 | -62.0 to +184.6 | 1243 / 2218 | `c21_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | vir | 9 | -12.4 to +7.9 | -63.1 to +269.3 | 20987 / 1260 | `c15_L0480_N0752` |
+| L1334_N315 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | vir | 18 | -7.3 to +10.7 | -70.1 to +43.5 | 8827 / 77 | `c17_L1334_N0315` |
+| L0240_N752 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | vir | 26 | -8.5 to +3.7 | -67.1 to +258.1 | 5761 / 2218 | `c15_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | vir | 9 | -27.4 to +25.4 | -76.4 to +614.2 | 2197065 / 1260 | `c15_L0480_N0752` |
+| L1334_N315 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | vir | 18 | -13.8 to +12.7 | -74.3 to +49.9 | 19081 / 77 | `c22_L1334_N0315` |
+| L0240_N752 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | vir | 26 | -28.0 to +36.3 | -74.7 to +496.6 | 324233 / 2218 | `c21_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 1 < k ≤ 3 h/Mpc | vir | 9 | -32.8 to +26.9 | -80.2 to +859.6 | 54132165 / 1260 | `c15_L0480_N0752` |
+| L0240_N752 | P_hm/P_mm, 1 < k ≤ 3 h/Mpc | vir | 26 | -42.4 to +52.2 | -85.3 to +1063.1 | 16045071 / 2218 | `c21_L0240_N0752` |
+| L0480_N752 | b (fit_hm) | vir | 9 | -2.3 to +0.8 | -52.6 to +164.1 | 567 / 1260 | `c02_L0480_N0752` |
+| L1334_N315 | b (fit_hm) | vir | 18 | -3.2 to +8.7 | -55.3 to +21.6 | 18 / 77 | `c13_L1334_N0315` |
+| L0480_N752 | c = exp⟨ln c⟩ | vir | 9 | -31.1 to +33.0 | -45.9 to +55.2 | 437405 / 1260 | `c26_L0480_N0752` |
+| L1334_N315 | c = exp⟨ln c⟩ | vir | 18 | -10.6 to +29.2 | -5.8 to +28.8 | 930 / 77 | `c22_L1334_N0315` |
+| L0240_N752 | c = exp⟨ln c⟩ | vir | 26 | -27.4 to +32.8 | -39.6 to +37.7 | 358671 / 2218 | `c26_L0240_N0752` |
+| L0480_N752 | c, ≥ 2 000 particles | vir | 8 | -10.9 to +28.1 | -17.5 to +60.4 | 5241 / 227 | `c21_L0480_N0752` |
+| L0240_N752 | c, ≥ 2 000 particles | vir | 23 | -14.2 to +26.7 | -19.3 to +51.7 | 3379 / 285 | `c26_L0240_N0752` |
+| L0480_N752 | f(ν) of dn/dM | vir | 9 | -12.6 to +8.1 | -95.7 to +16.2 | 11789 / 1145 | `c15_L0480_N0752` |
+| L1334_N315 | f(ν) of dn/dM | vir | 25 | -46.1 to +5.7 | -98.2 to +1868.0 | 7380 / 6664 | `c12_L1334_N0315` |
+| L0240_N752 | f(ν) of dn/dM | vir | 26 | -12.7 to +9.8 | -99.3 to +1257.4 | 15061 / 2207 | `c15_L0240_N0752` |
+| L0480_N752 | (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | vir | 9 | -11.2 to +10.5 | -85.9 to +707.1 | 2894 / 1257 | `c21_L0480_N0752` |
+| L1334_N315 | (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | vir | 18 | -65.1 to +146.2 | -77.9 to +67.4 | 536 / 77 | `c09_L1334_N0315` |
+| L0240_N752 | (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | vir | 26 | -17.3 to +11.7 | -89.6 to +718.8 | 3453 / 2217 | `c26_L0240_N0752` |
+| L0480_N752 | (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | vir | 9 | -35.1 to +36.0 | -93.4 to +996.0 | 13360 / 1255 | `c15_L0480_N0752` |
+| L1334_N315 | (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | vir | 18 | -93.7 to +161.3 | -93.4 to +219.0 | 1182 / 71 | `c17_L1334_N0315` |
+| L0240_N752 | (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | vir | 26 | -19.8 to +25.3 | -93.9 to +1192.5 | 10138 / 2218 | `c21_L0240_N0752` |
+| L0480_N752 | σ(ln c) | vir | 9 | -18.6 to +30.9 | -9.4 to +6.1 | 87927 / 1260 | `c15_L0480_N0752` |
+| L1334_N315 | σ(ln c) | vir | 18 | -7.7 to +5.4 | +0.0 to +13.3 | 120 / 77 | `c21_L1334_N0315` |
+| L0240_N752 | σ(ln c) | vir | 26 | -31.1 to +33.1 | -8.4 to +7.6 | 141315 / 2218 | `c15_L0240_N0752` |
+| L0480_N752 | σ(ln c), ≥ 2 000 particles | vir | 8 | -4.7 to +1.7 | -8.3 to +8.6 | 655 / 227 | `c06_L0480_N0752` |
+| L0240_N752 | σ(ln c), ≥ 2 000 particles | vir | 23 | -6.1 to +4.0 | -5.4 to +5.5 | 535 / 285 | `c26_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200c | 9 | -1.5 to +1.6 | -56.5 to +202.2 | 1555 / 1208 | `c21_L0480_N0752` |
+| L0240_N752 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200c | 26 | -15.2 to +0.8 | -62.4 to +184.2 | 1137 / 2171 | `c21_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200c | 9 | -13.1 to +7.8 | -63.5 to +279.9 | 19521 / 1208 | `c15_L0480_N0752` |
+| L0240_N752 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200c | 26 | -8.7 to +4.2 | -67.1 to +258.0 | 5872 / 2171 | `c15_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 200c | 9 | -28.2 to +24.6 | -76.8 to +642.2 | 2051492 / 1208 | `c15_L0480_N0752` |
+| L0240_N752 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 200c | 26 | -28.6 to +37.9 | -74.7 to +498.4 | 317015 / 2171 | `c21_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 200c | 9 | -31.9 to +25.7 | -80.5 to +910.7 | 48632358 / 1208 | `c15_L0480_N0752` |
+| L0240_N752 | P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 200c | 26 | -42.9 to +55.5 | -85.3 to +1072.2 | 15493977 / 2171 | `c21_L0240_N0752` |
+| L0480_N752 | b (fit_hm) | 200c | 9 | -3.1 to -0.1 | -53.1 to +167.7 | 543 / 1208 | `c02_L0480_N0752` |
+| L0480_N752 | c = exp⟨ln c⟩ | 200c | 9 | -31.3 to +35.5 | -47.2 to +55.9 | 354476 / 1208 | `c26_L0480_N0752` |
+| L0240_N752 | c = exp⟨ln c⟩ | 200c | 26 | -28.3 to +33.1 | -39.9 to +37.6 | 333620 / 2171 | `c26_L0240_N0752` |
+| L0480_N752 | c, ≥ 2 000 particles | 200c | 8 | -13.9 to +32.7 | -20.8 to +63.8 | 5762 / 191 | `c21_L0480_N0752` |
+| L0240_N752 | c, ≥ 2 000 particles | 200c | 23 | -15.9 to +27.6 | -19.1 to +53.0 | 3616 / 258 | `c26_L0240_N0752` |
+| L0480_N752 | f(ν) of dn/dM | 200c | 9 | -18.1 to +12.8 | -96.2 to +26.0 | 19489 / 1120 | `c15_L0480_N0752` |
+| L1334_N315 | f(ν) of dn/dM | 200c | 25 | -63.5 to +18.8 | -98.3 to +2649.9 | 7825 / 5444 | `c12_L1334_N0315` |
+| L0240_N752 | f(ν) of dn/dM | 200c | 26 | -13.9 to +10.3 | -99.1 to +1308.0 | 17839 / 2183 | `c15_L0240_N0752` |
+| L0480_N752 | (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200c | 9 | -12.5 to +1.6 | -85.6 to +753.7 | 2901 / 1206 | `c21_L0480_N0752` |
+| L0240_N752 | (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 200c | 26 | -18.0 to +12.9 | -89.1 to +726.1 | 2841 / 2171 | `c26_L0240_N0752` |
+| L0480_N752 | (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200c | 9 | -35.3 to +27.5 | -93.4 to +1097.3 | 12521 / 1199 | `c21_L0480_N0752` |
+| L0240_N752 | (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 200c | 26 | -17.8 to +38.6 | -94.3 to +1188.4 | 11418 / 2171 | `c21_L0240_N0752` |
+| L0480_N752 | σ(ln c) | 200c | 9 | -17.5 to +31.5 | -10.2 to +7.0 | 66227 / 1208 | `c15_L0480_N0752` |
+| L0240_N752 | σ(ln c) | 200c | 26 | -33.0 to +33.8 | -7.9 to +7.6 | 124326 / 2171 | `c15_L0240_N0752` |
+| L0480_N752 | σ(ln c), ≥ 2 000 particles | 200c | 8 | -5.2 to +1.6 | -6.3 to +11.3 | 483 / 191 | `c06_L0480_N0752` |
+| L0240_N752 | σ(ln c), ≥ 2 000 particles | 200c | 23 | -3.6 to +4.4 | -6.0 to +6.2 | 584 / 258 | `c16_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 500c | 9 | -4.5 to +3.1 | -56.5 to +210.1 | 1540 / 1021 | `c15_L0480_N0752` |
+| L0240_N752 | P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 500c | 26 | -21.5 to +2.4 | -62.4 to +182.9 | 971 / 1799 | `c21_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 500c | 9 | -18.1 to +11.4 | -64.0 to +297.4 | 24142 / 1021 | `c15_L0480_N0752` |
+| L0240_N752 | P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 500c | 26 | -12.3 to +5.9 | -66.7 to +261.2 | 5447 / 1799 | `c15_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 500c | 9 | -32.4 to +29.1 | -77.6 to +696.8 | 2178186 / 1021 | `c15_L0480_N0752` |
+| L0240_N752 | P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 500c | 26 | -34.7 to +50.2 | -74.0 to +513.9 | 354749 / 1799 | `c21_L0240_N0752` |
+| L0480_N752 | P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 500c | 9 | -31.8 to +30.0 | -80.2 to +986.7 | 43436007 / 1021 | `c15_L0480_N0752` |
+| L0240_N752 | P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 500c | 26 | -46.8 to +70.3 | -84.6 to +1102.7 | 15412748 / 1799 | `c21_L0240_N0752` |
+| L0480_N752 | b (fit_hm) | 500c | 9 | -3.4 to -0.1 | -52.6 to +167.3 | 485 / 1021 | `c15_L0480_N0752` |
+| L0480_N752 | c = exp⟨ln c⟩ | 500c | 9 | -28.7 to +32.2 | -47.9 to +62.9 | 155989 / 1021 | `c26_L0480_N0752` |
+| L0240_N752 | c = exp⟨ln c⟩ | 500c | 26 | -26.3 to +30.1 | -38.6 to +34.5 | 117453 / 1799 | `c26_L0240_N0752` |
+| L0480_N752 | c, ≥ 2 000 particles | 500c | 8 | -16.1 to +34.0 | -20.2 to +69.5 | 3357 / 111 | `c26_L0480_N0752` |
+| L0240_N752 | c, ≥ 2 000 particles | 500c | 23 | -19.2 to +33.2 | -15.4 to +65.3 | 1834 / 133 | `c26_L0240_N0752` |
+| L0480_N752 | f(ν) of dn/dM | 500c | 9 | -18.8 to +18.2 | -96.0 to +43.8 | 18494 / 1003 | `c15_L0480_N0752` |
+| L1334_N315 | f(ν) of dn/dM | 500c | 23 | -45.7 to +13.9 | -92.1 to +5152.1 | 2749 / 1918 | `c11_L1334_N0315` |
+| L0240_N752 | f(ν) of dn/dM | 500c | 26 | -21.9 to +13.0 | -98.5 to +1765.5 | 17144 / 1999 | `c22_L0240_N0752` |
+| L0480_N752 | (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 500c | 9 | -14.1 to +11.3 | -81.4 to +828.3 | 2402 / 1019 | `c21_L0480_N0752` |
+| L0240_N752 | (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 500c | 26 | -20.9 to -2.2 | -89.7 to +748.3 | 2462 / 1798 | `c21_L0240_N0752` |
+| L0480_N752 | (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 500c | 9 | -39.9 to +62.8 | -88.2 to +1317.1 | 9013 / 1017 | `c15_L0480_N0752` |
+| L0240_N752 | (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 500c | 26 | -16.2 to +50.2 | -95.1 to +1236.1 | 7893 / 1798 | `c15_L0240_N0752` |
+| L0480_N752 | σ(ln c) | 500c | 9 | -15.8 to +30.4 | -10.6 to +7.9 | 32472 / 1021 | `c15_L0480_N0752` |
+| L0240_N752 | σ(ln c) | 500c | 26 | -36.6 to +33.1 | -7.4 to +7.6 | 60796 / 1799 | `c22_L0240_N0752` |
+| L0480_N752 | σ(ln c), ≥ 2 000 particles | 500c | 8 | -5.6 to +5.5 | -3.9 to +14.5 | 286 / 111 | `c10_L0480_N0752` |
+| L0240_N752 | σ(ln c), ≥ 2 000 particles | 500c | 23 | -16.3 to +25.7 | -10.7 to +9.5 | 451 / 133 | `c12_L0240_N0752` |
+
+### Matter boost at fixed k
+
+| geometry | band | runs | offset from c00, per cent | largest |
+|---|---|---|---|---|
+| L0240_N752 | P_mm/P_lin, 0.02 < k ≤ 0.1 h/Mpc | 26 | -0.8 to +0.4 | `c26_L0240_N0752` |
+| L0240_N752 | P_mm/P_lin, 0.1 < k ≤ 0.3 h/Mpc | 26 | -1.8 to +2.2 | `c17_L0240_N0752` |
+| L0240_N752 | P_mm/P_lin, 0.3 < k ≤ 1 h/Mpc | 26 | -16.3 to +13.8 | `c15_L0240_N0752` |
+| L0480_N752 | P_mm/P_lin, 0.02 < k ≤ 0.1 h/Mpc | 9 | -1.9 to +0.9 | `c21_L0480_N0752` |
+| L0480_N752 | P_mm/P_lin, 0.1 < k ≤ 0.3 h/Mpc | 9 | -4.2 to +1.4 | `c26_L0480_N0752` |
+| L0480_N752 | P_mm/P_lin, 0.3 < k ≤ 1 h/Mpc | 9 | -22.4 to +12.3 | `c15_L0480_N0752` |
+| L1334_N315 | P_mm/P_lin, 0.02 < k ≤ 0.1 h/Mpc | 26 | -2.6 to +1.3 | `c21_L1334_N0315` |
+| L1334_N315 | P_mm/P_lin, 0.1 < k ≤ 0.3 h/Mpc | 26 | -5.6 to +8.8 | `c14_L1334_N0315` |
+
+### Dependence on the cosmological parameters
+
+Change of each statistic across the range of one parameter (per cent, or the difference for b2, b_s², Δb and b_K), 200m, every output pooled.
+
+L0240_N752, at fixed ν (the matter boost at fixed k):
+
+| statistic | runs | Ω_m | Ω_b | h | n_s | ln A_s | rms of the offsets | rms of the residuals | χ² / dof |
+|---|---|---|---|---|---|---|---|---|---|
+| P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 26 | -1.6 ± 0.8 | +0.3 ± 0.7 | -1.2 ± 0.8 | +0.2 ± 0.7 | -0.6 ± 0.7 | 3.2 | 2.7 | 8 / 21 |
+| P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 26 | +2.9 ± 0.5 | -1.7 ± 0.5 | +3.6 ± 0.5 | +0.5 ± 0.4 | +2.4 ± 0.5 | 2.5 | 1.3 | 191 / 21 |
+| P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 26 | +17.8 ± 1.2 | -7.9 ± 1.1 | +17.1 ± 1.2 | +3.3 ± 1.1 | +9.4 ± 1.1 | 12.8 | 3.0 | 14736 / 21 |
+| P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 26 | +35.7 ± 2.6 | -15.7 ± 2.4 | +32.4 ± 2.6 | +6.3 ± 2.4 | +17.8 ± 2.4 | 22.1 | 5.0 | 877158 / 21 |
+| c = exp⟨ln c⟩ | 26 | +29.3 ± 2.3 | -12.4 ± 2.0 | +22.9 ± 2.4 | +11.7 ± 1.9 | +13.3 ± 2.0 | 14.3 | 9.0 | 25122 / 21 |
+| c, ≥ 2 000 particles | 23 | +18.9 ± 1.1 | -7.5 ± 0.8 | +15.3 ± 1.1 | +7.3 ± 0.8 | +7.3 ± 0.9 | 8.9 | 1.5 | 108 / 18 |
+| f(ν) of dn/dM | 26 | +9.3 ± 0.9 | -3.9 ± 0.7 | +7.8 ± 0.9 | +3.6 ± 0.7 | +4.2 ± 0.7 | 5.0 | 2.0 | 769 / 21 |
+| (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 26 | +0.5 ± 2.9 | -1.8 ± 2.5 | +1.0 ± 2.9 | +1.7 ± 2.4 | -0.3 ± 2.5 | 6.6 | 6.4 | 123 / 21 |
+| (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 26 | -4.6 ± 2.7 | -0.4 ± 2.3 | -2.5 ± 2.7 | -0.8 ± 2.2 | +1.3 ± 2.3 | 12.0 | 11.9 | 622 / 21 |
+| σ(ln c) | 26 | -30.4 ± 3.0 | +13.3 ± 2.4 | -25.4 ± 3.0 | -7.7 ± 2.3 | -14.8 ± 2.4 | 17.1 | 6.0 | 15970 / 21 |
+| σ(ln c), ≥ 2 000 particles | 23 | -2.0 ± 1.0 | +0.6 ± 0.8 | -2.0 ± 1.0 | +0.5 ± 0.7 | -0.5 ± 0.8 | 1.9 | 1.4 | 32 / 18 |
+| b2 (R = 5 Mpc/h) | 26 | -0.04 ± 0.05 | +0.01 ± 0.04 | +0.01 ± 0.05 | -0.05 ± 0.04 | -0.00 ± 0.04 | 2.52 | 2.52 | 21 / 21 |
+| b_s² (R = 5 Mpc/h) | 26 | -0.04 ± 0.09 | -0.04 ± 0.07 | -0.02 ± 0.08 | +0.06 ± 0.06 | +0.06 ± 0.07 | 6.15 | 6.15 | 27 / 21 |
+| Δb of the quartiles of c | 25 | -0.22 ± 0.06 | +0.07 ± 0.05 | -0.15 ± 0.06 | -0.04 ± 0.05 | -0.04 ± 0.05 | 0.20 | 0.14 | 79 / 20 |
+| Δb of the quartiles of λ' | 25 | +0.03 ± 0.04 | -0.02 ± 0.03 | -0.05 ± 0.03 | +0.04 ± 0.03 | -0.03 ± 0.03 | 0.89 | 0.90 | 26 / 20 |
+| Δb of the quartiles of X_off/R_vir | 25 | -0.51 ± 0.09 | +0.24 ± 0.09 | -0.49 ± 0.08 | -0.02 ± 0.08 | -0.26 ± 0.08 | 0.52 | 0.32 | 6 / 20 |
+| Δb of the quartiles of c/a | 25 | +0.18 ± 0.04 | -0.10 ± 0.03 | +0.06 ± 0.04 | +0.06 ± 0.03 | +0.10 ± 0.04 | 0.49 | 0.52 | 39 / 20 |
+| Δb of the quartiles of T/|U| | 25 | -0.20 ± 0.04 | +0.08 ± 0.03 | -0.15 ± 0.04 | -0.04 ± 0.03 | -0.07 ± 0.03 | 0.22 | 0.24 | 33 / 20 |
+| median c | 24 | +27.9 ± 1.8 | -11.6 ± 1.3 | +22.8 ± 1.8 | +11.8 ± 1.1 | +13.3 ± 1.3 | 14.5 | 3.4 | 354 / 19 |
+| median λ' | 24 | -1.1 ± 0.2 | +0.0 ± 0.2 | -0.4 ± 0.2 | -0.0 ± 0.2 | +0.3 ± 0.2 | 0.8 | 0.5 | 22 / 19 |
+| median X_off/R_vir | 24 | -124.7 ± 28.9 | +63.8 ± 24.5 | -120.8 ± 28.2 | -33.8 ± 21.7 | -97.9 ± 21.6 | 1674.0 | 1622.4 | 9800 / 19 |
+| median c/a | 24 | +1.3 ± 0.4 | -1.0 ± 0.3 | +1.4 ± 0.4 | +0.7 ± 0.2 | +1.7 ± 0.3 | 0.9 | 1.0 | 64 / 19 |
+| median T/|U| | 24 | -3.1 ± 0.2 | +1.1 ± 0.2 | -2.3 ± 0.2 | -1.2 ± 0.1 | -1.0 ± 0.2 | 1.6 | 0.3 | 579 / 19 |
+| subhaloes per host, μ ≥ 0.01 | 21 | +10.4 ± 2.0 | -3.1 ± 1.5 | +8.1 ± 2.0 | +4.3 ± 1.4 | +4.1 ± 1.5 | 5.5 | 2.7 | 27 / 16 |
+| alignment b_K (R = 5 Mpc/h) | 24 | -0.07 ± 0.01 | +0.02 ± 0.01 | -0.03 ± 0.01 | -0.01 ± 0.00 | +0.01 ± 0.01 | 0.04 | 0.01 | 37 / 19 |
+| median b/a (≥ 500 particles) | 24 | -3.3 ± 0.6 | +1.2 ± 0.8 | -3.4 ± 0.7 | -1.6 ± 0.7 | -0.7 ± 0.7 | 2.4 | 1.3 | 119 / 19 |
+| median c/a (≥ 500 particles) | 24 | -0.9 ± 0.3 | +0.9 ± 0.4 | -1.1 ± 0.4 | -0.5 ± 0.3 | -0.1 ± 0.4 | 1.1 | 1.0 | 37 / 19 |
+| P_mm/P_lin, 0.02 < k ≤ 0.1 h/Mpc | 24 | -0.2 ± 0.1 | +0.0 ± 0.0 | -0.3 ± 0.1 | -0.0 ± 0.0 | -0.3 ± 0.0 | 0.2 | 0.1 | 25 / 19 |
+| P_mm/P_lin, 0.1 < k ≤ 0.3 h/Mpc | 24 | -0.8 ± 0.2 | -0.2 ± 0.0 | +0.8 ± 0.1 | -0.4 ± 0.2 | +1.1 ± 0.2 | 1.0 | 0.6 | 64 / 19 |
+| P_mm/P_lin, 0.3 < k ≤ 1 h/Mpc | 24 | +5.8 ± 0.9 | -4.3 ± 0.8 | +11.5 ± 1.3 | -0.7 ± 0.7 | +7.8 ± 1.2 | 7.1 | 2.1 | 103 / 19 |
+
+L0240_N752, at fixed mass:
+
+| statistic | runs | Ω_m | Ω_b | h | n_s | ln A_s | rms of the offsets | rms of the residuals | χ² / dof |
+|---|---|---|---|---|---|---|---|---|---|
+| P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 26 | -55.5 ± 5.0 | +21.3 ± 5.5 | -41.7 ± 4.7 | -8.6 ± 5.6 | -19.0 ± 5.5 | 53.8 | 29.5 | 2098 / 21 |
+| P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 26 | -60.9 ± 5.8 | +22.8 ± 6.4 | -45.2 ± 5.6 | -10.3 ± 6.6 | -19.9 ± 6.6 | 70.0 | 44.5 | 68130 / 21 |
+| P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 26 | -71.7 ± 7.7 | +24.7 ± 8.3 | -51.7 ± 7.4 | -13.1 ± 8.7 | -22.5 ± 8.7 | 121.1 | 93.8 | 1896070 / 21 |
+| P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 26 | -82.6 ± 9.3 | +26.8 ± 9.2 | -57.1 ± 8.9 | -15.4 ± 9.9 | -23.4 ± 10.1 | 236.2 | 208.2 | 41705506 / 21 |
+| c = exp⟨ln c⟩ | 26 | +26.3 ± 3.5 | -8.1 ± 3.5 | +23.1 ± 3.5 | +10.5 ± 3.5 | +11.2 ± 3.5 | 16.4 | 10.8 | 104787 / 21 |
+| c, ≥ 2 000 particles | 23 | +32.6 ± 2.0 | -8.8 ± 2.0 | +28.2 ± 1.9 | +10.7 ± 1.9 | +12.7 ± 1.9 | 15.2 | 3.3 | 791 / 18 |
+| f(ν) of dn/dM | 26 | +102.8 ± 10.9 | -30.8 ± 8.7 | +74.2 ± 11.3 | -5.4 ± 9.1 | +24.3 ± 9.4 | 331.5 | 296.7 | 532388 / 21 |
+| (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 26 | -81.7 ± 8.0 | +27.8 ± 7.3 | -59.3 ± 7.5 | -17.7 ± 7.7 | -22.3 ± 8.1 | 170.5 | 140.4 | 5486 / 21 |
+| (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 26 | -87.8 ± 8.4 | +25.9 ± 6.4 | -60.4 ± 7.7 | -20.1 ± 6.6 | -21.5 ± 6.9 | 259.1 | 229.8 | 57365 / 21 |
+| σ(ln c) | 26 | +9.3 ± 0.6 | -0.8 ± 0.6 | +2.1 ± 0.6 | +1.2 ± 0.6 | +1.4 ± 0.6 | 4.3 | 2.0 | 1859 / 21 |
+| σ(ln c), ≥ 2 000 particles | 23 | +4.4 ± 1.0 | -1.1 ± 1.0 | +2.9 ± 0.9 | +1.3 ± 1.0 | +2.5 ± 1.0 | 3.0 | 1.8 | 76 / 18 |
+| b2 (R = 5 Mpc/h) | 26 | -1.63 ± 0.81 | +0.91 ± 0.88 | -1.15 ± 0.74 | +0.02 ± 0.85 | -0.43 ± 0.83 | 10.77 | 10.14 | 13044 / 21 |
+| b_s² (R = 5 Mpc/h) | 26 | -0.25 ± 0.21 | +0.18 ± 0.23 | -0.16 ± 0.19 | +0.08 ± 0.22 | -0.03 ± 0.22 | 2.74 | 2.65 | 414 / 21 |
+| Δb of the quartiles of c | 25 | +0.31 ± 0.06 | -0.11 ± 0.06 | +0.22 ± 0.05 | +0.07 ± 0.06 | +0.13 ± 0.06 | 0.25 | 0.20 | 150 / 20 |
+| Δb of the quartiles of λ' | 25 | -0.18 ± 0.02 | +0.03 ± 0.02 | -0.14 ± 0.02 | -0.01 ± 0.02 | -0.11 ± 0.02 | 0.15 | 0.15 | 27 / 20 |
+| Δb of the quartiles of X_off/R_vir | 25 | -0.17 ± 0.08 | +0.12 ± 0.08 | -0.26 ± 0.07 | +0.03 ± 0.08 | -0.17 ± 0.08 | 0.22 | 0.14 | 5 / 20 |
+| Δb of the quartiles of c/a | 25 | +0.02 ± 0.03 | -0.05 ± 0.03 | +0.03 ± 0.03 | +0.03 ± 0.03 | +0.02 ± 0.03 | 0.15 | 0.14 | 36 / 20 |
+| Δb of the quartiles of T/|U| | 25 | -0.35 ± 0.04 | +0.15 ± 0.04 | -0.28 ± 0.04 | -0.07 ± 0.04 | -0.13 ± 0.04 | 0.26 | 0.11 | 82 / 20 |
+| median c | 25 | +5.1 ± 3.5 | -4.6 ± 2.8 | +2.8 ± 3.7 | +5.8 ± 2.3 | +8.3 ± 3.1 | 15.4 | 12.5 | 1306 / 20 |
+| median λ' | 25 | +8.0 ± 1.1 | -3.3 ± 0.8 | +7.1 ± 1.1 | +2.3 ± 0.7 | +3.8 ± 0.8 | 5.7 | 2.8 | 312 / 20 |
+| median X_off/R_vir | 25 | +60.8 ± 0.5 | +0.8 ± 0.4 | -1.1 ± 0.4 | -0.5 ± 0.4 | -0.7 ± 0.3 | 25.4 | 0.8 | 24 / 20 |
+| median c/a | 25 | +7.1 ± 0.8 | -2.7 ± 0.6 | +6.6 ± 0.7 | +1.5 ± 0.5 | +4.3 ± 0.6 | 5.0 | 1.6 | 553 / 20 |
+| median T/|U| | 25 | -5.0 ± 0.5 | +1.8 ± 0.4 | -3.8 ± 0.5 | -1.7 ± 0.3 | -2.5 ± 0.4 | 3.8 | 1.4 | 1224 / 20 |
+| subhaloes per host, μ ≥ 0.01 | 21 | -13.3 ± 1.3 | +3.5 ± 1.5 | -9.9 ± 1.3 | +0.5 ± 1.4 | -6.7 ± 1.4 | 7.0 | 3.1 | 41 / 16 |
+| alignment b_K (R = 5 Mpc/h) | 24 | +0.26 ± 0.02 | -0.09 ± 0.02 | +0.21 ± 0.02 | +0.04 ± 0.02 | +0.12 ± 0.02 | 0.18 | 0.06 | 802 / 19 |
+| median b/a (≥ 500 particles) | 24 | +7.3 ± 0.6 | -2.3 ± 0.5 | +6.3 ± 0.5 | +1.1 ± 0.5 | +3.5 ± 0.4 | 3.5 | 1.4 | 47 / 19 |
+| median c/a (≥ 500 particles) | 24 | +10.1 ± 0.5 | -3.1 ± 0.5 | +9.8 ± 0.5 | +2.3 ± 0.5 | +4.8 ± 0.4 | 5.4 | 1.4 | 34 / 19 |
+
+L0480_N752, at fixed ν (the matter boost at fixed k):
+
+| statistic | runs | Ω_m | Ω_b | h | n_s | ln A_s | rms of the offsets | rms of the residuals | χ² / dof |
+|---|---|---|---|---|---|---|---|---|---|
+| P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 9 | +0.8 ± 0.7 | -0.4 ± 0.6 | +0.7 ± 0.8 | +0.1 ± 0.6 | +0.9 ± 0.9 | 1.0 | 0.4 | 7 / 4 |
+| P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 9 | +5.6 ± 2.4 | -3.5 ± 1.9 | +5.1 ± 2.8 | +2.4 ± 1.9 | +4.5 ± 3.0 | 5.6 | 1.2 | 894 / 4 |
+| P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 9 | +20.8 ± 2.8 | -8.2 ± 2.3 | +16.1 ± 3.3 | +3.6 ± 2.3 | +10.1 ± 3.6 | 16.3 | 1.4 | 19729 / 4 |
+| P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 9 | +28.0 ± 7.6 | -12.8 ± 6.2 | +16.0 ± 8.9 | +5.6 ± 6.2 | +10.0 ± 10.0 | 19.4 | 4.0 | 1509430 / 4 |
+| b (fit_hm) | 9 | +0.5 ± 1.8 | -0.8 ± 1.5 | -1.7 ± 2.3 | +1.8 ± 1.5 | -2.7 ± 2.3 | 1.3 | 1.3 | 5 / 4 |
+| c = exp⟨ln c⟩ | 9 | +24.2 ± 6.9 | -8.9 ± 5.6 | +18.2 ± 9.9 | +6.2 ± 5.6 | +5.3 ± 9.2 | 17.9 | 3.6 | 18284 / 4 |
+| c, ≥ 2 000 particles | 9 | +12.9 ± 0.5 | -6.1 ± 0.5 | +18.1 ± 0.6 | +5.0 ± 0.4 | +7.9 ± 0.6 | 13.2 | 1.1 | 4 / 4 |
+| f(ν) of dn/dM | 9 | +5.0 ± 1.1 | -2.8 ± 0.9 | +3.8 ± 1.5 | +2.6 ± 0.9 | +2.0 ± 1.4 | 3.8 | 0.7 | 105 / 4 |
+| (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 9 | -5.7 ± 2.8 | -0.6 ± 2.3 | -7.8 ± 3.6 | +0.1 ± 2.3 | -4.4 ± 3.5 | 6.5 | 1.5 | 18 / 4 |
+| (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 9 | -27.6 ± 5.9 | +10.0 ± 4.9 | -20.9 ± 7.6 | -8.6 ± 4.7 | -11.6 ± 7.3 | 21.8 | 3.5 | 183 / 4 |
+| σ(ln c) | 9 | -17.8 ± 3.3 | +5.8 ± 2.7 | -13.1 ± 3.8 | -2.4 ± 2.7 | -8.2 ± 3.9 | 12.8 | 2.3 | 2055 / 4 |
+| σ(ln c), ≥ 2 000 particles | 9 | -1.7 ± 2.5 | -0.3 ± 2.3 | -3.8 ± 2.8 | +2.5 ± 2.1 | -5.1 ± 3.1 | 2.9 | 2.3 | 34 / 4 |
+| b2 (R = 5 Mpc/h) | 9 | -0.05 ± 0.06 | -0.03 ± 0.06 | +0.06 ± 0.06 | +0.01 ± 0.05 | +0.11 ± 0.07 | 0.09 | 0.05 | 29 / 4 |
+| b_s² (R = 5 Mpc/h) | 9 | +0.20 ± 0.08 | -0.10 ± 0.07 | +0.14 ± 0.08 | +0.05 ± 0.07 | +0.13 ± 0.09 | 0.23 | 0.09 | 23 / 4 |
+| Δb of the quartiles of c | 9 | -0.27 ± 0.15 | +0.15 ± 0.12 | -0.10 ± 0.17 | -0.11 ± 0.12 | -0.07 ± 0.17 | 0.23 | 0.11 | 143 / 4 |
+| Δb of the quartiles of λ' | 9 | +0.16 ± 0.06 | -0.13 ± 0.05 | +0.05 ± 0.07 | +0.10 ± 0.05 | +0.01 ± 0.07 | 0.13 | 0.04 | 28 / 4 |
+| Δb of the quartiles of X_off/R_vir | 9 | -0.07 ± 0.07 | +0.08 ± 0.07 | +0.04 ± 0.07 | -0.07 ± 0.07 | -0.00 ± 0.09 | 0.10 | 0.07 | 12 / 4 |
+| Δb of the quartiles of c/a | 9 | +0.10 ± 0.09 | -0.02 ± 0.07 | +0.04 ± 0.10 | -0.01 ± 0.07 | +0.03 ± 0.10 | 0.06 | 0.06 | 51 / 4 |
+| Δb of the quartiles of T/|U| | 9 | -0.04 ± 0.09 | +0.08 ± 0.08 | -0.04 ± 0.10 | -0.06 ± 0.07 | -0.09 ± 0.11 | 0.11 | 0.07 | 56 / 4 |
+| median c | 9 | +20.0 ± 4.6 | -8.9 ± 2.7 | +21.0 ± 5.4 | +7.7 ± 1.8 | +9.8 ± 4.1 | 17.8 | 2.6 | 102 / 4 |
+| median λ' | 9 | -2.7 ± 0.8 | +1.6 ± 0.7 | -2.3 ± 0.9 | -0.5 ± 0.6 | -0.9 ± 1.0 | 2.5 | 0.7 | 33 / 4 |
+| median X_off/R_vir | 9 | -78.7 ± 48.2 | +101.8 ± 57.3 | -79.1 ± 43.0 | -66.2 ± 40.8 | -77.7 ± 37.1 | 2020.0 | 1951.7 | 3121 / 4 |
+| median c/a | 9 | +0.8 ± 1.0 | -1.5 ± 0.7 | +1.7 ± 1.1 | +0.9 ± 0.5 | +1.3 ± 1.0 | 1.3 | 0.8 | 34 / 4 |
+| median T/|U| | 9 | -2.1 ± 0.4 | +1.1 ± 0.3 | -2.0 ± 0.4 | -1.0 ± 0.3 | -0.9 ± 0.4 | 1.8 | 0.3 | 237 / 4 |
+| subhaloes per host, μ ≥ 0.01 | 8 | +24.3 ± 1.8 | -3.7 ± 1.7 | +8.9 ± 1.9 | +4.2 ± 1.5 | +1.4 ± 2.1 | 12.0 | 0.8 | 2 / 3 |
+| alignment b_K (R = 5 Mpc/h) | 9 | -0.02 ± 0.01 | -0.00 ± 0.01 | +0.03 ± 0.01 | -0.01 ± 0.01 | +0.04 ± 0.01 | 0.02 | 0.01 | 21 / 4 |
+| median b/a (≥ 500 particles) | 9 | -2.2 ± 0.6 | +1.1 ± 0.7 | -0.6 ± 0.7 | -0.5 ± 0.5 | -0.6 ± 0.7 | 1.5 | 0.4 | 21 / 4 |
+| median c/a (≥ 500 particles) | 9 | -0.2 ± 0.3 | +0.0 ± 0.5 | +1.3 ± 0.3 | -0.1 ± 0.4 | +0.5 ± 0.4 | 0.6 | 0.2 | 6 / 4 |
+| P_mm/P_lin, 0.02 < k ≤ 0.1 h/Mpc | 9 | -1.3 ± 0.3 | +0.2 ± 0.1 | -0.9 ± 0.3 | -0.2 ± 0.1 | -0.3 ± 0.1 | 1.0 | 0.2 | 3 / 4 |
+| P_mm/P_lin, 0.1 < k ≤ 0.3 h/Mpc | 9 | -2.1 ± 2.2 | -0.1 ± 0.3 | -0.2 ± 1.2 | +0.1 ± 1.3 | +3.4 ± 1.6 | 2.2 | 2.1 | 47 / 4 |
+| P_mm/P_lin, 0.3 < k ≤ 1 h/Mpc | 9 | +9.0 ± 3.8 | -6.1 ± 1.8 | +10.6 ± 4.8 | -2.3 ± 4.3 | +12.4 ± 5.1 | 9.6 | 5.2 | 45 / 4 |
+
+L0480_N752, at fixed mass:
+
+| statistic | runs | Ω_m | Ω_b | h | n_s | ln A_s | rms of the offsets | rms of the residuals | χ² / dof |
+|---|---|---|---|---|---|---|---|---|---|
+| P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 9 | -53.0 ± 18.7 | +35.2 ± 23.7 | -35.8 ± 18.4 | -31.5 ± 23.4 | -17.9 ± 24.4 | 73.2 | 38.3 | 11457 / 4 |
+| P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 9 | -60.0 ± 21.3 | +40.2 ± 30.0 | -41.2 ± 21.3 | -36.4 ± 29.6 | -17.9 ± 28.8 | 96.8 | 58.3 | 189182 / 4 |
+| P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 9 | -76.1 ± 29.6 | +52.8 ± 50.7 | -53.3 ± 30.1 | -49.2 ± 50.4 | -15.2 ± 42.1 | 207.3 | 161.8 | 6589225 / 4 |
+| P_hm/P_mm, 1 < k ≤ 3 h/Mpc | 9 | -81.3 ± 29.4 | +53.4 ± 55.0 | -57.0 ± 30.3 | -50.5 ± 54.7 | -12.6 ± 42.9 | 282.4 | 236.5 | 71003039 / 4 |
+| b (fit_hm) | 9 | -50.9 ± 20.1 | +34.8 ± 22.0 | -32.3 ± 19.3 | -30.9 ± 21.6 | -18.3 ± 24.9 | 62.4 | 28.5 | 1242 / 4 |
+| c = exp⟨ln c⟩ | 9 | +38.7 ± 4.1 | -8.3 ± 3.3 | +38.5 ± 4.6 | +7.0 ± 3.3 | +14.1 ± 5.3 | 31.6 | 2.2 | 10267 / 4 |
+| c, ≥ 2 000 particles | 9 | +33.8 ± 4.7 | -7.5 ± 4.8 | +36.2 ± 4.9 | +2.9 ± 4.7 | +19.9 ± 6.0 | 28.7 | 5.1 | 672 / 4 |
+| f(ν) of dn/dM | 9 | +42.9 ± 31.5 | -59.2 ± 20.1 | +1.4 ± 36.5 | +60.5 ± 20.1 | +10.2 ± 42.7 | 35.5 | 17.2 | 212313 / 4 |
+| (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 9 | -83.4 ± 27.9 | +53.5 ± 51.2 | -61.6 ± 27.7 | -50.7 ± 51.0 | -15.6 ± 39.4 | 232.8 | 184.1 | 8643 / 4 |
+| (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 9 | -97.4 ± 25.3 | +64.7 ± 58.0 | -68.4 ± 27.1 | -63.1 ± 57.9 | -10.8 ± 39.1 | 320.2 | 265.2 | 26609 / 4 |
+| σ(ln c) | 9 | +7.2 ± 1.0 | -1.4 ± 1.0 | +1.3 ± 1.0 | +1.9 ± 1.0 | +0.9 ± 1.3 | 3.9 | 0.8 | 450 / 4 |
+| σ(ln c), ≥ 2 000 particles | 9 | +9.5 ± 1.4 | -2.8 ± 1.6 | +4.2 ± 1.4 | +3.8 ± 1.6 | +0.0 ± 1.8 | 5.6 | 1.0 | 26 / 4 |
+| b2 (R = 5 Mpc/h) | 9 | -0.36 ± 0.45 | +0.52 ± 0.54 | -0.14 ± 0.41 | -0.51 ± 0.53 | -0.14 ± 0.55 | 1.31 | 1.01 | 3645 / 4 |
+| b_s² (R = 5 Mpc/h) | 9 | +0.11 ± 0.03 | -0.00 ± 0.04 | +0.13 ± 0.03 | -0.02 ± 0.04 | +0.05 ± 0.04 | 0.10 | 0.09 | 11 / 4 |
+| Δb of the quartiles of c | 9 | +0.32 ± 0.05 | -0.14 ± 0.05 | +0.23 ± 0.05 | +0.12 ± 0.05 | +0.14 ± 0.07 | 0.28 | 0.05 | 44 / 4 |
+| Δb of the quartiles of λ' | 9 | -0.30 ± 0.03 | +0.08 ± 0.04 | -0.21 ± 0.03 | -0.06 ± 0.04 | -0.13 ± 0.04 | 0.24 | 0.03 | 20 / 4 |
+| Δb of the quartiles of X_off/R_vir | 9 | -0.11 ± 0.05 | +0.06 ± 0.05 | -0.04 ± 0.05 | -0.06 ± 0.05 | -0.03 ± 0.07 | 0.11 | 0.06 | 9 / 4 |
+| Δb of the quartiles of c/a | 9 | -0.10 ± 0.02 | +0.03 ± 0.02 | -0.05 ± 0.02 | -0.02 ± 0.02 | +0.01 ± 0.02 | 0.05 | 0.01 | 3 / 4 |
+| Δb of the quartiles of T/|U| | 9 | -0.25 ± 0.08 | +0.18 ± 0.08 | -0.16 ± 0.08 | -0.16 ± 0.08 | -0.08 ± 0.10 | 0.27 | 0.09 | 105 / 4 |
+| median c | 9 | +36.3 ± 6.9 | -10.2 ± 3.8 | +37.9 ± 8.5 | +7.6 ± 2.5 | +14.7 ± 5.1 | 35.8 | 8.4 | 219 / 4 |
+| median λ' | 9 | +3.5 ± 0.9 | -1.0 ± 0.7 | +1.7 ± 1.0 | +0.9 ± 0.6 | +1.8 ± 0.9 | 2.4 | 0.8 | 21 / 4 |
+| median X_off/R_vir | 9 | +51.1 ± 1.0 | +2.4 ± 0.7 | -1.7 ± 0.8 | -0.5 ± 0.4 | -0.7 ± 0.9 | 19.2 | 0.7 | 8 / 4 |
+| median c/a | 9 | +12.0 ± 0.8 | -3.8 ± 0.5 | +10.2 ± 0.8 | +1.5 ± 0.4 | +5.4 ± 0.7 | 9.6 | 0.5 | 51 / 4 |
+| median T/|U| | 9 | -7.3 ± 0.8 | +2.4 ± 0.5 | -5.7 ± 0.8 | -1.5 ± 0.4 | -3.0 ± 0.6 | 6.0 | 0.8 | 198 / 4 |
+| subhaloes per host, μ ≥ 0.01 | 8 | -2.1 ± 2.4 | +3.8 ± 3.1 | -9.4 ± 2.3 | +1.4 ± 3.1 | -6.9 ± 3.1 | 6.2 | 1.2 | 16 / 3 |
+| alignment b_K (R = 5 Mpc/h) | 9 | +0.19 ± 0.04 | -0.09 ± 0.04 | +0.16 ± 0.04 | +0.06 ± 0.04 | +0.10 ± 0.05 | 0.20 | 0.06 | 1006 / 4 |
+| median b/a (≥ 500 particles) | 9 | +10.9 ± 0.8 | -2.8 ± 0.6 | +7.9 ± 0.8 | +0.8 ± 0.5 | +4.6 ± 0.7 | 8.0 | 0.4 | 22 / 4 |
+| median c/a (≥ 500 particles) | 9 | +14.7 ± 0.9 | -4.0 ± 0.6 | +11.2 ± 0.9 | +1.4 ± 0.5 | +6.3 ± 0.8 | 11.0 | 0.5 | 30 / 4 |
+
+L1334_N315, at fixed ν (the matter boost at fixed k):
+
+| statistic | runs | Ω_m | Ω_b | h | n_s | ln A_s | rms of the offsets | rms of the residuals | χ² / dof |
+|---|---|---|---|---|---|---|---|---|---|
+| P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 21 | -1.6 ± 0.7 | +0.1 ± 0.7 | +2.3 ± 0.6 | -1.1 ± 0.7 | +3.5 ± 0.7 | 2.8 | 1.8 | 209 / 16 |
+| P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 21 | -6.7 ± 0.3 | +0.0 ± 0.4 | +2.3 ± 0.3 | -3.3 ± 0.3 | +6.9 ± 0.4 | 4.5 | 0.7 | 997 / 16 |
+| P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 21 | -14.4 ± 0.6 | +2.3 ± 0.7 | -3.9 ± 0.6 | -4.9 ± 0.7 | +3.4 ± 0.7 | 6.9 | 1.2 | 3401 / 16 |
+| b (fit_hm) | 21 | -2.3 ± 0.9 | +2.6 ± 1.0 | -4.4 ± 0.9 | -0.7 ± 0.9 | -2.7 ± 0.9 | 2.8 | 1.6 | 8 / 16 |
+| c = exp⟨ln c⟩ | 21 | +6.5 ± 2.5 | -6.7 ± 2.6 | +16.9 ± 2.5 | +1.3 ± 2.3 | +4.1 ± 2.5 | 9.9 | 5.5 | 1057 / 16 |
+| f(ν) of dn/dM | 25 | -12.7 ± 3.8 | -3.4 ± 3.7 | -0.4 ± 3.7 | -4.1 ± 3.4 | +3.0 ± 3.8 | 13.7 | 13.4 | 1129 / 20 |
+| (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 21 | -50.3 ± 8.7 | +15.0 ± 9.4 | -24.2 ± 8.2 | -7.5 ± 8.8 | -3.5 ± 9.2 | 53.6 | 50.1 | 367 / 16 |
+| (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 21 | -52.1 ± 13.5 | +32.9 ± 13.9 | -34.0 ± 12.8 | -30.7 ± 13.6 | -18.0 ± 14.5 | 42.9 | 31.7 | 430 / 16 |
+| σ(ln c) | 21 | +5.1 ± 3.1 | +0.6 ± 3.2 | -2.1 ± 3.0 | +3.8 ± 2.9 | +1.2 ± 3.2 | 6.8 | 6.0 | 982 / 16 |
+| b2 (R = 5 Mpc/h) | 21 | -3.08 ± 0.27 | +1.67 ± 0.30 | -4.24 ± 0.26 | -0.53 ± 0.29 | -3.26 ± 0.29 | 2.55 | 0.57 | 865 / 16 |
+| b_s² (R = 5 Mpc/h) | 21 | -4.40 ± 0.33 | +1.18 ± 0.37 | -3.74 ± 0.31 | -0.83 ± 0.35 | -2.33 ± 0.36 | 3.17 | 1.47 | 723 / 16 |
+| P_mm/P_lin, 0.02 < k ≤ 0.1 h/Mpc | 26 | -1.7 ± 0.2 | +0.3 ± 0.1 | -0.6 ± 0.1 | -0.3 ± 0.1 | -0.2 ± 0.1 | 1.0 | 0.4 | 1143 / 21 |
+| P_mm/P_lin, 0.1 < k ≤ 0.3 h/Mpc | 26 | -1.8 ± 0.6 | -0.7 ± 0.6 | +2.5 ± 0.7 | -1.1 ± 0.3 | +4.0 ± 0.7 | 3.2 | 1.8 | 1518 / 21 |
+
+L1334_N315, at fixed mass:
+
+| statistic | runs | Ω_m | Ω_b | h | n_s | ln A_s | rms of the offsets | rms of the residuals | χ² / dof |
+|---|---|---|---|---|---|---|---|---|---|
+| P_hm/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 21 | -52.8 ± 2.9 | +10.8 ± 2.7 | -32.3 ± 2.7 | -6.4 ± 2.6 | -20.1 ± 2.8 | 31.0 | 10.9 | 14705 / 16 |
+| P_hm/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 21 | -65.5 ± 4.1 | +12.2 ± 3.5 | -36.4 ± 3.8 | -8.4 ± 3.5 | -20.6 ± 3.7 | 40.1 | 17.2 | 560268 / 16 |
+| P_hm/P_mm, 0.3 < k ≤ 1 h/Mpc | 21 | -70.3 ± 4.9 | +13.1 ± 4.0 | -39.3 ± 4.5 | -9.7 ± 4.0 | -21.7 ± 4.3 | 45.7 | 21.8 | 712649 / 16 |
+| b (fit_hm) | 21 | -43.3 ± 2.1 | +10.0 ± 1.9 | -30.8 ± 1.9 | -5.2 ± 1.8 | -20.8 ± 2.0 | 25.2 | 7.1 | 286 / 16 |
+| c = exp⟨ln c⟩ | 21 | +11.6 ± 1.9 | -6.5 ± 2.0 | +18.1 ± 1.9 | +2.3 ± 2.0 | +9.4 ± 2.0 | 9.7 | 3.6 | 2223 / 16 |
+| f(ν) of dn/dM | 25 | +202.7 ± 35.7 | -134.1 ± 43.8 | +155.0 ± 44.1 | +120.0 ± 54.3 | +139.3 ± 43.2 | 417.6 | 320.9 | 403082 / 20 |
+| (P_hh − V/N)/P_mm, 0.02 < k ≤ 0.1 h/Mpc | 21 | -86.6 ± 13.3 | +17.7 ± 9.4 | -49.0 ± 11.8 | -17.0 ± 9.3 | -23.0 ± 10.1 | 125.1 | 109.6 | 5412 / 16 |
+| (P_hh − V/N)/P_mm, 0.1 < k ≤ 0.3 h/Mpc | 21 | -102.6 ± 18.9 | +17.4 ± 11.6 | -46.0 ± 16.6 | -16.4 ± 11.5 | -19.1 ± 12.2 | 211.5 | 194.6 | 4883 / 16 |
+| σ(ln c) | 21 | +2.9 ± 1.2 | -2.7 ± 1.1 | +6.3 ± 1.1 | +0.4 ± 1.1 | +2.9 ± 1.1 | 4.0 | 2.9 | 451 / 16 |
+| b2 (R = 5 Mpc/h) | 21 | -21.87 ± 1.75 | +4.96 ± 1.48 | -14.26 ± 1.60 | -3.44 ± 1.45 | -8.48 ± 1.59 | 14.59 | 6.68 | 115013 / 16 |
+| b_s² (R = 5 Mpc/h) | 21 | +3.21 ± 0.20 | -0.48 ± 0.16 | +1.17 ± 0.18 | +0.24 ± 0.16 | +0.86 ± 0.17 | 1.91 | 0.90 | 799 / 16 |
+
+![Coefficients of the regression of L0480_N752, at fixed ν and at fixed mass](universality_stats/sensitivity_L0480_N752.png)
+
+![Coefficients of the regression of L1334_N315, at fixed ν and at fixed mass](universality_stats/sensitivity_L1334_N315.png)
+
+![Coefficients of the regression of L0240_N752, at fixed ν and at fixed mass](universality_stats/sensitivity_L0240_N752.png)
+
+### In redshift
+
+Smallest to largest offset at fixed ν over the cosmologies of a geometry, in bins of z, 200m (per cent, or the difference).
+
+| geometry | statistic | 0 ≤ z < 0.25 | 0.25 ≤ z < 0.75 | 0.75 ≤ z < 1.5 | 1.5 ≤ z < 3 | 3 ≤ z < 5.5 |
+|---|---|---|---|---|---|---|
+| L0480_N752 | P_hm/P_mm k ≤ 0.1 | -2.0 to +2.2 | -1.2 to +2.9 | -0.6 to +2.2 | -0.3 to +1.8 | -2.0 to +0.4 |
+| L0480_N752 | P_hm/P_mm 0.3–1 | -27.8 to +29.5 | -26.2 to +28.0 | -28.7 to +22.4 | -9.8 to +24.6 | -10.4 to +30.2 |
+| L0480_N752 | P_hh/P_mm k ≤ 0.1 | -13.5 to +11.7 | -8.0 to +3.6 | -17.7 to +2.5 | -9.6 to +9.5 | -18.6 to -0.6 |
+| L0480_N752 | b | -1.9 to +1.5 | -1.8 to -0.1 | -2.4 to +0.3 | -7.5 to -1.2 | -7.3 to +3.8 |
+| L0480_N752 | f(ν) | -7.9 to +4.4 | -5.4 to +5.5 | -3.1 to +5.3 | -54.0 to +3.7 | -4.9 to +3.9 |
+| L0480_N752 | c | -23.8 to +24.7 | -23.9 to +29.4 | -24.1 to +33.4 | -13.2 to +30.2 | -10.9 to +21.5 |
+| L0480_N752 | σ(ln c) | -17.3 to +21.5 | -17.5 to +21.4 | -19.5 to +39.9 | -22.2 to +22.0 | -30.7 to +28.8 |
+| L0480_N752 | b2 | -0.25 to +0.10 | -0.08 to +0.12 | -0.15 to +0.11 | -0.37 to +0.41 | -5.14 to +0.71 |
+| L0480_N752 | b_s² | -0.54 to +0.24 | -0.66 to +0.34 | -0.84 to +0.42 | -1.00 to +0.39 | -2.07 to +3.45 |
+| L0480_N752 | Δb(c) | -0.19 to +0.59 | -0.13 to +0.79 | -0.26 to +0.71 | -0.42 to +0.63 | -0.96 to +0.10 |
+| L0480_N752 | Δb(λ') | -0.35 to +0.15 | -0.36 to +0.05 | -0.14 to +0.21 | -0.26 to -0.05 | -0.72 to +1.05 |
+| L0480_N752 | λ' | -3.2 to +6.8 | -4.1 to +4.0 | -4.4 to +1.4 | -2.8 to +1.1 | -2.2 to +2.8 |
+| L0480_N752 | c/a | -1.2 to +2.6 | -1.4 to +1.9 | -1.4 to +1.2 | -1.4 to +1.0 | -2.1 to +0.9 |
+| L0480_N752 | T/|U| | -1.8 to +4.1 | -2.5 to +4.1 | -3.2 to +3.1 | -2.7 to +1.3 | -1.8 to +0.8 |
+| L0480_N752 | N_sub | -10.9 to +23.5 | -1.7 to +15.2 | – | – | – |
+| L0480_N752 | b_K | -0.01 to +0.04 | -0.01 to +0.03 | -0.03 to +0.02 | -0.02 to +0.04 | – |
+| L1334_N315 | P_hm/P_mm k ≤ 0.1 | -5.3 to +4.9 | – | – | – | – |
+| L1334_N315 | P_hm/P_mm 0.3–1 | -13.8 to +13.4 | – | – | – | – |
+| L1334_N315 | P_hh/P_mm k ≤ 0.1 | -61.3 to +203.8 | – | – | – | – |
+| L1334_N315 | b | -6.2 to +4.2 | – | – | – | – |
+| L1334_N315 | f(ν) | -44.7 to +8.2 | -45.5 to +18.2 | – | – | – |
+| L1334_N315 | c | -12.5 to +21.2 | – | – | – | – |
+| L1334_N315 | σ(ln c) | -20.6 to +5.7 | – | – | – | – |
+| L1334_N315 | b2 | -5.97 to +3.23 | – | – | – | – |
+| L1334_N315 | b_s² | -6.39 to +5.98 | – | – | – | – |
+| L0240_N752 | P_hm/P_mm k ≤ 0.1 | – | – | -2.0 to -0.2 | -2.1 to +14.0 | -13.9 to +7.0 |
+| L0240_N752 | P_hm/P_mm 0.3–1 | – | – | -27.9 to +18.9 | -30.2 to +21.7 | -22.7 to +37.7 |
+| L0240_N752 | P_hh/P_mm k ≤ 0.1 | – | – | -27.1 to -0.9 | -21.2 to +14.8 | -18.5 to +14.0 |
+| L0240_N752 | f(ν) | – | – | -8.7 to +6.7 | -12.4 to +7.8 | -62.5 to +10.6 |
+| L0240_N752 | c | – | – | -26.6 to +33.6 | -18.9 to +35.1 | -13.4 to +25.0 |
+| L0240_N752 | σ(ln c) | – | – | -19.1 to +32.2 | -20.6 to +45.0 | -31.9 to +42.2 |
+| L0240_N752 | b2 | – | – | -0.37 to +0.17 | -0.21 to +0.85 | -11.43 to +5.49 |
+| L0240_N752 | b_s² | – | – | -1.38 to +0.29 | -3.51 to +0.52 | -5.48 to +26.68 |
+| L0240_N752 | Δb(c) | – | – | -0.20 to +0.85 | -0.29 to +0.31 | -0.59 to +1.18 |
+| L0240_N752 | Δb(λ') | – | – | -0.15 to +0.13 | -0.14 to +0.49 | -4.44 to +0.72 |
+| L0240_N752 | λ' | – | – | -3.6 to +2.3 | -3.5 to +0.9 | -1.5 to +4.0 |
+| L0240_N752 | c/a | – | – | -1.4 to +2.6 | -0.9 to +2.0 | -3.2 to +1.4 |
+| L0240_N752 | T/|U| | – | – | -2.8 to +4.3 | -3.4 to +1.9 | -2.6 to +2.5 |
+| L0240_N752 | N_sub | – | – | -4.9 to +16.6 | – | – |
+| L0240_N752 | b_K | – | – | -0.03 to +0.09 | -0.07 to +0.06 | -0.17 to +0.05 |
+
+### In peak height
+
+Smallest to largest offset at fixed ν over the cosmologies of a geometry, in bins of ν, 200m (per cent, or the difference).
+
+| geometry | statistic | 0 ≤ ν < 1 | 1 ≤ ν < 1.5 | 1.5 ≤ ν < 2 | 2 ≤ ν < 3 | 3 ≤ ν < 9 |
+|---|---|---|---|---|---|---|
+| L0480_N752 | P_hm/P_mm k ≤ 0.1 | -6.7 to +2.2 | -1.4 to +0.5 | -0.3 to +4.1 | -1.7 to +3.7 | -2.1 to +1.1 |
+| L0480_N752 | P_hm/P_mm 0.3–1 | -1.7 to +33.3 | -11.1 to +48.7 | -29.5 to +37.8 | -27.3 to +16.3 | -26.5 to +24.9 |
+| L0480_N752 | P_hh/P_mm k ≤ 0.1 | -19.4 to +4.5 | -8.8 to -0.0 | -15.1 to +18.8 | -16.2 to +5.8 | -15.7 to +7.8 |
+| L0480_N752 | b | -6.8 to +7.7 | -1.8 to +2.0 | -3.3 to +2.8 | -4.7 to +0.2 | -7.6 to +0.5 |
+| L0480_N752 | f(ν) | -3.7 to +4.8 | -3.6 to +5.6 | -10.0 to +6.3 | -6.1 to +2.2 | -7.1 to +1.4 |
+| L0480_N752 | c | -5.4 to +39.0 | -14.2 to +26.2 | -22.4 to +28.7 | -24.7 to +28.0 | -19.0 to +15.8 |
+| L0480_N752 | σ(ln c) | -20.2 to -4.0 | -19.1 to +4.6 | -16.1 to +15.4 | -19.0 to +26.7 | -28.3 to +27.9 |
+| L0480_N752 | b2 | -0.03 to +0.08 | -0.07 to +0.11 | -0.00 to +0.34 | -0.42 to +0.52 | -2.44 to +0.51 |
+| L0480_N752 | b_s² | -0.02 to +0.29 | -0.08 to +0.31 | -0.71 to +0.41 | -0.98 to -0.05 | -3.01 to +3.63 |
+| L0480_N752 | Δb(c) | -0.31 to +0.09 | -0.15 to +0.14 | -0.30 to +0.59 | -0.12 to +0.65 | -0.93 to +0.10 |
+| L0480_N752 | Δb(λ') | -0.05 to +0.34 | -0.05 to +0.13 | -0.34 to +0.15 | -0.33 to -0.00 | -0.80 to +0.36 |
+| L0480_N752 | λ' | -2.7 to +1.2 | -3.1 to +1.7 | -4.4 to +8.1 | -3.9 to +5.1 | -1.3 to +2.5 |
+| L0480_N752 | c/a | -7.2 to +8.9 | -4.6 to +2.4 | -5.8 to +1.1 | -0.4 to +0.7 | -2.1 to +0.6 |
+| L0480_N752 | T/|U| | -1.0 to +0.6 | -2.0 to +0.8 | -2.8 to +4.6 | -2.4 to +3.9 | -1.8 to +1.0 |
+| L0480_N752 | N_sub | – | – | -6.6 to +30.9 | -10.9 to +20.1 | -1.1 to +12.7 |
+| L0480_N752 | b_K | – | -0.01 to +0.03 | -0.02 to +0.03 | -0.02 to +0.05 | -0.03 to +0.03 |
+| L1334_N315 | P_hm/P_mm k ≤ 0.1 | – | – | – | -2.5 to +4.6 | -5.3 to +5.3 |
+| L1334_N315 | P_hm/P_mm 0.3–1 | – | – | – | -9.1 to +6.0 | -14.7 to +13.4 |
+| L1334_N315 | P_hh/P_mm k ≤ 0.1 | – | – | – | -81.7 to +15.2 | -48.4 to +203.8 |
+| L1334_N315 | b | – | – | – | -7.5 to +7.1 | -6.4 to +4.2 |
+| L1334_N315 | f(ν) | – | – | – | – | -44.7 to +7.6 |
+| L1334_N315 | c | – | – | – | -12.6 to +18.3 | -12.5 to +21.7 |
+| L1334_N315 | σ(ln c) | – | – | – | -11.8 to +32.7 | -20.6 to +5.7 |
+| L1334_N315 | b2 | – | – | – | -3.97 to -0.52 | -6.06 to +3.23 |
+| L1334_N315 | b_s² | – | – | – | -4.14 to +0.93 | -6.50 to +5.98 |
+| L0240_N752 | P_hm/P_mm k ≤ 0.1 | – | -4.9 to +0.0 | -2.3 to +1.3 | -2.7 to +0.4 | -13.9 to +14.0 |
+| L0240_N752 | P_hm/P_mm 0.3–1 | – | -4.7 to +9.7 | -11.6 to +22.8 | -27.9 to +22.3 | -30.2 to +37.7 |
+| L0240_N752 | P_hh/P_mm k ≤ 0.1 | – | -26.5 to +2.0 | -33.5 to +2.0 | -10.3 to -0.1 | -18.0 to +21.7 |
+| L0240_N752 | f(ν) | – | -6.1 to +7.8 | -7.9 to +8.3 | -8.8 to +5.5 | -18.5 to +10.6 |
+| L0240_N752 | c | – | -29.3 to +35.6 | -21.8 to +35.4 | -26.6 to +27.8 | -18.9 to +13.9 |
+| L0240_N752 | σ(ln c) | – | -21.3 to +28.1 | -19.8 to +29.6 | -24.0 to +32.2 | -31.9 to +45.0 |
+| L0240_N752 | b2 | – | -0.17 to +0.66 | -0.36 to +0.35 | -0.37 to +2.34 | -11.43 to +4.50 |
+| L0240_N752 | b_s² | – | -0.21 to +0.29 | -0.16 to +0.61 | -1.38 to +0.77 | -6.42 to +26.68 |
+| L0240_N752 | Δb(c) | – | -0.17 to +0.20 | -0.38 to +0.06 | -0.35 to +0.85 | -0.74 to +1.18 |
+| L0240_N752 | Δb(λ') | – | -0.23 to +0.67 | -0.19 to +0.15 | -0.25 to +0.30 | -4.44 to +0.72 |
+| L0240_N752 | λ' | – | -4.0 to +0.3 | -2.0 to +2.3 | -3.1 to +2.0 | -1.4 to +4.3 |
+| L0240_N752 | c/a | – | -8.2 to +3.4 | -2.4 to +1.8 | -0.7 to +1.3 | -3.2 to +1.8 |
+| L0240_N752 | T/|U| | – | -2.9 to +3.2 | -3.4 to +3.0 | -2.8 to +4.3 | -1.9 to +2.2 |
+| L0240_N752 | N_sub | – | – | – | -4.9 to +16.6 | – |
+| L0240_N752 | b_K | – | -0.03 to +0.05 | -0.05 to +0.07 | -0.05 to +0.09 | -0.13 to +0.04 |
 
 ### Per run, 200m
 
 | run | σ8 | Ω_m | P_hm/P_mm k ≤ 0.1 | P_hm/P_mm 0.3–1 | b | c | f(ν) | c ≥ 2 000 | b at fixed M | c at fixed M | f at fixed M |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| `c01_L0240_N0752` | 0.665 | 0.240 | +0.4 ± 1.3 | -8.3 ± 0.1 | – | -15.4 ± 0.1 | -5.1 ± 0.2 | -7.1 ± 0.7 | – | -17.7 ± 0.1 | -59.6 ± 0.1 |
 | `c01_L0480_N0188` | 0.665 | 0.240 | -4.9 ± 3.5 | -7.9 ± 0.4 | +15.1 ± 14.5 | -4.3 ± 1.9 | +0.7 ± 3.0 | – | +24.3 ± 25.8 | -9.1 ± 2.8 | -72.1 ± 1.3 |
-| `c01_L0480_N0752` | 0.665 | 0.240 | -0.2 ± 0.4 | -11.7 ± 0.0 | -1.0 ± 0.9 | -13.1 ± 0.1 | -3.0 ± 0.1 | -5.8 ± 0.4 | +45.2 ± 1.5 | -18.9 ± 0.1 | -33.4 ± 0.1 |
-| `c01_L1334_N0315` | 0.665 | 0.240 | – | – | – | – | -14.0 ± 1.8 | – | – | – | -90.5 ± 0.3 |
+| `c01_L0480_N0752` | 0.665 | 0.240 | -0.2 ± 0.4 | -11.6 ± 0.0 | -1.0 ± 0.9 | -13.1 ± 0.1 | -3.0 ± 0.1 | -5.8 ± 0.4 | +45.2 ± 1.5 | -18.9 ± 0.1 | -40.9 ± 0.1 |
+| `c01_L1334_N0315` | 0.665 | 0.240 | – | – | – | – | -9.4 ± 1.4 | – | – | – | -90.3 ± 0.3 |
+| `c02_L0240_N0752` | 0.973 | 0.400 | -1.9 ± 1.5 | +6.5 ± 0.1 | – | +16.6 ± 0.2 | +3.3 ± 0.4 | +11.1 ± 0.8 | – | +15.2 ± 0.1 | +29.6 ± 0.2 |
 | `c02_L0480_N0188` | 0.973 | 0.400 | +0.8 ± 3.1 | +2.4 ± 0.3 | -6.2 ± 12.0 | +14.7 ± 2.2 | -8.5 ± 2.5 | – | -33.2 ± 6.5 | +12.2 ± 1.2 | +101.1 ± 2.7 |
-| `c02_L0480_N0752` | 0.973 | 0.400 | +0.0 ± 0.5 | +9.0 ± 0.0 | -2.3 ± 1.7 | +13.9 ± 0.1 | +2.3 ± 0.2 | +7.2 ± 0.4 | -28.2 ± 0.9 | +23.8 ± 0.1 | +9.9 ± 0.1 |
-| `c02_L1334_N0315` | 0.973 | 0.400 | -1.5 ± 0.5 | -7.7 ± 0.1 | -1.7 ± 2.4 | +6.6 ± 0.8 | -6.0 ± 1.1 | – | -24.0 ± 1.2 | +3.3 ± 0.4 | +383.5 ± 2.3 |
-| `c03_L1334_N0315` | 0.860 | 0.309 | -0.0 ± 0.4 | -0.8 ± 0.1 | -0.7 ± 2.0 | +0.8 ± 0.6 | +0.7 ± 1.0 | – | -7.7 ± 1.8 | +1.5 ± 0.5 | +50.7 ± 1.1 |
-| `c04_L1334_N0315` | 0.760 | 0.309 | -2.6 ± 0.7 | +1.9 ± 0.2 | -0.7 ± 3.2 | +1.5 ± 0.9 | -6.1 ± 1.1 | – | +10.8 ± 2.6 | -1.5 ± 0.7 | -48.6 ± 0.7 |
-| `c05_L1334_N0315` | 0.711 | 0.309 | – | – | – | – | -14.3 ± 1.4 | – | – | – | -74.7 ± 0.5 |
+| `c02_L0480_N0752` | 0.973 | 0.400 | -0.0 ± 0.5 | +8.8 ± 0.0 | -2.3 ± 1.7 | +13.8 ± 0.1 | +2.3 ± 0.2 | +7.2 ± 0.4 | -28.6 ± 0.8 | +21.5 ± 0.1 | +11.1 ± 0.1 |
+| `c02_L1334_N0315` | 0.973 | 0.400 | -1.4 ± 0.3 | -7.5 ± 0.1 | -1.1 ± 1.6 | +5.3 ± 0.5 | -6.2 ± 0.9 | – | -24.7 ± 0.8 | +3.6 ± 0.3 | +350.0 ± 1.7 |
+| `c03_L0240_N0752` | 0.860 | 0.309 | -1.0 ± 1.2 | +2.2 ± 0.1 | – | +6.4 ± 0.1 | +1.1 ± 0.2 | +3.5 ± 0.6 | – | +4.9 ± 0.1 | +10.4 ± 0.2 |
+| `c03_L1334_N0315` | 0.860 | 0.309 | +0.2 ± 0.3 | -1.2 ± 0.1 | -0.3 ± 1.3 | -0.4 ± 0.4 | +0.8 ± 0.8 | – | -6.9 ± 1.2 | +0.2 ± 0.3 | +49.6 ± 0.9 |
+| `c04_L0240_N0752` | 0.760 | 0.309 | -0.4 ± 1.2 | -3.0 ± 0.1 | – | -8.1 ± 0.1 | -2.2 ± 0.2 | -3.6 ± 0.5 | – | -6.9 ± 0.1 | -17.4 ± 0.2 |
+| `c04_L0480_N0752` | 0.760 | 0.309 | -0.2 ± 0.4 | -4.1 ± 0.0 | -0.9 ± 1.0 | -7.9 ± 0.1 | -1.7 ± 0.1 | -3.6 ± 0.3 | +10.7 ± 1.1 | -8.4 ± 0.1 | -9.3 ± 0.1 |
+| `c04_L1334_N0315` | 0.760 | 0.309 | -1.8 ± 0.4 | +1.6 ± 0.1 | +1.3 ± 1.9 | +5.4 ± 0.5 | -3.8 ± 0.8 | – | +12.5 ± 1.7 | -3.6 ± 0.5 | -47.2 ± 0.6 |
+| `c05_L0240_N0752` | 0.711 | 0.309 | -0.1 ± 1.3 | -6.2 ± 0.1 | – | -13.1 ± 0.1 | -3.7 ± 0.2 | -5.8 ± 0.6 | – | -13.1 ± 0.1 | -38.5 ± 0.2 |
+| `c05_L1334_N0315` | 0.711 | 0.309 | -5.1 ± 1.0 | +1.7 ± 0.3 | -1.0 ± 4.9 | +1.5 ± 1.3 | -10.7 ± 1.1 | – | +23.0 ± 2.5 | -4.8 ± 0.6 | -73.7 ± 0.4 |
+| `c06_L0240_N0752` | 0.980 | 0.309 | -1.4 ± 1.4 | +8.7 ± 0.1 | – | +16.1 ± 0.2 | +3.9 ± 0.4 | +10.7 ± 0.9 | – | +16.4 ± 0.1 | +25.7 ± 0.2 |
 | `c06_L0480_N0188` | 0.980 | 0.309 | +2.5 ± 3.0 | +4.4 ± 0.3 | -3.2 ± 10.9 | +21.0 ± 2.3 | -5.5 ± 2.9 | – | -30.1 ± 6.2 | +18.8 ± 1.3 | +89.4 ± 2.8 |
-| `c06_L1334_N0315` | 0.980 | 0.309 | +0.2 ± 0.5 | -2.5 ± 0.1 | -4.5 ± 2.2 | +11.4 ± 0.8 | +0.7 ± 1.3 | – | -22.6 ± 1.1 | +7.2 ± 0.4 | +255.7 ± 1.5 |
+| `c06_L0480_N0752` | 0.980 | 0.309 | -0.2 ± 0.4 | +10.3 ± 0.0 | -1.8 ± 1.6 | +17.0 ± 0.1 | +3.3 ± 0.2 | +11.1 ± 0.5 | -24.9 ± 0.8 | +24.3 ± 0.1 | +13.0 ± 0.1 |
+| `c06_L1334_N0315` | 0.980 | 0.309 | +0.2 ± 0.3 | -2.6 ± 0.1 | -4.1 ± 1.5 | +9.9 ± 0.5 | -0.8 ± 1.0 | – | -23.0 ± 0.7 | +7.5 ± 0.3 | +230.5 ± 1.2 |
+| `c07_L0240_N0752` | 0.802 | 0.309 | -0.6 ± 1.1 | -1.0 ± 0.1 | – | -7.2 ± 0.1 | -2.2 ± 0.2 | -3.8 ± 0.5 | – | -5.9 ± 0.1 | -10.0 ± 0.2 |
 | `c07_L0480_N0188` | 0.802 | 0.309 | +0.2 ± 2.3 | +0.3 ± 0.3 | -9.0 ± 8.2 | -2.0 ± 1.3 | +0.4 ± 1.9 | – | -6.7 ± 9.0 | -3.0 ± 1.4 | -6.2 ± 2.1 |
-| `c07_L1334_N0315` | 0.802 | 0.309 | +0.9 ± 0.5 | +2.7 ± 0.1 | +0.5 ± 2.3 | +0.1 ± 0.6 | +0.6 ± 0.9 | – | +1.9 ± 2.2 | -2.5 ± 0.6 | -5.7 ± 1.0 |
-| `c09_L1334_N0315` | 0.740 | 0.309 | -7.5 ± 1.1 | -1.4 ± 0.3 | -2.3 ± 5.6 | +5.2 ± 1.5 | -8.2 ± 1.2 | – | +18.3 ± 3.6 | -2.5 ± 0.9 | -67.1 ± 0.6 |
+| `c07_L0480_N0752` | 0.802 | 0.309 | -0.1 ± 0.3 | -1.4 ± 0.0 | -1.6 ± 1.0 | -6.2 ± 0.1 | -1.7 ± 0.1 | -3.0 ± 0.3 | +3.2 ± 1.1 | -6.0 ± 0.1 | -4.8 ± 0.1 |
+| `c07_L1334_N0315` | 0.802 | 0.309 | +0.7 ± 0.3 | +2.6 ± 0.1 | -0.3 ± 1.4 | -1.0 ± 0.4 | +0.6 ± 0.7 | – | +0.9 ± 1.4 | -2.6 ± 0.4 | -5.1 ± 0.8 |
+| `c08_L0240_N0752` | 0.826 | 0.309 | -0.9 ± 1.2 | +0.8 ± 0.1 | – | +5.0 ± 0.1 | +1.2 ± 0.2 | +2.8 ± 0.5 | – | +4.4 ± 0.1 | +6.4 ± 0.2 |
+| `c08_L1334_N0315` | 0.826 | 0.309 | -0.4 ± 0.3 | -1.9 ± 0.1 | +0.3 ± 1.3 | -1.7 ± 0.4 | -1.0 ± 0.9 | – | -0.5 ± 1.3 | -0.9 ± 0.4 | +4.0 ± 0.8 |
+| `c09_L0240_N0752` | 0.740 | 0.309 | -0.4 ± 1.2 | -3.9 ± 0.1 | – | -8.1 ± 0.1 | -2.2 ± 0.2 | -3.8 ± 0.5 | – | -6.7 ± 0.1 | -18.7 ± 0.2 |
+| `c09_L1334_N0315` | 0.740 | 0.309 | -5.3 ± 0.5 | -1.6 ± 0.2 | -1.6 ± 2.7 | +2.4 ± 0.7 | -5.6 ± 1.0 | – | +17.1 ± 2.3 | -3.9 ± 0.6 | -65.6 ± 0.5 |
+| `c10_L0240_N0752` | 0.898 | 0.309 | -1.3 ± 1.2 | +4.0 ± 0.1 | – | +7.6 ± 0.1 | +1.9 ± 0.2 | +4.3 ± 0.6 | – | +6.1 ± 0.1 | +13.1 ± 0.2 |
 | `c10_L0480_N0188` | 0.898 | 0.309 | -0.4 ± 2.5 | +4.2 ± 0.3 | -7.9 ± 8.9 | +6.8 ± 1.6 | -1.5 ± 2.2 | – | -17.7 ± 7.3 | +6.1 ± 1.4 | +37.6 ± 2.3 |
-| `c10_L0480_N0752` | 0.898 | 0.309 | -0.1 ± 0.4 | +4.9 ± 0.0 | -1.5 ± 1.2 | +8.0 ± 0.1 | +1.6 ± 0.2 | +4.0 ± 0.4 | -12.4 ± 0.9 | +9.3 ± 0.1 | +6.4 ± 0.1 |
-| `c10_L1334_N0315` | 0.898 | 0.309 | +0.7 ± 0.4 | +1.6 ± 0.1 | -2.6 ± 2.2 | +1.1 ± 0.8 | +2.8 ± 1.2 | – | -14.1 ± 1.4 | -0.6 ± 0.5 | +127.0 ± 1.3 |
-| `c11_L1334_N0315` | 0.670 | 0.240 | – | – | – | – | -10.0 ± 1.6 | – | – | – | -87.1 ± 0.4 |
-| `c12_L1334_N0315` | 0.565 | 0.240 | – | – | – | – | -56.4 ± 3.8 | – | – | – | -97.9 ± 0.2 |
-| `c13_L1334_N0315` | 0.765 | 0.240 | +0.1 ± 0.5 | +4.8 ± 0.2 | -1.8 ± 2.6 | +12.2 ± 0.8 | +5.8 ± 1.0 | – | +17.0 ± 3.6 | +0.5 ± 1.2 | -59.9 ± 0.7 |
-| `c14_L1334_N0315` | 0.961 | 0.240 | +1.6 ± 0.4 | +3.3 ± 0.1 | -6.6 ± 2.1 | +14.8 ± 0.8 | +9.1 ± 1.3 | – | -16.3 ± 1.4 | +8.8 ± 0.6 | +169.8 ± 1.6 |
+| `c10_L0480_N0752` | 0.898 | 0.309 | -0.1 ± 0.4 | +5.1 ± 0.0 | -1.5 ± 1.2 | +7.9 ± 0.1 | +1.6 ± 0.2 | +4.0 ± 0.4 | -12.7 ± 0.9 | +8.8 ± 0.1 | +7.4 ± 0.1 |
+| `c10_L1334_N0315` | 0.898 | 0.309 | +1.0 ± 0.3 | +1.6 ± 0.1 | -1.1 ± 1.4 | +3.0 ± 0.5 | +3.1 ± 0.9 | – | -14.0 ± 0.9 | +0.3 ± 0.3 | +119.4 ± 1.1 |
+| `c11_L0240_N0752` | 0.670 | 0.240 | +0.0 ± 1.3 | -8.9 ± 0.1 | – | -18.7 ± 0.1 | -6.8 ± 0.2 | -10.8 ± 0.7 | – | -23.0 ± 0.1 | -69.4 ± 0.1 |
+| `c11_L1334_N0315` | 0.670 | 0.240 | -3.1 ± 0.9 | +13.4 ± 0.3 | -4.4 ± 4.6 | +12.6 ± 1.3 | -5.6 ± 1.3 | – | +37.8 ± 2.9 | -8.2 ± 0.7 | -86.7 ± 0.4 |
+| `c12_L0240_N0752` | 0.565 | 0.240 | -0.0 ± 1.6 | -17.3 ± 0.1 | – | -18.6 ± 0.1 | -7.6 ± 0.3 | -11.2 ± 1.0 | – | -25.5 ± 0.1 | -89.0 ± 0.1 |
+| `c12_L1334_N0315` | 0.565 | 0.240 | – | – | – | – | -44.7 ± 3.1 | – | – | – | -98.2 ± 0.1 |
+| `c13_L0240_N0752` | 0.765 | 0.240 | -0.4 ± 1.1 | -1.3 ± 0.1 | – | -8.5 ± 0.1 | -2.5 ± 0.2 | -3.8 ± 0.5 | – | -6.6 ± 0.1 | -20.0 ± 0.2 |
+| `c13_L1334_N0315` | 0.765 | 0.240 | +0.8 ± 0.3 | +4.5 ± 0.1 | -0.9 ± 1.6 | +12.9 ± 0.5 | +7.2 ± 0.8 | – | +17.9 ± 2.3 | -1.9 ± 0.7 | -59.3 ± 0.6 |
+| `c14_L0240_N0752` | 0.961 | 0.240 | -1.3 ± 1.4 | +9.3 ± 0.1 | – | +15.3 ± 0.2 | +3.6 ± 0.4 | +9.1 ± 0.9 | – | +16.7 ± 0.1 | +24.8 ± 0.2 |
+| `c14_L1334_N0315` | 0.961 | 0.240 | +1.9 ± 0.3 | +3.2 ± 0.1 | -6.2 ± 1.4 | +14.1 ± 0.5 | +7.2 ± 1.0 | – | -16.0 ± 0.9 | +10.3 ± 0.4 | +155.3 ± 1.3 |
+| `c15_L0240_N0752` | 0.475 | 0.240 | +0.4 ± 2.4 | -28.3 ± 0.1 | – | -26.2 ± 0.2 | -10.3 ± 0.4 | – | – | -38.7 ± 0.2 | -99.0 ± 0.0 |
 | `c15_L0480_N0188` | 0.475 | 0.240 | – | – | – | – | -16.3 ± 12.2 | – | – | – | -97.9 ± 0.4 |
 | `c15_L0480_N0752` | 0.475 | 0.240 | -1.4 ± 0.5 | -27.5 ± 0.0 | +0.8 ± 1.1 | -23.9 ± 0.1 | -7.3 ± 0.2 | -19.6 ± 1.9 | +161.6 ± 3.1 | -43.9 ± 0.1 | -95.0 ± 0.0 |
-| `c16_L1334_N0315` | 0.587 | 0.240 | – | – | – | – | -35.3 ± 2.9 | – | – | – | -97.0 ± 0.2 |
-| `c18_L1334_N0315` | 0.669 | 0.240 | – | – | – | – | -17.8 ± 1.8 | – | – | – | -91.9 ± 0.3 |
-| `c19_L1334_N0315` | 0.790 | 0.400 | -3.2 ± 0.6 | -4.7 ± 0.2 | -0.6 ± 3.2 | -3.6 ± 0.8 | -8.7 ± 1.0 | – | -2.9 ± 3.3 | -3.9 ± 0.8 | -6.0 ± 1.0 |
-| `c20_L1334_N0315` | 0.985 | 0.400 | -1.0 ± 0.5 | -6.7 ± 0.1 | -3.5 ± 2.4 | +4.5 ± 0.8 | -5.4 ± 1.3 | – | -26.3 ± 1.2 | +3.6 ± 0.4 | +442.5 ± 2.4 |
+| `c16_L0240_N0752` | 0.587 | 0.240 | +0.2 ± 1.6 | -16.0 ± 0.1 | – | -19.3 ± 0.1 | -7.8 ± 0.3 | -12.6 ± 1.0 | – | -26.4 ± 0.1 | -89.1 ± 0.1 |
+| `c16_L1334_N0315` | 0.587 | 0.240 | – | – | – | – | -29.4 ± 2.4 | – | – | – | -96.9 ± 0.2 |
+| `c17_L0240_N0752` | 0.783 | 0.240 | -0.5 ± 1.1 | -0.9 ± 0.1 | – | -10.8 ± 0.1 | -3.2 ± 0.2 | -6.5 ± 0.5 | – | -9.0 ± 0.1 | -22.6 ± 0.2 |
+| `c17_L1334_N0315` | 0.783 | 0.240 | +4.9 ± 0.2 | +12.2 ± 0.1 | -0.4 ± 1.1 | +2.2 ± 0.4 | +7.6 ± 0.8 | – | +11.9 ± 1.5 | -5.1 ± 0.5 | -32.5 ± 0.7 |
+| `c18_L0240_N0752` | 0.669 | 0.240 | +0.4 ± 1.3 | -7.1 ± 0.1 | – | -11.1 ± 0.1 | -3.5 ± 0.2 | -4.8 ± 0.6 | – | -11.7 ± 0.1 | -48.1 ± 0.1 |
+| `c18_L1334_N0315` | 0.669 | 0.240 | – | – | – | – | -13.2 ± 1.4 | – | – | – | -91.9 ± 0.2 |
+| `c19_L0240_N0752` | 0.790 | 0.400 | -0.8 ± 1.2 | -2.6 ± 0.1 | – | -5.4 ± 0.1 | -2.1 ± 0.2 | -1.9 ± 0.5 | – | -5.0 ± 0.1 | -5.5 ± 0.2 |
+| `c19_L1334_N0315` | 0.790 | 0.400 | -3.0 ± 0.4 | -4.3 ± 0.1 | +0.7 ± 2.0 | -4.2 ± 0.5 | -6.7 ± 0.8 | – | -1.5 ± 2.0 | -4.1 ± 0.5 | -0.2 ± 0.8 |
+| `c20_L0240_N0752` | 0.985 | 0.400 | -1.6 ± 1.5 | +7.4 ± 0.1 | – | +16.5 ± 0.2 | +3.8 ± 0.4 | +11.6 ± 0.8 | – | +16.1 ± 0.1 | +30.6 ± 0.2 |
+| `c20_L1334_N0315` | 0.985 | 0.400 | -1.2 ± 0.3 | -6.7 ± 0.1 | -2.7 ± 1.6 | +2.8 ± 0.5 | -6.2 ± 1.0 | – | -26.7 ± 0.8 | +4.3 ± 0.3 | +398.1 ± 1.8 |
+| `c21_L0240_N0752` | 1.303 | 0.400 | -13.9 ± 13.2 | +37.7 ± 0.9 | – | +1.3 ± 2.7 | +7.1 ± 6.1 | – | – | -4.1 ± 0.2 | +1302.4 ± 5.3 |
 | `c21_L0480_N0188` | 1.303 | 0.400 | +6.2 ± 4.7 | +5.6 ± 0.4 | +17.4 ± 16.9 | +25.5 ± 3.6 | -4.0 ± 4.2 | – | -53.2 ± 4.3 | +49.4 ± 1.3 | +213.4 ± 3.3 |
-| `c21_L1334_N0315` | 1.303 | 0.400 | +4.1 ± 0.6 | -9.3 ± 0.1 | -7.2 ± 2.9 | +21.6 ± 1.3 | -15.2 ± 1.6 | – | -55.1 ± 0.6 | +28.6 ± 0.3 | +1762.8 ± 4.5 |
-| `c22_L1334_N0315` | 1.120 | 0.400 | -1.4 ± 0.6 | -14.2 ± 0.1 | -2.2 ± 2.9 | +15.0 ± 1.0 | -11.9 ± 1.5 | – | -39.1 ± 0.9 | +15.1 ± 0.4 | +806.8 ± 3.0 |
-| `c23_L1334_N0315` | 0.875 | 0.400 | -0.5 ± 0.4 | -0.2 ± 0.1 | -2.2 ± 2.1 | -4.0 ± 0.6 | -5.3 ± 1.0 | – | -18.5 ± 1.6 | -3.8 ± 0.5 | +181.3 ± 1.8 |
-| `c24_L1334_N0315` | 0.741 | 0.400 | – | – | – | – | -19.4 ± 1.3 | – | – | – | -58.6 ± 0.7 |
-| `c25_L1334_N0315` | 0.972 | 0.400 | -1.5 ± 0.5 | -8.6 ± 0.1 | -2.4 ± 2.4 | +4.6 ± 0.8 | -7.4 ± 1.0 | – | -23.1 ± 1.3 | +3.2 ± 0.4 | +369.1 ± 2.2 |
+| `c21_L0480_N0752` | 1.303 | 0.400 | +2.0 ± 0.6 | +27.1 ± 0.0 | -0.7 ± 2.6 | +27.1 ± 0.2 | +4.7 ± 0.4 | +22.1 ± 0.8 | -52.2 ± 0.6 | +52.1 ± 0.1 | +8.3 ± 0.1 |
+| `c21_L1334_N0315` | 1.303 | 0.400 | +4.1 ± 0.4 | -9.1 ± 0.1 | -4.4 ± 2.0 | +21.2 ± 0.9 | -13.3 ± 1.3 | – | -55.0 ± 0.4 | +27.1 ± 0.2 | +1428.8 ± 3.2 |
+| `c22_L0240_N0752` | 1.120 | 0.400 | -7.3 ± 11.1 | +20.2 ± 0.7 | – | +13.9 ± 2.1 | +10.6 ± 5.6 | – | – | -4.1 ± 0.2 | +1055.9 ± 4.6 |
+| `c22_L1334_N0315` | 1.120 | 0.400 | -1.5 ± 0.4 | -13.8 ± 0.1 | -3.8 ± 1.9 | +16.7 ± 0.7 | -16.2 ± 1.1 | – | -38.7 ± 0.6 | +14.9 ± 0.2 | +689.1 ± 2.2 |
+| `c23_L0240_N0752` | 0.875 | 0.400 | -0.9 ± 1.2 | +0.9 ± 0.1 | – | +0.7 ± 0.1 | +0.1 ± 0.2 | +0.2 ± 0.5 | – | -0.9 ± 0.1 | +7.9 ± 0.2 |
+| `c23_L1334_N0315` | 0.875 | 0.400 | -0.0 ± 0.3 | -0.3 ± 0.1 | -0.1 ± 1.4 | -4.4 ± 0.4 | -6.0 ± 0.8 | – | -17.2 ± 1.0 | -4.5 ± 0.3 | +173.1 ± 1.4 |
+| `c24_L0240_N0752` | 0.741 | 0.400 | -0.5 ± 1.2 | -4.7 ± 0.1 | – | -4.5 ± 0.1 | -1.7 ± 0.2 | -1.5 ± 0.5 | – | -3.9 ± 0.1 | -10.5 ± 0.2 |
+| `c24_L1334_N0315` | 0.741 | 0.400 | -4.3 ± 1.3 | -7.6 ± 0.3 | +4.2 ± 6.9 | -12.5 ± 1.6 | -15.9 ± 1.0 | – | +14.2 ± 2.8 | -10.3 ± 0.7 | -54.4 ± 0.6 |
+| `c25_L0240_N0752` | 0.972 | 0.400 | -2.1 ± 1.5 | +6.6 ± 0.1 | – | +15.7 ± 0.2 | +3.3 ± 0.4 | +11.1 ± 0.8 | – | +14.5 ± 0.1 | +29.2 ± 0.2 |
+| `c25_L1334_N0315` | 0.972 | 0.400 | -1.5 ± 0.3 | -8.3 ± 0.1 | -1.6 ± 1.6 | +4.6 ± 0.5 | -7.3 ± 0.9 | – | -23.6 ± 0.8 | +5.8 ± 0.3 | +337.7 ± 1.7 |
+| `c26_L0240_N0752` | 1.228 | 0.400 | -1.6 ± 2.1 | +21.5 ± 0.1 | – | +31.6 ± 0.4 | +6.9 ± 0.7 | +24.7 ± 1.6 | – | +37.0 ± 0.1 | +39.2 ± 0.2 |
 | `c26_L0480_N0188` | 1.228 | 0.400 | +3.6 ± 3.6 | +6.3 ± 0.3 | -12.5 ± 12.0 | +23.8 ± 2.8 | -7.1 ± 3.8 | – | -49.4 ± 4.8 | +43.7 ± 1.3 | +196.9 ± 3.2 |
-| `c26_L1334_N0315` | 1.228 | 0.400 | +3.9 ± 0.6 | -9.9 ± 0.1 | -6.5 ± 3.0 | +24.1 ± 1.2 | -19.7 ± 1.3 | – | -50.7 ± 0.7 | +20.2 ± 0.3 | +1373.0 ± 3.9 |
+| `c26_L0480_N0752` | 1.228 | 0.400 | +1.7 ± 0.6 | +22.8 ± 0.0 | -0.3 ± 2.5 | +27.5 ± 0.2 | +4.7 ± 0.4 | +21.0 ± 0.8 | -49.1 ± 0.6 | +52.6 ± 0.1 | +10.2 ± 0.1 |
+| `c26_L1334_N0315` | 1.228 | 0.400 | +3.0 ± 0.4 | -10.3 ± 0.1 | -4.2 ± 2.0 | +19.8 ± 0.8 | -17.5 ± 1.0 | – | -50.1 ± 0.4 | +22.1 ± 0.2 | +1123.3 ± 2.8 |
 
-All offsets in per cent; ± is the lower bound of the error described above.
+The other statistics at fixed ν, runs of 300³ particles or more:
 
-![X / X_c00 − 1 at fixed ν (top) and at fixed mass (bottom), z = 0, 752³ particles in 480 Mpc/h](universality_stats/curves_L0480_N0752.png)
+| run | P_hh/P_mm k ≤ 0.1 | σ(ln c) | b2 | b_s² | Δb(c) | Δb(λ') | λ' | c/a | T/|U| | N_sub | b_K |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `c01_L0240_N0752` | -2.5 ± 1.9 | +19.4 ± 0.2 | +0.13 ± 0.08 | +0.12 ± 0.13 | +0.12 ± 0.05 | -0.05 ± 0.05 | +0.2 ± 0.4 | -0.4 ± 0.4 | +1.6 ± 0.1 | -0.2 ± 2.6 | +0.05 ± 0.01 |
+| `c01_L0480_N0752` | +0.3 ± 0.8 | +10.1 ± 0.1 | +0.08 ± 0.02 | -0.14 ± 0.03 | +0.14 ± 0.02 | -0.09 ± 0.02 | +1.5 ± 0.2 | -0.8 ± 0.3 | +1.2 ± 0.0 | -10.9 ± 1.6 | +0.02 ± 0.00 |
+| `c02_L0240_N0752` | -7.0 ± 2.7 | -13.6 ± 0.2 | +0.07 ± 0.10 | -0.11 ± 0.14 | -0.05 ± 0.07 | -0.02 ± 0.07 | -0.4 ± 0.4 | +1.0 ± 0.4 | -1.6 ± 0.1 | +6.5 ± 2.3 | -0.04 ± 0.01 |
+| `c02_L0480_N0752` | -6.2 ± 1.3 | -9.7 ± 0.1 | -0.03 ± 0.02 | +0.06 ± 0.03 | -0.10 ± 0.02 | +0.03 ± 0.02 | -1.2 ± 0.2 | +0.9 ± 0.3 | -1.0 ± 0.0 | +12.8 ± 1.3 | -0.01 ± 0.00 |
+| `c02_L1334_N0315` | -24.4 ± 3.6 | +1.8 ± 0.7 | -1.94 ± 0.07 | -2.25 ± 0.09 | – | – | – | – | – | – | – |
+| `c03_L0240_N0752` | -4.7 ± 1.9 | -5.0 ± 0.1 | -0.02 ± 0.07 | +0.04 ± 0.10 | -0.04 ± 0.04 | -0.05 ± 0.04 | +0.2 ± 0.3 | +0.9 ± 0.2 | -0.4 ± 0.0 | +3.4 ± 1.8 | -0.01 ± 0.01 |
+| `c03_L1334_N0315` | -31.5 ± 3.0 | +5.0 ± 0.6 | -1.00 ± 0.06 | -0.65 ± 0.09 | – | – | – | – | – | – | – |
+| `c04_L0240_N0752` | -4.1 ± 1.7 | +7.6 ± 0.1 | +0.11 ± 0.07 | -0.11 ± 0.10 | -0.03 ± 0.04 | -0.03 ± 0.04 | -0.1 ± 0.3 | -1.0 ± 0.3 | +0.6 ± 0.0 | -0.9 ± 1.8 | +0.00 ± 0.01 |
+| `c04_L0480_N0752` | -0.7 ± 0.8 | +3.1 ± 0.1 | -0.00 ± 0.02 | -0.03 ± 0.02 | +0.02 ± 0.01 | -0.05 ± 0.01 | +0.7 ± 0.2 | -1.2 ± 0.2 | +0.5 ± 0.0 | -2.0 ± 1.1 | -0.00 ± 0.00 |
+| `c04_L1334_N0315` | +8.8 ± 4.3 | -12.1 ± 0.6 | +0.64 ± 0.10 | +1.73 ± 0.14 | – | – | – | – | – | – | – |
+| `c05_L0240_N0752` | -2.5 ± 1.9 | +14.6 ± 0.2 | +0.06 ± 0.08 | +0.04 ± 0.12 | +0.13 ± 0.04 | -0.05 ± 0.04 | -0.0 ± 0.3 | -0.8 ± 0.4 | +1.1 ± 0.1 | +4.0 ± 2.4 | +0.00 ± 0.01 |
+| `c05_L1334_N0315` | +42.3 ± 17.9 | -7.6 ± 1.8 | +0.74 ± 0.29 | +5.24 ± 0.40 | – | – | – | – | – | – | – |
+| `c06_L0240_N0752` | -3.7 ± 2.7 | -14.8 ± 0.2 | +0.04 ± 0.09 | -0.06 ± 0.13 | -0.18 ± 0.06 | +0.06 ± 0.06 | -0.3 ± 0.5 | +1.1 ± 0.4 | -1.5 ± 0.1 | +10.0 ± 2.7 | -0.01 ± 0.01 |
+| `c06_L0480_N0752` | -3.2 ± 1.3 | -10.5 ± 0.1 | -0.00 ± 0.02 | +0.08 ± 0.02 | -0.06 ± 0.02 | +0.01 ± 0.02 | -1.4 ± 0.2 | +1.7 ± 0.3 | -1.3 ± 0.0 | +4.7 ± 1.3 | +0.02 ± 0.00 |
+| `c06_L1334_N0315` | -8.0 ± 3.2 | +0.3 ± 0.7 | -3.37 ± 0.06 | -2.16 ± 0.08 | – | – | – | – | – | – | – |
+| `c07_L0240_N0752` | -4.1 ± 1.7 | +4.1 ± 0.1 | +0.06 ± 0.06 | -0.04 ± 0.09 | -0.07 ± 0.04 | -0.05 ± 0.04 | -0.1 ± 0.2 | -0.5 ± 0.2 | +0.6 ± 0.0 | -0.9 ± 1.6 | +0.00 ± 0.01 |
+| `c07_L0480_N0752` | -0.5 ± 0.8 | +0.9 ± 0.1 | +0.00 ± 0.01 | -0.01 ± 0.02 | +0.02 ± 0.01 | -0.04 ± 0.01 | +0.0 ± 0.1 | -0.6 ± 0.1 | +0.5 ± 0.0 | -2.6 ± 1.0 | +0.00 ± 0.00 |
+| `c07_L1334_N0315` | +17.9 ± 3.2 | +0.4 ± 0.6 | -0.04 ± 0.07 | +0.13 ± 0.10 | – | – | – | – | – | – | – |
+| `c08_L0240_N0752` | -4.7 ± 1.8 | -2.5 ± 0.1 | +0.01 ± 0.07 | -0.01 ± 0.10 | -0.03 ± 0.04 | -0.02 ± 0.04 | +0.3 ± 0.2 | +0.6 ± 0.2 | -0.4 ± 0.0 | +2.1 ± 1.5 | +0.00 ± 0.01 |
+| `c08_L1334_N0315` | +2.2 ± 3.0 | +3.3 ± 0.5 | -0.15 ± 0.06 | -0.01 ± 0.09 | – | – | – | – | – | – | – |
+| `c09_L0240_N0752` | -2.2 ± 1.8 | +8.5 ± 0.1 | +0.09 ± 0.07 | -0.05 ± 0.11 | -0.13 ± 0.04 | -0.00 ± 0.04 | -0.0 ± 0.3 | -1.1 ± 0.3 | +0.5 ± 0.0 | -4.9 ± 1.7 | -0.00 ± 0.01 |
+| `c09_L1334_N0315` | -28.5 ± 6.5 | -4.4 ± 1.0 | +0.53 ± 0.15 | +3.34 ± 0.21 | – | – | – | – | – | – | – |
+| `c10_L0240_N0752` | -3.5 ± 2.0 | -7.8 ± 0.2 | +0.02 ± 0.07 | +0.02 ± 0.10 | -0.07 ± 0.04 | +0.01 ± 0.05 | +0.6 ± 0.3 | +1.1 ± 0.3 | -0.5 ± 0.0 | +3.8 ± 1.8 | +0.00 ± 0.01 |
+| `c10_L0480_N0752` | -1.0 ± 0.9 | -5.5 ± 0.1 | +0.02 ± 0.01 | +0.05 ± 0.02 | -0.01 ± 0.02 | -0.02 ± 0.02 | -0.2 ± 0.2 | +1.0 ± 0.2 | -0.4 ± 0.0 | +0.1 ± 1.2 | +0.02 ± 0.00 |
+| `c10_L1334_N0315` | -5.7 ± 3.2 | +2.5 ± 0.6 | -2.21 ± 0.06 | -1.13 ± 0.09 | – | – | – | – | – | – | – |
+| `c11_L0240_N0752` | -5.3 ± 1.9 | +22.2 ± 0.2 | +0.18 ± 0.08 | +0.02 ± 0.13 | +0.11 ± 0.05 | -0.01 ± 0.05 | +0.7 ± 0.5 | -0.0 ± 0.3 | +2.4 ± 0.1 | -4.5 ± 3.3 | +0.07 ± 0.01 |
+| `c11_L1334_N0315` | +60.1 ± 21.3 | -20.6 ± 1.6 | +0.02 ± 0.30 | +5.98 ± 0.43 | – | – | – | – | – | – | – |
+| `c12_L0240_N0752` | -6.9 ± 2.2 | +27.5 ± 0.2 | -0.03 ± 0.13 | +0.23 ± 0.20 | +0.05 ± 0.06 | +0.18 ± 0.06 | +0.5 ± 0.4 | -0.5 ± 0.5 | +2.2 ± 0.1 | – | +0.06 ± 0.01 |
+| `c13_L0240_N0752` | -2.8 ± 1.7 | +6.0 ± 0.1 | +0.07 ± 0.06 | -0.00 ± 0.09 | +0.01 ± 0.04 | -0.04 ± 0.04 | +0.3 ± 0.3 | -0.6 ± 0.2 | +0.8 ± 0.0 | -3.2 ± 1.6 | +0.01 ± 0.01 |
+| `c13_L1334_N0315` | +9.3 ± 3.8 | -12.3 ± 0.6 | +0.13 ± 0.08 | +0.94 ± 0.11 | – | – | – | – | – | – | – |
+| `c14_L0240_N0752` | -4.1 ± 2.4 | -14.3 ± 0.2 | +0.05 ± 0.07 | -0.03 ± 0.11 | -0.15 ± 0.06 | +0.00 ± 0.05 | +0.4 ± 0.4 | +1.8 ± 0.4 | -1.2 ± 0.1 | +5.8 ± 2.4 | +0.00 ± 0.01 |
+| `c14_L1334_N0315` | -9.8 ± 2.8 | -2.0 ± 0.7 | -4.43 ± 0.06 | -1.85 ± 0.08 | – | – | – | – | – | – | – |
+| `c15_L0240_N0752` | -6.7 ± 3.0 | +33.1 ± 0.4 | -0.36 ± 0.26 | -1.41 ± 0.40 | +0.85 ± 0.12 | +0.02 ± 0.13 | +2.0 ± 0.7 | +1.2 ± 1.2 | +4.3 ± 0.2 | – | +0.09 ± 0.03 |
+| `c15_L0480_N0752` | +8.0 ± 1.0 | +22.5 ± 0.2 | -0.22 ± 0.05 | -0.56 ± 0.07 | +0.63 ± 0.03 | -0.34 ± 0.03 | +5.6 ± 0.4 | -1.2 ± 0.5 | +4.0 ± 0.1 | – | +0.01 ± 0.01 |
+| `c16_L0240_N0752` | -6.9 ± 2.1 | +27.1 ± 0.2 | +0.03 ± 0.12 | +0.20 ± 0.18 | +0.04 ± 0.06 | +0.07 ± 0.06 | +0.7 ± 0.5 | -0.2 ± 0.5 | +2.4 ± 0.1 | – | +0.07 ± 0.01 |
+| `c17_L0240_N0752` | -1.9 ± 1.7 | +7.6 ± 0.1 | +0.06 ± 0.06 | -0.03 ± 0.09 | +0.00 ± 0.04 | -0.11 ± 0.04 | +0.5 ± 0.3 | -0.6 ± 0.3 | +1.2 ± 0.0 | -3.6 ± 1.7 | +0.03 ± 0.01 |
+| `c17_L1334_N0315` | +23.8 ± 2.8 | -4.0 ± 0.5 | -0.99 ± 0.06 | +0.20 ± 0.08 | – | – | – | – | – | – | – |
+| `c18_L0240_N0752` | -1.8 ± 1.9 | +16.4 ± 0.2 | +0.04 ± 0.08 | -0.03 ± 0.12 | +0.14 ± 0.04 | -0.06 ± 0.04 | -0.1 ± 0.3 | -0.5 ± 0.4 | +1.0 ± 0.1 | +2.3 ± 2.4 | +0.02 ± 0.01 |
+| `c19_L0240_N0752` | -3.0 ± 1.8 | +4.4 ± 0.1 | +0.05 ± 0.07 | -0.08 ± 0.11 | -0.08 ± 0.04 | +0.05 ± 0.04 | -1.0 ± 0.3 | -0.8 ± 0.2 | +0.2 ± 0.0 | +0.7 ± 1.7 | -0.02 ± 0.01 |
+| `c19_L1334_N0315` | +12.7 ± 4.3 | -2.9 ± 0.7 | +1.14 ± 0.10 | +1.33 ± 0.14 | – | – | – | – | – | – | – |
+| `c20_L0240_N0752` | -8.1 ± 2.7 | -13.7 ± 0.2 | +0.10 ± 0.10 | -0.06 ± 0.15 | -0.07 ± 0.07 | +0.02 ± 0.07 | -0.2 ± 0.4 | +1.0 ± 0.4 | -1.5 ± 0.1 | +6.7 ± 2.3 | -0.04 ± 0.01 |
+| `c20_L1334_N0315` | -22.5 ± 3.2 | +1.3 ± 0.7 | -2.43 ± 0.06 | -2.37 ± 0.08 | – | – | – | – | – | – | – |
+| `c21_L0240_N0752` | +6.9 ± 28.2 | -28.0 ± 3.4 | -11.43 ± 7.82 | +26.68 ± 11.06 | – | – | – | – | – | – | – |
+| `c21_L0480_N0752` | -10.9 ± 2.3 | -18.6 ± 0.2 | +0.10 ± 0.02 | +0.26 ± 0.03 | -0.19 ± 0.03 | +0.12 ± 0.03 | -3.5 ± 0.3 | +1.7 ± 0.4 | -2.2 ± 0.1 | +20.7 ± 2.3 | +0.03 ± 0.00 |
+| `c21_L1334_N0315` | -45.4 ± 2.8 | -2.9 ± 1.0 | -5.97 ± 0.06 | -6.39 ± 0.08 | – | – | – | – | – | – | – |
+| `c22_L0240_N0752` | +14.0 ± 28.6 | -31.9 ± 2.4 | -5.90 ± 7.98 | +16.38 ± 11.15 | -0.24 ± 1.41 | -4.44 ± 1.53 | +4.0 | -1.2 | -1.9 | – | – |
+| `c22_L1334_N0315` | -61.3 ± 3.2 | +3.1 ± 0.8 | -3.39 ± 0.07 | -4.33 ± 0.09 | – | – | – | – | – | – | – |
+| `c23_L0240_N0752` | -3.8 ± 1.8 | -2.5 ± 0.1 | -0.01 ± 0.07 | -0.01 ± 0.10 | -0.01 ± 0.04 | -0.01 ± 0.04 | -0.0 ± 0.2 | +0.4 ± 0.1 | +0.0 ± 0.0 | +0.5 ± 1.7 | -0.01 ± 0.01 |
+| `c23_L1334_N0315` | -32.4 ± 3.2 | +3.7 ± 0.6 | -1.05 ± 0.06 | -0.85 ± 0.09 | – | – | – | – | – | – | – |
+| `c24_L0240_N0752` | -2.1 ± 1.9 | +7.3 ± 0.1 | +0.06 ± 0.08 | -0.07 ± 0.12 | -0.12 ± 0.04 | +0.08 ± 0.04 | -0.5 ± 0.3 | -1.3 ± 0.2 | +0.0 ± 0.0 | +0.7 ± 1.8 | -0.02 ± 0.01 |
+| `c24_L1334_N0315` | +203.8 ± 24.8 | +5.7 ± 2.6 | +3.23 ± 0.40 | +3.07 ± 0.54 | – | – | – | – | – | – | – |
+| `c25_L0240_N0752` | -8.9 ± 2.7 | -13.9 ± 0.2 | +0.05 ± 0.10 | -0.11 ± 0.15 | -0.07 ± 0.07 | +0.03 ± 0.07 | -0.8 ± 0.4 | +1.0 ± 0.4 | -1.6 ± 0.1 | +5.3 ± 2.3 | -0.04 ± 0.01 |
+| `c25_L1334_N0315` | -38.8 ± 3.2 | +3.8 ± 0.7 | -1.90 ± 0.06 | -2.13 ± 0.09 | – | – | – | – | – | – | – |
+| `c26_L0240_N0752` | -18.7 ± 4.5 | -21.8 ± 0.4 | -0.04 ± 0.13 | +0.22 ± 0.19 | -0.14 ± 0.11 | -0.00 ± 0.11 | -2.7 ± 0.8 | +1.5 ± 0.7 | -2.9 ± 0.1 | +16.6 ± 4.2 | -0.02 ± 0.01 |
+| `c26_L0480_N0752` | -12.0 ± 2.1 | -16.8 ± 0.2 | +0.07 ± 0.02 | +0.22 ± 0.03 | -0.10 ± 0.03 | +0.08 ± 0.03 | -2.3 ± 0.4 | +1.7 ± 0.4 | -2.2 ± 0.1 | +20.2 ± 2.2 | +0.03 ± 0.00 |
+| `c26_L1334_N0315` | -27.9 ± 3.1 | -4.5 ± 0.9 | -4.96 ± 0.06 | -6.02 ± 0.08 | – | – | – | – | – | – | – |
+
+Offsets in per cent, differences for b2, b_s², Δb and b_K; ± is the lower bound of the error described above.
+
+![X / X_c00 − 1 at fixed ν (top) and at fixed mass (bottom), L0480_N752, lowest common redshift](universality_stats/curves_L0480_N0752.png)
+
+![X / X_c00 − 1 at fixed ν (top) and at fixed mass (bottom), L1334_N315, lowest common redshift](universality_stats/curves_L1334_N0315.png)
+
+![X / X_c00 − 1 at fixed ν (top) and at fixed mass (bottom), L0240_N752, lowest common redshift](universality_stats/curves_L0240_N0752.png)
 
 ![Offsets at fixed ν against σ8, with the predictions of the fits](universality_stats/offsets.png)
 
@@ -120,41 +625,74 @@ All offsets in per cent; ± is the lower bound of the error described above.
 
 | run | b meas. | Tinker10 | f(ν) meas. | Tinker08 | c meas. | Diemer & Joyce 19 | Bhattacharya 13 | c ≥ 2 000 meas. | Diemer & Joyce 19 | Bhattacharya 13 |
 |---|---|---|---|---|---|---|---|---|---|---|
+| `c01_L0240_N0752` | – | – | -5.1 ± 0.2 | +0.0 | -15.4 ± 0.1 | -6.7 | +5.6 | -7.1 ± 0.7 | -5.0 | +5.1 |
 | `c01_L0480_N0188` | +15.1 ± 14.5 | +0.0 | +0.7 ± 3.0 | +0.0 | -4.3 ± 1.9 | +0.3 | -0.0 | – | – | – |
 | `c01_L0480_N0752` | -1.0 ± 0.9 | +0.0 | -3.0 ± 0.1 | -0.0 | -13.1 ± 0.1 | -4.2 | +2.2 | -5.8 ± 0.4 | -1.5 | +1.3 |
-| `c01_L1334_N0315` | – | – | -14.0 ± 1.8 | +0.8 | – | – | – | – | – | – |
+| `c01_L1334_N0315` | – | – | -9.4 ± 1.4 | +0.7 | – | – | – | – | – | – |
+| `c02_L0240_N0752` | – | – | +3.3 ± 0.4 | +0.0 | +16.6 ± 0.2 | +7.9 | -5.6 | +11.1 ± 0.8 | +6.4 | -5.1 |
 | `c02_L0480_N0188` | -6.2 ± 12.0 | +0.0 | -8.5 ± 2.5 | -0.1 | +14.7 ± 2.2 | +0.0 | -0.0 | – | – | – |
-| `c02_L0480_N0752` | -2.3 ± 1.7 | +0.0 | +2.3 ± 0.2 | +0.0 | +13.9 ± 0.1 | +5.4 | -2.7 | +7.2 ± 0.4 | +2.6 | -1.8 |
-| `c02_L1334_N0315` | -1.7 ± 2.4 | -0.1 | -6.0 ± 1.1 | +0.4 | +6.6 ± 0.8 | -0.9 | -0.9 | – | – | – |
-| `c03_L1334_N0315` | -0.7 ± 2.0 | -0.1 | +0.7 ± 1.0 | +0.4 | +0.8 ± 0.6 | +1.6 | +0.0 | – | – | – |
-| `c04_L1334_N0315` | -0.7 ± 3.2 | -0.1 | -6.1 ± 1.1 | +0.5 | +1.5 ± 0.9 | -2.0 | +0.0 | – | – | – |
-| `c05_L1334_N0315` | – | – | -14.3 ± 1.4 | +0.7 | – | – | – | – | – | – |
+| `c02_L0480_N0752` | -2.3 ± 1.7 | +0.0 | +2.3 ± 0.2 | +0.0 | +13.8 ± 0.1 | +5.4 | -2.8 | +7.2 ± 0.4 | +2.6 | -1.8 |
+| `c02_L1334_N0315` | -1.1 ± 1.6 | -0.1 | -6.2 ± 0.9 | +0.4 | +5.3 ± 0.5 | -1.2 | -0.5 | – | – | – |
+| `c03_L0240_N0752` | – | – | +1.1 ± 0.2 | +0.0 | +6.4 ± 0.1 | +2.2 | +0.0 | +3.5 ± 0.6 | +2.0 | +0.0 |
+| `c03_L1334_N0315` | -0.3 ± 1.3 | -0.1 | +0.8 ± 0.8 | +0.4 | -0.4 ± 0.4 | +1.6 | +0.0 | – | – | – |
+| `c04_L0240_N0752` | – | – | -2.2 ± 0.2 | +0.0 | -8.1 ± 0.1 | -2.8 | +0.0 | -3.6 ± 0.5 | -2.5 | +0.0 |
+| `c04_L0480_N0752` | -0.9 ± 1.0 | -0.0 | -1.7 ± 0.1 | +0.0 | -7.9 ± 0.1 | -3.2 | +0.0 | -3.6 ± 0.3 | -2.8 | -0.0 |
+| `c04_L1334_N0315` | +1.3 ± 1.9 | -0.1 | -3.8 ± 0.8 | +0.5 | +5.4 ± 0.5 | -2.1 | +0.0 | – | – | – |
+| `c05_L0240_N0752` | – | – | -3.7 ± 0.2 | +0.0 | -13.1 ± 0.1 | -5.5 | +0.0 | -5.8 ± 0.6 | -4.9 | -0.0 |
+| `c05_L1334_N0315` | -1.0 ± 4.9 | -0.1 | -10.7 ± 1.1 | +0.6 | +1.5 ± 1.3 | -3.8 | +0.0 | – | – | – |
+| `c06_L0240_N0752` | – | – | +3.9 ± 0.4 | +0.0 | +16.1 ± 0.2 | +8.0 | +0.0 | +10.7 ± 0.9 | +7.5 | +0.0 |
 | `c06_L0480_N0188` | -3.2 ± 10.9 | +0.0 | -5.5 ± 2.9 | -0.0 | +21.0 ± 2.3 | +7.5 | -0.0 | – | – | – |
-| `c06_L1334_N0315` | -4.5 ± 2.2 | -0.1 | +0.7 ± 1.3 | +0.4 | +11.4 ± 0.8 | +5.7 | +0.0 | – | – | – |
+| `c06_L0480_N0752` | -1.8 ± 1.6 | -0.0 | +3.3 ± 0.2 | +0.0 | +17.0 ± 0.1 | +9.1 | +0.0 | +11.1 ± 0.5 | +8.0 | -0.0 |
+| `c06_L1334_N0315` | -4.1 ± 1.5 | -0.1 | -0.8 ± 1.0 | +0.4 | +9.9 ± 0.5 | +5.8 | +0.0 | – | – | – |
+| `c07_L0240_N0752` | – | – | -2.2 ± 0.2 | +0.0 | -7.2 ± 0.1 | -4.1 | +0.0 | -3.8 ± 0.5 | -3.2 | +0.0 |
 | `c07_L0480_N0188` | -9.0 ± 8.2 | +0.0 | +0.4 ± 1.9 | -0.1 | -2.0 ± 1.3 | -2.7 | -0.0 | – | – | – |
-| `c07_L1334_N0315` | +0.5 ± 2.3 | -0.1 | +0.6 ± 0.9 | +0.4 | +0.1 ± 0.6 | -1.9 | +0.0 | – | – | – |
-| `c09_L1334_N0315` | -2.3 ± 5.6 | -0.1 | -8.2 ± 1.2 | +0.6 | +5.2 ± 1.5 | -1.8 | +0.0 | – | – | – |
+| `c07_L0480_N0752` | -1.6 ± 1.0 | -0.0 | -1.7 ± 0.1 | +0.0 | -6.2 ± 0.1 | -4.1 | +0.0 | -3.0 ± 0.3 | -3.0 | -0.0 |
+| `c07_L1334_N0315` | -0.3 ± 1.4 | -0.1 | +0.6 ± 0.7 | +0.3 | -1.0 ± 0.4 | -1.9 | +0.0 | – | – | – |
+| `c08_L0240_N0752` | – | – | +1.2 ± 0.2 | +0.0 | +5.0 ± 0.1 | +3.0 | +0.0 | +2.8 ± 0.5 | +2.4 | +0.0 |
+| `c08_L1334_N0315` | +0.3 ± 1.3 | -0.1 | -1.0 ± 0.9 | +0.5 | -1.7 ± 0.4 | +1.3 | +0.0 | – | – | – |
+| `c09_L0240_N0752` | – | – | -2.2 ± 0.2 | +0.0 | -8.1 ± 0.1 | -2.6 | +0.0 | -3.8 ± 0.5 | -2.3 | +0.0 |
+| `c09_L1334_N0315` | -1.6 ± 2.7 | -0.1 | -5.6 ± 1.0 | +0.6 | +2.4 ± 0.7 | -1.8 | +0.0 | – | – | – |
+| `c10_L0240_N0752` | – | – | +1.9 ± 0.2 | +0.0 | +7.6 ± 0.1 | +2.6 | +0.0 | +4.3 ± 0.6 | +2.4 | +0.0 |
 | `c10_L0480_N0188` | -7.9 ± 8.9 | +0.0 | -1.5 ± 2.2 | -0.1 | +6.8 ± 1.6 | +2.4 | -0.0 | – | – | – |
-| `c10_L0480_N0752` | -1.5 ± 1.2 | -0.0 | +1.6 ± 0.2 | +0.0 | +8.0 ± 0.1 | +3.0 | +0.0 | +4.0 ± 0.4 | +2.6 | -0.0 |
-| `c10_L1334_N0315` | -2.6 ± 2.2 | -0.1 | +2.8 ± 1.2 | +0.4 | +1.1 ± 0.8 | +1.8 | +0.0 | – | – | – |
-| `c11_L1334_N0315` | – | – | -10.0 ± 1.6 | +0.7 | – | – | – | – | – | – |
-| `c12_L1334_N0315` | – | – | -56.4 ± 3.8 | +1.0 | – | – | – | – | – | – |
-| `c13_L1334_N0315` | -1.8 ± 2.6 | -0.1 | +5.8 ± 1.0 | +0.4 | +12.2 ± 0.8 | +4.7 | +0.8 | – | – | – |
-| `c14_L1334_N0315` | -6.6 ± 2.1 | -0.1 | +9.1 ± 1.3 | +0.4 | +14.8 ± 0.8 | +12.2 | +0.8 | – | – | – |
+| `c10_L0480_N0752` | -1.5 ± 1.2 | -0.0 | +1.6 ± 0.2 | +0.0 | +7.9 ± 0.1 | +2.9 | +0.0 | +4.0 ± 0.4 | +2.6 | -0.0 |
+| `c10_L1334_N0315` | -1.1 ± 1.4 | -0.1 | +3.1 ± 0.9 | +0.4 | +3.0 ± 0.5 | +1.9 | +0.0 | – | – | – |
+| `c11_L0240_N0752` | – | – | -6.8 ± 0.2 | +0.0 | -18.7 ± 0.1 | -10.5 | +5.5 | -10.8 ± 0.7 | -7.9 | +5.0 |
+| `c11_L1334_N0315` | -4.4 ± 4.6 | -0.1 | -5.6 ± 1.3 | +0.7 | +12.6 ± 1.3 | +0.1 | +0.1 | – | – | – |
+| `c12_L0240_N0752` | – | – | -7.6 ± 0.3 | +0.0 | -18.6 ± 0.1 | -8.4 | +5.4 | -11.2 ± 1.0 | -6.4 | +5.0 |
+| `c12_L1334_N0315` | – | – | -44.7 ± 3.1 | +1.0 | – | – | – | – | – | – |
+| `c13_L0240_N0752` | – | – | -2.5 ± 0.2 | +0.0 | -8.5 ± 0.1 | -3.9 | +5.8 | -3.8 ± 0.5 | -2.2 | +5.2 |
+| `c13_L1334_N0315` | -0.9 ± 1.6 | -0.1 | +7.2 ± 0.8 | +0.4 | +12.9 ± 0.5 | +5.0 | +0.4 | – | – | – |
+| `c14_L0240_N0752` | – | – | +3.6 ± 0.4 | +0.0 | +15.3 ± 0.2 | +8.5 | +5.9 | +9.1 ± 0.9 | +8.4 | +5.3 |
+| `c14_L1334_N0315` | -6.2 ± 1.4 | -0.1 | +7.2 ± 1.0 | +0.4 | +14.1 ± 0.5 | +12.6 | +0.5 | – | – | – |
+| `c15_L0240_N0752` | – | – | -10.3 ± 0.4 | -0.1 | -26.2 ± 0.2 | -16.0 | +5.1 | – | – | – |
 | `c15_L0480_N0188` | – | – | -16.3 ± 12.2 | +0.7 | – | – | – | – | – | – |
 | `c15_L0480_N0752` | +0.8 ± 1.1 | +0.0 | -7.3 ± 0.2 | -0.1 | -23.9 ± 0.1 | -14.6 | +1.6 | -19.6 ± 1.9 | -9.4 | +0.0 |
-| `c16_L1334_N0315` | – | – | -35.3 ± 2.9 | +1.0 | – | – | – | – | – | – |
-| `c18_L1334_N0315` | – | – | -17.8 ± 1.8 | +0.8 | – | – | – | – | – | – |
-| `c19_L1334_N0315` | -0.6 ± 3.2 | -0.1 | -8.7 ± 1.0 | +0.5 | -3.6 ± 0.8 | -7.3 | -0.8 | – | – | – |
-| `c20_L1334_N0315` | -3.5 ± 2.4 | -0.1 | -5.4 ± 1.3 | +0.5 | +4.5 ± 0.8 | -0.8 | -0.9 | – | – | – |
+| `c16_L0240_N0752` | – | – | -7.8 ± 0.3 | +0.0 | -19.3 ± 0.1 | -9.1 | +5.4 | -12.6 ± 1.0 | -7.0 | +5.0 |
+| `c16_L1334_N0315` | – | – | -29.4 ± 2.4 | +0.9 | – | – | – | – | – | – |
+| `c17_L0240_N0752` | – | – | -3.2 ± 0.2 | +0.0 | -10.8 ± 0.1 | -5.4 | +5.8 | -6.5 ± 0.5 | -3.6 | +5.2 |
+| `c17_L1334_N0315` | -0.4 ± 1.1 | -0.1 | +7.6 ± 0.8 | +0.4 | +2.2 ± 0.4 | +3.6 | +0.5 | – | – | – |
+| `c18_L0240_N0752` | – | – | -3.5 ± 0.2 | +0.0 | -11.1 ± 0.1 | -3.0 | +5.6 | -4.8 ± 0.6 | -2.1 | +5.1 |
+| `c18_L1334_N0315` | – | – | -13.2 ± 1.4 | +0.7 | – | – | – | – | – | – |
+| `c19_L0240_N0752` | – | – | -2.1 ± 0.2 | +0.0 | -5.4 ± 0.1 | -3.4 | -5.5 | -1.9 ± 0.5 | -3.3 | -5.1 |
+| `c19_L1334_N0315` | +0.7 ± 2.0 | -0.1 | -6.7 ± 0.8 | +0.4 | -4.2 ± 0.5 | -7.7 | -0.5 | – | – | – |
+| `c20_L0240_N0752` | – | – | +3.8 ± 0.4 | +0.0 | +16.5 ± 0.2 | +9.0 | -5.6 | +11.6 ± 0.8 | +7.2 | -5.1 |
+| `c20_L1334_N0315` | -2.7 ± 1.6 | -0.1 | -6.2 ± 1.0 | +0.4 | +2.8 ± 0.5 | -1.1 | -0.5 | – | – | – |
+| `c21_L0240_N0752` | – | – | +7.1 ± 6.1 | -0.0 | +1.3 ± 2.7 | +8.6 | -6.4 | – | – | – |
 | `c21_L0480_N0188` | +17.4 ± 16.9 | +0.0 | -4.0 ± 4.2 | -0.1 | +25.5 ± 3.6 | +10.1 | -0.0 | – | – | – |
-| `c21_L1334_N0315` | -7.2 ± 2.9 | -0.1 | -15.2 ± 1.6 | +0.5 | +21.6 ± 1.3 | +7.1 | -0.9 | – | – | – |
-| `c22_L1334_N0315` | -2.2 ± 2.9 | -0.1 | -11.9 ± 1.5 | +0.5 | +15.0 ± 1.0 | +6.2 | -0.9 | – | – | – |
-| `c23_L1334_N0315` | -2.2 ± 2.1 | -0.1 | -5.3 ± 1.0 | +0.4 | -4.0 ± 0.6 | -6.5 | -0.9 | – | – | – |
-| `c24_L1334_N0315` | – | – | -19.4 ± 1.3 | +0.7 | – | – | – | – | – | – |
-| `c25_L1334_N0315` | -2.4 ± 2.4 | -0.1 | -7.4 ± 1.0 | +0.4 | +4.6 ± 0.8 | -0.7 | -0.9 | – | – | – |
+| `c21_L0480_N0752` | -0.7 ± 2.6 | +0.0 | +4.7 ± 0.4 | +0.0 | +27.1 ± 0.2 | +17.1 | -2.7 | +22.1 ± 0.8 | +13.4 | -1.7 |
+| `c21_L1334_N0315` | -4.4 ± 2.0 | -0.1 | -13.3 ± 1.3 | +0.4 | +21.2 ± 0.9 | +7.0 | -0.5 | – | – | – |
+| `c22_L0240_N0752` | – | – | +10.6 ± 5.6 | +0.0 | +13.9 ± 2.1 | +9.3 | -6.4 | – | – | – |
+| `c22_L1334_N0315` | -3.8 ± 1.9 | -0.1 | -16.2 ± 1.1 | +0.5 | +16.7 ± 0.7 | +6.0 | -0.5 | – | – | – |
+| `c23_L0240_N0752` | – | – | +0.1 ± 0.2 | +0.0 | +0.7 ± 0.1 | -1.8 | -5.6 | +0.2 ± 0.5 | -2.0 | -5.1 |
+| `c23_L1334_N0315` | -0.1 ± 1.4 | -0.1 | -6.0 ± 0.8 | +0.4 | -4.4 ± 0.4 | -6.8 | -0.5 | – | – | – |
+| `c24_L0240_N0752` | – | – | -1.7 ± 0.2 | +0.0 | -4.5 ± 0.1 | -0.2 | -5.5 | -1.5 ± 0.5 | -1.4 | -5.1 |
+| `c24_L1334_N0315` | +4.2 ± 6.9 | -0.1 | -15.9 ± 1.0 | +0.6 | -12.5 ± 1.6 | -7.9 | -0.1 | – | – | – |
+| `c25_L0240_N0752` | – | – | +3.3 ± 0.4 | +0.0 | +15.7 ± 0.2 | +6.6 | -5.6 | +11.1 ± 0.8 | +5.8 | -5.2 |
+| `c25_L1334_N0315` | -1.6 ± 1.6 | -0.1 | -7.3 ± 0.9 | +0.4 | +4.6 ± 0.5 | -1.0 | -0.5 | – | – | – |
+| `c26_L0240_N0752` | – | – | +6.9 ± 0.7 | +0.0 | +31.6 ± 0.4 | +19.8 | -5.6 | +24.7 ± 1.6 | +16.8 | -5.2 |
 | `c26_L0480_N0188` | -12.5 ± 12.0 | +0.0 | -7.1 ± 3.8 | -0.0 | +23.8 ± 2.8 | +10.4 | -0.0 | – | – | – |
-| `c26_L1334_N0315` | -6.5 ± 3.0 | -0.1 | -19.7 ± 1.3 | +0.4 | +24.1 ± 1.2 | +6.6 | -0.9 | – | – | – |
+| `c26_L0480_N0752` | -0.3 ± 2.5 | +0.0 | +4.7 ± 0.4 | +0.0 | +27.5 ± 0.2 | +18.4 | -2.7 | +21.0 ± 0.8 | +13.4 | -1.7 |
+| `c26_L1334_N0315` | -4.2 ± 2.0 | -0.1 | -17.5 ± 1.0 | +0.4 | +19.8 ± 0.8 | +6.4 | -0.5 | – | – | – |
 
 Tinker10 and Tinker08 at 200m are functions of ν (and of z for Tinker08) alone, so their prediction at fixed ν and fixed z is zero by construction; the columns check that the mapping to c00 introduces nothing.
 
@@ -166,11 +704,11 @@ Universality across cosmologies at fixed z is not universality in redshift; for 
 |---|---|---|---|
 | b (fit_hm) | 2.00 | +1.5 ± 3.4 | tinker10 +0.0 |
 | c = exp⟨ln c⟩ | 2.00 | -49.3 ± 0.1 | diemer19 -45.8, bhattacharya13 -63.3 |
-| f(ν) of dn/dM | 2.00 | -17.1 ± 0.4 | tinker08 -23.9 |
+| f(ν) of dn/dM | 3.99 | -57.9 ± 1.2 | tinker08 -37.4 |
 
 ### β^NL
 
-From CHK12 (β^NL on the diagonal at ν ≈ 1, z = 0, 752³ in 480 Mpc/h, k = 0.498 h/Mpc: c00 0.50 ± 0.04, c02 0.08 ± 0.07, c10 0.54 ± 0.05).
+From CHK12 (β^NL on the diagonal at ν ≈ 1, z = 0, 752³ in 480 Mpc/h, k = 0.498 h/Mpc: c00 0.50 ± 0.04, c02 0.08 ± 0.07, c06 0.30 ± 0.07, c10 0.54 ± 0.05, c21 -0.26 ± 0.14, c26 -0.35 ± 0.12).
 β^NL is measured by Mead & Verde (2021, `MeadVerde_2021MNRAS.503.3095M`) in MultiDark at one cosmology and carried to others in ggah_mod by the rescaling of Angulo & White, which assumes it is a function of ν alone; CHK12 finds that it depends on Ω_m at fixed ν.
 
 ## What the literature expected
@@ -184,21 +722,27 @@ The statements below are from the abstracts of the papers (arXiv 1001.3162, 0803
 
 ## Conclusions
 
-For the runs of 752³ particles in 480 Mpc/h (c01, c02, c10, c15 against c00, z ≤ 3, 200m, at least 100 particles):
+The conclusions rest on three geometries, each against its own c00: 752³ particles in 480 Mpc/h (9 cosmologies, 0.00 ≤ z ≤ 4.98), 752³ particles in 240 Mpc/h (26 cosmologies, 1.00 ≤ z ≤ 4.98, the set of CHK14, whose c00 has not reached lower redshift yet) and 315³ particles in 1334 Mpc/h (25 cosmologies, 0.00 ≤ z ≤ 1.11, haloes of 100 to 487 particles at the lower bin edge).
+The coefficients quoted are the change of a statistic across the range of a parameter of the suite, at 200m, in per cent unless stated.
 
-- **The large-scale bias is universal in ν.** b differs from c00 by -2.3 to +0.8 per cent at fixed ν, against -28.2 to +161.6 at fixed mass; P_hm / P_mm at k ≤ 0.1 h/Mpc by -1.4 to +0.0 per cent at fixed ν, against -29.9 to +193.5 at fixed mass. σ(M) carries the dependence on cosmology, as Tinker et al. (2010) assume, to a precision their 6 per cent scatter did not reach.
-- **P_hm / P_mm is not universal on small scales.** At 0.3 < k ≤ 1 h/Mpc it differs by -27.5 to +9.0 per cent at fixed ν, against -47.5 to +597.3 at fixed mass, and at 1–3 h/Mpc by -34.2 to +11.7 per cent at fixed ν, against -50.0 to +825.4 at fixed mass: inside haloes the ratio depends on their profiles and on the size of a halo of given ν in Mpc/h, neither of which ν fixes.
-- **The mass function is nearly universal between cosmologies, not in redshift.** f(ν) differs by -7.3 to +2.3 per cent at fixed ν, against -95.0 to +9.9 at fixed mass (virial: -12.6 to +5.0 per cent at fixed ν, against -95.7 to +14.3 at fixed mass); in c00 it changes by -17.1 ± 0.4 per cent from z = 0 to z = 2.00, against -23.9 for Tinker et al. (2008); both agree with that paper.
-- **The concentration is not universal in ν.** In bins of at least 2 000 particles c differs by -19.6 to +7.2 per cent at fixed ν, against -30.4 to +17.2 at fixed mass; it depends on the amplitude as well as on Ω_m: c10, which differs from c00 only in A_s, departs by +4.0 ± 0.4 per cent, and c01 and c15, which share Ω_m = 0.24, by -5.8 ± 0.4 and -19.6 ± 1.9. Diemer & Joyce (2019) predict its sign in every run and a quarter to two thirds of its size (table above); the fit of Bhattacharya et al. (2013) predicts none, although their paper reports a ±20 per cent dependence on cosmology. In redshift c00 changes by -49.3 ± 0.1 per cent to z = 2.00, against -45.8 (Diemer & Joyce) and -63.3 (Bhattacharya).
+- **The large-scale bias is universal in ν within its errors.** At 752³ particles in 480 Mpc/h b differs from c00 by -2.3 to +0.8 at fixed ν, against -52.2 to +161.6 at fixed mass, and no coefficient of its regression departs from zero (Ω_m +0.5 ± 1.8, Ω_b -0.8 ± 1.5, h -1.7 ± 2.3, n_s +1.8 ± 1.5, ln A_s -2.7 ± 2.3). P_hm / P_mm at k ≤ 0.1 h/Mpc changes by a few per cent at most across a parameter: Ω_m +0.8 ± 0.7, Ω_b -0.4 ± 0.6, h +0.7 ± 0.8, n_s +0.1 ± 0.6, ln A_s +0.9 ± 0.9 at 752³ particles in 480 Mpc/h; Ω_m -1.6 ± 0.8, Ω_b +0.3 ± 0.7, h -1.2 ± 0.8, n_s +0.2 ± 0.7, ln A_s -0.6 ± 0.7 at 752³ particles in 240 Mpc/h; Ω_m -1.6 ± 0.7, Ω_b +0.1 ± 0.7, h +2.3 ± 0.6, n_s -1.1 ± 0.7, ln A_s +3.5 ± 0.7 at 315³ particles in 1334 Mpc/h. At 315³ particles in 1334 Mpc/h b keeps a dependence on h and A_s at fixed ν (h -4.4 ± 0.9, ln A_s -2.7 ± 0.9), to compare with h -30.8 ± 1.9, ln A_s -20.8 ± 2.0 at fixed mass.
+- **(P_hh − V/N) / P_mm follows b at k ≤ 0.1 h/Mpc only where it is measured well.** At 752³ particles in 240 Mpc/h no coefficient departs from zero (Ω_m +0.5 ± 2.9, h +1.0 ± 2.9); at 315³ particles in 1334 Mpc/h the bins hold a few hundred haloes and the offsets reach -61.3 to +203.8 at fixed ν, against -87.4 to +392.8 at fixed mass (rms of the residuals 50.1, of the offsets 53.6).
+- **P_hm / P_mm is not universal on small scales.** At 0.3 < k ≤ 1 h/Mpc it depends on every parameter at fixed ν (Ω_m +20.8 ± 2.8, Ω_b -8.2 ± 2.3, h +16.1 ± 3.3, n_s +3.6 ± 2.3, ln A_s +10.1 ± 3.6 at 752³ particles in 480 Mpc/h; Ω_m +17.8 ± 1.2, Ω_b -7.9 ± 1.1, h +17.1 ± 1.2, n_s +3.3 ± 1.1, ln A_s +9.4 ± 1.1 at 752³ particles in 240 Mpc/h), with rms of the residuals 1.4, of the offsets 16.3 and rms of the residuals 3.0, of the offsets 12.8.
+- **The mass function is nearly universal between cosmologies, not in redshift.** f(ν) differs by -7.3 to +4.7 at fixed ν, against -95.0 to +13.0 at fixed mass at 752³ particles in 480 Mpc/h; the departure at fixed ν is carried by all five parameters (Ω_m +5.0 ± 1.1, Ω_b -2.8 ± 0.9, h +3.8 ± 1.5, n_s +2.6 ± 0.9, ln A_s +2.0 ± 1.4; Ω_m +9.3 ± 0.9, Ω_b -3.9 ± 0.7, h +7.8 ± 0.9, n_s +3.6 ± 0.7, ln A_s +4.2 ± 0.7 at 752³ particles in 240 Mpc/h). In c00 it changes by -57.9 ± 1.2 per cent from z = 0 to z = 3.99, against -37.4 for Tinker et al. (2008).
+- **The concentration is not universal in ν, and its dependence is linear in the five parameters.** In bins of at least 2 000 particles: Ω_m +12.9 ± 0.5, Ω_b -6.1 ± 0.5, h +18.1 ± 0.6, n_s +5.0 ± 0.4, ln A_s +7.9 ± 0.6 at 752³ particles in 480 Mpc/h (rms of the residuals 1.1, of the offsets 13.2) and Ω_m +18.9 ± 1.1, Ω_b -7.5 ± 0.8, h +15.3 ± 1.1, n_s +7.3 ± 0.8, ln A_s +7.3 ± 0.9 at 752³ particles in 240 Mpc/h (rms of the residuals 1.5, of the offsets 8.9). At fixed mass the coefficients are larger (Ω_m +33.8 ± 4.7, h +36.2 ± 4.9 at 752³ particles in 480 Mpc/h), so ν removes part of the dependence. Diemer & Joyce (2019) predict the sign of the offset in 30 of the 30 runs where it is measured at 3σ, and 25 to 172 per cent of its size in those (median 64); the fit of Bhattacharya et al. (2013) predicts none. In redshift c00 changes by -49.3 ± 0.1 per cent to z = 2.00, against -45.8 (Diemer & Joyce) and -63.3 (Bhattacharya).
+- **The scatter of ln c is universal in ν once converged.** In bins of at least 2 000 particles it differs by -4.5 to +1.7 at fixed ν, against -9.2 to +8.3 at fixed mass (Ω_m -1.7 ± 2.5, h -3.8 ± 2.8, ln A_s -5.1 ± 3.1; Ω_m -2.0 ± 1.0, h -2.0 ± 1.0, ln A_s -0.5 ± 0.8 at 752³ particles in 240 Mpc/h); below 2 000 particles it depends on cosmology as strongly as c (Ω_m -30.4 ± 3.0, h -25.4 ± 3.0), an effect of resolution.
+- **b2 and b_s² show no dependence at fixed ν at 752³ particles.** Differences across the range: Ω_m -0.04 ± 0.05, h +0.01 ± 0.05, ln A_s -0.00 ± 0.04 for b2 and Ω_m -0.04 ± 0.09, h -0.02 ± 0.08, ln A_s +0.06 ± 0.07 for b_s² at 752³ particles in 240 Mpc/h; Ω_m -0.05 ± 0.06, h +0.06 ± 0.06, ln A_s +0.11 ± 0.07 and Ω_m +0.20 ± 0.08, h +0.14 ± 0.08, ln A_s +0.13 ± 0.09 at 752³ particles in 480 Mpc/h. At 315³ particles in 1334 Mpc/h both depend on Ω_m, h and A_s (Ω_m -3.08 ± 0.27, h -4.24 ± 0.26, ln A_s -3.26 ± 0.29 for b2) in bins of 100 to a few hundred particles, which we do not take as resolved.
+- **The secondary bias depends weakly on cosmology.** The difference of bias between the quartiles of c changes with Ω_m and h (Ω_m -0.22 ± 0.06, h -0.15 ± 0.06 at 752³ particles in 240 Mpc/h; Ω_m -0.27 ± 0.15, h -0.10 ± 0.17 at 752³ particles in 480 Mpc/h); that of the quartiles of λ' does not at 752³ particles in 240 Mpc/h (Ω_m +0.03 ± 0.04, h -0.05 ± 0.03).
+- **Spin and shape are universal in ν at the per cent level; the virial ratio and the subhaloes are not.** Median λ': Ω_m -1.1 ± 0.2, h -0.4 ± 0.2; median c/a: Ω_m +1.3 ± 0.4, h +1.4 ± 0.4; median T/|U|: Ω_m -3.1 ± 0.2, h -2.3 ± 0.2 (752³ particles in 240 Mpc/h). The subhaloes per host above μ = 0.01 depend on Ω_m and h (Ω_m +24.3 ± 1.8, h +8.9 ± 1.9 at 752³ particles in 480 Mpc/h; Ω_m +10.4 ± 2.0, h +8.1 ± 2.0 at 752³ particles in 240 Mpc/h). The alignment b_K changes by Ω_m -0.07 ± 0.01, h -0.03 ± 0.01 at 752³ particles in 240 Mpc/h.
+- **The matter boost at fixed k depends on cosmology above 0.3 h/Mpc.** P_mm / P_lin changes by Ω_m -0.2 ± 0.1, h -0.3 ± 0.1, ln A_s -0.3 ± 0.0 at k ≤ 0.1 h/Mpc and by Ω_m +5.8 ± 0.9, Ω_b -4.3 ± 0.8, h +11.5 ± 1.3, n_s -0.7 ± 0.7, ln A_s +7.8 ± 1.2 at 0.3 < k ≤ 1 h/Mpc (752³ particles in 240 Mpc/h).
 - **β^NL is not universal in ν** (CHK12): it changes with Ω_m and not with A_s at fixed ν, which the rescaling of paper I does not capture.
+- **X_off / R_vir is not usable.** The offsets of its median from c00 are -91.3 to +6040.5 at fixed ν, against -21.5 to +30.2 at fixed mass at 752³ particles in 480 Mpc/h: the median falls steeply with mass and exceeds 1 in the bins of fewest particles (`halostats/secondary/property_median`), which an offset of the density peak inside the halo does not allow. We have not identified the cause in the products, and the rows of X_off above are kept only to show it.
 
-None of these results contradicts the literature: universality of b in ν and its failure for c were reported, at lower precision, by the papers whose fits paper I uses. What is new is the precision of the test of b (per cent, from runs sharing their phases with c00) and the size of the departures of c and β^NL from universality at fixed ν, which an emulator in ν alone would miss.
-The runs of 188³ particles are left out of these conclusions: their errors are larger and their f(ν) and c differ from the 752³ runs of the same cosmology by more than those errors, a dependence on resolution at 100–2 000 particles that CHK11 (R1) has to settle.
+None of these results contradicts the literature: universality of b in ν and its failure for c were reported, at lower precision, by the papers whose fits paper I uses.
+What is new is the precision of the test of b, the linear dependence of c at fixed ν on the five parameters, and the list of statistics an emulator in ν alone would reproduce (b, P_hm / P_mm at k ≤ 0.1 h/Mpc, the converged σ(ln c), b2, b_s², λ', c/a) or miss (c, f(ν) at the 5–10 per cent level, P_hm / P_mm above 0.3 h/Mpc, T/|U|, the subhaloes, β^NL).
+The runs of 188³ particles are left out of these conclusions: their f(ν) and c differ from the 752³ runs of the same cosmology by more than their errors, a dependence on resolution at 100–2 000 particles that CHK11 (R1) has to settle.
 
-For the runs of 315³ particles in 1334 Mpc/h (16 cosmologies against c00 for b, 23 for f(ν), 0.07 ≤ z ≤ 1.11, 200m, haloes of 100 to 404 particles at the lower bin edge):
+At 315³ particles in 1334 Mpc/h, f(ν) departs most where σ8 is lowest: -44.7 ± 3.1 per cent (c12, σ8 = 0.565), -29.4 ± 2.4 per cent (c16, σ8 = 0.587), -9.4 ± 1.4 per cent (c01, σ8 = 0.665).
+In those runs the bins of at least 100 particles lie in the exponential tail where c00 has few haloes, and the regression on the parameters removes nothing (rms of the residuals 13.4, of the offsets 13.7): the departure is not separated from the interpolation of the reference there.
 
-- **b is universal in ν within their errors.** b differs from c00 by -7.2 to +0.5 per cent at fixed ν, against -55.1 to +18.3 at fixed mass (χ² 78 for 262 bins); P_hm / P_mm at k ≤ 0.1 h/Mpc by -7.5 to +4.1 per cent at fixed ν, against -59.9 to +28.0 at fixed mass.
-- **f(ν) departs most where σ8 is lowest.** It differs by -56.4 to +9.1 per cent at fixed ν, against -97.9 to +1762.8 at fixed mass; the three runs of lowest σ8 depart by -56.4 ± 3.8 per cent (c12, σ8 = 0.565), -35.3 ± 2.9 per cent (c16, σ8 = 0.587), -14.0 ± 1.8 per cent (c01, σ8 = 0.665). In those runs the bins of at least 100 particles lie at the highest ν, in the exponential tail where c00 has few haloes; the departure is not yet separated from the interpolation of the reference there.
-- **c is not tested here.** It differs by -4.0 to +24.1 per cent at fixed ν, against -3.9 to +28.6 at fixed mass, in haloes of fewer than 2 000 particles, below the convergence of D30.
-
-This is one iteration on the runs fetched so far; c00 of `L1334_N0315` is being run again from its initial conditions, and the page is written again with the same command when it and the other runs reach z = 0.
+This is one iteration on the runs fetched so far; the page is written again with the same command when c00 and the other 22 runs of the c(M) set reach z = 0.
