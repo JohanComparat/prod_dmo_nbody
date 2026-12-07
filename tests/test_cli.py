@@ -11,7 +11,7 @@ def test_suite_check_and_show(capsys):
     assert "agrees with the code" in capsys.readouterr().out
     assert cli.main(["suite", "show", "--stage", "neutrinos"]) == 0
     out = capsys.readouterr().out
-    assert "c00_L0252_N1701_pkd030" in out and "c01_" not in out and "278 runs" in out
+    assert "c00_L0252_N1701_pkd030" in out and "c01_" not in out and "246 runs" in out
 
 
 def test_suite_check_reports_a_drift(tmp_path, capsys):

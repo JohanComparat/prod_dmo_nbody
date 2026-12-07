@@ -1,5 +1,14 @@
 # Session log
 
+## 2026-12-07 — D39: four cosmologies leave the ratio boxes
+
+**Done.**
+- D39 decided by the user: c03, c04, c07 and c08 (the axial points in Ω_b and n_s) keep only `L1334_N0315`; `spec.DROPPED`, `suite/suite.yaml` regenerated (246 runs, 4.46e7 core-h, sha256 c725d7d2…), tests and pages brought to the new counts.
+
+**Next.**
+- Deploy to Kraken and issue a certificate of the new hash (`make check-codes`, `jobs/deploy.sh`, `prod-dmo-nbody certify`); no run of the 32 left out was ever submitted.
+- The eight corners (15 cosmologies, 3.91e7 core-h) when c00 `L0240_N0752` reaches z = 0.
+
 ## 2026-12-06 — documentation review for Read the Docs
 
 **Done.**

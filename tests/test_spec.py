@@ -13,29 +13,39 @@ def test_committed_suite_agrees_with_the_code():
     assert spec.check() == []
 
 
-def test_278_runs_by_stage_with_the_paper_budget(frozen):
+def test_246_runs_by_stage_with_the_budget_less_the_dropped_runs(frozen):
     t = frozen["totals"]
-    assert [t[s]["runs"] for s in spec.STAGES] == [17, 90, 144, 27]
-    assert t["all"]["runs"] == len(frozen["runs"]) == 278
-    assert t["all"]["core_hours"] == pytest.approx(4.74e7, rel=5e-3)
+    assert [t[s]["runs"] for s in spec.STAGES] == [17, 58, 144, 27]
+    assert t["all"]["runs"] == len(frozen["runs"]) == 246
+    assert t["all"]["core_hours"] == pytest.approx(4.46e7, rel=5e-3)
     assert t["all"]["h100_hours"] == pytest.approx(5434, abs=1)
-    assert t["all"]["core_hours"] == pytest.approx(geometry.feasibility()["totals"]["core_hours_total"], rel=1e-9)
+    feas = geometry.feasibility()
+    dropped = sum(h for r, h in feas["core_hours"].items()
+                  if r[:3] in spec.DROPPED and r[4:] not in spec.DROPPED_KEEP)
+    assert dropped == pytest.approx(2.77e6, rel=5e-3)
+    assert t["all"]["core_hours"] == pytest.approx(feas["totals"]["core_hours_total"] - dropped, rel=1e-9)
 
 
 def test_run_ids_are_unique_and_priorities_follow_stage_then_cost(frozen):
     runs = frozen["runs"]
-    assert len({r["id"] for r in runs}) == 278
-    assert [r["priority"] for r in runs] == list(range(278))
+    assert len({r["id"] for r in runs}) == 246
+    assert [r["priority"] for r in runs] == list(range(246))
     keys = [(spec.STAGES.index(r["stage"]), r["predicted"]["core_hours"]) for r in runs]
     assert keys == sorted(keys)
     assert runs[0]["id"] == "c00_L1334_N0315"  # the pilot
 
 
-def test_every_ratio_geometry_runs_at_every_cosmology(frozen):
+def test_every_ratio_geometry_runs_at_every_cosmology_but_the_dropped_ones(frozen):
     ratio = [g["name"] for g in frozen["geometries"] if g["set"] == "ratio"]
     gadget = [r for r in frozen["runs"] if r["code"] == "gadget4"]
+    assert spec.DROPPED == ("c03", "c04", "c07", "c08") and spec.DROPPED_KEEP == ("L1334_N0315",)
+    assert frozen["policies"]["cosmologies"] == {"dropped": list(spec.DROPPED),
+                                                 "dropped_keep": list(spec.DROPPED_KEEP)}
+    assert len(frozen["cosmologies"]) == 27
     for g in ratio:
-        assert sorted(r["cosmology"] for r in gadget if r["geometry"] == g) == [f"c{i:02d}" for i in range(27)]
+        kept = [f"c{i:02d}" for i in range(27) if g in spec.DROPPED_KEEP or f"c{i:02d}" not in spec.DROPPED]
+        assert sorted(r["cosmology"] for r in gadget if r["geometry"] == g) == kept
+    assert sorted(r["geometry"] for r in gadget if r["cosmology"] == "c03") == ["L1334_N0315"]
     reference = [r for r in gadget if r["geometry"] not in ratio]
     assert len(reference) == 8 and {r["cosmology"] for r in reference} == {"c00"}
 

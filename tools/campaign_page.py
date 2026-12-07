@@ -254,7 +254,7 @@ def page(res, status, sens):
           f"- **b needs no cosmology beyond ν.** Its offsets ({pc(res[f'{g1}/b/100']['rms_offsets'])} per cent rms at 752³ particles in 480 Mpc/h) are not reduced by any model.",
           f"- **Cost.** Dropping the four runs saves {c['full'] - c['without_shape']:.3g} core-hours ({100 * (1 - c['without_shape'] / c['full']):.1f} per cent of the suite); the 15-cosmology suite saves {c['full'] - c['fifteen']:.3g} ({100 * (1 - c['fifteen'] / c['full']):.1f} per cent). The reference boxes at Planck, {100 * c['planck'] / c['full']:.0f} per cent of the suite, are outside this test.", "",
           "The 26 cosmologies are compared at z ≥ 1 only, where the growth rate differs least between them; at lower redshift the test has nine cosmologies.",
-          "We therefore propose to drop the Ω_b and n_s axial runs now, and to decide on the corners when c00 of the c(M) set reaches z = 0 and the test is repeated there.", ""]
+          "The Ω_b and n_s axial cosmologies therefore leave the ratio boxes not yet run (D39 of `PLAN.md`, 7 December 2026), and the corners are decided when c00 of the c(M) set reaches z = 0 and the test is repeated there.", ""]
     return "\n".join(L)
 
 

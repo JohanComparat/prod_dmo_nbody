@@ -6,9 +6,10 @@
 verifies that the committed file still equals what the code builds.
 Every run records the sha256 of the file it was set up from.
 
-The suite has 278 runs: the nine ratio geometries at each of the 27 cosmologies (243), the eight reference
-geometries at Planck (8), and the nine ratio geometries at Planck rerun with PKDGRAV3 at each neutrino
-mass (27).  Every run starts from fixed amplitudes (policy ``initial_conditions``).
+The suite has 246 runs: the nine ratio geometries at each of 23 cosmologies (207), the cheapest ratio
+geometry at the four cosmologies of :data:`DROPPED` (4), the eight reference geometries at Planck (8), and
+the nine ratio geometries at Planck rerun with PKDGRAV3 at each neutrino mass (27).
+Every run starts from fixed amplitudes (policy ``initial_conditions``).
 Runs are ordered by stage (planck, axial, corners, neutrinos) and, within a stage, by predicted cost, so
 that the cheapest run of a stage goes first.
 """
@@ -36,6 +37,19 @@ to ``z_max`` or to the largest redshift GADGET-4 accepts for the box
 
 CATALOGUES_FULL = ("c00",)
 """Cosmologies whose GADGET-4 runs keep the full Rockstar catalogues (gzipped) besides the products."""
+
+
+DROPPED = ("c03", "c04", "c07", "c08")
+"""Cosmologies left out of the ratio boxes (D39): the axial points in Omega_b and n_s.
+
+A model of the effective slope of the linear power spectrum and of the growth rate, fitted on the axial
+points in Omega_m, h and A_s, predicts their concentration to 0.47 per cent and their multiplicity function
+to 0.20 per cent (``docs/validation/campaign.json``).
+They stay in the list of cosmologies and keep their runs of :data:`DROPPED_KEEP`.
+"""
+
+DROPPED_KEEP = ("L1334_N0315",)
+"""Ratio geometries that the cosmologies of :data:`DROPPED` keep: those run before D39 (D38)."""
 
 
 def _stage(cosmo, code):
@@ -72,6 +86,8 @@ def build():
 
     for c in cosmos:
         for g in geoms:
+            if c["id"] in DROPPED and g.name not in DROPPED_KEEP:
+                continue
             if g.set == "ratio" or c["id"] == "c00":
                 add(c, g)
     for mnu in feas["neutrinos"]["masses_eV"]:
@@ -96,7 +112,8 @@ def build():
         },
         "policies": {"lightcone": LIGHTCONE, "catalogues": {"full": list(CATALOGUES_FULL), "full_codes": ["gadget4"],
                                                               "others": "none"},
-                     "initial_conditions": dict(feas["initial_conditions"])},
+                     "initial_conditions": dict(feas["initial_conditions"]),
+                     "cosmologies": {"dropped": list(DROPPED), "dropped_keep": list(DROPPED_KEEP)}},
         "cosmologies": cosmos,
         "geometries": [{"name": g.name, "set": g.set, "box": g.box, "N": g.n, "eps": g.eps, "pmgrid": g.pmgrid,
                         "min_particles": g.min_particles, "masses": list(g.masses), "nodes": g.nodes}

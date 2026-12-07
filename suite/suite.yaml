@@ -184,6 +184,14 @@ policies:
   initial_conditions:
     fixed_amplitudes: true
     mirrored_phases: false
+  cosmologies:
+    dropped:
+    - c03
+    - c04
+    - c07
+    - c08
+    dropped_keep:
+    - L1334_N0315
 cosmologies:
 - id: c00
   stage: fiducial
@@ -1290,34 +1298,6 @@ runs:
     core_hours: 1047.1139691585972
     h100_hours: 0.0
   priority: 27
-- id: c03_L2034_N0405
-  cosmology: c03
-  geometry: L2034_N0405
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 10859903046064.53
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 1072.3018256260505
-    h100_hours: 0.0
-  priority: 28
-- id: c04_L2034_N0405
-  cosmology: c04
-  geometry: L2034_N0405
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 10859903046064.53
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 1072.3018256260505
-    h100_hours: 0.0
-  priority: 29
 - id: c05_L2034_N0405
   cosmology: c05
   geometry: L2034_N0405
@@ -1331,7 +1311,7 @@ runs:
   predicted:
     core_hours: 1072.3018256260505
     h100_hours: 0.0
-  priority: 30
+  priority: 28
 - id: c06_L2034_N0405
   cosmology: c06
   geometry: L2034_N0405
@@ -1345,35 +1325,7 @@ runs:
   predicted:
     core_hours: 1072.3018256260505
     h100_hours: 0.0
-  priority: 31
-- id: c07_L2034_N0405
-  cosmology: c07
-  geometry: L2034_N0405
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 10859903046064.53
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 1072.3018256260505
-    h100_hours: 0.0
-  priority: 32
-- id: c08_L2034_N0405
-  cosmology: c08
-  geometry: L2034_N0405
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 10859903046064.53
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 1072.3018256260505
-    h100_hours: 0.0
-  priority: 33
+  priority: 29
 - id: c09_L2034_N0405
   cosmology: c09
   geometry: L2034_N0405
@@ -1387,7 +1339,7 @@ runs:
   predicted:
     core_hours: 1072.3018256260505
     h100_hours: 0.0
-  priority: 34
+  priority: 30
 - id: c10_L2034_N0405
   cosmology: c10
   geometry: L2034_N0405
@@ -1401,7 +1353,7 @@ runs:
   predicted:
     core_hours: 1072.3018256260505
     h100_hours: 0.0
-  priority: 35
+  priority: 31
 - id: c01_L2034_N0405
   cosmology: c01
   geometry: L2034_N0405
@@ -1415,7 +1367,7 @@ runs:
   predicted:
     core_hours: 1097.4828786550786
     h100_hours: 0.0
-  priority: 36
+  priority: 32
 - id: c02_L3103_N0512
   cosmology: c02
   geometry: L3103_N0512
@@ -1429,35 +1381,7 @@ runs:
   predicted:
     core_hours: 2008.7214509949
     h100_hours: 0.0
-  priority: 37
-- id: c03_L3103_N0512
-  cosmology: c03
-  geometry: L3103_N0512
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 19084184904138.72
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 2057.040343762049
-    h100_hours: 0.0
-  priority: 38
-- id: c04_L3103_N0512
-  cosmology: c04
-  geometry: L3103_N0512
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 19084184904138.72
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 2057.040343762049
-    h100_hours: 0.0
-  priority: 39
+  priority: 33
 - id: c05_L3103_N0512
   cosmology: c05
   geometry: L3103_N0512
@@ -1471,7 +1395,7 @@ runs:
   predicted:
     core_hours: 2057.040343762049
     h100_hours: 0.0
-  priority: 40
+  priority: 34
 - id: c06_L3103_N0512
   cosmology: c06
   geometry: L3103_N0512
@@ -1485,35 +1409,7 @@ runs:
   predicted:
     core_hours: 2057.040343762049
     h100_hours: 0.0
-  priority: 41
-- id: c07_L3103_N0512
-  cosmology: c07
-  geometry: L3103_N0512
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 19084184904138.72
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 2057.040343762049
-    h100_hours: 0.0
-  priority: 42
-- id: c08_L3103_N0512
-  cosmology: c08
-  geometry: L3103_N0512
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 19084184904138.72
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 2057.040343762049
-    h100_hours: 0.0
-  priority: 43
+  priority: 35
 - id: c09_L3103_N0512
   cosmology: c09
   geometry: L3103_N0512
@@ -1527,7 +1423,7 @@ runs:
   predicted:
     core_hours: 2057.040343762049
     h100_hours: 0.0
-  priority: 44
+  priority: 36
 - id: c10_L3103_N0512
   cosmology: c10
   geometry: L3103_N0512
@@ -1541,7 +1437,7 @@ runs:
   predicted:
     core_hours: 2057.040343762049
     h100_hours: 0.0
-  priority: 45
+  priority: 37
 - id: c01_L3103_N0512
   cosmology: c01
   geometry: L3103_N0512
@@ -1555,7 +1451,7 @@ runs:
   predicted:
     core_hours: 2105.3461852156674
     h100_hours: 0.0
-  priority: 46
+  priority: 38
 - id: c02_L1060_N1008
   cosmology: c02
   geometry: L1060_N1008
@@ -1569,35 +1465,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 47
-- id: c03_L1060_N1008
-  cosmology: c03
-  geometry: L1060_N1008
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 99695182191.71657
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 25450.353925202497
-    h100_hours: 0.0
-  priority: 48
-- id: c04_L1060_N1008
-  cosmology: c04
-  geometry: L1060_N1008
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 99695182191.71657
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 25450.353925202497
-    h100_hours: 0.0
-  priority: 49
+  priority: 39
 - id: c05_L1060_N1008
   cosmology: c05
   geometry: L1060_N1008
@@ -1611,7 +1479,7 @@ runs:
   predicted:
     core_hours: 25450.353925202497
     h100_hours: 0.0
-  priority: 50
+  priority: 40
 - id: c06_L1060_N1008
   cosmology: c06
   geometry: L1060_N1008
@@ -1625,35 +1493,7 @@ runs:
   predicted:
     core_hours: 25450.353925202497
     h100_hours: 0.0
-  priority: 51
-- id: c07_L1060_N1008
-  cosmology: c07
-  geometry: L1060_N1008
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 99695182191.71657
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 25450.353925202497
-    h100_hours: 0.0
-  priority: 52
-- id: c08_L1060_N1008
-  cosmology: c08
-  geometry: L1060_N1008
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 99695182191.71657
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 25450.353925202497
-    h100_hours: 0.0
-  priority: 53
+  priority: 41
 - id: c09_L1060_N1008
   cosmology: c09
   geometry: L1060_N1008
@@ -1667,7 +1507,7 @@ runs:
   predicted:
     core_hours: 25450.353925202497
     h100_hours: 0.0
-  priority: 54
+  priority: 42
 - id: c10_L1060_N1008
   cosmology: c10
   geometry: L1060_N1008
@@ -1681,7 +1521,7 @@ runs:
   predicted:
     core_hours: 25450.353925202497
     h100_hours: 0.0
-  priority: 55
+  priority: 43
 - id: c01_L1060_N1008
   cosmology: c01
   geometry: L1060_N1008
@@ -1695,7 +1535,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 56
+  priority: 44
 - id: c02_L0842_N1225
   cosmology: c02
   geometry: L0842_N1225
@@ -1709,35 +1549,7 @@ runs:
   predicted:
     core_hours: 50159.18195834495
     h100_hours: 0.0
-  priority: 57
-- id: c03_L0842_N1225
-  cosmology: c03
-  geometry: L0842_N1225
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 27839804442.729614
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 51365.738563359824
-    h100_hours: 0.0
-  priority: 58
-- id: c04_L0842_N1225
-  cosmology: c04
-  geometry: L0842_N1225
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 27839804442.729614
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 51365.738563359824
-    h100_hours: 0.0
-  priority: 59
+  priority: 45
 - id: c05_L0842_N1225
   cosmology: c05
   geometry: L0842_N1225
@@ -1751,7 +1563,7 @@ runs:
   predicted:
     core_hours: 51365.738563359824
     h100_hours: 0.0
-  priority: 60
+  priority: 46
 - id: c06_L0842_N1225
   cosmology: c06
   geometry: L0842_N1225
@@ -1765,35 +1577,7 @@ runs:
   predicted:
     core_hours: 51365.738563359824
     h100_hours: 0.0
-  priority: 61
-- id: c07_L0842_N1225
-  cosmology: c07
-  geometry: L0842_N1225
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 27839804442.729614
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 51365.738563359824
-    h100_hours: 0.0
-  priority: 62
-- id: c08_L0842_N1225
-  cosmology: c08
-  geometry: L0842_N1225
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 27839804442.729614
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 51365.738563359824
-    h100_hours: 0.0
-  priority: 63
+  priority: 47
 - id: c09_L0842_N1225
   cosmology: c09
   geometry: L0842_N1225
@@ -1807,7 +1591,7 @@ runs:
   predicted:
     core_hours: 51365.738563359824
     h100_hours: 0.0
-  priority: 64
+  priority: 48
 - id: c10_L0842_N1225
   cosmology: c10
   geometry: L0842_N1225
@@ -1821,7 +1605,7 @@ runs:
   predicted:
     core_hours: 51365.738563359824
     h100_hours: 0.0
-  priority: 65
+  priority: 49
 - id: c01_L0842_N1225
   cosmology: c01
   geometry: L0842_N1225
@@ -1835,7 +1619,7 @@ runs:
   predicted:
     core_hours: 52571.969267932094
     h100_hours: 0.0
-  priority: 66
+  priority: 50
 - id: c02_L0644_N1372
   cosmology: c02
   geometry: L0644_N1372
@@ -1849,35 +1633,7 @@ runs:
   predicted:
     core_hours: 78290.35238326127
     h100_hours: 0.0
-  priority: 67
-- id: c03_L0644_N1372
-  cosmology: c03
-  geometry: L0644_N1372
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 8866116628.178566
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 80173.59166446431
-    h100_hours: 0.0
-  priority: 68
-- id: c04_L0644_N1372
-  cosmology: c04
-  geometry: L0644_N1372
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 8866116628.178566
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 80173.59166446431
-    h100_hours: 0.0
-  priority: 69
+  priority: 51
 - id: c05_L0644_N1372
   cosmology: c05
   geometry: L0644_N1372
@@ -1891,7 +1647,7 @@ runs:
   predicted:
     core_hours: 80173.59166446431
     h100_hours: 0.0
-  priority: 70
+  priority: 52
 - id: c06_L0644_N1372
   cosmology: c06
   geometry: L0644_N1372
@@ -1905,35 +1661,7 @@ runs:
   predicted:
     core_hours: 80173.59166446431
     h100_hours: 0.0
-  priority: 71
-- id: c07_L0644_N1372
-  cosmology: c07
-  geometry: L0644_N1372
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 8866116628.178566
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 80173.59166446431
-    h100_hours: 0.0
-  priority: 72
-- id: c08_L0644_N1372
-  cosmology: c08
-  geometry: L0644_N1372
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 8866116628.178566
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 80173.59166446431
-    h100_hours: 0.0
-  priority: 73
+  priority: 53
 - id: c09_L0644_N1372
   cosmology: c09
   geometry: L0644_N1372
@@ -1947,7 +1675,7 @@ runs:
   predicted:
     core_hours: 80173.59166446431
     h100_hours: 0.0
-  priority: 74
+  priority: 54
 - id: c10_L0644_N1372
   cosmology: c10
   geometry: L0644_N1372
@@ -1961,7 +1689,7 @@ runs:
   predicted:
     core_hours: 80173.59166446431
     h100_hours: 0.0
-  priority: 75
+  priority: 55
 - id: c01_L0644_N1372
   cosmology: c01
   geometry: L0644_N1372
@@ -1975,7 +1703,7 @@ runs:
   predicted:
     core_hours: 82056.32226790395
     h100_hours: 0.0
-  priority: 76
+  priority: 56
 - id: c02_L0492_N1568
   cosmology: c02
   geometry: L0492_N1568
@@ -1989,35 +1717,7 @@ runs:
   predicted:
     core_hours: 130600.58796540674
     h100_hours: 0.0
-  priority: 77
-- id: c03_L0492_N1568
-  cosmology: c03
-  geometry: L0492_N1568
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 2
-  particle_mass: 2648471507.7683167
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 133742.12648091422
-    h100_hours: 0.0
-  priority: 78
-- id: c04_L0492_N1568
-  cosmology: c04
-  geometry: L0492_N1568
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 2
-  particle_mass: 2648471507.7683167
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 133742.12648091422
-    h100_hours: 0.0
-  priority: 79
+  priority: 57
 - id: c05_L0492_N1568
   cosmology: c05
   geometry: L0492_N1568
@@ -2031,7 +1731,7 @@ runs:
   predicted:
     core_hours: 133742.12648091422
     h100_hours: 0.0
-  priority: 80
+  priority: 58
 - id: c06_L0492_N1568
   cosmology: c06
   geometry: L0492_N1568
@@ -2045,35 +1745,7 @@ runs:
   predicted:
     core_hours: 133742.12648091422
     h100_hours: 0.0
-  priority: 81
-- id: c07_L0492_N1568
-  cosmology: c07
-  geometry: L0492_N1568
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 2
-  particle_mass: 2648471507.7683167
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 133742.12648091422
-    h100_hours: 0.0
-  priority: 82
-- id: c08_L0492_N1568
-  cosmology: c08
-  geometry: L0492_N1568
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 2
-  particle_mass: 2648471507.7683167
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 133742.12648091422
-    h100_hours: 0.0
-  priority: 83
+  priority: 59
 - id: c09_L0492_N1568
   cosmology: c09
   geometry: L0492_N1568
@@ -2087,7 +1759,7 @@ runs:
   predicted:
     core_hours: 133742.12648091422
     h100_hours: 0.0
-  priority: 84
+  priority: 60
 - id: c10_L0492_N1568
   cosmology: c10
   geometry: L0492_N1568
@@ -2101,7 +1773,7 @@ runs:
   predicted:
     core_hours: 133742.12648091422
     h100_hours: 0.0
-  priority: 85
+  priority: 61
 - id: c01_L0492_N1568
   cosmology: c01
   geometry: L0492_N1568
@@ -2115,7 +1787,7 @@ runs:
   predicted:
     core_hours: 136882.8164421239
     h100_hours: 0.0
-  priority: 86
+  priority: 62
 - id: c02_L0369_N1701
   cosmology: c02
   geometry: L0369_N1701
@@ -2129,35 +1801,7 @@ runs:
   predicted:
     core_hours: 184607.0340312585
     h100_hours: 0.0
-  priority: 87
-- id: c03_L0369_N1701
-  cosmology: c03
-  geometry: L0369_N1701
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 2
-  particle_mass: 875193995.7742077
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 189047.67336280894
-    h100_hours: 0.0
-  priority: 88
-- id: c04_L0369_N1701
-  cosmology: c04
-  geometry: L0369_N1701
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 2
-  particle_mass: 875193995.7742077
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 189047.67336280894
-    h100_hours: 0.0
-  priority: 89
+  priority: 63
 - id: c05_L0369_N1701
   cosmology: c05
   geometry: L0369_N1701
@@ -2171,7 +1815,7 @@ runs:
   predicted:
     core_hours: 189047.67336280894
     h100_hours: 0.0
-  priority: 90
+  priority: 64
 - id: c06_L0369_N1701
   cosmology: c06
   geometry: L0369_N1701
@@ -2185,35 +1829,7 @@ runs:
   predicted:
     core_hours: 189047.67336280894
     h100_hours: 0.0
-  priority: 91
-- id: c07_L0369_N1701
-  cosmology: c07
-  geometry: L0369_N1701
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 2
-  particle_mass: 875193995.7742077
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 189047.67336280894
-    h100_hours: 0.0
-  priority: 92
-- id: c08_L0369_N1701
-  cosmology: c08
-  geometry: L0369_N1701
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 2
-  particle_mass: 875193995.7742077
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 189047.67336280894
-    h100_hours: 0.0
-  priority: 93
+  priority: 65
 - id: c09_L0369_N1701
   cosmology: c09
   geometry: L0369_N1701
@@ -2227,7 +1843,7 @@ runs:
   predicted:
     core_hours: 189047.67336280894
     h100_hours: 0.0
-  priority: 94
+  priority: 66
 - id: c10_L0369_N1701
   cosmology: c10
   geometry: L0369_N1701
@@ -2241,7 +1857,7 @@ runs:
   predicted:
     core_hours: 189047.67336280894
     h100_hours: 0.0
-  priority: 95
+  priority: 67
 - id: c01_L0369_N1701
   cosmology: c01
   geometry: L0369_N1701
@@ -2255,7 +1871,7 @@ runs:
   predicted:
     core_hours: 193487.11324269866
     h100_hours: 0.0
-  priority: 96
+  priority: 68
 - id: c02_L0252_N1701
   cosmology: c02
   geometry: L0252_N1701
@@ -2269,35 +1885,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 97
-- id: c03_L0252_N1701
-  cosmology: c03
-  geometry: L0252_N1701
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 2
-  particle_mass: 278757687.71833557
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 210024.51421158903
-    h100_hours: 0.0
-  priority: 98
-- id: c04_L0252_N1701
-  cosmology: c04
-  geometry: L0252_N1701
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 2
-  particle_mass: 278757687.71833557
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 210024.51421158903
-    h100_hours: 0.0
-  priority: 99
+  priority: 69
 - id: c05_L0252_N1701
   cosmology: c05
   geometry: L0252_N1701
@@ -2311,7 +1899,7 @@ runs:
   predicted:
     core_hours: 210024.51421158903
     h100_hours: 0.0
-  priority: 100
+  priority: 70
 - id: c06_L0252_N1701
   cosmology: c06
   geometry: L0252_N1701
@@ -2325,35 +1913,7 @@ runs:
   predicted:
     core_hours: 210024.51421158903
     h100_hours: 0.0
-  priority: 101
-- id: c07_L0252_N1701
-  cosmology: c07
-  geometry: L0252_N1701
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 2
-  particle_mass: 278757687.71833557
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 210024.51421158903
-    h100_hours: 0.0
-  priority: 102
-- id: c08_L0252_N1701
-  cosmology: c08
-  geometry: L0252_N1701
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 2
-  particle_mass: 278757687.71833557
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 210024.51421158903
-    h100_hours: 0.0
-  priority: 103
+  priority: 71
 - id: c09_L0252_N1701
   cosmology: c09
   geometry: L0252_N1701
@@ -2367,7 +1927,7 @@ runs:
   predicted:
     core_hours: 210024.51421158903
     h100_hours: 0.0
-  priority: 104
+  priority: 72
 - id: c10_L0252_N1701
   cosmology: c10
   geometry: L0252_N1701
@@ -2381,7 +1941,7 @@ runs:
   predicted:
     core_hours: 210024.51421158903
     h100_hours: 0.0
-  priority: 105
+  priority: 73
 - id: c01_L0252_N1701
   cosmology: c01
   geometry: L0252_N1701
@@ -2395,7 +1955,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 106
+  priority: 74
 - id: c19_L1334_N0315
   cosmology: c19
   geometry: L1334_N0315
@@ -2409,7 +1969,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 107
+  priority: 75
 - id: c20_L1334_N0315
   cosmology: c20
   geometry: L1334_N0315
@@ -2423,7 +1983,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 108
+  priority: 76
 - id: c21_L1334_N0315
   cosmology: c21
   geometry: L1334_N0315
@@ -2437,7 +1997,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 109
+  priority: 77
 - id: c22_L1334_N0315
   cosmology: c22
   geometry: L1334_N0315
@@ -2451,7 +2011,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 110
+  priority: 78
 - id: c23_L1334_N0315
   cosmology: c23
   geometry: L1334_N0315
@@ -2465,7 +2025,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 111
+  priority: 79
 - id: c24_L1334_N0315
   cosmology: c24
   geometry: L1334_N0315
@@ -2479,7 +2039,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 112
+  priority: 80
 - id: c25_L1334_N0315
   cosmology: c25
   geometry: L1334_N0315
@@ -2493,7 +2053,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 113
+  priority: 81
 - id: c26_L1334_N0315
   cosmology: c26
   geometry: L1334_N0315
@@ -2507,7 +2067,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 114
+  priority: 82
 - id: c11_L1334_N0315
   cosmology: c11
   geometry: L1334_N0315
@@ -2521,7 +2081,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 115
+  priority: 83
 - id: c12_L1334_N0315
   cosmology: c12
   geometry: L1334_N0315
@@ -2535,7 +2095,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 116
+  priority: 84
 - id: c13_L1334_N0315
   cosmology: c13
   geometry: L1334_N0315
@@ -2549,7 +2109,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 117
+  priority: 85
 - id: c14_L1334_N0315
   cosmology: c14
   geometry: L1334_N0315
@@ -2563,7 +2123,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 118
+  priority: 86
 - id: c15_L1334_N0315
   cosmology: c15
   geometry: L1334_N0315
@@ -2577,7 +2137,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 119
+  priority: 87
 - id: c16_L1334_N0315
   cosmology: c16
   geometry: L1334_N0315
@@ -2591,7 +2151,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 120
+  priority: 88
 - id: c17_L1334_N0315
   cosmology: c17
   geometry: L1334_N0315
@@ -2605,7 +2165,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 121
+  priority: 89
 - id: c18_L1334_N0315
   cosmology: c18
   geometry: L1334_N0315
@@ -2619,7 +2179,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 122
+  priority: 90
 - id: c19_L2034_N0405
   cosmology: c19
   geometry: L2034_N0405
@@ -2633,7 +2193,7 @@ runs:
   predicted:
     core_hours: 1047.1139691585972
     h100_hours: 0.0
-  priority: 123
+  priority: 91
 - id: c20_L2034_N0405
   cosmology: c20
   geometry: L2034_N0405
@@ -2647,7 +2207,7 @@ runs:
   predicted:
     core_hours: 1047.1139691585972
     h100_hours: 0.0
-  priority: 124
+  priority: 92
 - id: c21_L2034_N0405
   cosmology: c21
   geometry: L2034_N0405
@@ -2661,7 +2221,7 @@ runs:
   predicted:
     core_hours: 1047.1139691585972
     h100_hours: 0.0
-  priority: 125
+  priority: 93
 - id: c22_L2034_N0405
   cosmology: c22
   geometry: L2034_N0405
@@ -2675,7 +2235,7 @@ runs:
   predicted:
     core_hours: 1047.1139691585972
     h100_hours: 0.0
-  priority: 126
+  priority: 94
 - id: c23_L2034_N0405
   cosmology: c23
   geometry: L2034_N0405
@@ -2689,7 +2249,7 @@ runs:
   predicted:
     core_hours: 1047.1139691585972
     h100_hours: 0.0
-  priority: 127
+  priority: 95
 - id: c24_L2034_N0405
   cosmology: c24
   geometry: L2034_N0405
@@ -2703,7 +2263,7 @@ runs:
   predicted:
     core_hours: 1047.1139691585972
     h100_hours: 0.0
-  priority: 128
+  priority: 96
 - id: c25_L2034_N0405
   cosmology: c25
   geometry: L2034_N0405
@@ -2717,7 +2277,7 @@ runs:
   predicted:
     core_hours: 1047.1139691585972
     h100_hours: 0.0
-  priority: 129
+  priority: 97
 - id: c26_L2034_N0405
   cosmology: c26
   geometry: L2034_N0405
@@ -2731,7 +2291,7 @@ runs:
   predicted:
     core_hours: 1047.1139691585972
     h100_hours: 0.0
-  priority: 130
+  priority: 98
 - id: c11_L2034_N0405
   cosmology: c11
   geometry: L2034_N0405
@@ -2745,7 +2305,7 @@ runs:
   predicted:
     core_hours: 1097.4828786550786
     h100_hours: 0.0
-  priority: 131
+  priority: 99
 - id: c12_L2034_N0405
   cosmology: c12
   geometry: L2034_N0405
@@ -2759,7 +2319,7 @@ runs:
   predicted:
     core_hours: 1097.4828786550786
     h100_hours: 0.0
-  priority: 132
+  priority: 100
 - id: c13_L2034_N0405
   cosmology: c13
   geometry: L2034_N0405
@@ -2773,7 +2333,7 @@ runs:
   predicted:
     core_hours: 1097.4828786550786
     h100_hours: 0.0
-  priority: 133
+  priority: 101
 - id: c14_L2034_N0405
   cosmology: c14
   geometry: L2034_N0405
@@ -2787,7 +2347,7 @@ runs:
   predicted:
     core_hours: 1097.4828786550786
     h100_hours: 0.0
-  priority: 134
+  priority: 102
 - id: c15_L2034_N0405
   cosmology: c15
   geometry: L2034_N0405
@@ -2801,7 +2361,7 @@ runs:
   predicted:
     core_hours: 1097.4828786550786
     h100_hours: 0.0
-  priority: 135
+  priority: 103
 - id: c16_L2034_N0405
   cosmology: c16
   geometry: L2034_N0405
@@ -2815,7 +2375,7 @@ runs:
   predicted:
     core_hours: 1097.4828786550786
     h100_hours: 0.0
-  priority: 136
+  priority: 104
 - id: c17_L2034_N0405
   cosmology: c17
   geometry: L2034_N0405
@@ -2829,7 +2389,7 @@ runs:
   predicted:
     core_hours: 1097.4828786550786
     h100_hours: 0.0
-  priority: 137
+  priority: 105
 - id: c18_L2034_N0405
   cosmology: c18
   geometry: L2034_N0405
@@ -2843,7 +2403,7 @@ runs:
   predicted:
     core_hours: 1097.4828786550786
     h100_hours: 0.0
-  priority: 138
+  priority: 106
 - id: c19_L3103_N0512
   cosmology: c19
   geometry: L3103_N0512
@@ -2857,7 +2417,7 @@ runs:
   predicted:
     core_hours: 2008.7214509949
     h100_hours: 0.0
-  priority: 139
+  priority: 107
 - id: c20_L3103_N0512
   cosmology: c20
   geometry: L3103_N0512
@@ -2871,7 +2431,7 @@ runs:
   predicted:
     core_hours: 2008.7214509949
     h100_hours: 0.0
-  priority: 140
+  priority: 108
 - id: c21_L3103_N0512
   cosmology: c21
   geometry: L3103_N0512
@@ -2885,7 +2445,7 @@ runs:
   predicted:
     core_hours: 2008.7214509949
     h100_hours: 0.0
-  priority: 141
+  priority: 109
 - id: c22_L3103_N0512
   cosmology: c22
   geometry: L3103_N0512
@@ -2899,7 +2459,7 @@ runs:
   predicted:
     core_hours: 2008.7214509949
     h100_hours: 0.0
-  priority: 142
+  priority: 110
 - id: c23_L3103_N0512
   cosmology: c23
   geometry: L3103_N0512
@@ -2913,7 +2473,7 @@ runs:
   predicted:
     core_hours: 2008.7214509949
     h100_hours: 0.0
-  priority: 143
+  priority: 111
 - id: c24_L3103_N0512
   cosmology: c24
   geometry: L3103_N0512
@@ -2927,7 +2487,7 @@ runs:
   predicted:
     core_hours: 2008.7214509949
     h100_hours: 0.0
-  priority: 144
+  priority: 112
 - id: c25_L3103_N0512
   cosmology: c25
   geometry: L3103_N0512
@@ -2941,7 +2501,7 @@ runs:
   predicted:
     core_hours: 2008.7214509949
     h100_hours: 0.0
-  priority: 145
+  priority: 113
 - id: c26_L3103_N0512
   cosmology: c26
   geometry: L3103_N0512
@@ -2955,7 +2515,7 @@ runs:
   predicted:
     core_hours: 2008.7214509949
     h100_hours: 0.0
-  priority: 146
+  priority: 114
 - id: c11_L3103_N0512
   cosmology: c11
   geometry: L3103_N0512
@@ -2969,7 +2529,7 @@ runs:
   predicted:
     core_hours: 2105.3461852156674
     h100_hours: 0.0
-  priority: 147
+  priority: 115
 - id: c12_L3103_N0512
   cosmology: c12
   geometry: L3103_N0512
@@ -2983,7 +2543,7 @@ runs:
   predicted:
     core_hours: 2105.3461852156674
     h100_hours: 0.0
-  priority: 148
+  priority: 116
 - id: c13_L3103_N0512
   cosmology: c13
   geometry: L3103_N0512
@@ -2997,7 +2557,7 @@ runs:
   predicted:
     core_hours: 2105.3461852156674
     h100_hours: 0.0
-  priority: 149
+  priority: 117
 - id: c14_L3103_N0512
   cosmology: c14
   geometry: L3103_N0512
@@ -3011,7 +2571,7 @@ runs:
   predicted:
     core_hours: 2105.3461852156674
     h100_hours: 0.0
-  priority: 150
+  priority: 118
 - id: c15_L3103_N0512
   cosmology: c15
   geometry: L3103_N0512
@@ -3025,7 +2585,7 @@ runs:
   predicted:
     core_hours: 2105.3461852156674
     h100_hours: 0.0
-  priority: 151
+  priority: 119
 - id: c16_L3103_N0512
   cosmology: c16
   geometry: L3103_N0512
@@ -3039,7 +2599,7 @@ runs:
   predicted:
     core_hours: 2105.3461852156674
     h100_hours: 0.0
-  priority: 152
+  priority: 120
 - id: c17_L3103_N0512
   cosmology: c17
   geometry: L3103_N0512
@@ -3053,7 +2613,7 @@ runs:
   predicted:
     core_hours: 2105.3461852156674
     h100_hours: 0.0
-  priority: 153
+  priority: 121
 - id: c18_L3103_N0512
   cosmology: c18
   geometry: L3103_N0512
@@ -3067,7 +2627,7 @@ runs:
   predicted:
     core_hours: 2105.3461852156674
     h100_hours: 0.0
-  priority: 154
+  priority: 122
 - id: c19_L1060_N1008
   cosmology: c19
   geometry: L1060_N1008
@@ -3081,7 +2641,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 155
+  priority: 123
 - id: c20_L1060_N1008
   cosmology: c20
   geometry: L1060_N1008
@@ -3095,7 +2655,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 156
+  priority: 124
 - id: c21_L1060_N1008
   cosmology: c21
   geometry: L1060_N1008
@@ -3109,7 +2669,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 157
+  priority: 125
 - id: c22_L1060_N1008
   cosmology: c22
   geometry: L1060_N1008
@@ -3123,7 +2683,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 158
+  priority: 126
 - id: c23_L1060_N1008
   cosmology: c23
   geometry: L1060_N1008
@@ -3137,7 +2697,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 159
+  priority: 127
 - id: c24_L1060_N1008
   cosmology: c24
   geometry: L1060_N1008
@@ -3151,7 +2711,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 160
+  priority: 128
 - id: c25_L1060_N1008
   cosmology: c25
   geometry: L1060_N1008
@@ -3165,7 +2725,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 161
+  priority: 129
 - id: c26_L1060_N1008
   cosmology: c26
   geometry: L1060_N1008
@@ -3179,7 +2739,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 162
+  priority: 130
 - id: c11_L1060_N1008
   cosmology: c11
   geometry: L1060_N1008
@@ -3193,7 +2753,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 163
+  priority: 131
 - id: c12_L1060_N1008
   cosmology: c12
   geometry: L1060_N1008
@@ -3207,7 +2767,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 164
+  priority: 132
 - id: c13_L1060_N1008
   cosmology: c13
   geometry: L1060_N1008
@@ -3221,7 +2781,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 165
+  priority: 133
 - id: c14_L1060_N1008
   cosmology: c14
   geometry: L1060_N1008
@@ -3235,7 +2795,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 166
+  priority: 134
 - id: c15_L1060_N1008
   cosmology: c15
   geometry: L1060_N1008
@@ -3249,7 +2809,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 167
+  priority: 135
 - id: c16_L1060_N1008
   cosmology: c16
   geometry: L1060_N1008
@@ -3263,7 +2823,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 168
+  priority: 136
 - id: c17_L1060_N1008
   cosmology: c17
   geometry: L1060_N1008
@@ -3277,7 +2837,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 169
+  priority: 137
 - id: c18_L1060_N1008
   cosmology: c18
   geometry: L1060_N1008
@@ -3291,7 +2851,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 170
+  priority: 138
 - id: c19_L0842_N1225
   cosmology: c19
   geometry: L0842_N1225
@@ -3305,7 +2865,7 @@ runs:
   predicted:
     core_hours: 50159.18195834495
     h100_hours: 0.0
-  priority: 171
+  priority: 139
 - id: c20_L0842_N1225
   cosmology: c20
   geometry: L0842_N1225
@@ -3319,7 +2879,7 @@ runs:
   predicted:
     core_hours: 50159.18195834495
     h100_hours: 0.0
-  priority: 172
+  priority: 140
 - id: c21_L0842_N1225
   cosmology: c21
   geometry: L0842_N1225
@@ -3333,7 +2893,7 @@ runs:
   predicted:
     core_hours: 50159.18195834495
     h100_hours: 0.0
-  priority: 173
+  priority: 141
 - id: c22_L0842_N1225
   cosmology: c22
   geometry: L0842_N1225
@@ -3347,7 +2907,7 @@ runs:
   predicted:
     core_hours: 50159.18195834495
     h100_hours: 0.0
-  priority: 174
+  priority: 142
 - id: c23_L0842_N1225
   cosmology: c23
   geometry: L0842_N1225
@@ -3361,7 +2921,7 @@ runs:
   predicted:
     core_hours: 50159.18195834495
     h100_hours: 0.0
-  priority: 175
+  priority: 143
 - id: c24_L0842_N1225
   cosmology: c24
   geometry: L0842_N1225
@@ -3375,7 +2935,7 @@ runs:
   predicted:
     core_hours: 50159.18195834495
     h100_hours: 0.0
-  priority: 176
+  priority: 144
 - id: c25_L0842_N1225
   cosmology: c25
   geometry: L0842_N1225
@@ -3389,7 +2949,7 @@ runs:
   predicted:
     core_hours: 50159.18195834495
     h100_hours: 0.0
-  priority: 177
+  priority: 145
 - id: c26_L0842_N1225
   cosmology: c26
   geometry: L0842_N1225
@@ -3403,7 +2963,7 @@ runs:
   predicted:
     core_hours: 50159.18195834495
     h100_hours: 0.0
-  priority: 178
+  priority: 146
 - id: c11_L0842_N1225
   cosmology: c11
   geometry: L0842_N1225
@@ -3417,7 +2977,7 @@ runs:
   predicted:
     core_hours: 52571.969267932094
     h100_hours: 0.0
-  priority: 179
+  priority: 147
 - id: c12_L0842_N1225
   cosmology: c12
   geometry: L0842_N1225
@@ -3431,7 +2991,7 @@ runs:
   predicted:
     core_hours: 52571.969267932094
     h100_hours: 0.0
-  priority: 180
+  priority: 148
 - id: c13_L0842_N1225
   cosmology: c13
   geometry: L0842_N1225
@@ -3445,7 +3005,7 @@ runs:
   predicted:
     core_hours: 52571.969267932094
     h100_hours: 0.0
-  priority: 181
+  priority: 149
 - id: c14_L0842_N1225
   cosmology: c14
   geometry: L0842_N1225
@@ -3459,7 +3019,7 @@ runs:
   predicted:
     core_hours: 52571.969267932094
     h100_hours: 0.0
-  priority: 182
+  priority: 150
 - id: c15_L0842_N1225
   cosmology: c15
   geometry: L0842_N1225
@@ -3473,7 +3033,7 @@ runs:
   predicted:
     core_hours: 52571.969267932094
     h100_hours: 0.0
-  priority: 183
+  priority: 151
 - id: c16_L0842_N1225
   cosmology: c16
   geometry: L0842_N1225
@@ -3487,7 +3047,7 @@ runs:
   predicted:
     core_hours: 52571.969267932094
     h100_hours: 0.0
-  priority: 184
+  priority: 152
 - id: c17_L0842_N1225
   cosmology: c17
   geometry: L0842_N1225
@@ -3501,7 +3061,7 @@ runs:
   predicted:
     core_hours: 52571.969267932094
     h100_hours: 0.0
-  priority: 185
+  priority: 153
 - id: c18_L0842_N1225
   cosmology: c18
   geometry: L0842_N1225
@@ -3515,7 +3075,7 @@ runs:
   predicted:
     core_hours: 52571.969267932094
     h100_hours: 0.0
-  priority: 186
+  priority: 154
 - id: c19_L0644_N1372
   cosmology: c19
   geometry: L0644_N1372
@@ -3529,7 +3089,7 @@ runs:
   predicted:
     core_hours: 78290.35238326127
     h100_hours: 0.0
-  priority: 187
+  priority: 155
 - id: c20_L0644_N1372
   cosmology: c20
   geometry: L0644_N1372
@@ -3543,7 +3103,7 @@ runs:
   predicted:
     core_hours: 78290.35238326127
     h100_hours: 0.0
-  priority: 188
+  priority: 156
 - id: c21_L0644_N1372
   cosmology: c21
   geometry: L0644_N1372
@@ -3557,7 +3117,7 @@ runs:
   predicted:
     core_hours: 78290.35238326127
     h100_hours: 0.0
-  priority: 189
+  priority: 157
 - id: c22_L0644_N1372
   cosmology: c22
   geometry: L0644_N1372
@@ -3571,7 +3131,7 @@ runs:
   predicted:
     core_hours: 78290.35238326127
     h100_hours: 0.0
-  priority: 190
+  priority: 158
 - id: c23_L0644_N1372
   cosmology: c23
   geometry: L0644_N1372
@@ -3585,7 +3145,7 @@ runs:
   predicted:
     core_hours: 78290.35238326127
     h100_hours: 0.0
-  priority: 191
+  priority: 159
 - id: c24_L0644_N1372
   cosmology: c24
   geometry: L0644_N1372
@@ -3599,7 +3159,7 @@ runs:
   predicted:
     core_hours: 78290.35238326127
     h100_hours: 0.0
-  priority: 192
+  priority: 160
 - id: c25_L0644_N1372
   cosmology: c25
   geometry: L0644_N1372
@@ -3613,7 +3173,7 @@ runs:
   predicted:
     core_hours: 78290.35238326127
     h100_hours: 0.0
-  priority: 193
+  priority: 161
 - id: c26_L0644_N1372
   cosmology: c26
   geometry: L0644_N1372
@@ -3627,7 +3187,7 @@ runs:
   predicted:
     core_hours: 78290.35238326127
     h100_hours: 0.0
-  priority: 194
+  priority: 162
 - id: c11_L0644_N1372
   cosmology: c11
   geometry: L0644_N1372
@@ -3641,7 +3201,7 @@ runs:
   predicted:
     core_hours: 82056.32226790395
     h100_hours: 0.0
-  priority: 195
+  priority: 163
 - id: c12_L0644_N1372
   cosmology: c12
   geometry: L0644_N1372
@@ -3655,7 +3215,7 @@ runs:
   predicted:
     core_hours: 82056.32226790395
     h100_hours: 0.0
-  priority: 196
+  priority: 164
 - id: c13_L0644_N1372
   cosmology: c13
   geometry: L0644_N1372
@@ -3669,7 +3229,7 @@ runs:
   predicted:
     core_hours: 82056.32226790395
     h100_hours: 0.0
-  priority: 197
+  priority: 165
 - id: c14_L0644_N1372
   cosmology: c14
   geometry: L0644_N1372
@@ -3683,7 +3243,7 @@ runs:
   predicted:
     core_hours: 82056.32226790395
     h100_hours: 0.0
-  priority: 198
+  priority: 166
 - id: c15_L0644_N1372
   cosmology: c15
   geometry: L0644_N1372
@@ -3697,7 +3257,7 @@ runs:
   predicted:
     core_hours: 82056.32226790395
     h100_hours: 0.0
-  priority: 199
+  priority: 167
 - id: c16_L0644_N1372
   cosmology: c16
   geometry: L0644_N1372
@@ -3711,7 +3271,7 @@ runs:
   predicted:
     core_hours: 82056.32226790395
     h100_hours: 0.0
-  priority: 200
+  priority: 168
 - id: c17_L0644_N1372
   cosmology: c17
   geometry: L0644_N1372
@@ -3725,7 +3285,7 @@ runs:
   predicted:
     core_hours: 82056.32226790395
     h100_hours: 0.0
-  priority: 201
+  priority: 169
 - id: c18_L0644_N1372
   cosmology: c18
   geometry: L0644_N1372
@@ -3739,7 +3299,7 @@ runs:
   predicted:
     core_hours: 82056.32226790395
     h100_hours: 0.0
-  priority: 202
+  priority: 170
 - id: c19_L0492_N1568
   cosmology: c19
   geometry: L0492_N1568
@@ -3753,7 +3313,7 @@ runs:
   predicted:
     core_hours: 130600.58796540674
     h100_hours: 0.0
-  priority: 203
+  priority: 171
 - id: c20_L0492_N1568
   cosmology: c20
   geometry: L0492_N1568
@@ -3767,7 +3327,7 @@ runs:
   predicted:
     core_hours: 130600.58796540674
     h100_hours: 0.0
-  priority: 204
+  priority: 172
 - id: c21_L0492_N1568
   cosmology: c21
   geometry: L0492_N1568
@@ -3781,7 +3341,7 @@ runs:
   predicted:
     core_hours: 130600.58796540674
     h100_hours: 0.0
-  priority: 205
+  priority: 173
 - id: c22_L0492_N1568
   cosmology: c22
   geometry: L0492_N1568
@@ -3795,7 +3355,7 @@ runs:
   predicted:
     core_hours: 130600.58796540674
     h100_hours: 0.0
-  priority: 206
+  priority: 174
 - id: c23_L0492_N1568
   cosmology: c23
   geometry: L0492_N1568
@@ -3809,7 +3369,7 @@ runs:
   predicted:
     core_hours: 130600.58796540674
     h100_hours: 0.0
-  priority: 207
+  priority: 175
 - id: c24_L0492_N1568
   cosmology: c24
   geometry: L0492_N1568
@@ -3823,7 +3383,7 @@ runs:
   predicted:
     core_hours: 130600.58796540674
     h100_hours: 0.0
-  priority: 208
+  priority: 176
 - id: c25_L0492_N1568
   cosmology: c25
   geometry: L0492_N1568
@@ -3837,7 +3397,7 @@ runs:
   predicted:
     core_hours: 130600.58796540674
     h100_hours: 0.0
-  priority: 209
+  priority: 177
 - id: c26_L0492_N1568
   cosmology: c26
   geometry: L0492_N1568
@@ -3851,7 +3411,7 @@ runs:
   predicted:
     core_hours: 130600.58796540674
     h100_hours: 0.0
-  priority: 210
+  priority: 178
 - id: c11_L0492_N1568
   cosmology: c11
   geometry: L0492_N1568
@@ -3865,7 +3425,7 @@ runs:
   predicted:
     core_hours: 136882.8164421239
     h100_hours: 0.0
-  priority: 211
+  priority: 179
 - id: c12_L0492_N1568
   cosmology: c12
   geometry: L0492_N1568
@@ -3879,7 +3439,7 @@ runs:
   predicted:
     core_hours: 136882.8164421239
     h100_hours: 0.0
-  priority: 212
+  priority: 180
 - id: c13_L0492_N1568
   cosmology: c13
   geometry: L0492_N1568
@@ -3893,7 +3453,7 @@ runs:
   predicted:
     core_hours: 136882.8164421239
     h100_hours: 0.0
-  priority: 213
+  priority: 181
 - id: c14_L0492_N1568
   cosmology: c14
   geometry: L0492_N1568
@@ -3907,7 +3467,7 @@ runs:
   predicted:
     core_hours: 136882.8164421239
     h100_hours: 0.0
-  priority: 214
+  priority: 182
 - id: c15_L0492_N1568
   cosmology: c15
   geometry: L0492_N1568
@@ -3921,7 +3481,7 @@ runs:
   predicted:
     core_hours: 136882.8164421239
     h100_hours: 0.0
-  priority: 215
+  priority: 183
 - id: c16_L0492_N1568
   cosmology: c16
   geometry: L0492_N1568
@@ -3935,7 +3495,7 @@ runs:
   predicted:
     core_hours: 136882.8164421239
     h100_hours: 0.0
-  priority: 216
+  priority: 184
 - id: c17_L0492_N1568
   cosmology: c17
   geometry: L0492_N1568
@@ -3949,7 +3509,7 @@ runs:
   predicted:
     core_hours: 136882.8164421239
     h100_hours: 0.0
-  priority: 217
+  priority: 185
 - id: c18_L0492_N1568
   cosmology: c18
   geometry: L0492_N1568
@@ -3963,7 +3523,7 @@ runs:
   predicted:
     core_hours: 136882.8164421239
     h100_hours: 0.0
-  priority: 218
+  priority: 186
 - id: c19_L0369_N1701
   cosmology: c19
   geometry: L0369_N1701
@@ -3977,7 +3537,7 @@ runs:
   predicted:
     core_hours: 184607.0340312585
     h100_hours: 0.0
-  priority: 219
+  priority: 187
 - id: c20_L0369_N1701
   cosmology: c20
   geometry: L0369_N1701
@@ -3991,7 +3551,7 @@ runs:
   predicted:
     core_hours: 184607.0340312585
     h100_hours: 0.0
-  priority: 220
+  priority: 188
 - id: c21_L0369_N1701
   cosmology: c21
   geometry: L0369_N1701
@@ -4005,7 +3565,7 @@ runs:
   predicted:
     core_hours: 184607.0340312585
     h100_hours: 0.0
-  priority: 221
+  priority: 189
 - id: c22_L0369_N1701
   cosmology: c22
   geometry: L0369_N1701
@@ -4019,7 +3579,7 @@ runs:
   predicted:
     core_hours: 184607.0340312585
     h100_hours: 0.0
-  priority: 222
+  priority: 190
 - id: c23_L0369_N1701
   cosmology: c23
   geometry: L0369_N1701
@@ -4033,7 +3593,7 @@ runs:
   predicted:
     core_hours: 184607.0340312585
     h100_hours: 0.0
-  priority: 223
+  priority: 191
 - id: c24_L0369_N1701
   cosmology: c24
   geometry: L0369_N1701
@@ -4047,7 +3607,7 @@ runs:
   predicted:
     core_hours: 184607.0340312585
     h100_hours: 0.0
-  priority: 224
+  priority: 192
 - id: c25_L0369_N1701
   cosmology: c25
   geometry: L0369_N1701
@@ -4061,7 +3621,7 @@ runs:
   predicted:
     core_hours: 184607.0340312585
     h100_hours: 0.0
-  priority: 225
+  priority: 193
 - id: c26_L0369_N1701
   cosmology: c26
   geometry: L0369_N1701
@@ -4075,7 +3635,7 @@ runs:
   predicted:
     core_hours: 184607.0340312585
     h100_hours: 0.0
-  priority: 226
+  priority: 194
 - id: c11_L0369_N1701
   cosmology: c11
   geometry: L0369_N1701
@@ -4089,7 +3649,7 @@ runs:
   predicted:
     core_hours: 193487.11324269866
     h100_hours: 0.0
-  priority: 227
+  priority: 195
 - id: c12_L0369_N1701
   cosmology: c12
   geometry: L0369_N1701
@@ -4103,7 +3663,7 @@ runs:
   predicted:
     core_hours: 193487.11324269866
     h100_hours: 0.0
-  priority: 228
+  priority: 196
 - id: c13_L0369_N1701
   cosmology: c13
   geometry: L0369_N1701
@@ -4117,7 +3677,7 @@ runs:
   predicted:
     core_hours: 193487.11324269866
     h100_hours: 0.0
-  priority: 229
+  priority: 197
 - id: c14_L0369_N1701
   cosmology: c14
   geometry: L0369_N1701
@@ -4131,7 +3691,7 @@ runs:
   predicted:
     core_hours: 193487.11324269866
     h100_hours: 0.0
-  priority: 230
+  priority: 198
 - id: c15_L0369_N1701
   cosmology: c15
   geometry: L0369_N1701
@@ -4145,7 +3705,7 @@ runs:
   predicted:
     core_hours: 193487.11324269866
     h100_hours: 0.0
-  priority: 231
+  priority: 199
 - id: c16_L0369_N1701
   cosmology: c16
   geometry: L0369_N1701
@@ -4159,7 +3719,7 @@ runs:
   predicted:
     core_hours: 193487.11324269866
     h100_hours: 0.0
-  priority: 232
+  priority: 200
 - id: c17_L0369_N1701
   cosmology: c17
   geometry: L0369_N1701
@@ -4173,7 +3733,7 @@ runs:
   predicted:
     core_hours: 193487.11324269866
     h100_hours: 0.0
-  priority: 233
+  priority: 201
 - id: c18_L0369_N1701
   cosmology: c18
   geometry: L0369_N1701
@@ -4187,7 +3747,7 @@ runs:
   predicted:
     core_hours: 193487.11324269866
     h100_hours: 0.0
-  priority: 234
+  priority: 202
 - id: c19_L0252_N1701
   cosmology: c19
   geometry: L0252_N1701
@@ -4201,7 +3761,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 235
+  priority: 203
 - id: c20_L0252_N1701
   cosmology: c20
   geometry: L0252_N1701
@@ -4215,7 +3775,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 236
+  priority: 204
 - id: c21_L0252_N1701
   cosmology: c21
   geometry: L0252_N1701
@@ -4229,7 +3789,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 237
+  priority: 205
 - id: c22_L0252_N1701
   cosmology: c22
   geometry: L0252_N1701
@@ -4243,7 +3803,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 238
+  priority: 206
 - id: c23_L0252_N1701
   cosmology: c23
   geometry: L0252_N1701
@@ -4257,7 +3817,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 239
+  priority: 207
 - id: c24_L0252_N1701
   cosmology: c24
   geometry: L0252_N1701
@@ -4271,7 +3831,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 240
+  priority: 208
 - id: c25_L0252_N1701
   cosmology: c25
   geometry: L0252_N1701
@@ -4285,7 +3845,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 241
+  priority: 209
 - id: c26_L0252_N1701
   cosmology: c26
   geometry: L0252_N1701
@@ -4299,7 +3859,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 242
+  priority: 210
 - id: c11_L0252_N1701
   cosmology: c11
   geometry: L0252_N1701
@@ -4313,7 +3873,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 243
+  priority: 211
 - id: c12_L0252_N1701
   cosmology: c12
   geometry: L0252_N1701
@@ -4327,7 +3887,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 244
+  priority: 212
 - id: c13_L0252_N1701
   cosmology: c13
   geometry: L0252_N1701
@@ -4341,7 +3901,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 245
+  priority: 213
 - id: c14_L0252_N1701
   cosmology: c14
   geometry: L0252_N1701
@@ -4355,7 +3915,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 246
+  priority: 214
 - id: c15_L0252_N1701
   cosmology: c15
   geometry: L0252_N1701
@@ -4369,7 +3929,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 247
+  priority: 215
 - id: c16_L0252_N1701
   cosmology: c16
   geometry: L0252_N1701
@@ -4383,7 +3943,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 248
+  priority: 216
 - id: c17_L0252_N1701
   cosmology: c17
   geometry: L0252_N1701
@@ -4397,7 +3957,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 249
+  priority: 217
 - id: c18_L0252_N1701
   cosmology: c18
   geometry: L0252_N1701
@@ -4411,7 +3971,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 250
+  priority: 218
 - id: c00_L1334_N0315_pkd000
   cosmology: c00
   geometry: L1334_N0315
@@ -4425,7 +3985,7 @@ runs:
   predicted:
     core_hours: 405.32883857628065
     h100_hours: 0.29571439249868087
-  priority: 251
+  priority: 219
 - id: c00_L1334_N0315_pkd006
   cosmology: c00
   geometry: L1334_N0315
@@ -4439,7 +3999,7 @@ runs:
   predicted:
     core_hours: 405.32883857628065
     h100_hours: 0.29571439249868087
-  priority: 252
+  priority: 220
 - id: c00_L1334_N0315_pkd030
   cosmology: c00
   geometry: L1334_N0315
@@ -4453,7 +4013,7 @@ runs:
   predicted:
     core_hours: 405.32883857628065
     h100_hours: 0.29571439249868087
-  priority: 253
+  priority: 221
 - id: c00_L2034_N0405_pkd000
   cosmology: c00
   geometry: L2034_N0405
@@ -4467,7 +4027,7 @@ runs:
   predicted:
     core_hours: 815.6971907208133
     h100_hours: 0.5467529414632463
-  priority: 254
+  priority: 222
 - id: c00_L2034_N0405_pkd006
   cosmology: c00
   geometry: L2034_N0405
@@ -4481,7 +4041,7 @@ runs:
   predicted:
     core_hours: 815.6971907208133
     h100_hours: 0.5467529414632463
-  priority: 255
+  priority: 223
 - id: c00_L2034_N0405_pkd030
   cosmology: c00
   geometry: L2034_N0405
@@ -4495,7 +4055,7 @@ runs:
   predicted:
     core_hours: 815.6971907208133
     h100_hours: 0.5467529414632463
-  priority: 256
+  priority: 224
 - id: c00_L3103_N0512_pkd000
   cosmology: c00
   geometry: L3103_N0512
@@ -4509,7 +4069,7 @@ runs:
   predicted:
     core_hours: 1551.8128699453384
     h100_hours: 0.947411885780816
-  priority: 257
+  priority: 225
 - id: c00_L3103_N0512_pkd006
   cosmology: c00
   geometry: L3103_N0512
@@ -4523,7 +4083,7 @@ runs:
   predicted:
     core_hours: 1551.8128699453384
     h100_hours: 0.947411885780816
-  priority: 258
+  priority: 226
 - id: c00_L3103_N0512_pkd030
   cosmology: c00
   geometry: L3103_N0512
@@ -4537,7 +4097,7 @@ runs:
   predicted:
     core_hours: 1551.8128699453384
     h100_hours: 0.947411885780816
-  priority: 259
+  priority: 227
 - id: c00_L1060_N1008_pkd000
   cosmology: c00
   geometry: L1060_N1008
@@ -4551,7 +4111,7 @@ runs:
   predicted:
     core_hours: 20748.46643057244
     h100_hours: 30.25052083567118
-  priority: 260
+  priority: 228
 - id: c00_L1060_N1008_pkd006
   cosmology: c00
   geometry: L1060_N1008
@@ -4565,7 +4125,7 @@ runs:
   predicted:
     core_hours: 20748.46643057244
     h100_hours: 30.25052083567118
-  priority: 261
+  priority: 229
 - id: c00_L1060_N1008_pkd030
   cosmology: c00
   geometry: L1060_N1008
@@ -4579,7 +4139,7 @@ runs:
   predicted:
     core_hours: 20748.46643057244
     h100_hours: 30.25052083567118
-  priority: 262
+  priority: 230
 - id: c00_L0842_N1225_pkd000
   cosmology: c00
   geometry: L0842_N1225
@@ -4593,7 +4153,7 @@ runs:
   predicted:
     core_hours: 42672.30534923348
     h100_hours: 76.85509760755271
-  priority: 263
+  priority: 231
 - id: c00_L0842_N1225_pkd006
   cosmology: c00
   geometry: L0842_N1225
@@ -4607,7 +4167,7 @@ runs:
   predicted:
     core_hours: 42672.30534923348
     h100_hours: 76.85509760755271
-  priority: 264
+  priority: 232
 - id: c00_L0842_N1225_pkd030
   cosmology: c00
   geometry: L0842_N1225
@@ -4621,7 +4181,7 @@ runs:
   predicted:
     core_hours: 42672.30534923348
     h100_hours: 76.85509760755271
-  priority: 265
+  priority: 233
 - id: c00_L0644_N1372_pkd000
   cosmology: c00
   geometry: L0644_N1372
@@ -4635,7 +4195,7 @@ runs:
   predicted:
     core_hours: 67739.42995939757
     h100_hours: 147.466189638766
-  priority: 266
+  priority: 234
 - id: c00_L0644_N1372_pkd006
   cosmology: c00
   geometry: L0644_N1372
@@ -4649,7 +4209,7 @@ runs:
   predicted:
     core_hours: 67739.42995939757
     h100_hours: 147.466189638766
-  priority: 267
+  priority: 235
 - id: c00_L0644_N1372_pkd030
   cosmology: c00
   geometry: L0644_N1372
@@ -4663,7 +4223,7 @@ runs:
   predicted:
     core_hours: 67739.42995939757
     h100_hours: 147.466189638766
-  priority: 268
+  priority: 236
 - id: c00_L0492_N1568_pkd000
   cosmology: c00
   geometry: L0492_N1568
@@ -4677,7 +4237,7 @@ runs:
   predicted:
     core_hours: 115034.1057586114
     h100_hours: 305.92028156475516
-  priority: 269
+  priority: 237
 - id: c00_L0492_N1568_pkd006
   cosmology: c00
   geometry: L0492_N1568
@@ -4691,7 +4251,7 @@ runs:
   predicted:
     core_hours: 115034.1057586114
     h100_hours: 305.92028156475516
-  priority: 270
+  priority: 238
 - id: c00_L0492_N1568_pkd030
   cosmology: c00
   geometry: L0492_N1568
@@ -4705,7 +4265,7 @@ runs:
   predicted:
     core_hours: 115034.1057586114
     h100_hours: 305.92028156475516
-  priority: 271
+  priority: 239
 - id: c00_L0369_N1701_pkd000
   cosmology: c00
   geometry: L0369_N1701
@@ -4719,7 +4279,7 @@ runs:
   predicted:
     core_hours: 165283.87728613475
     h100_hours: 528.0547234999277
-  priority: 272
+  priority: 240
 - id: c00_L0369_N1701_pkd006
   cosmology: c00
   geometry: L0369_N1701
@@ -4733,7 +4293,7 @@ runs:
   predicted:
     core_hours: 165283.87728613475
     h100_hours: 528.0547234999277
-  priority: 273
+  priority: 241
 - id: c00_L0369_N1701_pkd030
   cosmology: c00
   geometry: L0369_N1701
@@ -4747,7 +4307,7 @@ runs:
   predicted:
     core_hours: 165283.87728613475
     h100_hours: 528.0547234999277
-  priority: 274
+  priority: 242
 - id: c00_L0252_N1701_pkd000
   cosmology: c00
   geometry: L0252_N1701
@@ -4761,7 +4321,7 @@ runs:
   predicted:
     core_hours: 186752.29904026896
     h100_hours: 721.1566122373017
-  priority: 275
+  priority: 243
 - id: c00_L0252_N1701_pkd006
   cosmology: c00
   geometry: L0252_N1701
@@ -4775,7 +4335,7 @@ runs:
   predicted:
     core_hours: 186752.29904026896
     h100_hours: 721.1566122373017
-  priority: 276
+  priority: 244
 - id: c00_L0252_N1701_pkd030
   cosmology: c00
   geometry: L0252_N1701
@@ -4789,15 +4349,15 @@ runs:
   predicted:
     core_hours: 186752.29904026896
     h100_hours: 721.1566122373017
-  priority: 277
+  priority: 245
 totals:
   planck:
     runs: 17
     core_hours: 27582663.952929087
     h100_hours: 0.0
   axial:
-    runs: 90
-    core_hours: 6934617.294697021
+    runs: 58
+    core_hours: 4162883.9331861134
     h100_hours: 0.0
   corners:
     runs: 144
@@ -4808,6 +4368,6 @@ totals:
     core_hours: 1803009.9681703832
     h100_hours: 5434.479913811152
   all:
-    runs: 278
-    core_hours: 47415650.72851056
+    runs: 246
+    core_hours: 44643917.366999656
     h100_hours: 5434.479913811152

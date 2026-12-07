@@ -12,6 +12,8 @@ The suite is fixed by `ggah_mod_technical_paper/sections/23_appendix_halo_suite.
 - 278 runs in all, each with 132 outputs from z = 49 to 0, analysed as they are written and then deleted;
 - 4.7×10⁷ core-hours and 5 430 H100 hours.
 
+Since 7 December 2026 (`PLAN.md` D39) the Ω_b and n_s axial cosmologies (c03, c04, c07, c08) keep only `L1334_N0315`: 246 runs and 4.46×10⁷ core-hours.
+
 These are the boxes of the amended suite (16 November 2026, `PLAN.md` D30; feasibility `docs/24_suite_errors.md`, `results/73_suite_amended_tables.json`), which replaced ten geometries and 155 runs that missed the tolerance on b.
 
 The feasibility study (`cog-prop-wp1-feasibilty`) proved the chain on Kraken, on single-node boxes.
@@ -29,7 +31,7 @@ It is one installable package with a stage runner, site profiles driven by envir
 - Orchestration: our own stage runner with scheduler adapters (local and OAR; Slurm behind the same interface).
 - Docs: Sphinx on ReadTheDocs, as for ggah_mod.
 - The package is named `prod_dmo_nbody`, with the CLI `prod-dmo-nbody` and the environment prefix `PDN_`.
-- Light-cones: HEALPix mass-shell maps written in-run in all 278 runs. This adds an I/O and disk line beyond the costed budget, measured on the pilot.
+- Light-cones: HEALPix mass-shell maps written in-run in every run. This adds an I/O and disk line beyond the costed budget, measured on the pilot.
 - Catalogues: the full Rockstar `out_*.list` files, gzipped, are kept for the 17 Planck runs (c00: eight reference and nine ratio boxes). The other runs keep products only.
 - Product list: the B1 superset (`B1.tex:293-297`), already timed in the feasibility study: P_mm, P_hm and P_hh, linear modes, dn/dM, b, c and β^NL at vir, 200m, 200c and 500c, stacked density and velocity profiles, b2 and bs2, subhalo and alignment statistics, and halo property tables.
 

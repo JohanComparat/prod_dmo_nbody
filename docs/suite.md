@@ -1,6 +1,6 @@
 # The suite
 
-The suite is 278 runs over 17 box geometries and 27 cosmologies, specified once in `suite/suite.yaml`.
+The suite is 246 runs over 17 box geometries and 27 cosmologies, specified once in `suite/suite.yaml`.
 This page gives the cosmologies, the geometries, the runs with massive neutrinos, the output times, the order in which the runs are submitted, the runs released for production and the sets of runs outside the suite.
 The tables are written from `suite/suite.yaml` when the documentation is built.
 
@@ -23,7 +23,10 @@ Its value comes from the feasibility study (ggah_mod `CambPk`), and CAMB 1.6.6 r
 ## Box geometries
 
 Eight reference boxes at Planck give the level of $\dd n/\dd M$, $b$ and $c$.
-Nine ratio boxes, run at every cosmology, give their dependence on cosmology as ratios to Planck.
+Nine ratio boxes give their dependence on cosmology as ratios to Planck.
+They run at 23 cosmologies: the axial points in $\Omega_{\rm b}$ and $n_{\rm s}$ (c03, c04, c07, c08) keep only `L1334_N0315`, which ran before the decision (`PLAN.md`, D39).
+A model of the effective slope of the linear power spectrum and of the growth rate, fitted on the axial points in $\Omega_{\rm m}$, $h$ and $A_{\rm s}$, predicts their $c$ to 0.47 per cent and their multiplicity function to 0.20 per cent ([Cosmologies the halo products need](validation/campaign.md)).
+The 32 runs left out were predicted at $2.77\times10^6$ core-hours, 5.8 per cent of the suite.
 A reference box resolves the lower edge of a $0.5$-dex window of $M_{200{\rm m}}$ with 500 particles for $\dd n/\dd M$, 200 for $b$ and 2 000 for $c$.
 A ratio box resolves it with 20, 20 and 2 000 particles.
 The error of one cosmology is the statistical errors of the reference and of the ratio, added in quadrature.

@@ -3,7 +3,7 @@
 `prod_dmo_nbody` runs the dark-matter-only N-body suite of WP1 (the halo layer) of the UNCUT project on GRICAD Kraken, and turns each output into the halo and matter statistics that the emulators of the halo layer are trained on.
 GADGET-4 runs on the CPU nodes and PKDGRAV3 on the H100 nodes for the runs with massive neutrinos.
 Rockstar finds the haloes of every output.
-The suite is 278 runs of 132 outputs each.
+The suite is 246 runs of 132 outputs each.
 An output is analysed as it is written, its particles are deleted and its products are kept.
 
 The documentation has five parts.

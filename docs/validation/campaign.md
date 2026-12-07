@@ -117,4 +117,4 @@ The eight reference boxes at Planck are 2.76e+07 core-hours (58 per cent of the 
 - **Cost.** Dropping the four runs saves 2.77e+06 core-hours (5.9 per cent of the suite); the 15-cosmology suite saves 8.32e+06 (17.6 per cent). The reference boxes at Planck, 58 per cent of the suite, are outside this test.
 
 The 26 cosmologies are compared at z ≥ 1 only, where the growth rate differs least between them; at lower redshift the test has nine cosmologies.
-We therefore propose to drop the Ω_b and n_s axial runs now, and to decide on the corners when c00 of the c(M) set reaches z = 0 and the test is repeated there.
+The Ω_b and n_s axial cosmologies therefore leave the ratio boxes not yet run (D39 of `PLAN.md`, 7 December 2026), and the corners are decided when c00 of the c(M) set reaches z = 0 and the test is repeated there.

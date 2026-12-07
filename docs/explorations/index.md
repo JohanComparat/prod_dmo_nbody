@@ -45,7 +45,7 @@ For a statistic that depends on cosmology through $\nu = \delta_c/\sigma(M, z)$ 
 |---|---|---|
 | [Universality of the halo bias](../validation/universality.md) (CHK12, *live*) | every run fetched, each against c00 of the same box and output | at $752^3$ particles, $b$ at fixed $\nu$ departs from c00 by −0.6 to +0.5%, against −52.2 to +182.4% at fixed mass; $\beta^{\rm NL}$ varies with cosmology |
 | [Universality of the halo statistics](../validation/universality_stats.md) (CHK13, *live*) | the same, for every product tabulated against mass | universal in $\nu$: $b$, $P_{\rm hm}/P_{\rm mm}$ at $k\le0.1$ h/Mpc, the converged scatter of $\ln c$, $b_2$, $b_{s^2}$, spin and shape; varying with cosmology: $c$, $f(\nu)$ at 5–10%, $P_{\rm hm}/P_{\rm mm}$ above 0.3 h/Mpc, the subhaloes, $\beta^{\rm NL}$ |
-| [Cosmologies of the suite](../validation/campaign.md) (CHK15, *live*) | the offsets of CHK13 regressed on the parameters and on two variables of linear theory | a model fitted on six runs predicts the four runs in $\Omega_{\rm b}$ and $n_{\rm s}$ to 0.47% on $c$ and 0.20% on $f(\nu)$; a proposal, D39 of `PLAN.md`, awaiting a decision |
+| [Cosmologies of the suite](../validation/campaign.md) (CHK15, *live*) | the offsets of CHK13 regressed on the parameters and on two variables of linear theory | a model fitted on six runs predicts the four runs in $\Omega_{\rm b}$ and $n_{\rm s}$ to 0.47% on $c$ and 0.20% on $f(\nu)$; applied as D39 of `PLAN.md` on 7 December 2026 |
 
 ## Explorations in progress
 
