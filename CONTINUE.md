@@ -1,5 +1,19 @@
 # Session log
 
+## 2026-12-08 — D40 on Kraken: a test run, and the first outputs of the c(M) set with the groups
+
+**Done.**
+- A test run on Kraken at aff8739, `c00_L0100_N0096` with 14 outputs (job 1956689, suite `$PDN_DATA/tests/accretion_L0100_N0096.yaml`): the three stages done, 14 of 14 outputs, none failed, no `accretion_history_reset`.
+  `prod-dmo-nbody accretion --dry-run` reports 12 outputs the same as from the kept catalogues and one without group; 2 844 haloes are linked at z = 0.
+- The c(M) set at 21:46 (`~/software/products_survey_2026-12-08.py` on Kraken, run on the frontend): 13 outputs written by the stage at aff8739 in seven runs, output 8 of c01, c05, c11, c12 and c15 (all five finished) and outputs 6 and 7 of c04 and c09.
+  Each passes `store.check`, its sha256 and size equal the ledger record, and it holds every group of the outputs before and the four `accretion/<mdef>`; `accretion_dyn/200m` is in output 6 (from output 5, 338 035 and 342 561 haloes), the only pair of these within 0.25 crossing time of one.
+  One `accretion_history_reset` per run, at its first output on the new code; the step takes 6.8 to 9.3 s after a reset and 2.2 s with the state.
+- Fourteen N-body runs of the set are between a = 0.57 and 0.92, c19–c22 and the three `L1334_N0315` wait; no error in the job logs.
+
+**Next.**
+- Output 8 of c04 and c09: the first `accretion_dyn/200m` built from the state the stage carried (from output 6).
+- The five finished runs c01, c05, c11, c12, c15 qualify for `prod-dmo-nbody accretion <run> --suite $PDN_DATA/c8/cm_L0240.yaml --force`, on the user's go.
+
 ## 2026-12-08 — D40 on Kraken: deploy, certificate, accretion groups of the finished runs
 
 **Done.**
