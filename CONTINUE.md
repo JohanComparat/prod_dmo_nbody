@@ -1,5 +1,22 @@
 # Session log
 
+## 2026-12-08 — D40 on Kraken: deploy, certificate, accretion groups of the finished runs
+
+**Done.**
+- With the user's go: cb45bd6 pushed to `origin/production-software`, deployed to `~/software/prod_dmo_nbody` on `kraken-cpu` after `make check-codes` (1 passed), and certified (job 1956649: 314 passed, none skipped).
+- With the user's go: `prod-dmo-nbody accretion` on the 27 finished runs that held their catalogues on /hoyt, each with the suite of its product files (`~/software/accretion_backfill_2026-12-08.sh` and `.txt` on Kraken, logs in `$PDN_DATA/logs/accretion_backfill_2026-12-08/`).
+  Job 1956653: the three test runs, the nine `L0480_N0188` runs and `c00_L1334_N0315` (129 outputs added, none at output 40, which Rockstar ran unlinked).
+  Job 1956655: the 14 runs of 752³ particles (ten of the C8 pairs, c23–c26 of the c(M) set), 28 to 96 s each, 7 outputs added each.
+  The files sampled pass `store.check`, and their sha256 equals the ledger record and the manifest.
+- The first job refused the runs of 752³ particles: `Context.load` checked the 106.3 GB of their N-body against the 56 GB of a job on 16 cores. The second job gave that check the whole node; the command now loads its run without it (`Context.load(..., resources=False)`), not yet deployed.
+- The copies `prod_dmo_nbody_cm` (23 waiting jobs of the c(M) set) and `prod_dmo_nbody_hoyt` (3 waiting jobs) were left as they are: their runs write no accretion group.
+
+**Next.**
+- `jobs/fetch.sh` for the runs changed on Kraken, then `make -C docs simulations`.
+- The c(M) set in progress: `prod-dmo-nbody accretion` on each run once finished, in a job (the frontend allows 1 GiB).
+- A job script `jobs/accretion.sh` in place of the one-off script on Kraken, and the next deploy for the fix above.
+- The runs of the frozen suite submitted from now on run cb45bd6 and write the groups themselves.
+
 ## 2026-12-08 — accretion rates of the haloes as a product (D40)
 
 **Done.**

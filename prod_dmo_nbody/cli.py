@@ -246,8 +246,9 @@ def _accretion(args):
     from collections import Counter
 
     from prod_dmo_nbody.analysis import accretion
+    from prod_dmo_nbody.stages.context import Context
 
-    ctx = _context(args)
+    ctx = Context.load(args.run, suite_path=args.suite, resources=False)  # the catalogues, not the N-body's nodes
     try:
         out = accretion.backfill(ctx, force=args.force, dry_run=args.dry_run)
     except RuntimeError as err:

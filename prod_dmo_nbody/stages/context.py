@@ -27,17 +27,23 @@ class Context:
     ledger: Ledger
 
     @classmethod
-    def load(cls, run_id, site=None, suite_path=spec.DEFAULT_PATH):
-        """Return the context of `run_id` in the suite at `suite_path` on `site` (the resolved site by default)."""
+    def load(cls, run_id, site=None, suite_path=spec.DEFAULT_PATH, resources=True):
+        """Return the context of `run_id` in the suite at `suite_path` on `site` (the resolved site by default).
+
+        Without `resources`, the cores and memory of the run are not worked out and ``resources`` is None: a
+        command that reads what a finished run kept does not need the nodes its N-body code needs.
+        """
         site = site or site_mod.resolve()
         suite = spec.load(suite_path)
         run = spec.run(suite, run_id)
         cosmo = next(c for c in suite["cosmologies"] if c["id"] == run["cosmology"])
         geom = next(g for g in suite["geometries"] if g["name"] == run["geometry"])
-        resources = pkdgrav.resources if run["code"] == "pkdgrav3" else run_config.resources
+        planned = None
+        if resources:
+            planned = (pkdgrav.resources if run["code"] == "pkdgrav3" else run_config.resources)(site, run, geom)
         return cls(suite=suite, suite_path=Path(suite_path), suite_sha256=spec.sha256(suite_path), run=run,
                    cosmo=cosmo, geom=geom, site=site, layout=run_config.layout(site, run),
-                   resources=resources(site, run, geom),
+                   resources=planned,
                    ledger=Ledger(site.require("PDN_DATA") / "ledger"))
 
     @property

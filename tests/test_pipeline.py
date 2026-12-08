@@ -165,6 +165,14 @@ def test_backfill_of_the_accretion_groups(tiny, monkeypatch, capsys):
             assert "accretion_backfill" not in info
     assert cli.main(["accretion", RUN, *s, "--force"]) == 0
     assert capsys.readouterr().out == f"{RUN}: 1 none, 4 same\n"
+    # in a job on a share of a node, too small for the N-body of the run: the stages refuse, this command runs
+    monkeypatch.setenv("PDN_MEM_PER_NODE_GB", "0.0001")
+    assert cli.main(["run", RUN, *s, "--stage", "finalise"]) == 2
+    assert f"run {RUN} needs 0.0 GB (250 B per particle) and its 1 node(s) of site laptop have 0.0 GB" in \
+        capsys.readouterr().err
+    assert cli.main(["accretion", RUN, *s, "--dry-run"]) == 0
+    assert capsys.readouterr().out == f"{RUN} (nothing written): 1 none, 4 same\n"
+    monkeypatch.delenv("PDN_MEM_PER_NODE_GB")
     ctx.run["catalogues"] = "none"
     with pytest.raises(RuntimeError, match=f"run {RUN} keeps no catalogue: its accretion groups cannot be computed"):
         accretion.backfill(ctx)
