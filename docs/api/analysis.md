@@ -30,6 +30,12 @@
 .. automodule:: prod_dmo_nbody.analysis.conc
 ```
 
+## `accretion`
+
+```{eval-rst}
+.. automodule:: prod_dmo_nbody.analysis.accretion
+```
+
 ## `bnl`
 
 ```{eval-rst}

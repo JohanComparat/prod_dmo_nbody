@@ -247,6 +247,33 @@ SCHEMAS = (
         "n_particles_near"),
         "particle counts and velocity sums in shells of r / R_Delta of distinct haloes above 1 000 particles, "
         "at most 1 000 per 0.1 dex drawn at random"),
+    GroupSchema("accretion/{mdef}", {
+        "mass_edges": Field("Msun/h", ("mass_edge",)),
+        **{k: Field("1", ("mass",), "i") for k in (
+            "n_halos", "n_halos_final", "n_halos_initial", "n_no_progenitor", "n_sub_progenitor")},
+        **{k: Field(u, ("mass",), allow_nan=True) for k, u in (
+            ("mean_mass", "Msun/h"), ("mean_dlnm", "1"), ("err_mean_dlnm", "1"), ("sigma_dlnm", "1"),
+            ("mean_dm", "Msun/h"), ("err_mean_dm", "Msun/h"), ("sigma_dm", "Msun/h"), ("mean_dlnm_final", "1"),
+            ("mean_dlnm_initial", "1"))},
+    }, ("mass_definition", "estimator", "a_previous", "dlna", "dt_gyr", "particle_mass", "min_haloes"),
+        "growth of the distinct haloes since the output before, along the main branch, per bin of the midpoint "
+        "mass: mean, error and scatter of ln(M / M_progenitor) and of M - M_progenitor; the mean rate is "
+        "mean_dm / dt_gyr; NaN in an empty bin"),
+    GroupSchema("accretion_dyn/{mdef}", {
+        "mass_edges": Field("Msun/h", ("mass_edge",)),
+        "gamma_edges": Field("1", ("gamma_edge",)),
+        "counts": Field("1", ("mass", "gamma"), "i"),
+        "counts_min": Field("1", ("mass", "gamma"), "i"),
+        **{k: Field("1", ("mass",), "i") for k in (
+            "n_halos", "n_no_progenitor", "n_sub_progenitor", "n_below_min")},
+        **{k: Field(u, ("mass",), allow_nan=True) for k, u in (
+            ("mean_mass", "Msun/h"), ("gamma16", "1"), ("gamma50", "1"), ("gamma84", "1"), ("mean_gamma", "1"),
+            ("sigma_gamma", "1"))},
+    }, ("mass_definition", "estimator", "output_previous", "a_previous", "dlna", "t_dyn_gyr", "lag_over_t_dyn",
+        "min_particles", "min_haloes", "particle_mass", "n_clipped"),
+        "accretion rate Gamma_dyn = Delta ln M / Delta ln a over one crossing time of the distinct haloes above 50 "
+        "particles, along the main branch: its histogram against mass (counts_min: progenitors above 50 particles "
+        "only) and its percentiles per mass bin; NaN in a bin with too few haloes"),
     GroupSchema("hmf/{mdef}", {
         "mass_edges": Field("Msun/h", ("mass_edge",)),
         "counts": Field("1", ("mass",), "i"),

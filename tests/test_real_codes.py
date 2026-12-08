@@ -56,3 +56,17 @@ def test_a_run_with_the_real_codes(env, capsys):
     growth = [g for r in recs.values() for g in r["info"].get("gates", []) if g["gate"] == "growth"]
     print("growth gate:", [(round(g["value"], 4), round(g["limit"], 4)) for g in growth])
     assert len(growth) == 5 and all(g["passed"] for g in growth)
+    # the accretion groups: the state of the main branches is never made again, and the kept catalogues give the
+    # groups of the stage; with particles of 2e13 Msun/h the haloes appear at the last output, without progenitors
+    from prod_dmo_nbody import cosmology
+    from prod_dmo_nbody.analysis import accretion
+
+    assert all("accretion_history_reset" not in r["info"] for r in recs.values())
+    assert recs[5]["info"]["accretion_linked"] == 0 < recs[5]["info"]["n_distinct_haloes"]
+    kept = {k: g for k, _, g, _ in accretion.from_catalogues(
+        run / "catalogues", box=100.0, omega_m=cosmology.OMEGA_M, h=cosmology.H,
+        particle_mass=cosmology.particle_mass(100.0, 16))}
+    for k in range(1, 6):
+        mine = {g.path: g for g in store.read(files[k])[1] if g.path.startswith("accretion")}
+        assert set(mine) == {g.path for g in kept[k]} and all(accretion.same_group(mine[g.path], g) for g in kept[k])
+        assert (k >= 2) == ("accretion/200m" in mine)

@@ -1,5 +1,22 @@
 # Session log
 
+## 2026-12-08 — accretion rates of the haloes as a product (D40)
+
+**Done.**
+- D40, decided with the user: every output keeps `accretion/<mdef>` (the growth since the output before, in bins of the midpoint mass) and `accretion_dyn/200m` (Γ_dyn over one crossing time, the statistic of Bera & Diemer 2026), and `prod-dmo-nbody accretion` adds them to a finished run that kept its catalogues.
+- `prod_dmo_nbody/analysis/accretion.py`, the two schemas, the state of the main branches in the nbody stage (`rockstar/mainbranch_<NNN>.h5`), the release families, `Ledger.annotate`; tests of tiers 0–2 (`tests/test_accretion.py` and the pipeline, release, ledger and real-code tests).
+- CHK16 (`docs/validation/accretion.md`, `tools/accretion_page.py`, `make -C docs accretion`): on the 131 kept catalogues of `c00_L0200_N0256` and on a new laptop run, `c00_L0100_N0128` with every output and the real codes (`~/data/prod_dmo_nbody_validation/accretion_L0100_N0128`, 1 h 46 min).
+  The groups of the stage equal those of the kept catalogues at 131 of 131 outputs; the median Γ_dyn follows Colossus `bera26` to −0.9 ± 0.7 per cent at 50–100 particles in the larger box.
+- The cut of 50 particles that Bera & Diemer put on the progenitor lowers the median by 62 per cent at 50–100 particles, so the percentiles keep every distinct progenitor and `counts_min` holds the cut histogram.
+- The documentation (products, stages, releases, testing, references, glossary, suite, scripts, explorations) and `PLAN.md` (D40, P7, CHK16, R25).
+- `~/data/prod_dmo_nbody_validation/check_validation.py` stops on `KeyError: 'b0'` at the end of a validation run: it reads a dataset that `bias/<mdef>` no longer has. It lies outside this repository and was left as it is.
+
+**Next.**
+- The user's go for the deploy: `make check-codes`, `jobs/deploy.sh`, `prod-dmo-nbody certify --submit`. The runs in progress then write the groups from their next output, with `accretion_history_reset` once.
+- The user's go for `prod-dmo-nbody accretion` on the finished runs of Kraken that kept their catalogues (c00, the C8 pairs, the c(M) set), then a fetch.
+- R25: the finished `L1334_N0315` runs away from c00 have no catalogue, so they lack the product unless they run again; the memory of the state on a box above 752³ particles.
+- The 16³ run of `make check-codes` forms its haloes at the last output, so it does not test Rockstar's links; a real-code test with links needs a box of 64³ particles or more.
+
 ## 2026-12-07 — page of the simulations run; first build on Read the Docs
 
 **Done.**

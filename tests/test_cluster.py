@@ -111,3 +111,5 @@ def test_a_run_on_every_node_with_the_real_codes(job, capsys):
 
     assert all(r["info"]["ranks"] == len(hosts) * ANALYSIS_RANKS_PER_NODE for r in recs.values())
     assert len(list(ctx.layout.catalogues.glob("out_*.list.gz"))) == ctx.n_outputs - 1
+    assert all("accretion_history_reset" not in r["info"] for r in recs.values())
+    assert any(g.path == "accretion/200m" for g in store.read(files[-1])[1])

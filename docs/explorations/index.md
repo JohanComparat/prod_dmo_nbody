@@ -4,7 +4,7 @@ Before the production runs, we made three sets of explorations.
 We tested this package on small boxes on a laptop.
 We tested the ratio scheme of the suite on pairs of boxes on Kraken.
 We ran the cheapest geometry of the suite at the 27 cosmologies.
-This page lists the ten pages that report them, each with its question, its runs and its result.
+This page lists the eleven pages that report them, each with its question, its runs and its result.
 A script of `tools/` writes each page with its figures and a JSON that holds every number the page quotes ([Scripts](../tools.md)).
 The pages marked *live* are written again as runs finish, and the numbers below are those of 6 December 2026.
 
@@ -14,6 +14,14 @@ The pages marked *live* are written again as runs finish, and the numbers below 
 |---|---|---|
 | [c00_L0200_N0256](../validation/c00_L0200_N0256.md) | c00, 200 Mpc/h, $256^3$ particles, 132 outputs, on a laptop | every product is written and shown; the measured error of ${\rm d}n/{\rm d}M$ is 1.01 times the formula the suite was sized with (median of five windows); $b_0$ is unmeasured, since the box holds two shells below 0.08 h/Mpc |
 | [c00_L0369_N0256](../validation/c00_L0369_N0256.md) | c00, 369 Mpc/h, $256^3$ particles, on a laptop, with the two other laptop boxes | the same products in the side of a ratio box of the suite; $b_0$ is measured, with an error 3.50 times the formula (median of four windows) |
+
+## Do the accretion rates follow the haloes?
+
+Every output keeps the growth of its haloes since the output before and their accretion rate over one crossing time, $\Gamma_{\rm dyn}$ (D40 of `PLAN.md`).
+
+| Page | Runs | Result |
+|---|---|---|
+| [Accretion rates of the haloes](../validation/accretion.md) (CHK16) | c00 on a laptop: 200 Mpc/h with $256^3$ particles, from its kept catalogues, and 100 Mpc/h with $128^3$ particles through every stage | the groups of the nbody stage equal those of the kept catalogues at 131 of 131 outputs; the main progenitors are those of consistent-trees for 99.79% of the distinct haloes or more; the median $\Gamma_{\rm dyn}$ departs from the model of Bera & Diemer (2026) by −0.9 ± 0.7% at 50–100 particles and −2.6 ± 1.1% above 300 in the larger box |
 
 ## Does the deficit of small haloes cancel between cosmologies?
 

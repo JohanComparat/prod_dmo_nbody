@@ -47,6 +47,7 @@ The halo mass function counts the distinct haloes in bins of 0.1 dex, with the P
 The halo power spectra, the bias and the concentrations use bins of $M_\Delta$ that hold at least 200 distinct haloes each, built from slices of 0.05 dex down to 50 particles.
 Their edges differ from output to output and are stored in each group.
 β^NL uses 24 fixed bins of peak height from 0.3 to 5.1, the same in every output and run.
+The accretion rates use the bins of 0.1 dex of the mass function, so that their bins, outputs and runs can be added.
 
 ### Large-scale bias
 
@@ -85,6 +86,37 @@ It also holds, per shell, the sums of the radial velocity, of its square and of 
 The velocities are in physical km/s relative to the halo's velocity, without the Hubble flow.
 A stacked profile in any bin of mass is the sum of the rows of its haloes.
 The counts times `particle_mass` give $M(<r)$, for a refit of the concentration at any mass definition whose radius lies between 0.01 and 5 $R_{\rm 200m}$.
+
+### Accretion rates
+
+Rockstar gives every halo of an output its descendant in the next one.
+The main progenitor of a halo is the most massive halo of the output before whose descendant it is.
+Two groups follow the distinct haloes along these main branches.
+[Accretion rates of the haloes](validation/accretion.md) tests them on laptop runs, and the numbers of this section are those of `c00_L0200_N0256` there.
+
+`accretion/<mdef>` holds the growth since the output before, 50 to 110 Myr earlier, of the distinct haloes whose main progenitor is distinct.
+Per mass bin it gives the mean, its error and the scatter of $\ln(M/M_{\rm p})$ and of $M - M_{\rm p}$, with $M_{\rm p}$ the mass of the main progenitor.
+The mean accretion rate is `mean_dm / dt_gyr`, and $\Gamma = {\rm d}\ln M/{\rm d}\ln a$ is `mean_dlnm / dlna`.
+The bins are in the midpoint mass $\sqrt{M M_{\rm p}}$, in which the noise of the two masses cancels to first order in the mean.
+Bins of the mass at the output raise the mean and bins of the mass before lower it: at $z=0$ and 50 to 100 particles, $\Gamma$ is 0.55 in the midpoint mass, 0.81 and 0.30 in the two others, and above 1 000 particles 0.91, 0.94 and 0.88.
+`mean_dlnm_final` and `mean_dlnm_initial` keep these two means as a bracket.
+Over one interval the scatter is that of the masses: 2.8 to 6.2 in $\Gamma$ at $z=0$, against 0.8 to 0.9 over one crossing time.
+The first output with haloes has no such group, nor has an output that Rockstar ran unlinked.
+
+`accretion_dyn/200m` holds $\Gamma_{\rm dyn} = \Delta\ln M_{\rm 200m}/\Delta\ln a$ over one crossing time, $t_{\rm dyn} = 2R_{\rm 200m}/V_{\rm 200m} = a^{3/2}/(5H_0\sqrt{\Omega_{\rm m}})$, which is 5.19 Gyr at $z=0$ in c00.
+Bera & Diemer (2026, Eqs. 3 and 4) fit the median of this rate as a function of the peak height, the slope of the linear power spectrum and the linear growth rate.
+The earlier output is the one closest to one crossing time before, at most 0.25 $t_{\rm dyn}$ from it, and `lag_over_t_dyn` stores the interval.
+The first output with this group is at $z=4.0$, 0.79 crossing times after the output at $z=5$; from $z=3.8$ the interval is within 7.4% of one crossing time, and from $z=2$ within 3.6%.
+The sample is the distinct haloes of at least 50 particles whose main progenitor at the earlier output is distinct.
+`counts` is their histogram in mass and in $\Gamma_{\rm dyn}$, from −5 to 15 in steps of 0.1, which gives the median in any bin of mass or of peak height.
+The group also holds the 16th, 50th and 84th percentiles, the mean and the scatter of each mass bin with at least five haloes.
+The median departs from the model of Bera & Diemer by −0.9 ± 0.7% at 50 to 100 particles, −2.0 ± 0.7% at 100 to 300 and −2.6 ± 1.1% above.
+Bera & Diemer also require 50 particles of the progenitor.
+That cut removes the haloes that grew most: the median then departs by −62% at 50 to 100 particles, −15% at 100 to 300 and −2.8% above.
+`counts_min` is the histogram with their cut, and `n_below_min` counts the haloes it removes.
+
+The 17 GADGET-4 runs at c00 keep their catalogues and merger trees, which give the complete histories.
+`prod-dmo-nbody accretion <run>` adds the two groups to the product files of such a run when it was analysed before these groups existed.
 
 ## Reading a file
 

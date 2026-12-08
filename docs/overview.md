@@ -41,7 +41,7 @@ The ledger holds what is done: one JSON record per stage and per output in `$PDN
 | initial conditions and gravity | GADGET-4 with its N-GenIC on the CPU nodes; PKDGRAV3 on the H100 nodes for the neutrino stage |
 | haloes | Rockstar, on every output |
 | merger trees | consistent-trees, for the runs that keep their catalogues |
-| power spectra, mass function, bias, concentrations, profiles and the other products | this package |
+| power spectra, mass function, bias, concentrations, accretion rates, profiles and the other products | this package |
 
 [External codes](codes.md) gives their commits and builds, and [References](references.md) the paper of each.
 

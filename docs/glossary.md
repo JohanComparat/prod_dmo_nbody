@@ -101,6 +101,15 @@ c(M) set
 Universality
 : a statistic is universal if it is the same in every cosmology at fixed peak height $\nu = \delta_c/\sigma(M, z)$.
 
+Main progenitor
+: of a halo of an output, the most massive halo of the output before whose descendant, in Rockstar's catalogue, is the halo.
+
+Crossing time
+: $t_{\rm dyn} = 2R_{\rm 200m}/V_{\rm 200m} = a^{3/2}/(5H_0\sqrt{\Omega_{\rm m}})$, the same for every halo of an output.
+
+$\Gamma_{\rm dyn}$
+: the accretion rate $\Delta\ln M_{\rm 200m}/\Delta\ln a$ of a halo along its main branch over one crossing time.
+
 ## Identifiers of the plan
 
 `PLAN.md` numbers its entries, and the other files cite them.

@@ -2,6 +2,7 @@
 #   make html        the HTML pages in _build/html (warnings are errors, as on ReadTheDocs)
 #   make clean       remove _build and _generated
 #   make validation  write the pages of the laptop validation runs again (needs its data, see tools/validation_page.py)
+#   make accretion   write the page of the accretion rates again (tools/accretion_page.py)
 #   make c8          write the page of the laptop cancellation test C8 again (tools/c8_page.py)
 #   make explorations  write again the pages that follow the fetched runs: universality, universality-stats, campaign
 #   make status STATUS=<dir>  write status.md and the D38 page from the files made on the frontend (tools/status_page.py)
@@ -14,8 +15,8 @@ BUILDDIR = _build
 VALID ?= $(HOME)/data/prod_dmo_nbody_validation
 KRAKEN ?= $(HOME)/data/prod_dmo_nbody/kraken-cpu
 
-.PHONY: html clean validation validation-L0200 validation-L0369 c8 explorations universality universality-stats \
-	campaign status simulations c8-blind kraken help
+.PHONY: html clean validation validation-L0200 validation-L0369 accretion c8 explorations universality \
+	universality-stats campaign status simulations c8-blind kraken help
 
 html:
 	$(PY) -m sphinx $(SPHINXOPTS) -b html . $(BUILDDIR)/html
@@ -34,6 +35,11 @@ validation-L0369:
 	cd .. && $(PY) tools/validation_page.py $(VALID)/L0369_N0256/data $(VALID)/L0369_N0256/suite.yaml c00_L0369_N0256 \
 		c00_L0200_N0256:$(VALID)/L0200_N0256/data:$(VALID)/L0200_N0256/suite.yaml \
 		c00_L0500_N0256:$(VALID)/L0500_N0256/data:$(VALID)/L0500_N0256/suite.yaml
+
+accretion:
+	cd .. && $(PY) tools/accretion_page.py \
+		$(VALID)/L0200_N0256/data:$(VALID)/L0200_N0256/suite.yaml:c00_L0200_N0256 \
+		$(VALID)/accretion_L0100_N0128/data:$(VALID)/accretion_L0100_N0128/suite.yaml:c00_L0100_N0128
 
 c8:
 	cd .. && $(PY) tools/c8_page.py $(VALID)/c8_L0120/data $(VALID)/c8_L0120/c8.yaml c8_L0120

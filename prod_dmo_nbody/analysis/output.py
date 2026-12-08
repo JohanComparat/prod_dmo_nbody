@@ -16,9 +16,13 @@ sums the meshes over the MPI ranks (each rank reads its share of the files), and
 * ``halostats/...``, ``subhalos`` and ``alignments`` (:mod:`~prod_dmo_nbody.analysis.halostats`), whose
   quadratic, tidal and secondary bias and alignments use the modes of output 0 when given;
 * ``profiles/200m``, the density and velocity profiles of a sample of the distinct haloes
-  (:mod:`~prod_dmo_nbody.analysis.profiles`), accumulated in the same pass over the particles.
+  (:mod:`~prod_dmo_nbody.analysis.profiles`), accumulated in the same pass over the particles;
+* with the links to the output before, ``accretion/<mdef>`` and ``accretion_dyn/200m``
+  (:mod:`~prod_dmo_nbody.analysis.accretion`).
 
 Rank 0 reads the catalogue before that pass and sends the sample of the profiles to the other ranks.
+It computes the accretion groups then, from the catalogues alone, and writes the state of the main branches for
+the next output.
 """
 
 import time
@@ -26,6 +30,7 @@ import time
 import numpy as np
 
 from prod_dmo_nbody import cosmology, parallel
+from prod_dmo_nbody.analysis import accretion as accretion_mod
 from prod_dmo_nbody.analysis import bias, bnl, conc, halostats, halotable, hmf, profiles, spectra
 from prod_dmo_nbody.analysis.mesh import Mesh
 from prod_dmo_nbody.io import rockstar, snapshots
@@ -93,6 +98,15 @@ def root_attrs(run_id, output, a, suite_sha256, code_version):
             "code_version": code_version, "suite_sha256": suite_sha256}
 
 
+def read_all(catalogue, box):
+    """Return every halo of a catalogue: its columns, the positions wrapped into the box (Mpc/h) and the index of
+    the distinct halo that holds each halo, -1 for a distinct one
+    (:func:`~prod_dmo_nbody.io.rockstar.ultimate_hosts`)."""
+    cat = rockstar.read(catalogue)
+    pos = np.mod(np.stack([cat["X"], cat["Y"], cat["Z"]], axis=1), box)
+    return cat, pos, rockstar.ultimate_hosts(pos, 1e-3 * cat["Rvir"], cat["Mvir"], box)
+
+
 def read_catalogue(catalogue, box):
     """Return the distinct haloes and the subhaloes of a catalogue.
 
@@ -100,9 +114,11 @@ def read_catalogue(catalogue, box):
     ``pos``, ``Mvir`` and ``host``, the index of their distinct halo among the former
     (:func:`~prod_dmo_nbody.io.rockstar.ultimate_hosts`).
     """
-    cat = rockstar.read(catalogue)
-    pos = np.mod(np.stack([cat["X"], cat["Y"], cat["Z"]], axis=1), box)
-    up = rockstar.ultimate_hosts(pos, 1e-3 * cat["Rvir"], cat["Mvir"], box)
+    return split_hosts(*read_all(catalogue, box))
+
+
+def split_hosts(cat, pos, up):
+    """Return the distinct haloes and the subhaloes of :func:`read_all`, as :func:`read_catalogue` does."""
     host = up == -1
     hosts = {k: v[host] for k, v in cat.items()}
     hosts["pos"] = pos[host]
@@ -134,7 +150,8 @@ def halo_groups(catalogue, box, particle_mass, edges=hmf.MASS_EDGES):
 
 
 def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.OMEGA_M, plin=None, initial=None,
-             table_seed=0, profile_seed=0, folds=None, ng=None, comm=None, workers=None, own_files=False):
+             table_seed=0, profile_seed=0, folds=None, ng=None, comm=None, workers=None, own_files=False,
+             accretion=None):
     """Return (groups, info) of one output; groups is None on the ranks other than 0.
 
     Parameters
@@ -172,6 +189,9 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
         Threads of the FFTs.
     own_files : bool
         `files` are this rank's own share.
+    accretion : prod_dmo_nbody.analysis.accretion.Task, optional
+        The link to the output before and the directory of the state files, for the accretion groups; rank 0 alone
+        reads it.
     """
     t0 = time.time()
     ng = mesh_size(n) if ng is None else int(ng)
@@ -184,8 +204,14 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
     if catalogue is not None:
         cat = None
         if rank == 0:
-            hosts, subs = read_catalogue(catalogue, box)
+            every, cpos, up = read_all(catalogue, box)
+            hosts, subs = split_hosts(every, cpos, up)
             a = rockstar.scale_factor(catalogue)
+            agroups, ainfo = [], {}
+            if accretion is not None:  # from the catalogues alone, and freed before the pass over the particles
+                agroups, ainfo = accretion_mod.run(accretion, every, up, a, box=box, omega_m=omega_m,
+                                                   particle_mass=particle_mass)
+            del every, cpos, up
             cat = (a, *profiles.sample(hosts, a, omega_m, particle_mass, profile_seed))
         a, chosen, n_above = parallel.bcast(cat, comm)
         prof = profiles.Profiles(box, a, chosen)
@@ -271,5 +297,8 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
             hgroups += bias.groups(mdef, bias.join(hres[mdef], k_h), edges[mdef], ng=ng, kmax=k_h)
     groups.insert(0, spectra.matter_group(spectra.combine(sps, box, ng, kmax=k_mm), box, ng, n_read, kmax=k_mm))
     groups += hgroups
+    if halo:
+        groups += agroups
+        info.update(ainfo)
     info["products_wall_s"] = time.time() - t0
     return groups, info

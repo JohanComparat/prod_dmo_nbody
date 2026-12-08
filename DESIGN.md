@@ -215,11 +215,11 @@ $PDN_DATA/
     logs/  manifest.json (sha256 of every kept file)
   releases/v<MAJOR.MINOR>/
     cosmologies.csv  outputs.csv  MANIFEST.json  README.md
-    hmf_<mdef>.h5  bias_<mdef>.h5  conc_<mdef>.h5  bnl_<mdef>.h5
+    hmf_<mdef>.h5  bias_<mdef>.h5  conc_<mdef>.h5  bnl_<mdef>.h5  accretion_<mdef>.h5  accretion_dyn_200m.h5
     pk_mm.h5  pk_hm_<mdef>.h5  pk_hh_<mdef>.h5  profiles_<mdef>.h5  halostats.h5  subhalos.h5  alignments.h5
 ```
 
-- **Per-output HDF5 groups:** `/spectra/{mm,hm,hh,modes}`, `/hmf/<mdef>`, `/bias/<mdef>` (b(k), the b0 + b2 k² fit), `/conc/<mdef>`, `/bnl/<mdef>`, `/profiles/<mdef>`, `/halostats`, `/halotable`, `/subhalos`, `/alignments`.
+- **Per-output HDF5 groups:** `/spectra/{mm,hm,hh,modes}`, `/hmf/<mdef>`, `/bias/<mdef>` (b(k), the b0 + b2 k² fit), `/conc/<mdef>`, `/bnl/<mdef>`, `/profiles/<mdef>`, `/halostats`, `/halotable`, `/subhalos`, `/alignments`, `/accretion/<mdef>`, `/accretion_dyn/200m`.
 - Every dataset carries `units`, `mass_definition`, `z`, `a`, `run_id` and the estimator, as attributes. The schemas live in `io/schema.py` and are enforced on write.
 - **Release tables:** each is indexed `(run, output, bin)`, with the cosmology vector θ = (Ωb, Ωcb, H0, ns, 10⁹As, w, wa, Σmν) in the `emu_hmf` order. They hold σ(M) and dlnσ/dlnM of the cb field, ν, ρ̄_cb (the conventions of `04_halos.tex:34-66`), Poisson and sub-volume covariances, and the particle count per bin, so that a resolution cut can be applied at load time.
 - **Loaders:** `prod_dmo_nbody.load`:

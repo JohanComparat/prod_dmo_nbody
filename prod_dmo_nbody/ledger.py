@@ -78,6 +78,18 @@ class Ledger:
         write_json(self.path(run, item), rec)
         return rec
 
+    def annotate(self, run, item, **info):
+        """Add `info` to the record of `item` of `run`, leaving its state and times; return the record.
+
+        Raise KeyError if the item has no record.
+        """
+        rec = self.get(run, item)
+        if rec is None:
+            raise KeyError(f"{run}: no record of {item}")
+        rec["info"] = {**rec.get("info", {}), **info}
+        write_json(self.path(run, item), rec)
+        return rec
+
     def items(self, run):
         """Return {item: record} of every record of `run`."""
         d = self.root / run

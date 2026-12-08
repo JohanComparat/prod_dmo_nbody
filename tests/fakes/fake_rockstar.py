@@ -4,9 +4,10 @@
     python fake_rockstar.py -c auto-rockstar.cfg     # the clients
 
 The server reads the configuration, checks that every block of snapshot RESTART_SNAP is there (Rockstar
-fails otherwise), writes ``out_<k-1>.list`` again when the binary haloes of k - 1 exist (Rockstar adds the
-descendants), then ``out_<k>.list`` with haloes at random and ``halos_<NNN>.0.bin`` (named after the
-snapshot name, as Rockstar does), and last ``auto-rockstar.cfg``.  The clients do nothing on one node.
+fails otherwise), writes ``out_<k-1>.list`` again when the binary haloes of k - 1 exist, with the descendants as
+Rockstar does (halo i of k - 1 becomes halo i of k), then ``out_<k>.list`` with haloes at random and
+``halos_<NNN>.0.bin`` (named after the snapshot name, as Rockstar does), and last ``auto-rockstar.cfg``.
+The clients do nothing on one node.
 On several nodes (NUM_WRITERS / FORK_PROCESSORS_PER_MACHINE > 1) the server needs the address of this node, and
 the client of node ``PDN_NODE`` checks that the blocks Rockstar's readers read there (block b on node
 b // (blocks per node)) are on its disk, ``$PDN_SCRATCH/<run>/snapdir_NNN``, with Rockstar's header.
@@ -23,7 +24,7 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-from prod_dmo_nbody.io.rockstar import COLUMNS, write_out_list
+from prod_dmo_nbody.io.rockstar import COLUMNS, read, scale_factor, write_out_list
 
 cfg_path = Path(sys.argv[sys.argv.index("-c") + 1])
 cfg = {}
@@ -84,7 +85,12 @@ if k > int(cfg.get("STARTING_SNAP", 1)) and not list(outbase.glob(f"halos_{names
     print(f"[Error] cannot open halos_{names[k - 1]}.0.bin to link snapshot {k}", flush=True)  # as Rockstar
     sys.exit(1)
 prev = outbase / f"out_{k - 1}.list"
-if list(outbase.glob(f"halos_{names[k - 1]}.*.bin")) and prev.exists():
+if list(outbase.glob(f"halos_{names[k - 1]}.*.bin")) and prev.exists() and k > int(cfg.get("STARTING_SNAP", 1)):
+    before = read(prev)
+    before["DescID"] = before["ID"] + 1000.0
+    write_out_list(outbase / f".out_{k - 1}.tmp", scale_factor(prev), before)
+    (outbase / f".out_{k - 1}.tmp").replace(prev)
+elif list(outbase.glob(f"halos_{names[k - 1]}.*.bin")) and prev.exists():
     shutil.copy(prev, outbase / f".out_{k - 1}.tmp")
     (outbase / f".out_{k - 1}.tmp").replace(prev)
 rng = np.random.default_rng(k)

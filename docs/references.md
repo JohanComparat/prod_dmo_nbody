@@ -40,6 +40,8 @@ The h5py book has no record there.
 | interlacing of the meshes | [Sefusatti E., Crocce M., Scoccimarro R., Couchman H. M. P., 2016, MNRAS, 460, 3624](https://ui.adsabs.harvard.edu/abs/2016MNRAS.460.3624S) |
 | beyond-linear halo bias $\beta^{\rm NL}$ | [Mead A. J., Verde L., 2021, MNRAS, 503, 3095](https://ui.adsabs.harvard.edu/abs/2021MNRAS.503.3095M) |
 | halo mass function of the hmf gate (Tinker08) | [Tinker J., Kravtsov A. V., Klypin A., Abazajian K., Warren M., Yepes G., Gottlöber S., Holz D. E., 2008, ApJ, 688, 709](https://ui.adsabs.harvard.edu/abs/2008ApJ...688..709T) |
+| accretion rate over one crossing time, $\Gamma_{\rm dyn}$, and its model (`bera26` of Colossus) | [Bera A., Diemer B., 2026, arXiv:2606.09997](https://arxiv.org/abs/2606.09997) |
+| Colossus, which evaluates that model on the validation page | [Diemer B., 2018, ApJS, 239, 35](https://ui.adsabs.harvard.edu/abs/2018ApJS..239...35D) |
 | halo bias drawn on the validation pages | [Tinker J. L., Robertson B. E., Kravtsov A. V., Klypin A., Warren M. S., Yepes G., Gottlöber S., 2010, ApJ, 724, 878](https://ui.adsabs.harvard.edu/abs/2010ApJ...724..878T) |
 
 ## Codes of the S8-pair campaign

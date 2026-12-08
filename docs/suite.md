@@ -71,6 +71,7 @@ The first run of the suite is therefore `c00_L1334_N0315`, of 529 core-hours.
 
 The 17 GADGET-4 runs at Planck keep their full Rockstar catalogues.
 Every other run keeps its products only.
+The products of every run hold the accretion rates of its haloes at every output, from Rockstar's links between consecutive outputs ([Product files](products.md)).
 Every run writes HEALPix mass-shell maps of its light-cone.
 
 ## Changing the suite

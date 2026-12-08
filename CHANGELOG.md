@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+- New products of every output, the accretion rates of the distinct haloes along their main branches (`prod_dmo_nbody.analysis.accretion`, `PLAN.md` D40): `accretion/<mdef>`, the mean, error and scatter of the growth since the output before in bins of the midpoint mass, and `accretion_dyn/200m`, the histogram and percentiles of $\Gamma_{\rm dyn}$ over one crossing time (Bera & Diemer 2026). The nbody stage carries the main branches from output to output in `rockstar/mainbranch_<NNN>.h5`. `prod-dmo-nbody accretion <run>` adds the groups to the product files of a finished run that kept its catalogues. The releases hold them in `accretion_<mdef>.h5` and `accretion_dyn_200m.h5`. `tools/accretion_page.py` writes `docs/validation/accretion.md` (CHK16); `make -C docs accretion`.
+- `Ledger.annotate` adds to the record of an item without changing its state or times.
 - New page `simulations`, the simulations run on Kraken and the products of each, written by `tools/simulations_page.py` from `prod_dmo_nbody.inventory` (the ledger, the manifests and the product files of a data directory); `make -C docs simulations`.
 - `docs/conf.py` imports the package from the checkout: on Read the Docs the installed copy lies in `site-packages` without `suite/suite.yaml`, and the build stopped in `docs/_ext/pdn_tables.py`.
 - The suite has 246 runs in place of 278: the cosmologies c03, c04, c07 and c08 keep only `L1334_N0315` (`spec.DROPPED`, `PLAN.md` D39), which takes 2.77e6 predicted core-hours off the 4.74e7.

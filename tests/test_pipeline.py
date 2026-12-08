@@ -55,8 +55,8 @@ def test_run_to_the_end_then_rerun(tiny, monkeypatch):
             "conc", "bnl", "halotable/mc")
     tables = {"halotable/table", "halotable/mxs/vir", "halotable/mxs/200m", "halostats/bias2", "halostats/modes",
               "halostats/secondary", "subhalos", "alignments", "profiles/200m"}
-    assert {g.path for g in groups} == {"spectra/mm", "spectra/modes", "bnl/sigma"} | tables | {
-        f"{grp}/{m}" for grp in halo for m in ("vir", "200m", "200c", "500c")}
+    assert {g.path for g in groups} == {"spectra/mm", "spectra/modes", "bnl/sigma", "accretion_dyn/200m"} | tables | {
+        f"{grp}/{m}" for grp in (*halo, "accretion") for m in ("vir", "200m", "200c", "500c")}
     bn = next(g for g in groups if g.path == "bnl/200m")
     assert bn.attrs["n_low"] > 0 and np.isfinite(bn.data["p_lin_box"].data).all()
     assert {g.path for g in store.read(files[0])[1]} == {"spectra/mm", "spectra/modes"}
@@ -80,6 +80,99 @@ def test_run_to_the_end_then_rerun(tiny, monkeypatch):
     stamps = {f: f.stat().st_mtime_ns for f in files}
     _, again = run_all(tiny)
     assert again == out and {f: f.stat().st_mtime_ns for f in files} == stamps
+
+
+def test_accretion_groups_of_a_run(tiny):
+    """The accretion groups of the stage are those of the kept catalogues; one state file waits for the next
+    output, and finalise deletes it."""
+    from prod_dmo_nbody.analysis import accretion
+
+    ctx, out = run_all(tiny, stages=("setup", "nbody"))
+    lay = ctx.layout
+    assert [p.name for p in lay.rockstar.glob("mainbranch_*.h5")] == ["mainbranch_005.h5"]
+    ctx, out = run_all(tiny, ctx)
+    assert out["finalise"]["state"] == "done" and not lay.rockstar.exists()
+    kept = {k: groups for k, _, groups, _ in accretion.from_catalogues(
+        lay.catalogues, box=ctx.box, omega_m=ctx.cosmo["omega_m"], h=ctx.cosmo["h"],
+        particle_mass=ctx.particle_mass)}
+    assert list(kept) == [1, 2, 3, 4, 5]
+    paths = {}
+    for k in range(1, 6):
+        got = [g for g in store.read(lay.products / f"out_{k:03d}.h5")[1] if g.path.startswith("accretion")]
+        paths[k] = sorted(g.path for g in got)
+        assert paths[k] == sorted(g.path for g in kept[k])
+        for g in kept[k]:
+            mine = next(x for x in got if x.path == g.path)
+            assert mine.attrs == g.attrs
+            for name, col in g.data.items():
+                np.testing.assert_array_equal(mine.data[name].data, col.data, err_msg=f"{k} {g.path}/{name}")
+        info = ctx.ledger.get(RUN, f"output_{k:03d}")["info"]
+        assert "accretion_history_reset" not in info and info["accretion_state_bytes"] > 0
+        assert info.get("accretion_linked") == (info["n_distinct_haloes"] if k >= 2 else None)
+    interval = [f"accretion/{m}" for m in ("200c", "200m", "500c", "vir")]
+    # outputs 0, 1, 33, 66, 99 and 131 of the suite: output 66 is 0.88 crossing times before output 99 and 1.23
+    # before the last; no output lies within 0.25 crossing times of one before outputs 33 and 66
+    assert paths == {1: [], 2: interval, 3: interval, 4: [*interval, "accretion_dyn/200m"],
+                     5: [*interval, "accretion_dyn/200m"]}
+    lags = {k: next(g for g in kept[k] if g.path == "accretion_dyn/200m").attrs for k in (4, 5)}
+    assert lags[4]["output_previous"] == 3 and lags[4]["lag_over_t_dyn"] == pytest.approx(0.884, abs=1e-3)
+    assert lags[5]["output_previous"] == 3 and lags[5]["lag_over_t_dyn"] == pytest.approx(1.226, abs=1e-3)
+
+
+def test_backfill_of_the_accretion_groups(tiny, monkeypatch, capsys):
+    """The kept catalogues give the accretion groups of a finished run back, and the refusals."""
+    import json
+
+    from prod_dmo_nbody.analysis import accretion
+    from prod_dmo_nbody.stages.nbody import sha256
+
+    for k, v in tiny.env.items():
+        monkeypatch.setenv(k, v)
+    s = ["--suite", str(tiny.suite_path)]
+    ctx = tiny.ctx()
+    with pytest.raises(RuntimeError, match=f"run {RUN}: the finalise stage is pending, not done"):
+        accretion.backfill(ctx)
+    ctx, _ = run_all(tiny, ctx)
+    lay = ctx.layout
+    files = {k: lay.products / f"out_{k:03d}.h5" for k in range(1, 6)}
+    first = {k: store.read(p) for k, p in files.items()}
+    stamps = {k: p.stat().st_mtime_ns for k, p in files.items()}
+    with pytest.raises(RuntimeError, match="out_002.h5 already holds accretion groups; --force replaces those that"):
+        accretion.backfill(ctx)
+    same = {1: "none", 2: "same", 3: "same", 4: "same", 5: "same"}
+    assert accretion.backfill(ctx, dry_run=True) == same == accretion.backfill(ctx, force=True)
+    assert {k: p.stat().st_mtime_ns for k, p in files.items()} == stamps  # nothing to replace: nothing written
+    assert cli.main(["accretion", RUN, *s]) == 1
+    assert capsys.readouterr().err.startswith(f"accretion groups not added: run {RUN}: out_002.h5 already holds")
+    for k, (attrs, groups) in first.items():  # the product files as an older version wrote them
+        store.write(files[k], attrs, [g for g in groups if not g.path.startswith("accretion")])
+    added = {1: "none", 2: "added", 3: "added", 4: "added", 5: "added"}
+    assert cli.main(["accretion", RUN, *s, "--dry-run"]) == 0
+    assert capsys.readouterr().out == f"{RUN} (nothing written): 4 added, 1 none\n"
+    assert not any(g.path.startswith("accretion") for g in store.read(files[5])[1])
+    assert accretion.backfill(ctx) == added
+    man = json.loads((lay.run / "manifest.json").read_text())["files"]
+    for k, p in files.items():
+        assert store.check(p) == []
+        got = {g.path: g for g in store.read(p)[1]}
+        assert set(got) == {g.path for g in first[k][1]}
+        assert all(accretion.same_group(got[g.path], g) for g in first[k][1])
+        info = ctx.ledger.get(RUN, f"output_{k:03d}")["info"]
+        if k >= 2:
+            assert info["sha256"] == sha256(p) == man[f"products/out_{k:03d}.h5"]["sha256"]
+            assert info["accretion_backfill"] == ctx.code_version() and info["product_bytes"] == p.stat().st_size
+        else:
+            assert "accretion_backfill" not in info
+    assert cli.main(["accretion", RUN, *s, "--force"]) == 0
+    assert capsys.readouterr().out == f"{RUN}: 1 none, 4 same\n"
+    ctx.run["catalogues"] = "none"
+    with pytest.raises(RuntimeError, match=f"run {RUN} keeps no catalogue: its accretion groups cannot be computed"):
+        accretion.backfill(ctx)
+    ctx.run["catalogues"] = "full"
+    for p in lay.catalogues.glob("out_*.list.gz"):
+        p.unlink()
+    with pytest.raises(RuntimeError, match=f"run {RUN}: no catalogue in "):
+        accretion.backfill(ctx)
 
 
 def test_chain_of_jobs_by_deadline(tiny, monkeypatch):
@@ -403,14 +496,14 @@ def test_one_node_analysis_on_two_ranks_equals_the_run_in_process(tiny, monkeypa
     monkeypatch.setenv("PDN_ANALYSIS_RANKS", "2")
     checked, original = [], Nbody.products_mpi
 
-    def both(self, k, catalogue):
-        path, info = original(self, k, catalogue)
+    def both(self, k, catalogue, previous=None):
+        path, info = original(self, k, catalogue, previous)
         got = {g.path: g for g in store.read(path)[1]}
         monkeypatch.setenv("PDN_ANALYSIS_RANKS", "1")
         from prod_dmo_nbody.io import snapshots
 
         a = float(snapshots.header(snapshots.snapshot_files(self.snapdir(k))[0])["Time"])
-        ref_path, _ = self.products(k, a, catalogue)
+        ref_path, _ = self.products(k, a, catalogue, previous)
         monkeypatch.setenv("PDN_ANALYSIS_RANKS", "2")
         for g in store.read(ref_path)[1]:
             for col, c in g.data.items():
@@ -497,6 +590,13 @@ def test_an_output_whose_previous_haloes_are_gone_runs_rockstar_unlinked(tiny, m
     assert "rockstar_linked" not in ctx.ledger.get(RUN, "output_004")["info"]
     info = out["finalise"]["info"]  # the trees start at the unlinked output: 3, 4 and 5 of the 6
     assert info["tree_first_output"] == 3 and info["tree_scales"] == 3 and info["hlists"] == 3
+    # no accretion group at the unlinked output; the history of the main branches starts again there
+    has = {k: any(g.path.startswith("accretion/") for g in store.read(ctx.layout.products / f"out_{k:03d}.h5")[1])
+           for k in range(1, 6)}
+    assert has == {1: False, 2: True, 3: False, 4: True, 5: True}
+    assert all("accretion_history_reset" not in ctx.ledger.get(RUN, f"output_{k:03d}")["info"] for k in range(1, 6))
+    last = {g.path: g for g in store.read(ctx.layout.products / "out_005.h5")[1]}
+    assert last["accretion_dyn/200m"].attrs["output_previous"] == 3  # the branches reach back to the unlinked output
 
 
 def test_an_empty_halo_file_of_the_previous_output_runs_rockstar_unlinked(tiny, monkeypatch):

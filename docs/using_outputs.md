@@ -12,6 +12,7 @@ This page gives what a release holds and how to load it.
 | `hmf_<mdef>.h5` | the mass function as one table (group `table`), one row per run, output and mass bin with haloes; then the groups `hmf/<mdef>` of every output |
 | `pk_mm.h5`, `pk_hm_<mdef>.h5`, `pk_hh_<mdef>.h5` | the matter, halo-matter and halo power spectra as one table on the $k$ grid of `emu_pk` (group `table`), then the shells of every output as measured |
 | `bias_<mdef>.h5`, `conc_<mdef>.h5`, `bnl_<mdef>.h5`, `bnl_sigma.h5` | the bias and its $k \to 0$ fit, the concentrations, $\beta^{\rm NL}$ and $\sigma(R)$ |
+| `accretion_<mdef>.h5`, `accretion_dyn_200m.h5` | the growth of the haloes between two outputs, and their accretion rate over one crossing time |
 | `profiles_200m.h5`, `halotable.h5`, `halostats.h5`, `subhalos.h5`, `alignments.h5` | the profiles, the halo tables, the halo statistics, the subhaloes and the alignments |
 | `cosmologies.csv` | each cosmology and its vector $\theta$ |
 | `outputs.csv` | run, output, $a$, $z$ and the sha256 of each product file |

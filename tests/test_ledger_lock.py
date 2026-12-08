@@ -25,6 +25,12 @@ def test_ledger_records(tmp_path):
     assert output_item(7) == "output_007" and led.get("r", "output_007")["attempts"] == 1
     assert set(led.outputs("r")) == {3, 7} and set(led.outputs("r", "done")) == {3}
     assert led.runs() == ["r"] and list(led.items("r")) == ["output_003", "output_007", "setup"]
+    before = led.get("r", "output_003")
+    after = led.annotate("r", "output_003", sha256="abc")
+    assert after["info"]["sha256"] == "abc" and {k: after[k] for k in ("state", "start", "end", "attempts")} == \
+        {k: before[k] for k in ("state", "start", "end", "attempts")}
+    with pytest.raises(KeyError, match="r: no record of output_004"):
+        led.annotate("r", "output_004", sha256="abc")
 
 
 def test_ledger_refusals(tmp_path):

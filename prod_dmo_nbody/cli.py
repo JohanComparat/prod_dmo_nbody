@@ -14,6 +14,7 @@
     prod-dmo-nbody release build VERSION   gather the products of the finished runs for emulator training
     prod-dmo-nbody release list            the releases built
     prod-dmo-nbody ledger RUN              the ledger records of a run
+    prod-dmo-nbody accretion RUN           add the accretion groups to a finished run that kept its catalogues
     prod-dmo-nbody version
 """
 
@@ -241,6 +242,23 @@ def _ledger(args):
     return 0
 
 
+def _accretion(args):
+    from collections import Counter
+
+    from prod_dmo_nbody.analysis import accretion
+
+    ctx = _context(args)
+    try:
+        out = accretion.backfill(ctx, force=args.force, dry_run=args.dry_run)
+    except RuntimeError as err:
+        print(f"accretion groups not added: {err}", file=sys.stderr)
+        return 1
+    counts = Counter(out.values())
+    print(f"{ctx.id}{' (nothing written)' if args.dry_run else ''}: "
+          + ", ".join(f"{n} {status}" for status, n in sorted(counts.items())))
+    return 0
+
+
 def parser():
     """Return the argument parser of ``prod-dmo-nbody``."""
     p = argparse.ArgumentParser(prog="prod-dmo-nbody", description=__doc__.splitlines()[0])
@@ -324,6 +342,15 @@ def parser():
     pl = sub.add_parser("ledger", help="the ledger records of a run")
     pl.add_argument("run")
     pl.set_defaults(func=_ledger)
+
+    pa = sub.add_parser("accretion", help="add the accretion groups to the product files of a finished run that "
+                                          "kept its catalogues")
+    pa.add_argument("run")
+    pa.add_argument("--suite", default=spec.DEFAULT_PATH)
+    pa.add_argument("--dry-run", action="store_true", help="say what would change and write nothing")
+    pa.add_argument("--force", action="store_true", help="replace accretion groups that differ from those of the "
+                                                         "catalogues")
+    pa.set_defaults(func=_accretion)
 
     pv = sub.add_parser("version", help="print the version")
     pv.set_defaults(func=lambda args: print(__version__) or 0)

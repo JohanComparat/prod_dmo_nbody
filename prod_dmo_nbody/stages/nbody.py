@@ -6,8 +6,10 @@ Its outputs are then analysed one at a time, in order (:meth:`Nbody.analyse_outp
 
 1. Rockstar on that snapshot alone, linked to the one before (:func:`~prod_dmo_nbody.config.rockstar.snapshot_cfg`);
 2. the products (:func:`prod_dmo_nbody.analysis.output.products`), written to ``products/out_<NNN>.h5``,
-   which the store refuses to write unless every group follows its schema;
-3. only then the snapshot files, the binary haloes of the output before, and (for a run that keeps no
+   which the store refuses to write unless every group follows its schema; the accretion groups take
+   ``out_<k-1>.list``, which Rockstar has written again with the descendants, and the state of the main branches
+   of output k - 1 (:mod:`prod_dmo_nbody.analysis.accretion`);
+3. only then the snapshot files, the binary haloes and the state of the output before, and (for a run that keeps no
    catalogue) the catalogues are deleted; a run that keeps its catalogues gzips ``out_<k-1>.list``, final once
    Rockstar has linked output k, into ``catalogues/``.
 
@@ -52,7 +54,7 @@ import numpy as np
 from prod_dmo_nbody import codes as codes_mod
 from prod_dmo_nbody import gates, nodeops, parallel, timing
 from prod_dmo_nbody import nodes as nodes_mod
-from prod_dmo_nbody.analysis import halotable, output, profiles
+from prod_dmo_nbody.analysis import accretion, halotable, output, profiles
 from prod_dmo_nbody.config import gadget, rockstar
 from prod_dmo_nbody.config import pkdgrav as pkd_config
 from prod_dmo_nbody.config import run as run_config
@@ -61,6 +63,7 @@ from prod_dmo_nbody.io import snapshots, store
 from prod_dmo_nbody.io.atomic import atomic_path, write_json, write_text
 from prod_dmo_nbody.ledger import output_item
 from prod_dmo_nbody.stages import setup as setup_stage
+from prod_dmo_nbody.stages.analyse import accretion_task
 
 STAGE = "nbody"
 CHUNK = 10
@@ -318,11 +321,20 @@ class Nbody:
         rep["linked"] = linked
         return rockstar_io.out_list(lay.rockstar, k), rep
 
+    def previous_catalogue(self, k, linked=True):
+        """Return ``out_<k-1>.list`` with the descendants Rockstar wrote when it linked output `k`, or None."""
+        path = self.ctx.layout.rockstar / f"out_{k - 1}.list"
+        return path if linked and k >= 2 and path.exists() else None
+
     def tidy_catalogues(self, k):
-        """After output `k`: delete the binary haloes of k - 1, and keep (gzipped) or delete the catalogues."""
+        """After output `k`: delete the binary haloes and the state of the main branches of the outputs before, and
+        keep (gzipped) or delete the catalogues."""
         lay = self.ctx.layout
         for p in lay.rockstar.glob(f"halos_{rockstar.snapname(k - 1)}.*"):
             p.unlink()
+        for p in lay.rockstar.glob("mainbranch_[0-9][0-9][0-9].h5"):
+            if p != accretion.state_path(lay.rockstar, k):
+                p.unlink()
         if self.ctx.keep_catalogues:
             if k >= 2:
                 gzip_into(lay.rockstar / f"out_{k - 1}.list", lay.catalogues)
@@ -370,32 +382,37 @@ class Nbody:
             raise RuntimeError(f"files {away} of snapshot {k} lie on another node than their Rockstar reader")
         return inv["a"]
 
-    def products(self, k, a, catalogue):
-        """Compute and write the products of output `k`; return (path, info)."""
+    def products(self, k, a, catalogue, previous=None):
+        """Compute and write the products of output `k`; return (path, info).
+
+        `previous` is :meth:`previous_catalogue` of `k`, for the accretion groups.
+        """
         ctx, lay = self.ctx, self.ctx.layout
         if self.nodes is not None:
             info_path = self.work / f"products_{k:03d}.json"
             inv = self.work / f"inventory_{k:03d}.json"
             args = [ctx.id, k, "--suite", ctx.suite_path.resolve(), "--inventory", inv, "--info", info_path,
-                    *(["--catalogue", catalogue] if catalogue is not None else [])]
+                    *(["--catalogue", catalogue] if catalogue is not None else []),
+                    *(["--previous", previous] if previous is not None else [])]
             self.on_nodes("prod_dmo_nbody.stages.analyse", args, f"products_{k:03d}", per_node=ANALYSIS_RANKS_PER_NODE)
             out = json.loads(info_path.read_text())
             info_path.unlink()
             inv.unlink()
             return Path(out["product"]), out["info"]
         if catalogue is not None and analysis_ranks() > 1:
-            return self.products_mpi(k, catalogue)
+            return self.products_mpi(k, catalogue, previous)
         files = snapshots.snapshot_files(self.snapdir(k))
         extra = {"plin": setup_stage.read_plin(ctx), "initial": self.initial_field()} if k >= 1 else {}
         groups, pinfo = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
                                         catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
                                         table_seed=halotable.seed(ctx.id, k),
-                                        profile_seed=profiles.seed(ctx.id, k), workers=parallel.cores(), **extra)
+                                        profile_seed=profiles.seed(ctx.id, k), workers=parallel.cores(),
+                                        accretion=accretion_task(ctx, k, catalogue, previous), **extra)
         path = lay.products / f"out_{k:03d}.h5"
         store.write(path, output.root_attrs(ctx.id, k, a, ctx.suite_sha256, ctx.code_version()), groups)
         return path, pinfo
 
-    def products_mpi(self, k, catalogue):
+    def products_mpi(self, k, catalogue, previous=None):
         """Compute the products of output `k` of a run on one node with :func:`analysis_ranks` ranks."""
         ctx = self.ctx
         inv_path, info_path = self.work / f"inventory_{k:03d}.json", self.work / f"products_{k:03d}.json"
@@ -405,7 +422,8 @@ class Nbody:
             cmd = [str(ctx.site.require("PDN_MPIRUN")), "-np", str(ranks), "--oversubscribe",
                    "--bind-to", "none", sys.executable, "-m", "mpi4py", "-m", "prod_dmo_nbody.stages.analyse",
                    ctx.id, str(k), "--suite", str(ctx.suite_path.resolve()), "--inventory", str(inv_path), "--info",
-                   str(info_path), "--catalogue", str(catalogue), "--local-dir", str(self.snapdir(k))]
+                   str(info_path), "--catalogue", str(catalogue), "--local-dir", str(self.snapdir(k)),
+                   *(["--previous", str(previous)] if previous is not None else [])]
             try:
                 codes_mod.run_checked(cmd, self.work, self.logs / "nodes" / f"products_{k:03d}.log",
                                       f"prod_dmo_nbody.stages.analyse {ctx.id}")
@@ -431,13 +449,14 @@ class Nbody:
         info = {}
         try:
             a = self.inventory(k)
-            catalogue = None
+            catalogue = previous = None
             if k >= 1:
                 catalogue, rep = self.rockstar(k)
                 info["rockstar_wall_s"] = rep["clients"].get("wall_time_s")
                 if not rep["linked"]:
                     info["rockstar_linked"] = False
-            path, pinfo = self.products(k, a, catalogue)
+                previous = self.previous_catalogue(k, rep["linked"])
+            path, pinfo = self.products(k, a, catalogue, previous)
             verdicts = self.physics_gates(k, path) if k >= 1 else []
         except Exception as err:  # the snapshot stays for the next attempt
             ctx.ledger.finish(ctx.id, item, "failed", error=f"{type(err).__name__}: {err}", wall_s=time.time() - t0)

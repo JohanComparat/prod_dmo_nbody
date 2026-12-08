@@ -41,9 +41,9 @@ def test_rebin():
 def test_family():
     assert [release.family(p) for p in ("spectra/mm", "spectra/hm/200m", "hmf/vir", "bnl/sigma", "profiles/200m",
                                         "halotable/mxs/vir", "halostats/bias2", "subhalos", "spectra/modes",
-                                        "halostats/modes")] == \
+                                        "halostats/modes", "accretion/500c", "accretion_dyn/200m")] == \
         ["pk_mm", "pk_hm_200m", "hmf_vir", "bnl_sigma", "profiles_200m", "halotable", "halostats", "subhalos", None,
-         None]
+         None, "accretion_500c", "accretion_dyn_200m"]
 
 
 def test_a_release(finished, tiny, tmp_path):
@@ -54,6 +54,11 @@ def test_a_release(finished, tiny, tmp_path):
     assert {"MANIFEST.json", "README.md", "cosmologies.csv", "outputs.csv", "pk_mm.h5", "hmf_200m.h5",
             "bias_vir.h5", "profiles_200m.h5", "halostats.h5", "subhalos.h5", "alignments.h5"} <= set(names)
     assert not any(n.startswith("pk_modes") for n in names)
+    assert {f"accretion_{m}.h5" for m in ("vir", "200m", "200c", "500c")} | {"accretion_dyn_200m.h5"} <= set(names)
+    acc = load.stacked("accretion_200m", RUN, 5, release="v0.1", data=data)["accretion/200m"]
+    mine = load.run_products(RUN, 5, data=data)["accretion/200m"]
+    np.testing.assert_array_equal(acc[0]["mean_dm"], mine.data["mean_dm"].data)
+    assert acc[1]["dt_gyr"] == mine.attrs["dt_gyr"] > 3.0  # 33 outputs of the suite apart
     man = json.loads((dest / "MANIFEST.json").read_text())
     assert [r["id"] for r in man["runs"]] == [RUN] and len(man["inputs"]) == ctx.n_outputs
     assert man["theta"] == list(release.THETA) and set(man["files"]) == set(names) - {"MANIFEST.json"}

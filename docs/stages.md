@@ -30,9 +30,11 @@ The nbody stage runs GADGET-4 in parts of ten outputs (`--chunk`) and analyses e
    The stage then writes the file `stop` in `OutputDir`, and GADGET-4 writes its restart files and ends.
 3. Each output is analysed in turn.
    Rockstar finds the haloes of that snapshot alone, linked to the snapshot before, and writes `out_<k>.list` in `$PDN_RESTART/<run>/rockstar`.
+   It also writes `out_<k-1>.list` again, with the descendant of every halo of output $k-1$.
    The products ([Product files](products.md)) go to `products/out_<NNN>.h5`.
+   The accretion groups read the two catalogues and the state of the main branches of output $k-1$, `mainbranch_<NNN>.h5` in the same directory, and write that of output $k$.
    The store refuses a group that breaks its schema.
-4. The snapshot files are then deleted, with the binary haloes of the output before.
+4. The snapshot files are then deleted, with the binary haloes and the state of the output before.
    `out_<k-1>.list` is final once Rockstar has linked output $k$.
    A run that keeps its catalogues gzips it into `catalogues/`, and the other runs delete it.
 5. GADGET-4 continues from its restart files.
@@ -73,6 +75,7 @@ Rockstar links output $k$ to the binary haloes of output $k-1$.
 Those files may be gone, or shorter than Rockstar's header of 256 bytes, while output $k-1$ is done.
 Rockstar then runs output $k$ as the first snapshot of the run.
 Its haloes have no progenitors, and the record of the output holds `rockstar_linked` false.
+That output has no accretion group, and the histories of the main branches start again from it.
 
 A job killed in the middle of a part loses the snapshots written in it, which lie on the node's disk, while the restart files may already be past them.
 The stage then stops before Rockstar at the first output with a predecessor that is neither done nor on disk (`Nbody.lost_before`).
@@ -196,6 +199,10 @@ For an output, that is its scale factor, wall times, the bytes of the snapshot d
 | `ranks`, `peak_rss_gib` | the analysis ran under MPI |
 | `ranks_killed` | the analysis was killed for memory and ran again with fewer ranks |
 | `rockstar_linked` (false) | Rockstar ran without the haloes of the output before |
+| `accretion_linked`, `accretion_dyn_output` | the output has accretion groups: the distinct haloes with a progenitor, and the earlier output of $\Gamma_{\rm dyn}$ |
+| `accretion_state_bytes`, `accretion_wall_s` | the output has haloes: the size of the state of its main branches and the time of the accretion groups |
+| `accretion_history_reset` | the state of the output before was missing or held other haloes than its catalogue, with the reason; the histories start again |
+| `accretion_backfill` | `prod-dmo-nbody accretion` added the accretion groups from the kept catalogues, with the code version |
 | `gap` | the output has no product and was recorded done by hand, with the reason and the date ([Recovery of a run](recovery.md)) |
 
 The next job treats a stage or an output as new once its record is moved out of the ledger, to `$PDN_DATA/attic/<date>_<reason>/`.

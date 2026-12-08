@@ -15,8 +15,9 @@ finalise stage is done (or of one stage of the suite) and writes ``$PDN_DATA/rel
   one, with the Nyquist frequency of the particles of the run, so that a loader cuts at a multiple of it;
   the per-output groups follow, with the shells as measured;
 * one file per family of the other product groups (:func:`family`):
-  ``bias_<mdef>.h5``, ``conc_<mdef>.h5``, ``bnl_<mdef>.h5``, ``bnl_sigma.h5``, ``profiles_200m.h5``,
-  ``halotable.h5``, ``halostats.h5``, ``subhalos.h5`` and ``alignments.h5``, each holding the groups of every run
+  ``bias_<mdef>.h5``, ``conc_<mdef>.h5``, ``accretion_<mdef>.h5``, ``accretion_dyn_200m.h5``, ``bnl_<mdef>.h5``,
+  ``bnl_sigma.h5``, ``profiles_200m.h5``, ``halotable.h5``, ``halostats.h5``, ``subhalos.h5`` and
+  ``alignments.h5``, each holding the groups of every run
   and output as ``/<run>/out_<NNN>/<group path>``, datasets and attributes as in the product files;
 * ``cosmologies.csv`` (the cosmologies and their vector :data:`THETA`), ``outputs.csv`` (run, output, a, z and the
   sha256 of each product file), ``MANIFEST.json`` (the runs, the sha256 of every input and output file, the code
@@ -121,7 +122,7 @@ def family(path):
     parts = path.split("/")
     if parts[0] == "spectra":
         return "_".join(["pk", *parts[1:]])
-    if parts[0] in ("hmf", "bias", "conc", "bnl", "profiles"):
+    if parts[0] in ("hmf", "bias", "conc", "bnl", "profiles", "accretion", "accretion_dyn"):
         return f"{parts[0]}_{parts[1]}"
     return parts[0]
 

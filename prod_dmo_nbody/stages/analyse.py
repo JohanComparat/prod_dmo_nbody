@@ -1,7 +1,7 @@
 """The products of one output of a run on several nodes, computed by MPI ranks on every node.
 
     python -m mpi4py -m prod_dmo_nbody.stages.analyse <run> <output> --suite S --inventory J --info I
-        [--catalogue C]
+        [--catalogue C] [--previous P]
 
 The nbody stage starts this program with :class:`~prod_dmo_nbody.nodes.Launcher` once the snapshot files of the
 output are listed (:func:`prod_dmo_nbody.nodeops.inventory`, written to `J`) and Rockstar has run.
@@ -44,11 +44,13 @@ def threads_per_rank(comm=None, node=0):
     return max(1, parallel.cores() // n)
 
 
-def analyse(ctx, k, inv, catalogue=None, comm=None, node=0, local_dir=None):
+def analyse(ctx, k, inv, catalogue=None, comm=None, node=0, local_dir=None, previous=None):
     """Compute and, on rank 0, write the products of output `k`; return (product path, info) on rank 0, else None.
 
     `local_dir` is the snapshot's directory on this node's disk, ``$PDN_SCRATCH/<run>/snapdir_<NNN>`` by
     default.
+    `previous` is the catalogue of output `k` - 1 with its descendants, for the accretion groups
+    (:func:`accretion_task`).
     """
     import numba
 
@@ -68,7 +70,9 @@ def analyse(ctx, k, inv, catalogue=None, comm=None, node=0, local_dir=None):
     groups, info = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
                                    catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
                                    table_seed=halotable.seed(ctx.id, k), profile_seed=profiles.seed(ctx.id, k),
-                                   comm=comm, own_files=True, workers=workers, **extra)
+                                   comm=comm, own_files=True, workers=workers,
+                                   accretion=accretion_task(ctx, k, catalogue, previous) if rank == 0 else None,
+                                   **extra)
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20  # kB on Linux: GiB of this rank
     peak_sum = parallel.sum_scalar(peak, comm)
     peak_max = peak if comm is None else comm.allreduce(peak, op=_max_op())
@@ -79,6 +83,19 @@ def analyse(ctx, k, inv, catalogue=None, comm=None, node=0, local_dir=None):
     info["ranks"] = parallel.rank_size(comm)[1]
     info["peak_rss_gib"] = {"sum": round(peak_sum, 2), "max_rank": round(peak_max, 2)}
     return path, info
+
+
+def accretion_task(ctx, k, catalogue, previous=None):
+    """Return the :class:`~prod_dmo_nbody.analysis.accretion.Task` of output `k`, None without a catalogue.
+
+    The state files of the main branches lie with Rockstar's working files, ``$PDN_RESTART/<run>/rockstar``.
+    """
+    from prod_dmo_nbody.analysis import accretion
+
+    if catalogue is None:
+        return None
+    return accretion.Task(int(k), Path(previous) if previous is not None else None, ctx.layout.rockstar,
+                          float(ctx.cosmo["h"]))
 
 
 def _max_op():
@@ -98,6 +115,7 @@ def main(argv=None):
     p.add_argument("--inventory", required=True, help="the JSON of prod_dmo_nbody.nodeops inventory")
     p.add_argument("--info", required=True, help="the JSON written by rank 0: product path and info")
     p.add_argument("--catalogue", help="Rockstar's out_<k>.list of the output")
+    p.add_argument("--previous", help="Rockstar's out_<k-1>.list with the descendants, for the accretion groups")
     p.add_argument("--local-dir", help="the snapshot's directory on this node (default $PDN_SCRATCH/<run>/snapdir_<k>)")
     args = p.parse_args(argv)
     comm = parallel.world()
@@ -105,7 +123,7 @@ def main(argv=None):
     inv = json.loads(Path(args.inventory).read_text())
     hostfile = ctx.layout.output / "hostfile"
     node = nodes.my_node(hostfile if hostfile.exists() else None)
-    out = analyse(ctx, args.output, inv, args.catalogue, comm, node, args.local_dir)
+    out = analyse(ctx, args.output, inv, args.catalogue, comm, node, args.local_dir, args.previous)
     if out is not None:
         write_json(args.info, {"product": str(out[0]), "info": out[1]})
     return 0

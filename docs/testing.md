@@ -35,12 +35,14 @@ A folded mesh equals the full mesh where they overlap.
 A Gaussian field recovers its power spectrum.
 Every product is the same, to round-off, when the particles are split into 1, 2, 7 or 16 pieces, as the multi-node analysis requires.
 The light-cone depth reproduces GADGET-4's count of box replicas, 1 064 for shells of 50 Mpc/h to 550 Mpc/h in a 100 Mpc/h box.
+Haloes that grow as $M \propto a^{2.05}$ over the 132 output times, with their identifiers shuffled at every output, give $\Gamma = 2.05$ in both accretion groups.
+With a noise of 0.1 in $\ln M$, the mean growth in bins of the midpoint mass stays within 3σ of the truth, while the two other binnings move by ±0.009.
 
 ## Tier 1
 
 `tests/fakes/fake_gadget.py` steps in $\ln a$ like GADGET-4 and writes multi-file HDF5 snapshots of particles at random through the `snapdir_NNN` links.
 It prints GADGET-4's log lines and honours the stop file and the time limit.
-`tests/fakes/fake_rockstar.py` checks every block of the snapshot and writes catalogues of haloes at random.
+`tests/fakes/fake_rockstar.py` checks every block of the snapshot and writes catalogues of haloes at random, with the descendants of the output before.
 The scenarios, ported from the feasibility study's job tests, run a $16^3$ run of six outputs:
 
 * a run to the end, then again with nothing rewritten;
@@ -49,6 +51,7 @@ The scenarios, ported from the feasibility study's job tests, run a $16^3$ run o
 * GADGET-4 crashing, an output never written, a job too short for any part;
 * a second job refused by the lock, SIGTERM to the job (the codes ended, the lock released, the stage `stopped`);
 * a snapshot written again after a resume, deleted unread;
+* the accretion groups of the stage equal to those of the kept catalogues, absent at an output that Rockstar ran unlinked, and added again by `prod-dmo-nbody accretion` after their removal;
 * `status`, `next` and `ledger` on the result.
 
 The same run is made on two nodes, each played by a process with its own scratch directory.
