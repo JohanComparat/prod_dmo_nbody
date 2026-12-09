@@ -130,3 +130,69 @@ def test_measure_on_catalogues(tmp_path, c8):
     mp = res["particle_mass"]["c02"]
     assert 20 * mp <= r02["mass_range"][1] and r02["mass_range"][0] <= 50 * mp and r02["bins"] >= 3
     assert res["particle_mass"]["c02"] > res["particle_mass"]["c00"] == res["particle_mass"]["c10"]
+
+
+def test_ratio_of_ratios_and_its_poisson_error():
+    sel = np.array([True, True, False])
+    d, e, nc, nf = cancellation.ratio_of_ratios([50, 50, 9], [100, 100, 9], [100, 100, 9], [100, 100, 9], sel)
+    assert (d, nc, nf) == (0.5, 100, 200)
+    assert e == pytest.approx(0.5 * np.sqrt(1 / 100 + 1 / 200 + 1 / 200 + 1 / 200))
+    d, e, _, _ = cancellation.ratio_of_ratios([0, 0, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], sel)
+    assert np.isnan(d) and np.isnan(e)
+
+
+def test_window_bins_count_the_particles_at_the_bin_centre():
+    sel = cancellation.window_bins(1e10, (20.0, 50.0))
+    centre = np.sqrt(cancellation.MASS_EDGES[1:] * cancellation.MASS_EDGES[:-1])[sel] / 1e10
+    assert centre.min() >= 20 and centre.max() < 50 and sel.sum() == 4
+
+
+def test_calibration_of_independent_cells_is_one():
+    rng = np.random.default_rng(1)
+    nb = len(cancellation.MASS_EDGES) - 1
+    mu = np.zeros(nb)
+    mu[40:50] = 400.0
+    counts = {(c, j): rng.poisson(mu, size=(64, nb)) for c in ("c00", "c02") for j in (0, 1)}
+    cnt = {"runs": {"c00": (), "c02": ()}, "particle_mass": {"c00": 1e10, "c02": 1e10},
+           "outputs": {8: {"a": 1.0, "counts": counts}}}
+    f = cancellation.calibration(cnt, windows=((1e3, 1e4),))
+    assert f[(1e3, 1e4)] == pytest.approx(1.0, abs=0.25)
+
+
+def test_pair_table_matches_outputs_in_z_and_combines_them(tmp_path):
+    nb = len(cancellation.MASS_EDGES) - 1
+    base = np.zeros(nb, np.int64)
+    base[30:34] = 1000
+
+    def runs(f):
+        return {"c00": {1: (0.5, base), 2: (0.0, base)}, "c02": {1: (0.5, base * f), 2: (0.0, base * f)}}
+
+    coarse, fine = runs(2), runs(1)
+    fine["c02"] = {7: (0.5004, base), 9: (0.0, base), 5: (3.0, base)}
+    fine["c00"] = {7: (0.5004, base), 9: (0.0, base)}
+    t = cancellation.pair_table(coarse, fine, {"c00": 1e9, "c02": 1e9}, windows=((1e3, 1e4),),
+                                scale={(1e3, 1e4): 0.5})
+    assert [r["output"] for r in t["rows"]] == [1, 2]
+    assert all(r["D"] == 2.0 for r in t["rows"])
+    j = t["joint"][0]
+    assert j["D"] == 2.0 and j["outputs"] == [1, 2] and j["N_coarse"] == 2 * 2 * 4000 and j["N_fine"] == 2 * 4000
+    assert j["D_err"] == pytest.approx(0.5 * 2 * np.sqrt(1 / 8000 + 3 / 4000) / np.sqrt(2))
+
+
+def test_product_counts_skip_an_output_without_haloes_and_refuse_other_bins(tmp_path):
+    import h5py
+    nb = len(cancellation.MASS_EDGES) - 1
+    with h5py.File(tmp_path / "out_000.h5", "w") as f:
+        f.attrs["a"] = 0.02
+    with h5py.File(tmp_path / "out_003.h5", "w") as f:
+        f.attrs["a"] = 0.5
+        f["hmf/200m/mass_edges"] = cancellation.MASS_EDGES
+        f["hmf/200m/counts"] = np.arange(nb)
+    out = cancellation.product_counts(tmp_path)
+    assert list(out) == [3] and out[3][0] == pytest.approx(1.0) and out[3][1][5] == 5
+    with h5py.File(tmp_path / "out_004.h5", "w") as f:
+        f.attrs["a"] = 1.0
+        f["hmf/200m/mass_edges"] = cancellation.MASS_EDGES * 2
+        f["hmf/200m/counts"] = np.arange(nb)
+    with pytest.raises(ValueError, match="mass bins differ"):
+        cancellation.product_counts(tmp_path)

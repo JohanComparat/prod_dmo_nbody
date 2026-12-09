@@ -241,3 +241,122 @@ def table(cnt, window=WINDOW, zmax_joint=ZMAX_JOINT):
     return {"box": box, "n_coarse": n, "n_fine": FINE * n, "jack": cnt["jack"],
             "mass_definition": cnt["mass_definition"], "window_particles": list(window), "particle_mass": mp,
             "runs": ids, "rows": rows, "joint": combined}
+
+
+WINDOWS = ((20.0, 50.0), (50.0, 100.0), (100.0, 200.0), (200.0, 400.0), (400.0, 1000.0))
+"""Windows of coarse particles at the bin centre in which :func:`pair_table` measures D (R1, D41)."""
+
+
+def product_counts(products, mdef="200m"):
+    """Return {output: (z, counts)} of the distinct haloes per mass bin, from ``hmf/<mdef>/counts`` of the product
+    files ``out_*.h5`` in the directory `products`.
+
+    An output without haloes is left out; a file whose mass bins differ from :data:`MASS_EDGES`, the bins every
+    geometry shares, is refused.
+    """
+    import h5py
+
+    out = {}
+    for path in sorted(Path(products).glob("out_*.h5")):
+        with h5py.File(path, "r") as f:
+            if f"hmf/{mdef}" not in f:  # an output without haloes (output 0)
+                continue
+            edges = f[f"hmf/{mdef}/mass_edges"][()]
+            if edges.shape != MASS_EDGES.shape or not np.allclose(edges, MASS_EDGES):
+                raise ValueError(f"{path}: mass bins differ from those of prod_dmo_nbody.analysis.hmf")
+            out[int(path.stem[4:])] = (float(1.0 / f.attrs["a"] - 1.0), f[f"hmf/{mdef}/counts"][()].astype(np.int64))
+    return out
+
+
+def ratio_of_ratios(nc, nf, pc, pf, sel):
+    """Return (D, Poisson error of D, N_coarse, N_fine) of the bins `sel` (boolean, nbins).
+
+    `nc`, `nf` are the counts per bin of the coarse and fine boxes of cosmology c, `pc`, `pf` those of the
+    reference; D = (sum N_cc / sum N_cf) / (sum N_pc / sum N_pf), and its Poisson error treats the four sums as
+    independent (NaN where a sum vanishes).
+    """
+    t = [int(np.asarray(x)[sel].sum()) for x in (nc, nf, pc, pf)]
+    if min(t) == 0:
+        return np.nan, np.nan, t[0], t[1]
+    d = t[0] / t[1] / (t[2] / t[3])
+    return float(d), float(d * np.sqrt(sum(1.0 / n for n in t))), t[0], t[1]
+
+
+def window_bins(mp, window):
+    """Return the bins (boolean) whose centre holds between window[0] and window[1] particles of mass `mp`."""
+    npart = np.sqrt(MASS_EDGES[1:] * MASS_EDGES[:-1]) / mp
+    return (npart >= window[0]) & (npart < window[1])
+
+
+def calibration(cnt, windows=WINDOWS, zmax=1.0):
+    """Return {window: median of jackknife over Poisson error of D} from the cell counts `cnt` of :func:`read_counts`.
+
+    The ratio of two boxes with the same phases cancels part of the sample variance, which the Poisson error of
+    :func:`ratio_of_ratios` ignores; this factor, measured where both are known, scales it.
+    """
+    out = {}
+    for w in windows:
+        f = []
+        for o in cnt["outputs"].values():
+            if 1.0 / o["a"] - 1.0 > zmax + 1e-6:
+                continue
+            for c in cnt["runs"]:
+                if c == REFERENCE:
+                    continue
+                sel = window_bins(cnt["particle_mass"][c], w)
+                cc = o["counts"]
+                d, dj, _, _ = dc_cells(cc[(c, 0)], cc[(c, 1)], cc[(REFERENCE, 0)], cc[(REFERENCE, 1)], sel)
+                _, ep, _, _ = ratio_of_ratios(*(cc[key].sum(axis=0) for key in
+                                                ((c, 0), (c, 1), (REFERENCE, 0), (REFERENCE, 1))), sel)
+                if np.isfinite(d) and ep > 0:
+                    f.append(jackknife_error(dj) / ep)
+        out[w] = float(np.median(f)) if f else np.nan
+    return out
+
+
+def pair_table(coarse, fine, mp, windows=WINDOWS, scale=None, zmax=1.0):
+    """Return D of two geometries at the same mass, per output, cosmology and window of coarse particles.
+
+    Parameters
+    ----------
+    coarse, fine : dict
+        {cosmology: :func:`product_counts`} of the coarse and the fine geometry; :data:`REFERENCE` among them.
+    mp : dict
+        Particle mass of the coarse geometry per cosmology (Msun/h).
+    scale : dict, optional
+        {window: factor} applied to the Poisson error (:func:`calibration`); 1 by default.
+
+    Returns ``rows`` (one per output, cosmology and window, at the outputs of both geometries within 0.001 in z)
+    and ``joint``: per cosmology and window, the inverse-variance mean of D over the outputs at z <= `zmax`, whose
+    error ignores the correlation of the outputs (a lower bound).
+    """
+    rows = []
+    for c in sorted(set(coarse) & set(fine) - {REFERENCE}):
+        for k, (z, nc) in sorted(coarse[c].items()):
+            match = [kk for kk, (zz, _) in fine[c].items() if abs(zz - z) < 1e-3]
+            if not match or k not in coarse[REFERENCE]:
+                continue
+            kf = match[0]
+            if kf not in fine[REFERENCE]:
+                continue
+            for w in windows:
+                sel = window_bins(mp[c], w)
+                d, e, n1, n2 = ratio_of_ratios(nc, fine[c][kf][1], coarse[REFERENCE][k][1], fine[REFERENCE][kf][1],
+                                               sel)
+                s = 1.0 if scale is None or not np.isfinite(scale.get(w, np.nan)) else scale[w]
+                rows.append({"output": k, "z": z, "cosmology": c, "window": list(w), "D": d, "D_err": e * s,
+                             "N_coarse": n1, "N_fine": n2,
+                             "mass_range": [float(MASS_EDGES[:-1][sel].min()), float(MASS_EDGES[1:][sel].max())]
+                             if sel.any() else None})
+    joint_ = {}
+    for r in rows:
+        if r["z"] <= zmax + 1e-6 and np.isfinite(r["D"]) and r["D_err"] > 0:
+            joint_.setdefault((r["cosmology"], tuple(r["window"])), []).append(r)
+    out = []
+    for (c, w), rs in sorted(joint_.items()):
+        wt = np.array([1.0 / r["D_err"] ** 2 for r in rs])
+        d = np.array([r["D"] for r in rs])
+        out.append({"cosmology": c, "window": list(w), "D": float((wt * d).sum() / wt.sum()),
+                    "D_err": float(wt.sum() ** -0.5), "outputs": [r["output"] for r in rs],
+                    "N_coarse": int(sum(r["N_coarse"] for r in rs)), "N_fine": int(sum(r["N_fine"] for r in rs))})
+    return {"rows": rows, "joint": out}

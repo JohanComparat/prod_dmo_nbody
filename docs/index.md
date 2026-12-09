@@ -67,6 +67,7 @@ validation/accretion
 validation/c8_L0120
 validation/c8_L0480
 validation/c8_blind
+validation/r1_cut
 validation/kraken_L1334
 validation/d38_L1334
 validation/universality

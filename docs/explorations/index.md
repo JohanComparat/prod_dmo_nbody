@@ -33,6 +33,7 @@ They rely on that deficit being the same at every cosmology: $D_c = 1$ within 1%
 | [C8 on the laptop](../validation/c8_L0120.md) | 120 Mpc/h, $32^3$ and $128^3$ particles, c00, c02 and c10 | the coarse and fine boxes share their modes and the cosmologies their phases; $D_c$ is consistent with 1, with errors of 11–19% at $z=0$, too large to test 1% |
 | [C8 at 480 Mpc/h](../validation/c8_L0480.md) | 480 Mpc/h, $188^3$ and $752^3$ particles, c00, c02 and c10, on Kraken | at 20–50 particles and $z\le0.5$, $D_c = 0.9870 \pm 0.0070$ for c02 and $1.0214 \pm 0.0061$ for c10: the deficit departs from cancellation by more than 1% at 20 particles, and a particle cut per cosmology is designed |
 | [The blind test](../validation/c8_blind.md) (CHK11) | the same pair at c01, against a prediction frozen on 30 November 2026 | fails: $D_c = 1.134 \pm 0.008$ measured against $0.988$ predicted at 20–50 particles; the linear model in $\ln\sigma_8$ and $\Omega_{\rm m}$ fails on five cosmologies ($\chi^2 = 227.3$ for two degrees of freedom) |
+| [The particle cut of the ratio boxes](../validation/r1_cut.md) (R1, D41) | the C8 pairs at eight cosmologies, and two pairs of boxes of different volume, from their product files | every cosmology agrees within the tolerance plus 2σ from 100 particles (c15 fails at 50–100), but no window resolves the tolerance; the cut is set at 200 particles |
 
 The particle cut is therefore open, and the ratio boxes other than `L1334_N0315` wait for it.
 

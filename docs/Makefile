@@ -16,7 +16,7 @@ VALID ?= $(HOME)/data/prod_dmo_nbody_validation
 KRAKEN ?= $(HOME)/data/prod_dmo_nbody/kraken-cpu
 
 .PHONY: html clean validation validation-L0200 validation-L0369 accretion c8 explorations universality \
-	universality-stats campaign status simulations c8-blind kraken help
+	universality-stats campaign status simulations c8-blind r1-cut kraken help
 
 html:
 	$(PY) -m sphinx $(SPHINXOPTS) -b html . $(BUILDDIR)/html
@@ -61,6 +61,9 @@ simulations:
 status:
 	@test -n "$(STATUS)" || { echo "give STATUS=<dir> (tools/status_page.py)"; exit 2; }
 	cd .. && $(PY) tools/status_page.py $(STATUS) && $(PY) tools/d38_page.py $(STATUS) --data $(KRAKEN)
+
+r1-cut:
+	cd .. && $(PY) tools/r1_cut_page.py --kraken $(KRAKEN) --validation $(VALID)
 
 c8-blind:
 	cd .. && $(PY) tools/c8_blind_page.py --dir $(VALID)/c8_L0480
