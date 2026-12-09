@@ -22,13 +22,17 @@
 - c20 `L0240_N0752` done (25 of 27 of the c(M) set).
 - The PKDGRAV3 runs move to /hoyt: `~/software/pkd_to_hoyt_2026-12-09.sh` in OAR 1957946 copies runs, ledgers, job logs and GPU certificates and checks every manifest file by sha256 (about 8 MB/s from /bettik).
 
+- D41 decided by the user (R1, proposals 1–3): `docs/validation/r1_cut.md` (`tools/r1_cut_page.py`, new functions of `prod_dmo_nbody.cancellation`) measures D on the product files: the C8 pairs agree within the tolerance plus 2σ at every cosmology from 100 particles (c15 −11.9 ± 2.3 per cent at 50–100), but no window resolves the tolerance, so the cut is 200 particles; two boxes of different volume differ by 1.2 per cent rms at 400–1000 particles (2.8 times the error).
+- c20 `L0240_N0752`: the accretion groups added (job 1958149, 4 added, 3 equal; `~/software/accretion_check_2026-12-09_c20.txt`).
+
 **Next.**
+- Proposal 4 of R1 (the error budget of the suite at 200 particles) and D42 (keep the 16 corners) wait for the user.
 - When 1957946 ends with no mismatch: remove the two `PDN_DATA` lines from `sites/site.local.sh` of `~/software/prod_dmo_nbody` on kraken-gpu, fetch pkd030, write the simulations and status pages again (the status page then lists the PKDGRAV3 runs).
 - `c00_L2713_N1875`: the ranks per node, peak memory and wall time of the analysis of its first outputs (`ranks_killed_per_node`, `peak_rss_gib`), against the cost model.
 - The user's review of the proposals for R1 and the corners.
 - The user's decision on the eight corners (CHK15) now that the c(M) test reaches z = 0.
 - c20–c22 `L0240_N0752` to z = 0, then the page of the c(M) set (CHK14) and the universality pages written again.
-- `prod-dmo-nbody accretion ... --force` on c20–c22 once c21 and c22 finish.
+- `prod-dmo-nbody accretion ... --force` on c21 and c22 once they finish.
 
 ## 2026-12-08 — D40 on Kraken: a test run, and the first outputs of the c(M) set with the groups
 
