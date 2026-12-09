@@ -11,12 +11,17 @@
 - Pages written again: `simulations` (72 of 76 runs done), `status` and `d38_L1334` (files from both frontends in `/tmp/pdn_dmo_xfer/status_2026-12-09`), `universality_stats` and `campaign` with the c(M) set down to z = 0.
 - At z ≥ 0, `campaign.md` gives the eight corners removed predicted to 1.91 per cent on c (largest c26 3.85), against 0.59 at z ≥ 1. The Ω_b and n_s runs are still predicted to 0.35 per cent on c and 0.22 on f(ν).
 - Fixed in `tools/campaign_page.py`: the frozen cost after D39; z and the tolerance verdict are now read from the data. Fixed in `tools/universality_stats_page.py`: three fixed sentences that the new data contradict. Hand-written numbers in `docs/explorations/index.md` updated.
+- With the user's go, the accretion groups added to c00–c19 `L0240_N0752` (job 1957585 at aff8739, `--force`, 35–80 s per run): 95 outputs added or replaced, 45 found equal; the 180 outputs pass `store.check` and equal ledger and manifest (`~/software/accretion_check_2026-12-09.txt` on Kraken); fetched, and the 140 files of outputs 2–8 on the laptop hold the four `accretion/<mdef>`.
+- `c00_L1334_N0315_pkd030` had no job because the GPU certificate of 3f493ac failed on a timing test (OAR 226113), not because of the gate (fixed and output 127 recorded done on 27 November).
+  With the user's go: 1c947c8 deployed to kraken-gpu with `PDN_DATA=/bettik/...` in its `sites/site.local.sh` (the PKDGRAV3 runs and the 21 GB checkpoint 135 never moved to /hoyt), certified (OAR 228724, 317 passed); deployed from a worktree at 1c947c8 to `~/software/prod_dmo_nbody` on kraken-cpu, certified (1957657, 314 passed), the certificate copied to /bettik, where `submit` looks for both; the run submitted (OAR 228748).
+- A certify job submitted by mistake on the old copy (1957647) was deleted.
+- The status page lists no PKDGRAV3 run: the CPU frontend reads the ledger on /hoyt, and theirs is on /bettik.
 
 **Next.**
+- pkd030 (OAR 228748): read its last four outputs and gates, fetch, `make -C docs simulations`.
 - The user's decision on the eight corners (CHK15) now that the c(M) test reaches z = 0.
 - c20–c22 `L0240_N0752` to z = 0, then the page of the c(M) set (CHK14) and the universality pages written again.
-- `prod-dmo-nbody accretion <run> --suite $PDN_DATA/c8/cm_L0240.yaml --force` on the 20 finished c(M) runs whose earlier outputs lack the groups (c00–c19), on the user's go.
-- `c00_L1334_N0315_pkd030` stands at 128 of 132 product files with no job on kraken-gpu.
+- `prod-dmo-nbody accretion ... --force` on c20–c22 once they finish.
 
 ## 2026-12-08 — D40 on Kraken: a test run, and the first outputs of the c(M) set with the groups
 

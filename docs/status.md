@@ -1,6 +1,6 @@
 # Status of the runs on Kraken
 
-This page gives the state of every run on Kraken at 2026-12-09 08:59:12: the frozen suite and the cancellation test C8.
+This page gives the state of every run on Kraken at 2026-12-09 10:21:47: the frozen suite and the cancellation test C8.
 `tools/status_page.py` writes it from `prod-dmo-nbody status --json` and the scheduler's queue, and every number quoted is in `docs/status.json`.
 A run is `stale` when the ledger says it runs but its job has ended; the next job of the run resumes it.
 
@@ -131,7 +131,7 @@ A run is `stale` when the ledger says it runs but its job has ended; the next jo
 | `c19_L0240_N0188` | axial | not started | 0/9 | – |
 | `c19_L0240_N0752` | axial | done | 9/9 | – |
 | `c20_L0240_N0188` | axial | not started | 0/9 | – |
-| `c20_L0240_N0752` | axial | running | 8/9 | 1956682 (running) |
+| `c20_L0240_N0752` | axial | running | 9/9 | 1956682 (running) |
 | `c21_L0240_N0188` | axial | not started | 0/9 | – |
 | `c21_L0240_N0752` | axial | running | 4/9 | 1957430 (running) |
 | `c21_L0480_N0188` | axial | done | 9/9 | – |

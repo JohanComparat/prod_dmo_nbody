@@ -1,5 +1,5 @@
 {
- "time": "2026-12-09T08:59:12",
+ "time": "2026-12-09T10:21:47",
  "summary": {
   "planck": {
    "runs": 17,
@@ -1468,9 +1468,9 @@
    "priority": 41,
    "state": "running",
    "setup": "done",
-   "nbody": "running",
-   "finalise": "pending",
-   "outputs_done": 8,
+   "nbody": "done",
+   "finalise": "running",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
@@ -1767,6 +1767,12 @@
    {
     "id": 1957430,
     "state": "Running"
+   }
+  ],
+  "c00_L1334_N0315_pkd030": [
+   {
+    "id": 228748,
+    "state": "Waiting"
    }
   ]
  }
