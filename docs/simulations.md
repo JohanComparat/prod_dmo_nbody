@@ -16,7 +16,7 @@ The sizes are those of the files kept on Kraken, from the manifest that finalise
 | frozen suite | 1 334 | $315^3$ | PKDGRAV3 | c00 | 2 of 3 | 392 | 0 | 15.05 | – | 41.98 |
 | cancellation test C8 | 480 | $188^3$ | GADGET-4 | 9 of c00–c26 | 9 of 9 | 81 | 0 | 1.83 | 0.35 | – |
 | cancellation test C8 | 480 | $752^3$ | GADGET-4 | 10 of c00–c26 | 10 of 10 | 90 | 0 | 2.75 | 36.30 | – |
-| c(M) set | 240 | $752^3$ | GADGET-4 | c00–c26 (27) | 24 of 27 | 232 | 0 | 2.90 | 81.81 | – |
+| c(M) set | 240 | $752^3$ | GADGET-4 | c00–c26 (27) | 24 of 27 | 232 | 0 | 2.92 | 81.81 | – |
 
 [The suite](suite.md) defines the sets.
 
@@ -118,7 +118,7 @@ No release is built yet, so the products are read file by file ([Product files](
 | Run | State | Outputs done | Product files on the laptop | $z$ of the products | Catalogues | Light-cone shells | Kept on Kraken (GB) | Notes |
 |---|---|---|---|---|---|---|---|---|
 | `c00_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.71 | – |
-| `c01_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.00 | – |
+| `c01_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.01 | – |
 | `c02_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 4.29 | – |
 | `c03_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.85 | – |
 | `c04_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.51 | – |
@@ -128,13 +128,13 @@ No release is built yet, so the products are read file by file ([Product files](
 | `c08_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.91 | – |
 | `c09_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.52 | – |
 | `c10_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.87 | – |
-| `c11_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 2.69 | – |
+| `c11_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 2.70 | – |
 | `c12_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 2.70 | – |
 | `c13_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.36 | – |
 | `c14_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 4.17 | – |
 | `c15_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 1.79 | – |
 | `c16_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 2.66 | – |
-| `c17_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.25 | – |
+| `c17_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.26 | – |
 | `c18_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.33 | – |
 | `c19_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.56 | – |
 | `c20_L0240_N0752` | running | 8 | 8 | 49 to 0.248 | – | – | – | – |

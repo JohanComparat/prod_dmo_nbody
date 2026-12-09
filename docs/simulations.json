@@ -166,7 +166,7 @@
    "product_files": 232,
    "z_min": 0.0,
    "kept_bytes": {
-    "products": 2903568228,
+    "products": 2920038652,
     "catalogues": 81809491796,
     "lightcone": 0
    }
@@ -190,7 +190,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 101794776,
+   "product_bytes": 102452024,
    "catalogues": 4,
    "trees": 0,
    "hlists": 0,
@@ -198,7 +198,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 123789996
+     "bytes": 124483508
     },
     "catalogues": {
      "files": 19,
@@ -459,7 +459,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 87841168,
+   "product_bytes": 89025560,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -467,7 +467,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 109768152
+     "bytes": 111002296
     },
     "catalogues": {
      "files": 19,
@@ -619,7 +619,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 113751188,
+   "product_bytes": 114408164,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -627,7 +627,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 135803200
+     "bytes": 136495864
     },
     "catalogues": {
      "files": 19,
@@ -779,7 +779,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 105382492,
+   "product_bytes": 106040716,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -787,7 +787,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 127400460
+     "bytes": 128095712
     },
     "catalogues": {
      "files": 19,
@@ -859,7 +859,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 97071496,
+   "product_bytes": 97731688,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -867,7 +867,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 119048916
+     "bytes": 119739316
     },
     "catalogues": {
      "files": 19,
@@ -981,7 +981,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 92273960,
+   "product_bytes": 93324780,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -989,7 +989,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 114217132
+     "bytes": 115326136
     },
     "catalogues": {
      "files": 19,
@@ -1061,7 +1061,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 114036392,
+   "product_bytes": 114694224,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -1069,7 +1069,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 136081716
+     "bytes": 136778116
     },
     "catalogues": {
      "files": 19,
@@ -1223,7 +1223,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 99153976,
+   "product_bytes": 99812712,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -1231,7 +1231,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 121144068
+     "bytes": 121834524
     },
     "catalogues": {
      "files": 19,
@@ -1383,7 +1383,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 103735108,
+   "product_bytes": 104394132,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -1391,7 +1391,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 125741944
+     "bytes": 126438264
     },
     "catalogues": {
      "files": 19,
@@ -1465,7 +1465,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 96501852,
+   "product_bytes": 97161268,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -1473,7 +1473,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 118482104
+     "bytes": 119173280
     },
     "catalogues": {
      "files": 19,
@@ -1545,7 +1545,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 106989996,
+   "product_bytes": 107649084,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -1553,7 +1553,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 129020976
+     "bytes": 129709040
     },
     "catalogues": {
      "files": 19,
@@ -1705,7 +1705,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 85923616,
+   "product_bytes": 87103536,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -1713,7 +1713,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 107837356
+     "bytes": 109074632
     },
     "catalogues": {
      "files": 19,
@@ -1787,7 +1787,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 79754644,
+   "product_bytes": 80936108,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -1795,7 +1795,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 101625472
+     "bytes": 102865940
     },
     "catalogues": {
      "files": 19,
@@ -1867,7 +1867,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 97487524,
+   "product_bytes": 98145656,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -1875,7 +1875,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 119470064
+     "bytes": 120161836
     },
     "catalogues": {
      "files": 19,
@@ -1949,7 +1949,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 112807872,
+   "product_bytes": 113463864,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -1957,7 +1957,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 134853064
+     "bytes": 135549088
     },
     "catalogues": {
      "files": 19,
@@ -2029,7 +2029,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 66387372,
+   "product_bytes": 67566048,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -2037,7 +2037,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 88172332
+     "bytes": 89423800
     },
     "catalogues": {
      "files": 19,
@@ -2191,7 +2191,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 80725828,
+   "product_bytes": 81385412,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -2199,7 +2199,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 102608064
+     "bytes": 103305556
     },
     "catalogues": {
      "files": 19,
@@ -2273,7 +2273,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 96696020,
+   "product_bytes": 97355492,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -2281,7 +2281,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 118675664
+     "bytes": 119367616
     },
     "catalogues": {
      "files": 19,
@@ -2355,7 +2355,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 90994688,
+   "product_bytes": 91654304,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
@@ -2363,7 +2363,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 112944232
+     "bytes": 113638572
     },
     "catalogues": {
      "files": 19,
@@ -2435,7 +2435,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 99545816,
+   "product_bytes": 100204328,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -2443,7 +2443,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 121530132
+     "bytes": 122222372
     },
     "catalogues": {
      "files": 19,
