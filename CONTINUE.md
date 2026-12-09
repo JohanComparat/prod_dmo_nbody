@@ -27,8 +27,12 @@
 - The copy of the PKDGRAV3 runs to /hoyt (OAR 1957946, 12:03–14:20) checked the 6 665 manifest files of each of the three runs with 0 mismatches.
   The two `PDN_DATA` lines removed from `sites/site.local.sh` of the GPU copy, which now resolves /hoyt; `status` (files in `/tmp/pdn_dmo_xfer/status_2026-12-09b`) lists the three PKDGRAV3 runs done, 30 of 246 runs of the suite; status and D38 pages written again.
   c21 and c22 `L0240_N0752` at 6 of 9 outputs; `c00_L2713_N1875` at 0 of 132 at 15:00.
+- At 19:45: `c00_L2713_N1875` at sync-point 75 (z = 14.9) after 8 h 20 min, about 6.5 min per step; snapshot 0 written (201 GB), restart files of 578 GB every 2 h; nothing is analysed before output 1 (z = 5), expected near 03:00 on 10 December. c21 at a = 0.740 (6 outputs), c22 8 of 9.
+- A probe on kraken-g3 (OAR 228956) wrote 2 GB to /hoyt at 1.8 GB/s. `c00_L2034_N0405_pkd000` submitted (OAR 228957, 12 h), running from 20:01, past z = 5 after 16 min.
+- D43 (the user's go): the three `L1060_N1008` PKDGRAV3 runs submitted, two parts of 48 h each (OAR 228968–228973). Under the cut of D41 the dn/dM windows of `L1334_N0315`, `L2034_N0405` and `L3103_N0512` lie below 200 particles.
 
 **Next.**
+- `c00_L2034_N0405_pkd000`: its first products, gates and wall time against the 0.55 H100-h of the cost model; then the `L1060_N1008` runs (30 H100-h each predicted).
 - Proposal 4 of R1 (the error budget of the suite at 200 particles) and D42 (keep the 16 corners) wait for the user.
 - The copies of the PKDGRAV3 runs on /bettik stay until the user decides to delete them (the mirror never deletes there).
 - `c00_L2713_N1875`: the ranks per node, peak memory and wall time of the analysis of its first outputs (`ranks_killed_per_node`, `peak_rss_gib`), against the cost model.
