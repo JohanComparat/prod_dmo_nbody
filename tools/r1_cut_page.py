@@ -23,15 +23,16 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "validation"
 NAME = "r1_cut"
 PAIRS = (("L0480_N0188", "L0480_N0752"), ("L0480_N0752", "L0240_N0752"), ("L1334_N0315", "L0480_N0752"))
-TOL_POINTS = ((10.5, 0.0016), (12.5, 0.0066), (13.5, 0.0062), (15.0, 0.028))
-"""Tolerance on dn/dM per 0.5 dex of M_200m that shifts S_8 by 0.3 sigma (cog-prop-wp1-feasibilty,
-docs/24_suite_errors.md): 0.16-0.66 per cent at 10^10.5-10^12.5 and 0.62-2.8 per cent at 10^13.5-10^15 Msun/h."""
+TOL_GALAXIES, TOL_CLUSTERS = 0.00157, 0.00615
+"""Tolerance on dn/dM per 0.5 dex of M_200m that shifts S_8 by 0.3 sigma at every k_max, the lower edge of the
+ranges 0.157-0.662 per cent (10^10.5-10^12.5 Msun/h) and 0.615-2.83 per cent (10^13.5-10^15), which span k_max and
+not mass (cog-prop-wp1-feasibilty, docs/24_suite_errors.md and scripts/72_suite_redesign.py)."""
 
 
 def tolerance(m):
-    """Return the tolerance on dn/dM over sqrt(2) (the ratio's share) at mass `m` (Msun/h), interpolated in log M."""
-    x, y = zip(*TOL_POINTS, strict=True)
-    return float(np.interp(np.log10(m), x, y)) / np.sqrt(2.0)
+    """Return the tolerance on dn/dM over sqrt(2) (the ratio's share) at mass `m` (Msun/h): that of the galaxy hosts
+    below 10^13 Msun/h and that of the clusters above, as in the design of the feasibility study."""
+    return (TOL_GALAXIES if m < 1e13 else TOL_CLUSTERS) / np.sqrt(2.0)
 
 
 def geometry(g):

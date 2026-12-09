@@ -31,9 +31,13 @@
 - A probe on kraken-g3 (OAR 228956) wrote 2 GB to /hoyt at 1.8 GB/s. `c00_L2034_N0405_pkd000` submitted (OAR 228957, 12 h), running from 20:01, past z = 5 after 16 min.
 - D43 (the user's go): the three `L1060_N1008` PKDGRAV3 runs submitted, two parts of 48 h each (OAR 228968–228973). Under the cut of D41 the dn/dM windows of `L1334_N0315`, `L2034_N0405` and `L3103_N0512` lie below 200 particles.
 
+- D42 decided by the user: the 16 corners stay.
+- R1 proposal 4 done with the user's go: `docs/validation/error_budget.md` (`tools/error_budget_page.py`, `prod_dmo_nbody.suite.errors`, ported from the feasibility's scripts/70, 4 tests). At 20 particles the frozen geometries give the feasibility's 0.17, 0.11, 0.53 and 0.59 per cent. At 200 particles the suite misses the lower edge of the tolerance on b (0.38 against 0.193 per cent) and on the clusters' dn/dM (1.61 against 0.615), and no ratio box serves 10^10.5–10^10.95; every resolved window stays within the upper edge.
+- The tolerance of `tools/r1_cut_page.py` was interpolated in mass between the edges of ranges that span k_max: corrected to the lower edge, 0.157 per cent below 10^13 Msun/h and 0.615 above (over √2); the cut stays at 200 particles (c21 now also fails at 50–100).
+
 **Next.**
 - `c00_L2034_N0405_pkd000`: its first products, gates and wall time against the 0.55 H100-h of the cost model; then the `L1060_N1008` runs (30 H100-h each predicted).
-- Proposal 4 of R1 (the error budget of the suite at 200 particles) and D42 (keep the 16 corners) wait for the user.
+- The user's decision on the shortfall of the error budget at 200 particles (`docs/validation/error_budget.md`): accept it, or change the ratio boxes; until then the ratio boxes stay under D22 (except the PKDGRAV3 runs of D43).
 - The copies of the PKDGRAV3 runs on /bettik stay until the user decides to delete them (the mirror never deletes there).
 - `c00_L2713_N1875`: the ranks per node, peak memory and wall time of the analysis of its first outputs (`ranks_killed_per_node`, `peak_rss_gib`), against the cost model.
 - The user's review of the proposals for R1 and the corners.

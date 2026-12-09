@@ -38,7 +38,7 @@
      "N_coarse": 18655,
      "N_fine": 24017,
      "mass": 31622776601683.81,
-     "tolerance": 0.0043840620433565946,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -59,7 +59,7 @@
      "N_coarse": 4722,
      "N_fine": 5487,
      "mass": 70794578438413.77,
-     "tolerance": 0.007980878536992163,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -80,7 +80,7 @@
      "N_coarse": 1412,
      "N_fine": 1521,
      "mass": 141253754462275.3,
-     "tolerance": 0.011063864102965518,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -101,7 +101,7 @@
      "N_coarse": 357,
      "N_fine": 373,
      "mass": 281838293126445.6,
-     "tolerance": 0.01414684966893887,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -121,7 +121,7 @@
      "N_coarse": 76,
      "N_fine": 80,
      "mass": 630957344480193.2,
-     "tolerance": 0.01774366616257444,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -142,9 +142,9 @@
      "N_coarse": 39329,
      "N_fine": 43596,
      "mass": 63095734448019.336,
-     "tolerance": 0.007467047609329949,
+     "tolerance": 0.004348706704297267,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c02",
@@ -163,9 +163,9 @@
      "N_coarse": 11342,
      "N_fine": 12328,
      "mass": 141253754462275.3,
-     "tolerance": 0.011063864102965518,
+     "tolerance": 0.004348706704297267,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c02",
@@ -184,7 +184,7 @@
      "N_coarse": 4402,
      "N_fine": 4619,
      "mass": 281838293126445.6,
-     "tolerance": 0.01414684966893887,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -205,7 +205,7 @@
      "N_coarse": 1343,
      "N_fine": 1346,
      "mass": 562341325190349.3,
-     "tolerance": 0.017229835234912207,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -225,7 +225,7 @@
      "N_coarse": 342,
      "N_fine": 332,
      "mass": 1258925411794166.8,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -246,9 +246,9 @@
      "N_coarse": 36580,
      "N_fine": 41904,
      "mass": 50118723362727.27,
-     "tolerance": 0.006439385754005504,
+     "tolerance": 0.004348706704297267,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c06",
@@ -267,9 +267,9 @@
      "N_coarse": 11306,
      "N_fine": 12069,
      "mass": 112201845430196.36,
-     "tolerance": 0.01003620224764107,
+     "tolerance": 0.004348706704297267,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c06",
@@ -288,7 +288,7 @@
      "N_coarse": 4507,
      "N_fine": 4656,
      "mass": 223872113856833.88,
-     "tolerance": 0.013119187813614408,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -309,7 +309,7 @@
      "N_coarse": 1385,
      "N_fine": 1422,
      "mass": 446683592150962.75,
-     "tolerance": 0.016202173379587764,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -329,7 +329,7 @@
      "N_coarse": 393,
      "N_fine": 373,
      "mass": 1000000000000000.5,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -350,9 +350,9 @@
      "N_coarse": 24061,
      "N_fine": 28608,
      "mass": 50118723362727.27,
-     "tolerance": 0.006439385754005504,
+     "tolerance": 0.004348706704297267,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c07",
@@ -371,7 +371,7 @@
      "N_coarse": 6476,
      "N_fine": 7108,
      "mass": 112201845430196.36,
-     "tolerance": 0.01003620224764107,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -392,7 +392,7 @@
      "N_coarse": 2209,
      "N_fine": 2323,
      "mass": 223872113856833.88,
-     "tolerance": 0.013119187813614408,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -413,7 +413,7 @@
      "N_coarse": 603,
      "N_fine": 599,
      "mass": 446683592150962.75,
-     "tolerance": 0.016202173379587764,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -433,7 +433,7 @@
      "N_coarse": 133,
      "N_fine": 140,
      "mass": 1000000000000000.5,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -454,9 +454,9 @@
      "N_coarse": 30614,
      "N_fine": 35703,
      "mass": 50118723362727.27,
-     "tolerance": 0.006439385754005504,
+     "tolerance": 0.004348706704297267,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c10",
@@ -475,7 +475,7 @@
      "N_coarse": 8992,
      "N_fine": 9677,
      "mass": 112201845430196.36,
-     "tolerance": 0.01003620224764107,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -496,7 +496,7 @@
      "N_coarse": 3296,
      "N_fine": 3500,
      "mass": 223872113856833.88,
-     "tolerance": 0.013119187813614408,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -517,7 +517,7 @@
      "N_coarse": 970,
      "N_fine": 985,
      "mass": 446683592150962.75,
-     "tolerance": 0.016202173379587764,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -537,7 +537,7 @@
      "N_coarse": 270,
      "N_fine": 260,
      "mass": 1000000000000000.5,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -558,7 +558,7 @@
      "N_coarse": 3714,
      "N_fine": 5488,
      "mass": 31622776601683.81,
-     "tolerance": 0.0043840620433565946,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -579,7 +579,7 @@
      "N_coarse": 605,
      "N_fine": 777,
      "mass": 70794578438413.77,
-     "tolerance": 0.007980878536992163,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -599,7 +599,7 @@
      "N_coarse": 133,
      "N_fine": 149,
      "mass": 141253754462275.3,
-     "tolerance": 0.011063864102965518,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -619,7 +619,7 @@
      "N_coarse": 17,
      "N_fine": 18,
      "mass": 281838293126445.6,
-     "tolerance": 0.01414684966893887,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -637,7 +637,7 @@
      "N_coarse": 3,
      "N_fine": 3,
      "mass": 630957344480193.2,
-     "tolerance": 0.01774366616257444,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -658,9 +658,9 @@
      "N_coarse": 50404,
      "N_fine": 54530,
      "mass": 63095734448019.336,
-     "tolerance": 0.007467047609329949,
+     "tolerance": 0.004348706704297267,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c21",
@@ -679,9 +679,9 @@
      "N_coarse": 17170,
      "N_fine": 18115,
      "mass": 141253754462275.3,
-     "tolerance": 0.011063864102965518,
-     "passes": true,
-     "resolved": true
+     "tolerance": 0.004348706704297267,
+     "passes": false,
+     "resolved": false
     },
     {
      "cosmology": "c21",
@@ -700,7 +700,7 @@
      "N_coarse": 8026,
      "N_fine": 8398,
      "mass": 281838293126445.6,
-     "tolerance": 0.01414684966893887,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -721,7 +721,7 @@
      "N_coarse": 3181,
      "N_fine": 3181,
      "mass": 562341325190349.3,
-     "tolerance": 0.017229835234912207,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -741,7 +741,7 @@
      "N_coarse": 1049,
      "N_fine": 1044,
      "mass": 1258925411794166.8,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -762,9 +762,9 @@
      "N_coarse": 51073,
      "N_fine": 54886,
      "mass": 63095734448019.336,
-     "tolerance": 0.007467047609329949,
-     "passes": true,
-     "resolved": true
+     "tolerance": 0.004348706704297267,
+     "passes": false,
+     "resolved": false
     },
     {
      "cosmology": "c26",
@@ -783,9 +783,9 @@
      "N_coarse": 16549,
      "N_fine": 17670,
      "mass": 141253754462275.3,
-     "tolerance": 0.011063864102965518,
+     "tolerance": 0.004348706704297267,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c26",
@@ -804,7 +804,7 @@
      "N_coarse": 7465,
      "N_fine": 7798,
      "mass": 281838293126445.6,
-     "tolerance": 0.01414684966893887,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -825,7 +825,7 @@
      "N_coarse": 2774,
      "N_fine": 2782,
      "mass": 562341325190349.3,
-     "tolerance": 0.017229835234912207,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -845,7 +845,7 @@
      "N_coarse": 868,
      "N_fine": 849,
      "mass": 1258925411794166.8,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     }
@@ -6240,9 +6240,9 @@
      "N_coarse": 1882397,
      "N_fine": 277515,
      "mass": 501187233627.2727,
-     "tolerance": 0.00325269119345812,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c01",
@@ -6261,9 +6261,9 @@
      "N_coarse": 717528,
      "N_fine": 95812,
      "mass": 1122018454301.9634,
-     "tolerance": 0.0038714096269963486,
+     "tolerance": 0.0011101576464628796,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c01",
@@ -6282,9 +6282,9 @@
      "N_coarse": 368071,
      "N_fine": 47488,
      "mass": 2238721138568.339,
-     "tolerance": 0.004401739712886257,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c01",
@@ -6303,9 +6303,9 @@
      "N_coarse": 182336,
      "N_fine": 23722,
      "mass": 4466835921509.628,
-     "tolerance": 0.00462447834896002,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c01",
@@ -6324,7 +6324,7 @@
      "N_coarse": 100977,
      "N_fine": 12925,
      "mass": 10000000000000.004,
-     "tolerance": 0.004525483399593903,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": true
     },
@@ -6345,9 +6345,9 @@
      "N_coarse": 2027788,
      "N_fine": 271234,
      "mass": 1000000000000.0005,
-     "tolerance": 0.0037830212793480288,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c02",
@@ -6366,9 +6366,9 @@
      "N_coarse": 767430,
      "N_fine": 100116,
      "mass": 2238721138568.339,
-     "tolerance": 0.004401739712886257,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c02",
@@ -6387,9 +6387,9 @@
      "N_coarse": 421040,
      "N_fine": 53925,
      "mass": 4466835921509.628,
-     "tolerance": 0.00462447834896002,
-     "passes": true,
-     "resolved": true
+     "tolerance": 0.0011101576464628796,
+     "passes": false,
+     "resolved": false
     },
     {
      "cosmology": "c02",
@@ -6408,9 +6408,9 @@
      "N_coarse": 228226,
      "N_fine": 28508,
      "mass": 8912509381337.463,
-     "tolerance": 0.004539625535217634,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c02",
@@ -6429,7 +6429,7 @@
      "N_coarse": 143810,
      "N_fine": 18228,
      "mass": 19952623149688.797,
-     "tolerance": 0.004440630585851518,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": true
     },
@@ -6450,9 +6450,9 @@
      "N_coarse": 2217608,
      "N_fine": 309537,
      "mass": 630957344480.1932,
-     "tolerance": 0.0034294678887547567,
-     "passes": true,
-     "resolved": true
+     "tolerance": 0.0011101576464628796,
+     "passes": false,
+     "resolved": false
     },
     {
      "cosmology": "c04",
@@ -6471,9 +6471,9 @@
      "N_coarse": 823721,
      "N_fine": 109705,
      "mass": 1412537544622.7532,
-     "tolerance": 0.004048186322292985,
+     "tolerance": 0.0011101576464628796,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c04",
@@ -6492,9 +6492,9 @@
      "N_coarse": 436489,
      "N_fine": 56053,
      "mass": 2818382931264.456,
-     "tolerance": 0.004578516408182897,
+     "tolerance": 0.0011101576464628796,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c04",
@@ -6513,9 +6513,9 @@
      "N_coarse": 271978,
      "N_fine": 34778,
      "mass": 6309573444801.933,
-     "tolerance": 0.004582051942088827,
+     "tolerance": 0.0011101576464628796,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c04",
@@ -6534,9 +6534,9 @@
      "N_coarse": 86062,
      "N_fine": 11008,
      "mass": 14125375446227.531,
-     "tolerance": 0.004483056992722711,
+     "tolerance": 0.004348706704297267,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c06",
@@ -6555,9 +6555,9 @@
      "N_coarse": 2323045,
      "N_fine": 317413,
      "mass": 630957344480.1932,
-     "tolerance": 0.0034294678887547567,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c06",
@@ -6576,9 +6576,9 @@
      "N_coarse": 888888,
      "N_fine": 117264,
      "mass": 1412537544622.7532,
-     "tolerance": 0.004048186322292985,
-     "passes": true,
-     "resolved": true
+     "tolerance": 0.0011101576464628796,
+     "passes": false,
+     "resolved": false
     },
     {
      "cosmology": "c06",
@@ -6597,9 +6597,9 @@
      "N_coarse": 489677,
      "N_fine": 63219,
      "mass": 2818382931264.456,
-     "tolerance": 0.004578516408182897,
+     "tolerance": 0.0011101576464628796,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c06",
@@ -6618,9 +6618,9 @@
      "N_coarse": 325105,
      "N_fine": 40946,
      "mass": 6309573444801.933,
-     "tolerance": 0.004582051942088827,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c06",
@@ -6639,7 +6639,7 @@
      "N_coarse": 113874,
      "N_fine": 14351,
      "mass": 14125375446227.531,
-     "tolerance": 0.004483056992722711,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": true
     },
@@ -6660,9 +6660,9 @@
      "N_coarse": 2136844,
      "N_fine": 298892,
      "mass": 630957344480.1932,
-     "tolerance": 0.0034294678887547567,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c07",
@@ -6681,9 +6681,9 @@
      "N_coarse": 802812,
      "N_fine": 106965,
      "mass": 1412537544622.7532,
-     "tolerance": 0.004048186322292985,
+     "tolerance": 0.0011101576464628796,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c07",
@@ -6702,9 +6702,9 @@
      "N_coarse": 430400,
      "N_fine": 55376,
      "mass": 2818382931264.456,
-     "tolerance": 0.004578516408182897,
+     "tolerance": 0.0011101576464628796,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c07",
@@ -6723,9 +6723,9 @@
      "N_coarse": 272532,
      "N_fine": 34856,
      "mass": 6309573444801.933,
-     "tolerance": 0.004582051942088827,
+     "tolerance": 0.0011101576464628796,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c07",
@@ -6744,9 +6744,9 @@
      "N_coarse": 88623,
      "N_fine": 11269,
      "mass": 14125375446227.531,
-     "tolerance": 0.004483056992722711,
+     "tolerance": 0.004348706704297267,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c10",
@@ -6765,9 +6765,9 @@
      "N_coarse": 2260410,
      "N_fine": 311734,
      "mass": 630957344480.1932,
-     "tolerance": 0.0034294678887547567,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c10",
@@ -6786,9 +6786,9 @@
      "N_coarse": 855129,
      "N_fine": 113614,
      "mass": 1412537544622.7532,
-     "tolerance": 0.004048186322292985,
+     "tolerance": 0.0011101576464628796,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c10",
@@ -6807,9 +6807,9 @@
      "N_coarse": 465379,
      "N_fine": 59665,
      "mass": 2818382931264.456,
-     "tolerance": 0.004578516408182897,
+     "tolerance": 0.0011101576464628796,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c10",
@@ -6828,9 +6828,9 @@
      "N_coarse": 302311,
      "N_fine": 38241,
      "mass": 6309573444801.933,
-     "tolerance": 0.004582051942088827,
+     "tolerance": 0.0011101576464628796,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c10",
@@ -6849,7 +6849,7 @@
      "N_coarse": 102049,
      "N_fine": 12940,
      "mass": 14125375446227.531,
-     "tolerance": 0.004483056992722711,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": true
     },
@@ -6870,9 +6870,9 @@
      "N_coarse": 1134996,
      "N_fine": 174935,
      "mass": 501187233627.2727,
-     "tolerance": 0.00325269119345812,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c15",
@@ -6891,9 +6891,9 @@
      "N_coarse": 394274,
      "N_fine": 53659,
      "mass": 1122018454301.9634,
-     "tolerance": 0.0038714096269963486,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c15",
@@ -6912,9 +6912,9 @@
      "N_coarse": 178949,
      "N_fine": 23727,
      "mass": 2238721138568.339,
-     "tolerance": 0.004401739712886257,
+     "tolerance": 0.0011101576464628796,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c15",
@@ -6933,9 +6933,9 @@
      "N_coarse": 76520,
      "N_fine": 10043,
      "mass": 4466835921509.628,
-     "tolerance": 0.00462447834896002,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c15",
@@ -6954,7 +6954,7 @@
      "N_coarse": 34453,
      "N_fine": 4523,
      "mass": 10000000000000.004,
-     "tolerance": 0.004525483399593903,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -6975,9 +6975,9 @@
      "N_coarse": 2007470,
      "N_fine": 262871,
      "mass": 1000000000000.0005,
-     "tolerance": 0.0037830212793480288,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c26",
@@ -6996,9 +6996,9 @@
      "N_coarse": 767940,
      "N_fine": 99538,
      "mass": 2238721138568.339,
-     "tolerance": 0.004401739712886257,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c26",
@@ -7017,9 +7017,9 @@
      "N_coarse": 429964,
      "N_fine": 55519,
      "mass": 4466835921509.628,
-     "tolerance": 0.00462447834896002,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c26",
@@ -7038,9 +7038,9 @@
      "N_coarse": 241019,
      "N_fine": 29964,
      "mass": 8912509381337.463,
-     "tolerance": 0.004539625535217634,
+     "tolerance": 0.0011101576464628796,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c26",
@@ -7059,7 +7059,7 @@
      "N_coarse": 161641,
      "N_fine": 20228,
      "mass": 19952623149688.797,
-     "tolerance": 0.004440630585851518,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": true
     }
@@ -12709,7 +12709,7 @@
      "N_coarse": 30682,
      "N_fine": 1720,
      "mass": 158489319246111.47,
-     "tolerance": 0.011577695030627748,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -12730,7 +12730,7 @@
      "N_coarse": 3853,
      "N_fine": 221,
      "mass": 354813389233575.5,
-     "tolerance": 0.015174511524263317,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -12750,7 +12750,7 @@
      "N_coarse": 556,
      "N_fine": 33,
      "mass": 707945784384137.6,
-     "tolerance": 0.018257497090236652,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -12769,7 +12769,7 @@
      "N_coarse": 46,
      "N_fine": 5,
      "mass": 1412537544622753.2,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -12790,9 +12790,9 @@
      "N_coarse": 143802,
      "N_fine": 7494,
      "mass": 251188643150957.8,
-     "tolerance": 0.01363301874127664,
+     "tolerance": 0.004348706704297267,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c02",
@@ -12811,7 +12811,7 @@
      "N_coarse": 26797,
      "N_fine": 1346,
      "mass": 562341325190349.3,
-     "tolerance": 0.017229835234912207,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -12831,7 +12831,7 @@
      "N_coarse": 6245,
      "N_fine": 316,
      "mass": 1122018454301963.5,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -12851,7 +12851,7 @@
      "N_coarse": 881,
      "N_fine": 32,
      "mass": 2238721138568338.8,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -12872,9 +12872,9 @@
      "N_coarse": 56312,
      "N_fine": 3240,
      "mass": 199526231496887.97,
-     "tolerance": 0.012605356885952195,
+     "tolerance": 0.004348706704297267,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c04",
@@ -12893,7 +12893,7 @@
      "N_coarse": 8684,
      "N_fine": 442,
      "mass": 446683592150962.75,
-     "tolerance": 0.016202173379587764,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -12913,8 +12913,8 @@
      "N_coarse": 1565,
      "N_fine": 97,
      "mass": 891250938133746.2,
-     "tolerance": 0.019285158945561116,
-     "passes": true,
+     "tolerance": 0.004348706704297267,
+     "passes": false,
      "resolved": false
     },
     {
@@ -12933,7 +12933,7 @@
      "N_coarse": 147,
      "N_fine": 9,
      "mass": 1778279410038923.5,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -12951,7 +12951,7 @@
      "N_coarse": 9,
      "N_fine": 1,
      "mass": 3981071705534971.0,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -12972,9 +12972,9 @@
      "N_coarse": 137021,
      "N_fine": 7501,
      "mass": 199526231496887.97,
-     "tolerance": 0.012605356885952195,
+     "tolerance": 0.004348706704297267,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c06",
@@ -12993,7 +12993,7 @@
      "N_coarse": 28561,
      "N_fine": 1422,
      "mass": 446683592150962.75,
-     "tolerance": 0.016202173379587764,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13013,7 +13013,7 @@
      "N_coarse": 7278,
      "N_fine": 348,
      "mass": 891250938133746.2,
-     "tolerance": 0.019285158945561116,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -13033,7 +13033,7 @@
      "N_coarse": 1113,
      "N_fine": 43,
      "mass": 1778279410038923.5,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13051,7 +13051,7 @@
      "N_coarse": 83,
      "N_fine": 5,
      "mass": 3981071705534971.0,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13072,9 +13072,9 @@
      "N_coarse": 68501,
      "N_fine": 3969,
      "mass": 199526231496887.97,
-     "tolerance": 0.012605356885952195,
+     "tolerance": 0.004348706704297267,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c07",
@@ -13093,7 +13093,7 @@
      "N_coarse": 11789,
      "N_fine": 599,
      "mass": 446683592150962.75,
-     "tolerance": 0.016202173379587764,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13113,7 +13113,7 @@
      "N_coarse": 2346,
      "N_fine": 132,
      "mass": 891250938133746.2,
-     "tolerance": 0.019285158945561116,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13133,7 +13133,7 @@
      "N_coarse": 263,
      "N_fine": 13,
      "mass": 1778279410038923.5,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13151,7 +13151,7 @@
      "N_coarse": 15,
      "N_fine": 2,
      "mass": 3981071705534971.0,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13172,9 +13172,9 @@
      "N_coarse": 102239,
      "N_fine": 5739,
      "mass": 199526231496887.97,
-     "tolerance": 0.012605356885952195,
+     "tolerance": 0.004348706704297267,
      "passes": true,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c10",
@@ -13193,7 +13193,7 @@
      "N_coarse": 20241,
      "N_fine": 985,
      "mass": 446683592150962.75,
-     "tolerance": 0.016202173379587764,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13213,7 +13213,7 @@
      "N_coarse": 4666,
      "N_fine": 245,
      "mass": 891250938133746.2,
-     "tolerance": 0.019285158945561116,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13233,7 +13233,7 @@
      "N_coarse": 682,
      "N_fine": 28,
      "mass": 1778279410038923.5,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13251,7 +13251,7 @@
      "N_coarse": 41,
      "N_fine": 2,
      "mass": 3981071705534971.0,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13271,7 +13271,7 @@
      "N_coarse": 2193,
      "N_fine": 158,
      "mass": 158489319246111.47,
-     "tolerance": 0.011577695030627748,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -13291,7 +13291,7 @@
      "N_coarse": 129,
      "N_fine": 12,
      "mass": 354813389233575.5,
-     "tolerance": 0.015174511524263317,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -13309,8 +13309,8 @@
      "N_coarse": 11,
      "N_fine": 1,
      "mass": 707945784384137.6,
-     "tolerance": 0.018257497090236652,
-     "passes": true,
+     "tolerance": 0.004348706704297267,
+     "passes": false,
      "resolved": false
     },
     {
@@ -13330,9 +13330,9 @@
      "N_coarse": 256518,
      "N_fine": 12927,
      "mass": 251188643150957.8,
-     "tolerance": 0.01363301874127664,
+     "tolerance": 0.004348706704297267,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c21",
@@ -13351,7 +13351,7 @@
      "N_coarse": 63512,
      "N_fine": 3181,
      "mass": 562341325190349.3,
-     "tolerance": 0.017229835234912207,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13371,7 +13371,7 @@
      "N_coarse": 20505,
      "N_fine": 916,
      "mass": 1122018454301963.5,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -13391,7 +13391,7 @@
      "N_coarse": 4839,
      "N_fine": 239,
      "mass": 2238721138568338.8,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13412,9 +13412,9 @@
      "N_coarse": 240819,
      "N_fine": 12191,
      "mass": 251188643150957.8,
-     "tolerance": 0.01363301874127664,
+     "tolerance": 0.004348706704297267,
      "passes": false,
-     "resolved": true
+     "resolved": false
     },
     {
      "cosmology": "c26",
@@ -13433,7 +13433,7 @@
      "N_coarse": 55741,
      "N_fine": 2782,
      "mass": 562341325190349.3,
-     "tolerance": 0.017229835234912207,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     },
@@ -13453,7 +13453,7 @@
      "N_coarse": 16750,
      "N_fine": 762,
      "mass": 1122018454301963.5,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": false,
      "resolved": false
     },
@@ -13473,7 +13473,7 @@
      "N_coarse": 3454,
      "N_fine": 157,
      "mass": 2238721138568338.8,
-     "tolerance": 0.01979898987322333,
+     "tolerance": 0.004348706704297267,
      "passes": true,
      "resolved": false
     }
@@ -19524,16 +19524,17 @@
     50.0
    ],
    "n": 8,
-   "passes": 4,
-   "resolved": 6,
+   "passes": 3,
+   "resolved": 0,
    "max_dev": 0.09005801985332551,
    "median_err": 0.006037156903033371,
-   "median_tol": 0.006439385754005504,
+   "median_tol": 0.004348706704297267,
    "failed": [
     "c01",
     "c06",
     "c10",
-    "c15"
+    "c15",
+    "c26"
    ]
   },
   {
@@ -19542,13 +19543,14 @@
     100.0
    ],
    "n": 8,
-   "passes": 7,
-   "resolved": 4,
+   "passes": 6,
+   "resolved": 0,
    "max_dev": 0.1191448734309194,
    "median_err": 0.01065089999443761,
-   "median_tol": 0.01003620224764107,
+   "median_tol": 0.004348706704297267,
    "failed": [
-    "c15"
+    "c15",
+    "c21"
    ]
   },
   {
@@ -19561,7 +19563,7 @@
    "resolved": 0,
    "max_dev": 0.051883578449179346,
    "median_err": 0.016503834629559302,
-   "median_tol": 0.013119187813614408,
+   "median_tol": 0.004348706704297267,
    "failed": []
   },
   {
@@ -19574,7 +19576,7 @@
    "resolved": 0,
    "max_dev": 0.03607464849537023,
    "median_err": 0.028155810605570465,
-   "median_tol": 0.016202173379587764,
+   "median_tol": 0.004348706704297267,
    "failed": []
   },
   {
@@ -19587,7 +19589,7 @@
    "resolved": 0,
    "max_dev": 0.07607246444708982,
    "median_err": 0.0519233344050638,
-   "median_tol": 0.01979898987322333,
+   "median_tol": 0.004348706704297267,
    "failed": []
   }
  ],
