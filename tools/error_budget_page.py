@@ -4,8 +4,8 @@
     python tools/error_budget_page.py [--feasibility ~/software/cog-prop-wp1-feasibilty]
 
 The formulas are those of the feasibility study (`prod_dmo_nbody.suite.errors`, from its scripts/70), applied to
-the 17 geometries of `suite/suite.yaml` at Planck and z = 0.248, with the ratio boxes entering a window above
-20 particles (D30), 100 and 200 (D41) for b and dn/dM.  Every number the page quotes is in the JSON.
+the 17 geometries of D30 at Planck and z = 0.248, with the ratio boxes entering a window above 20 particles
+(D30), 100 and 200 (D41) for b and dn/dM, and to the geometries of D44 in `suite/suite.yaml` at 200.  Every number the page quotes is in the JSON.
 """
 import argparse
 import json
@@ -16,6 +16,7 @@ import numpy as np
 from prod_dmo_nbody import cosmology, linear
 from prod_dmo_nbody.io.atomic import write_json, write_text
 from prod_dmo_nbody.suite import errors as E
+from prod_dmo_nbody.suite import geometry as G
 from prod_dmo_nbody.suite import spec
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +25,8 @@ NAME = "error_budget"
 A_UCHUU = 0.80122
 """Scale factor of the feasibility's error budget (z = 0.248)."""
 LOG10M = np.round(np.arange(9.75, 15.76, 0.05), 2)
-CUTS = (20, 100, 200)
+CASES = (("D30", 20), ("D30", 100), ("D30", 200), ("D44", 200))
+"""(geometries, particle cut of the ratio boxes): those of D30 at the cut of their design and at those of D41, and the suite of D44."""
 TOL = {"b": [((10.5, 13.0), (0.193, 0.451), "galaxy hosts")],
        "dn/dM": [((10.5, 12.5), (0.157, 0.662), "galaxy hosts"), ((13.5, 15.0), (0.615, 2.83), "clusters")],
        "c": [((12.0, 15.0), (0.983, 4.23), "")]}
@@ -89,23 +91,23 @@ def coverage(geoms, cos, n_cut):
 def measure(feasibility):
     suite = spec.load(ROOT / "suite" / "suite.yaml")
     cos = {c["id"]: c for c in suite["cosmologies"]}["c00"]
-    geoms = suite["geometries"]
+    sets = {"D30": [{"name": g.name, "set": g.set, "box": g.box, "N": g.n, "masses": list(g.masses)} for g in G.geometries(d30=True)],
+            "D44": suite["geometries"]}
     feas = Path(feasibility) / "results"
     budget = json.loads((feas / "33_error_budget.json").read_text())["per_mass"]
     slnc = np.interp(LOG10M, [float(k) for k in budget], [v["sigma_lnc"] for v in budget.values()])
     win, k, pk = theory(cos)
-    boxes = {}
-    for g in geoms:
-        mp = float(cosmology.particle_mass(g["box"], g["N"], cos["omega_m"]))
-        boxes[g["name"]] = (g, mp, E.large_scale_sum(g["box"], k, pk))
-    ref = [E.box_errors(g["box"], mp, E.REFERENCE_CUTS, LOG10M, win, slnc, sp) for g, mp, sp in boxes.values() if g["set"] == "reference"]
     res = {"z": 1.0 / A_UCHUU - 1.0, "mdef": "200m", "s": E.S_DESIGN, "log10M": LOG10M.tolist(), "cuts": {}}
-    for n_cut in CUTS:
-        rat = [E.box_errors(g["box"], mp, E.ratio_cuts(n_cut), LOG10M, win, slnc, sp) for g, mp, sp in boxes.values() if g["set"] == "ratio"]
+    pct = lambda d: {q: [None if not np.isfinite(x) else float(100 * x) for x in d[q]] for q in E.QUANTITIES}  # noqa: E731
+    for name, n_cut in CASES:
+        geoms = sets[name]
+        boxes = [(g, float(cosmology.particle_mass(g["box"], g["N"], cos["omega_m"]))) for g in geoms]
+        boxes = [(g, mp, E.large_scale_sum(g["box"], k, pk)) for g, mp in boxes]
+        ref = [E.box_errors(g["box"], mp, E.REFERENCE_CUTS, LOG10M, win, slnc, sp) for g, mp, sp in boxes if g["set"] == "reference"]
+        rat = [E.box_errors(g["box"], mp, E.ratio_cuts(n_cut), LOG10M, win, slnc, sp) for g, mp, sp in boxes if g["set"] == "ratio"]
         r, t, tot = E.suite_errors(ref, rat)
-        pct = lambda d: {q: [None if not np.isfinite(x) else float(100 * x) for x in d[q]] for q in E.QUANTITIES}  # noqa: E731
-        res["cuts"][str(n_cut)] = {"reference": pct(r), "ratio": pct(t), "total": pct(tot), "summary": summarise(tot),
-                                   "coverage": coverage(geoms, cos, n_cut)}
+        res["cuts"][f"{name}, {n_cut}"] = {"geometries": name, "cut": n_cut, "reference": pct(r), "ratio": pct(t), "total": pct(tot),
+                                           "summary": summarise(tot), "coverage": coverage(geoms, cos, n_cut)}
     f70 = json.loads((feas / "70_suite_errors.json").read_text())["summary"]
     res["feasibility_amended"] = {k.removeprefix("amended: "): v["worst_total_percent"] for k, v in f70.items() if k.startswith("amended")}
     return res
@@ -114,23 +116,23 @@ def measure(feasibility):
 def page(res):
     L = ["# The error budget of the suite at the particle cut (R1)", "",
          "This page gives the statistical errors of the frozen suite on b, dn/dM and c per 0.5 dex of M_200m, against the tolerance of the halo layer, when the ratio boxes contribute b and dn/dM only above a particle cut.",
-         "It is proposal 4 of D41 in `PLAN.md`: the cut is 200 particles (`docs/validation/r1_cut.md`), in place of the 20 particles for which the boxes were sized (D30).",
+         "It is proposal 4 of D41 in `PLAN.md`: the cut is 200 particles (`docs/validation/r1_cut.md`), in place of the 20 particles for which the boxes of D30 were sized; D44 then replaced seven ratio boxes to keep their windows at that cut.",
          "`tools/error_budget_page.py` writes it, and every number quoted is in `docs/validation/error_budget.json`.", "",
          "## Method", "",
          "The formulas are those of the feasibility study (`docs/24_suite_errors.md`), in `prod_dmo_nbody.suite.errors`: Poisson for dn/dM, the large-scale modes to 0.1 h/Mpc for b, and σ_ln c over the square root of the haloes for c.",
-         f"We apply them to the 17 geometries of `suite/suite.yaml` at Planck and z = {res['z']:.3f}, with the abundance of Tinker et al. (2008), the bias of Tinker et al. (2010) and the CAMB spectrum of c00.",
+         f"We apply them to the 17 geometries of D30 and to those of D44 in `suite/suite.yaml`, at Planck and z = {res['z']:.3f}, with the abundance of Tinker et al. (2008), the bias of Tinker et al. (2010) and the CAMB spectrum of c00.",
          "A reference box enters a window at 500 particles at its lower edge for dn/dM, 200 for b and 2 000 for c.",
          f"A ratio box enters at the cut for dn/dM and b and at 2 000 for c; a same-phase ratio keeps s = {res['s']} of the noise of two independent boxes.",
          "The error of one cosmology is the reference and the ratio added in quadrature; a window that no ratio box resolves has no ratio to Planck and counts as unresolved.",
          "The tolerance is the error per 0.5 dex that shifts S_8 by 0.3σ, constant over each mass range; its lower edge holds at every k_max and is the requirement, its upper edge holds at the most lenient k_max only.", ""]
     f = res["feasibility_amended"]
-    s20 = {(t["quantity"], t["range"]): t for t in res["cuts"]["20"]["summary"]}
+    s20 = {(t["quantity"], t["range"]): t for t in res["cuts"]["D30, 20"]["summary"]}
     L += ["## The check at 20 particles", "",
-          "At 20 particles, the cut of the design, the frozen geometries give the worst errors "
+          "At 20 particles, the cut of their design, the geometries of D30 give the worst errors "
           + ", ".join(f"{s20[(q, lab)]['worst']:.2f} per cent on {q}{' (' + lab + ')' if lab else ''}" for (q, lab) in s20)
           + ", against " + ", ".join(f"{v:.2f}" for v in f.values()) + " per cent in the feasibility study (its amended boxes before rounding).", ""]
     L += ["## The errors at each cut", "",
-          "| cut (particles) | quantity | mass range (log10 M) | tolerance (%) | worst error (%) | at log10 M | windows above the lower edge | above the upper edge | windows unresolved |",
+          "| geometries, cut (particles) | quantity | mass range (log10 M) | tolerance (%) | worst error (%) | at log10 M | windows above the lower edge | above the upper edge | windows unresolved |",
           "|---|---|---|---|---|---|---|---|---|"]
     rng = lambda xs: f"{min(xs):.2f}–{max(xs):.2f} ({len(xs)})" if xs else "–"  # noqa: E731
     for c, v in res["cuts"].items():
@@ -140,9 +142,10 @@ def page(res):
             L.append(f"| {c} | {t['quantity']} | {t['log10M'][0]}–{t['log10M'][1]} | {t['tolerance'][0]}–{t['tolerance'][1]} | {w} | {a} | {rng(t['over_tolerance'])} | {rng(t['over_upper_edge'])} | {rng(t['unresolved'])} |")
     L += ["", "Windows are 0.5 dex wide with centres every 0.05 dex; the brackets give their number.", "",
           "## What each ratio box keeps at 200 particles", "",
-          "| geometry | particle mass (Msun/h) | 200 particles (Msun/h) | dn/dM windows (designed) | first kept | b windows (designed) | first kept |",
-          "|---|---|---|---|---|---|---|"]
-    for row in res["cuts"]["200"]["coverage"]:
+          "The windows are those of D30; the geometries of D44 replace seven ratio boxes of D30 (`PLAN.md`, `docs/validation/ratio_variants.md`).", "",
+          "| geometries | geometry | particle mass (Msun/h) | 200 particles (Msun/h) | dn/dM windows (designed) | first kept | b windows (designed) | first kept |",
+          "|---|---|---|---|---|---|---|---|"]
+    for row in [dict(r, set="D30") for r in res["cuts"]["D30, 200"]["coverage"]] + [dict(r, set="D44") for r in res["cuts"]["D44, 200"]["coverage"]]:
         cells = []
         for q in ("dn/dM", "b"):
             if q in row:
@@ -151,12 +154,14 @@ def page(res):
                 cells += [f"{w['windows'][0]}–{w['windows'][1]}", kept]
             else:
                 cells += ["–", "–"]
-        L.append(f"| {row['geometry']} | {row['particle_mass']:.2e} | {row['mass_cut']:.2e} | " + " | ".join(cells) + " |")
+        L.append(f"| {row['set']} | {row['geometry']} | {row['particle_mass']:.2e} | {row['mass_cut']:.2e} | " + " | ".join(cells) + " |")
     L += ["", "## Result", ""]
-    for c in ("100", "200"):
+    for c in ("D30, 100", "D30, 200", "D44, 200"):
+        g, n = res["cuts"][c]["geometries"], res["cuts"][c]["cut"]
+        head = f"With the geometries of {g} at {n} particles the suite"
         bad = [t for t in res["cuts"][c]["summary"] if t["over_tolerance"] or t["unresolved"]]
         if not bad:
-            L.append(f"At {c} particles the suite stays within the tolerance in every window.")
+            L.append(f"{head} stays within the tolerance in every window.")
             continue
         parts = []
         for t in bad:
@@ -167,7 +172,7 @@ def page(res):
             if t["unresolved"]:
                 bits.append(f"{len(t['unresolved'])} windows without a ratio box at log10 M = {rng(t['unresolved']).split(' (')[0]}")
             parts.append(f"{lab}: " + "; ".join(bits))
-        L.append(f"At {c} particles the suite misses the tolerance on " + "; on ".join(parts) + ".")
+        L.append(f"{head} misses the tolerance on " + "; on ".join(parts) + ".")
         hi = [t for t in res["cuts"][c]["summary"] if t["over_upper_edge"]]
         L.append(f"The resolved windows {'all ' if not hi else ''}stay within the upper edge of the tolerance, which holds at the most lenient k_max only"
                  + ("." if not hi else f", except on {', '.join(t['quantity'] for t in hi)}."))

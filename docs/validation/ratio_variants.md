@@ -10,7 +10,7 @@ The errors are those of the budget page, with the reference boxes unchanged and 
 A cluster box keeps its side and takes 10^(1/3) times its particles per dimension, so that its first window again holds 200 particles at its lower edge, as it held 20.
 A galaxy box (L0369 to L0842) takes particles ten times lighter at a fraction v of its volume: v = 0.1 keeps its N in a side 2.15 times smaller, v = 1 keeps its side with 2.15 times its N.
 The cost of a GADGET-4 run is the Kraken law of the feasibility study, 10^-3.59 m_p^-0.092 core-h per particle, which gives the frozen predictions of the ratio runs to 1 per cent; the PKDGRAV3 runs of a geometry scale their core-h by the same law and their H100-h by N^3.
-The analysis took 1.4–2.5 times the predicted cost of a whole run on the D38 set (R19), so these costs are floors, like the 4.46e+07 core-h of the frozen suite.
+The analysis took 1.4–2.5 times the predicted cost of a whole run on the D38 set (R19), so these costs are floors, like the 4.46e+07 core-h of the suite of D30.
 
 ## Variants
 

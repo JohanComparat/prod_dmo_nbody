@@ -36,9 +36,13 @@
 - The tolerance of `tools/r1_cut_page.py` was interpolated in mass between the edges of ranges that span k_max: corrected to the lower edge, 0.157 per cent below 10^13 Msun/h and 0.615 above (over √2); the cut stays at 200 particles (c21 now also fails at 50–100).
 - Option 2 explored at the user's request: `docs/validation/ratio_variants.md` (`tools/ratio_variants_page.py`). Cluster boxes at 10^(1/3) times their N: clusters' dn/dM 0.53 per cent for 1.12e6 core-h and 50 H100-h. Galaxy ratio boxes with ten times lighter particles in a side 2.15 times smaller: every window resolved, dn/dM within the tolerance, b 0.46 per cent, 3.88e6 core-h with the clusters. b within the tolerance needs the full volume, 1.37e8 core-h.
 - `c00_L2034_N0405_pkd000` on kraken-g3: outputs 0–3 done by 20:53 (about one per minute), growth gate 0.983 at output 1.
+- D44 decided by the user (clusters at more particles, galaxy boxes at v = 0.1): `prod_dmo_nbody/suite/geometry.py` (`D44`, `D44_KEPT`, `RATIO_CUT`, `law_core_hours`, `geometries(d30=True)`), `spec.build` costs the new runs by the law; `suite/suite.yaml` generated again: 272 runs, 4.86e7 core-h, 5 485 H100-h. The budget page shows D30 at 20, 100, 200 particles and D44 at 200; the variants page reads the geometries of D30.
+- The light-cone of a galaxy ratio box of D44 is shallower: GADGET-4's limit on box replicas stops `L0228_N1568` at z = 0.43, against 1.11 for `L0492_N1568`. make check: 332 passed, 1 skipped.
 
 **Next.**
-- The user's choice among the variants of `docs/validation/ratio_variants.md`; a change of the ratio geometries is a decision in `PLAN.md` and a new `suite/suite.yaml` (generated, deployed and certified again). The 27 `L1334_N0315` runs done would then form, with `L1334_N0686`, a same-box resolution pair at cluster masses.
+- Deploy the suite of D44 (`make check-codes`, `jobs/deploy.sh`, certificates on one node, two nodes and the GPU) before any ratio run of the new geometries; the copies running now (`prod_dmo_nbody_ref` at 21a2152, the default copies at 1c947c8) keep their suite until their runs end.
+- Then the ratio boxes of D44: their release from D22 is the user's call.
+- `prod_dmo_nbody.load.load_training_set` still takes `min_particles=20` by default; the ratio boxes now enter from 200 (D41).
 - `c00_L2034_N0405_pkd000`: its first products, gates and wall time against the 0.55 H100-h of the cost model; then the `L1060_N1008` runs (30 H100-h each predicted).
 - The user's decision on the shortfall of the error budget at 200 particles (`docs/validation/error_budget.md`): accept it, or change the ratio boxes; until then the ratio boxes stay under D22 (except the PKDGRAV3 runs of D43).
 - The copies of the PKDGRAV3 runs on /bettik stay until the user decides to delete them (the mirror never deletes there).

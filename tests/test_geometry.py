@@ -25,8 +25,8 @@ PAPER = [
 ]
 
 
-def test_geometries_match_the_paper_table():
-    gs = geometry.geometries()
+def test_the_geometries_of_d30_match_the_paper_table():
+    gs = geometry.geometries(d30=True)
     assert len(gs) == len(PAPER)
     for g, (kind, box, n, mp, eps, mmin, nodes) in zip(gs, PAPER, strict=True):
         assert (g.set, round(g.box), g.n, g.nodes) == (kind, box, n, nodes)
@@ -40,6 +40,29 @@ def test_name_softening_and_pmgrid_follow_their_rules():
         assert g.name == f"L{round(g.box):04d}_N{g.n:04d}"
         assert g.eps == pytest.approx(1e3 * g.box / g.n * geometry.SOFTENING_FRACTION, rel=1e-9)
         assert g.pmgrid == 2 * g.n
+
+
+def test_d44_replaces_seven_ratio_boxes_and_keeps_l1334_n0315():
+    names = [g.name for g in geometry.geometries() if g.set == "ratio"]
+    assert names == ["L0171_N1701", "L0228_N1568", "L0252_N1701", "L0298_N1372", "L0390_N1225", "L1060_N1008",
+                     "L1334_N0315", "L1334_N0686", "L2034_N0875", "L3103_N1120"]
+    assert [g.name for g in geometry.geometries() if g.set == "reference"] == [
+        g.name for g in geometry.geometries(d30=True) if g.set == "reference"]
+
+
+def test_the_windows_of_a_replaced_box_hold_200_particles_at_their_lower_edge_at_planck():
+    new = {f"L{round(b):04d}_N{n:04d}" for b, n in geometry.D44.values()}
+    for g in geometry.geometries():
+        if g.name in new:
+            w = next(w for w in g.masses if w["quantity"] == "dn/dM")
+            lower = 10 ** (w["log10M"][0] - 0.25) / g.particle_mass()
+            assert 200 <= lower < 230, (g.name, lower)
+            assert w["min_particles"] == geometry.RATIO_CUT == 200
+
+
+def test_the_cost_law_gives_the_frozen_cost_of_a_ratio_run_to_one_per_cent():
+    core = geometry.feasibility()["core_hours"]["c00_L1060_N1008"]
+    assert geometry.law_core_hours(1060.0, 1008) == pytest.approx(core, rel=0.01)
 
 
 def test_every_run_fits_the_memory_of_its_kraken_nodes():

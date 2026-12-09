@@ -3,11 +3,11 @@
 [![Documentation](https://readthedocs.org/projects/prod-dmo-nbody/badge/?version=latest)](https://prod-dmo-nbody.readthedocs.io/en/latest/)
 
 `prod_dmo_nbody` runs the dark-matter-only N-body suite of WP1 (the halo layer) of the UNCUT project on GRICAD Kraken, and turns each output into the halo and matter statistics that the emulators of the halo layer are trained on.
-The suite is 246 runs, every box from fixed amplitudes:
+The suite is 272 runs, every box from fixed amplitudes:
 
-- the nine ratio geometries at each of 23 flat ΛCDM cosmologies, and the cheapest of them at four more;
+- the ten ratio geometries at each of 23 flat ΛCDM cosmologies, and `L1334_N0315` at four more;
 - eight reference geometries at Planck 2015;
-- the nine ratio geometries at Planck, run again with PKDGRAV3 at Σmν = 0, 0.06 and 0.3 eV.
+- the ten ratio geometries at Planck, run again with PKDGRAV3 at Σmν = 0, 0.06 and 0.3 eV.
 
 Each run writes 132 outputs from z = 49 to 0.
 Each output is analysed as it is written, its particles are deleted and its products are kept.

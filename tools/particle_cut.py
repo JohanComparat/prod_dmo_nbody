@@ -153,7 +153,7 @@ def main(argv):
                      "Delta_20": delta, "Delta_20_err": err, "n_cosmology": n_c, "n_planck": max(n_p, n_c)})
     need = max(p["n_planck"] for p in pred)
     worst = max(pred, key=lambda p: p["n_planck"])
-    geoms = [gm for gm in geometry.geometries() if gm.set == "ratio" and gm.min_particles == 20]
+    geoms = [gm for gm in geometry.geometries(d30=True) if gm.set == "ratio" and gm.min_particles == 20]
     runs = suite["runs"]
     cuts = sorted({*CANDIDATES, int(math.ceil(need))})
     costs = []

@@ -14,6 +14,9 @@ The suite is fixed by `ggah_mod_technical_paper/sections/23_appendix_halo_suite.
 
 Since 7 December 2026 (`PLAN.md` D39) the Ω_b and n_s axial cosmologies (c03, c04, c07, c08) keep only `L1334_N0315`: 246 runs and 4.46×10⁷ core-hours.
 
+Since 9 December 2026 (`PLAN.md` D41, D44) a ratio box serves dn/dM and b from 200 particles at the lower edge of a window, and seven of the nine ratio boxes are replaced to keep their windows at that cut: the four galaxy boxes keep N in a side 10^(1/3) times smaller (`L0171_N1701`, `L0228_N1568`, `L0298_N1372`, `L0390_N1225`), and the three cluster boxes keep their side with 10^(1/3) times N (`L1334_N0686`, `L2034_N0875`, `L3103_N1120`).
+`L1334_N0315`, whose runs were done, stays beside `L1334_N0686`: 272 runs, 4.86×10⁷ core-hours and 5 485 H100 hours (`docs/validation/ratio_variants.md`, `docs/validation/error_budget.md`).
+
 These are the boxes of the amended suite (16 November 2026, `PLAN.md` D30; feasibility `docs/24_suite_errors.md`, `results/73_suite_amended_tables.json`), which replaced ten geometries and 155 runs that missed the tolerance on b.
 
 The feasibility study (`cog-prop-wp1-feasibilty`) proved the chain on Kraken, on single-node boxes.

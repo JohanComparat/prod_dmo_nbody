@@ -729,6 +729,54 @@ geometries:
     - 15.0
     min_particles: 500
   nodes: 7
+- name: L0171_N1701
+  set: ratio
+  box: 171.0
+  N: 1701
+  eps: 2.5132275132275135
+  pmgrid: 3402
+  min_particles: 200
+  masses:
+  - quantity: dn/dM
+    log10M:
+    - 10.5
+    - 10.95
+    min_particles: 200
+  - quantity: b
+    log10M:
+    - 10.5
+    - 10.95
+    min_particles: 200
+  - quantity: c
+    log10M:
+    - 12.5
+    - 12.95
+    min_particles: 2000
+  nodes: 2
+- name: L0228_N1568
+  set: ratio
+  box: 228.0
+  N: 1568
+  eps: 3.635204081632653
+  pmgrid: 3136
+  min_particles: 200
+  masses:
+  - quantity: dn/dM
+    log10M:
+    - 11.0
+    - 11.45
+    min_particles: 200
+  - quantity: b
+    log10M:
+    - 11.0
+    - 11.45
+    min_particles: 200
+  - quantity: c
+    log10M:
+    - 13.0
+    - 13.45
+    min_particles: 2000
+  nodes: 2
 - name: L0252_N1701
   set: ratio
   box: 252.0
@@ -743,96 +791,48 @@ geometries:
     - 12.45
     min_particles: 2000
   nodes: 2
-- name: L0369_N1701
+- name: L0298_N1372
   set: ratio
-  box: 369.0
-  N: 1701
-  eps: 5.423280423280423
-  pmgrid: 3402
-  min_particles: 20
-  masses:
-  - quantity: dn/dM
-    log10M:
-    - 10.5
-    - 10.95
-    min_particles: 20
-  - quantity: b
-    log10M:
-    - 10.5
-    - 10.95
-    min_particles: 20
-  - quantity: c
-    log10M:
-    - 12.5
-    - 12.95
-    min_particles: 2000
-  nodes: 2
-- name: L0492_N1568
-  set: ratio
-  box: 492.0
-  N: 1568
-  eps: 7.844387755102041
-  pmgrid: 3136
-  min_particles: 20
-  masses:
-  - quantity: dn/dM
-    log10M:
-    - 11.0
-    - 11.45
-    min_particles: 20
-  - quantity: b
-    log10M:
-    - 11.0
-    - 11.45
-    min_particles: 20
-  - quantity: c
-    log10M:
-    - 13.0
-    - 13.45
-    min_particles: 2000
-  nodes: 2
-- name: L0644_N1372
-  set: ratio
-  box: 644.0
+  box: 298.0
   N: 1372
-  eps: 11.73469387755102
+  eps: 5.430029154518951
   pmgrid: 2744
-  min_particles: 20
+  min_particles: 200
   masses:
   - quantity: dn/dM
     log10M:
     - 11.5
     - 11.95
-    min_particles: 20
+    min_particles: 200
   - quantity: b
     log10M:
     - 11.5
     - 11.95
-    min_particles: 20
+    min_particles: 200
   - quantity: c
     log10M:
     - 13.5
     - 13.95
     min_particles: 2000
   nodes: 1
-- name: L0842_N1225
+- name: L0390_N1225
   set: ratio
-  box: 842.0
+  box: 390.0
   N: 1225
-  eps: 17.183673469387756
+  eps: 7.959183673469387
   pmgrid: 2450
-  min_particles: 20
+  min_particles: 200
   masses:
   - quantity: dn/dM
     log10M:
     - 12.0
     - 12.5
-    min_particles: 20
+    min_particles: 200
   - quantity: b
     log10M:
     - 12.0
     - 12.5
-    min_particles: 20
+    min_particles: 200
   - quantity: c
     log10M:
     - 14.0
@@ -845,18 +845,18 @@ geometries:
   N: 1008
   eps: 26.28968253968254
   pmgrid: 2016
-  min_particles: 20
+  min_particles: 200
   masses:
   - quantity: dn/dM
     log10M:
     - 13.5
     - 14.35
-    min_particles: 20
+    min_particles: 200
   - quantity: b
     log10M:
     - 12.55
     - 13.0
-    min_particles: 20
+    min_particles: 200
   - quantity: c
     log10M:
     - 14.55
@@ -869,41 +869,52 @@ geometries:
   N: 315
   eps: 105.87301587301587
   pmgrid: 630
-  min_particles: 20
+  min_particles: 200
   masses:
-  - quantity: dn/dM
+  - &id001
+    quantity: dn/dM
     log10M:
     - 14.4
     - 14.55
-    min_particles: 20
+    min_particles: 200
   nodes: 1
-- name: L2034_N0405
+- name: L1334_N0686
+  set: ratio
+  box: 1334.0
+  N: 686
+  eps: 48.61516034985423
+  pmgrid: 1372
+  min_particles: 200
+  masses:
+  - *id001
+  nodes: 1
+- name: L2034_N0875
   set: ratio
   box: 2034.0
-  N: 405
-  eps: 125.55555555555557
-  pmgrid: 810
-  min_particles: 20
+  N: 875
+  eps: 58.114285714285714
+  pmgrid: 1750
+  min_particles: 200
   masses:
   - quantity: dn/dM
     log10M:
     - 14.6
     - 14.8
-    min_particles: 20
+    min_particles: 200
   nodes: 1
-- name: L3103_N0512
+- name: L3103_N1120
   set: ratio
   box: 3103.0
-  N: 512
-  eps: 151.513671875
-  pmgrid: 1024
-  min_particles: 20
+  N: 1120
+  eps: 69.26339285714286
+  pmgrid: 2240
+  min_particles: 200
   masses:
   - quantity: dn/dM
     log10M:
     - 14.85
     - 15.0
-    min_particles: 20
+    min_particles: 200
   nodes: 1
 runs:
 - id: c00_L1334_N0315
@@ -920,32 +931,32 @@ runs:
     core_hours: 528.8290732433949
     h100_hours: 0.0
   priority: 0
-- id: c00_L2034_N0405
+- id: c00_L1334_N0686
   cosmology: c00
-  geometry: L2034_N0405
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: planck
   nodes: 1
-  particle_mass: 10859903046064.53
+  particle_mass: 630424835115.589
   catalogues: full
   lightcone: true
   predicted:
-    core_hours: 1072.3018256260505
+    core_hours: 6814.062022811718
     h100_hours: 0.0
   priority: 1
-- id: c00_L3103_N0512
+- id: c00_L2034_N0875
   cosmology: c00
-  geometry: L3103_N0512
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: planck
   nodes: 1
-  particle_mass: 19084184904138.72
+  particle_mass: 1076878877612.33
   catalogues: full
   lightcone: true
   predicted:
-    core_hours: 2057.040343762049
+    core_hours: 13460.612065466274
     h100_hours: 0.0
   priority: 2
 - id: c00_L1060_N1008
@@ -962,46 +973,46 @@ runs:
     core_hours: 25450.353925202497
     h100_hours: 0.0
   priority: 3
-- id: c00_L0842_N1225
+- id: c00_L3103_N1120
   cosmology: c00
-  geometry: L0842_N1225
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: planck
   nodes: 1
-  particle_mass: 27839804442.729614
+  particle_mass: 1823179507110.2554
   catalogues: full
   lightcone: true
   predicted:
-    core_hours: 51365.738563359824
+    core_hours: 26894.146135889292
     h100_hours: 0.0
   priority: 4
-- id: c00_L0644_N1372
+- id: c00_L0390_N1225
   cosmology: c00
-  geometry: L0644_N1372
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: planck
   nodes: 1
-  particle_mass: 8866116628.178566
+  particle_mass: 2766455743.000177
   catalogues: full
   lightcone: true
   predicted:
-    core_hours: 80173.59166446431
+    core_hours: 63936.85696493666
     h100_hours: 0.0
   priority: 5
-- id: c00_L0492_N1568
+- id: c00_L0298_N1372
   cosmology: c00
-  geometry: L0492_N1568
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: planck
-  nodes: 2
-  particle_mass: 2648471507.7683167
+  nodes: 1
+  particle_mass: 878465338.0058358
   catalogues: full
   lightcone: true
   predicted:
-    core_hours: 133742.12648091422
+    core_hours: 99825.08028488581
     h100_hours: 0.0
   priority: 6
 - id: c00_L2713_N1875
@@ -1018,18 +1029,18 @@ runs:
     core_hours: 149993.81292955976
     h100_hours: 0.0
   priority: 7
-- id: c00_L0369_N1701
+- id: c00_L0228_N1568
   cosmology: c00
-  geometry: L0369_N1701
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: planck
   nodes: 2
-  particle_mass: 875193995.7742077
+  particle_mass: 263575195.82975993
   catalogues: full
   lightcone: true
   predicted:
-    core_hours: 189047.67336280894
+    core_hours: 166461.94223487042
     h100_hours: 0.0
   priority: 8
 - id: c00_L0252_N1701
@@ -1046,6 +1057,20 @@ runs:
     core_hours: 210024.51421158903
     h100_hours: 0.0
   priority: 9
+- id: c00_L0171_N1701
+  cosmology: c00
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: planck
+  nodes: 2
+  particle_mass: 87099078.90215304
+  catalogues: full
+  lightcone: true
+  predicted:
+    core_hours: 235305.2912263958
+    h100_hours: 0.0
+  priority: 10
 - id: c00_L4917_N2560
   cosmology: c00
   geometry: L4917_N2560
@@ -1059,7 +1084,7 @@ runs:
   predicted:
     core_hours: 353060.1034589909
     h100_hours: 0.0
-  priority: 10
+  priority: 11
 - id: c00_L1679_N3584
   cosmology: c00
   geometry: L1679_N3584
@@ -1073,7 +1098,7 @@ runs:
   predicted:
     core_hours: 1429905.3046665215
     h100_hours: 0.0
-  priority: 11
+  priority: 12
 - id: c00_L0252_N3402
   cosmology: c00
   geometry: L0252_N3402
@@ -1087,7 +1112,7 @@ runs:
   predicted:
     core_hours: 2034317.2023233713
     h100_hours: 0.0
-  priority: 12
+  priority: 13
 - id: c00_L1309_N4320
   cosmology: c00
   geometry: L1309_N4320
@@ -1101,7 +1126,7 @@ runs:
   predicted:
     core_hours: 2824002.187754142
     h100_hours: 0.0
-  priority: 13
+  priority: 14
 - id: c00_L1000_N4800
   cosmology: c00
   geometry: L1000_N4800
@@ -1115,7 +1140,7 @@ runs:
   predicted:
     core_hours: 4295642.03477868
     h100_hours: 0.0
-  priority: 14
+  priority: 15
 - id: c00_L0765_N5376
   cosmology: c00
   geometry: L0765_N5376
@@ -1129,7 +1154,7 @@ runs:
   predicted:
     core_hours: 6704427.51544872
     h100_hours: 0.0
-  priority: 15
+  priority: 16
 - id: c00_L0574_N5760
   cosmology: c00
   geometry: L0574_N5760
@@ -1143,7 +1168,7 @@ runs:
   predicted:
     core_hours: 9097853.622118132
     h100_hours: 0.0
-  priority: 16
+  priority: 17
 - id: c02_L1334_N0315
   cosmology: c02
   geometry: L1334_N0315
@@ -1157,7 +1182,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 17
+  priority: 18
 - id: c03_L1334_N0315
   cosmology: c03
   geometry: L1334_N0315
@@ -1171,7 +1196,7 @@ runs:
   predicted:
     core_hours: 528.8290732433949
     h100_hours: 0.0
-  priority: 18
+  priority: 19
 - id: c04_L1334_N0315
   cosmology: c04
   geometry: L1334_N0315
@@ -1185,7 +1210,7 @@ runs:
   predicted:
     core_hours: 528.8290732433949
     h100_hours: 0.0
-  priority: 19
+  priority: 20
 - id: c05_L1334_N0315
   cosmology: c05
   geometry: L1334_N0315
@@ -1199,7 +1224,7 @@ runs:
   predicted:
     core_hours: 528.8290732433949
     h100_hours: 0.0
-  priority: 20
+  priority: 21
 - id: c06_L1334_N0315
   cosmology: c06
   geometry: L1334_N0315
@@ -1213,7 +1238,7 @@ runs:
   predicted:
     core_hours: 528.8290732433949
     h100_hours: 0.0
-  priority: 21
+  priority: 22
 - id: c07_L1334_N0315
   cosmology: c07
   geometry: L1334_N0315
@@ -1227,7 +1252,7 @@ runs:
   predicted:
     core_hours: 528.8290732433949
     h100_hours: 0.0
-  priority: 22
+  priority: 23
 - id: c08_L1334_N0315
   cosmology: c08
   geometry: L1334_N0315
@@ -1241,7 +1266,7 @@ runs:
   predicted:
     core_hours: 528.8290732433949
     h100_hours: 0.0
-  priority: 23
+  priority: 24
 - id: c09_L1334_N0315
   cosmology: c09
   geometry: L1334_N0315
@@ -1255,7 +1280,7 @@ runs:
   predicted:
     core_hours: 528.8290732433949
     h100_hours: 0.0
-  priority: 24
+  priority: 25
 - id: c10_L1334_N0315
   cosmology: c10
   geometry: L1334_N0315
@@ -1269,7 +1294,7 @@ runs:
   predicted:
     core_hours: 528.8290732433949
     h100_hours: 0.0
-  priority: 25
+  priority: 26
 - id: c01_L1334_N0315
   cosmology: c01
   geometry: L1334_N0315
@@ -1283,175 +1308,175 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 26
-- id: c02_L2034_N0405
-  cosmology: c02
-  geometry: L2034_N0405
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 14062677948934.32
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 1047.1139691585972
-    h100_hours: 0.0
   priority: 27
-- id: c05_L2034_N0405
-  cosmology: c05
-  geometry: L2034_N0405
+- id: c02_L1334_N0686
+  cosmology: c02
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 10859903046064.53
+  particle_mass: 816348119282.0834
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1072.3018256260505
+    core_hours: 6653.954252057188
     h100_hours: 0.0
   priority: 28
-- id: c06_L2034_N0405
-  cosmology: c06
-  geometry: L2034_N0405
+- id: c05_L1334_N0686
+  cosmology: c05
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 10859903046064.53
+  particle_mass: 630424835115.589
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1072.3018256260505
+    core_hours: 6814.062022811718
     h100_hours: 0.0
   priority: 29
-- id: c09_L2034_N0405
-  cosmology: c09
-  geometry: L2034_N0405
+- id: c06_L1334_N0686
+  cosmology: c06
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 10859903046064.53
+  particle_mass: 630424835115.589
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1072.3018256260505
+    core_hours: 6814.062022811718
     h100_hours: 0.0
   priority: 30
-- id: c10_L2034_N0405
-  cosmology: c10
-  geometry: L2034_N0405
+- id: c09_L1334_N0686
+  cosmology: c09
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 10859903046064.53
+  particle_mass: 630424835115.589
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1072.3018256260505
+    core_hours: 6814.062022811718
     h100_hours: 0.0
   priority: 31
-- id: c01_L2034_N0405
-  cosmology: c01
-  geometry: L2034_N0405
+- id: c10_L1334_N0686
+  cosmology: c10
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 8437606769360.592
+  particle_mass: 630424835115.589
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1097.4828786550786
+    core_hours: 6814.062022811718
     h100_hours: 0.0
   priority: 32
-- id: c02_L3103_N0512
-  cosmology: c02
-  geometry: L3103_N0512
+- id: c01_L1334_N0686
+  cosmology: c01
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 24712444032552.566
+  particle_mass: 489808871569.25006
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2008.7214509949
+    core_hours: 6974.127705230295
     h100_hours: 0.0
   priority: 33
-- id: c05_L3103_N0512
-  cosmology: c05
-  geometry: L3103_N0512
+- id: c02_L2034_N0875
+  cosmology: c02
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 19084184904138.72
+  particle_mass: 1394469249093.3376
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2057.040343762049
+    core_hours: 13144.33249777545
     h100_hours: 0.0
   priority: 34
-- id: c06_L3103_N0512
-  cosmology: c06
-  geometry: L3103_N0512
+- id: c05_L2034_N0875
+  cosmology: c05
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 19084184904138.72
+  particle_mass: 1076878877612.33
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2057.040343762049
+    core_hours: 13460.612065466274
     h100_hours: 0.0
   priority: 35
-- id: c09_L3103_N0512
-  cosmology: c09
-  geometry: L3103_N0512
+- id: c06_L2034_N0875
+  cosmology: c06
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 19084184904138.72
+  particle_mass: 1076878877612.33
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2057.040343762049
+    core_hours: 13460.612065466274
     h100_hours: 0.0
   priority: 36
-- id: c10_L3103_N0512
-  cosmology: c10
-  geometry: L3103_N0512
+- id: c09_L2034_N0875
+  cosmology: c09
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 19084184904138.72
+  particle_mass: 1076878877612.33
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2057.040343762049
+    core_hours: 13460.612065466274
     h100_hours: 0.0
   priority: 37
-- id: c01_L3103_N0512
-  cosmology: c01
-  geometry: L3103_N0512
+- id: c10_L2034_N0875
+  cosmology: c10
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 14827466419531.54
+  particle_mass: 1076878877612.33
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2105.3461852156674
+    core_hours: 13460.612065466274
     h100_hours: 0.0
   priority: 38
+- id: c01_L2034_N0875
+  cosmology: c01
+  geometry: L2034_N0875
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: axial
+  nodes: 1
+  particle_mass: 836681549456.0026
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 13776.808491154445
+    h100_hours: 0.0
+  priority: 39
 - id: c02_L1060_N1008
   cosmology: c02
   geometry: L1060_N1008
@@ -1465,7 +1490,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 39
+  priority: 40
 - id: c05_L1060_N1008
   cosmology: c05
   geometry: L1060_N1008
@@ -1479,7 +1504,7 @@ runs:
   predicted:
     core_hours: 25450.353925202497
     h100_hours: 0.0
-  priority: 40
+  priority: 41
 - id: c06_L1060_N1008
   cosmology: c06
   geometry: L1060_N1008
@@ -1493,7 +1518,7 @@ runs:
   predicted:
     core_hours: 25450.353925202497
     h100_hours: 0.0
-  priority: 41
+  priority: 42
 - id: c09_L1060_N1008
   cosmology: c09
   geometry: L1060_N1008
@@ -1507,7 +1532,7 @@ runs:
   predicted:
     core_hours: 25450.353925202497
     h100_hours: 0.0
-  priority: 42
+  priority: 43
 - id: c10_L1060_N1008
   cosmology: c10
   geometry: L1060_N1008
@@ -1521,7 +1546,7 @@ runs:
   predicted:
     core_hours: 25450.353925202497
     h100_hours: 0.0
-  priority: 43
+  priority: 44
 - id: c01_L1060_N1008
   cosmology: c01
   geometry: L1060_N1008
@@ -1535,343 +1560,343 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 44
-- id: c02_L0842_N1225
-  cosmology: c02
-  geometry: L0842_N1225
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: axial
-  nodes: 1
-  particle_mass: 36050248549.98979
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 50159.18195834495
-    h100_hours: 0.0
   priority: 45
-- id: c05_L0842_N1225
-  cosmology: c05
-  geometry: L0842_N1225
+- id: c02_L3103_N1120
+  cosmology: c02
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 27839804442.729614
+  particle_mass: 2360866956439.3076
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 51365.738563359824
+    core_hours: 26262.223243237513
     h100_hours: 0.0
   priority: 46
-- id: c06_L0842_N1225
-  cosmology: c06
-  geometry: L0842_N1225
+- id: c05_L3103_N1120
+  cosmology: c05
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 27839804442.729614
+  particle_mass: 1823179507110.2554
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 51365.738563359824
+    core_hours: 26894.146135889292
     h100_hours: 0.0
   priority: 47
-- id: c09_L0842_N1225
-  cosmology: c09
-  geometry: L0842_N1225
+- id: c06_L3103_N1120
+  cosmology: c06
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 27839804442.729614
+  particle_mass: 1823179507110.2554
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 51365.738563359824
+    core_hours: 26894.146135889292
     h100_hours: 0.0
   priority: 48
-- id: c10_L0842_N1225
-  cosmology: c10
-  geometry: L0842_N1225
+- id: c09_L3103_N1120
+  cosmology: c09
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 27839804442.729614
+  particle_mass: 1823179507110.2554
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 51365.738563359824
+    core_hours: 26894.146135889292
     h100_hours: 0.0
   priority: 49
-- id: c01_L0842_N1225
-  cosmology: c01
-  geometry: L0842_N1225
+- id: c10_L3103_N1120
+  cosmology: c10
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 21630149129.993874
+  particle_mass: 1823179507110.2554
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 52571.969267932094
+    core_hours: 26894.146135889292
     h100_hours: 0.0
   priority: 50
-- id: c02_L0644_N1372
-  cosmology: c02
-  geometry: L0644_N1372
+- id: c01_L3103_N1120
+  cosmology: c01
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 11480889126.809408
+  particle_mass: 1416520173863.5845
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 78290.35238326127
+    core_hours: 27525.9029117881
     h100_hours: 0.0
   priority: 51
-- id: c05_L0644_N1372
-  cosmology: c05
-  geometry: L0644_N1372
+- id: c02_L0390_N1225
+  cosmology: c02
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 8866116628.178566
+  particle_mass: 3582331813.532116
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 80173.59166446431
+    core_hours: 62434.55369803988
     h100_hours: 0.0
   priority: 52
-- id: c06_L0644_N1372
-  cosmology: c06
-  geometry: L0644_N1372
+- id: c05_L0390_N1225
+  cosmology: c05
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 8866116628.178566
+  particle_mass: 2766455743.000177
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 80173.59166446431
+    core_hours: 63936.85696493666
     h100_hours: 0.0
   priority: 53
-- id: c09_L0644_N1372
-  cosmology: c09
-  geometry: L0644_N1372
+- id: c06_L0390_N1225
+  cosmology: c06
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 8866116628.178566
+  particle_mass: 2766455743.000177
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 80173.59166446431
+    core_hours: 63936.85696493666
     h100_hours: 0.0
   priority: 54
-- id: c10_L0644_N1372
-  cosmology: c10
-  geometry: L0644_N1372
+- id: c09_L0390_N1225
+  cosmology: c09
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 8866116628.178566
+  particle_mass: 2766455743.000177
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 80173.59166446431
+    core_hours: 63936.85696493666
     h100_hours: 0.0
   priority: 55
-- id: c01_L0644_N1372
-  cosmology: c01
-  geometry: L0644_N1372
+- id: c10_L0390_N1225
+  cosmology: c10
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 1
-  particle_mass: 6888533476.085645
+  particle_mass: 2766455743.000177
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 82056.32226790395
+    core_hours: 63936.85696493666
     h100_hours: 0.0
   priority: 56
-- id: c02_L0492_N1568
-  cosmology: c02
-  geometry: L0492_N1568
+- id: c01_L0390_N1225
+  cosmology: c01
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
-  nodes: 2
-  particle_mass: 3429551968.62197
+  nodes: 1
+  particle_mass: 2149399088.11927
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 130600.58796540674
+    core_hours: 65438.76531380851
     h100_hours: 0.0
   priority: 57
-- id: c05_L0492_N1568
-  cosmology: c05
-  geometry: L0492_N1568
+- id: c02_L0298_N1372
+  cosmology: c02
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
-  nodes: 2
-  particle_mass: 2648471507.7683167
+  nodes: 1
+  particle_mass: 1137540094.5365305
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 133742.12648091422
+    core_hours: 97479.52325644979
     h100_hours: 0.0
   priority: 58
-- id: c06_L0492_N1568
-  cosmology: c06
-  geometry: L0492_N1568
+- id: c05_L0298_N1372
+  cosmology: c05
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
-  nodes: 2
-  particle_mass: 2648471507.7683167
+  nodes: 1
+  particle_mass: 878465338.0058358
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 133742.12648091422
+    core_hours: 99825.08028488581
     h100_hours: 0.0
   priority: 59
-- id: c09_L0492_N1568
-  cosmology: c09
-  geometry: L0492_N1568
+- id: c06_L0298_N1372
+  cosmology: c06
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
-  nodes: 2
-  particle_mass: 2648471507.7683167
+  nodes: 1
+  particle_mass: 878465338.0058358
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 133742.12648091422
+    core_hours: 99825.08028488581
     h100_hours: 0.0
   priority: 60
-- id: c10_L0492_N1568
-  cosmology: c10
-  geometry: L0492_N1568
+- id: c09_L0298_N1372
+  cosmology: c09
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
-  nodes: 2
-  particle_mass: 2648471507.7683167
+  nodes: 1
+  particle_mass: 878465338.0058358
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 133742.12648091422
+    core_hours: 99825.08028488581
     h100_hours: 0.0
   priority: 61
-- id: c01_L0492_N1568
-  cosmology: c01
-  geometry: L0492_N1568
+- id: c10_L0298_N1372
+  cosmology: c10
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
-  nodes: 2
-  particle_mass: 2057731181.1731822
+  nodes: 1
+  particle_mass: 878465338.0058358
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 136882.8164421239
+    core_hours: 99825.08028488581
     h100_hours: 0.0
   priority: 62
-- id: c02_L0369_N1701
-  cosmology: c02
-  geometry: L0369_N1701
+- id: c01_L0298_N1372
+  cosmology: c01
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
-  nodes: 2
-  particle_mass: 1133303976.3991034
+  nodes: 1
+  particle_mass: 682524056.7219183
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 184607.0340312585
+    core_hours: 102170.02072493425
     h100_hours: 0.0
   priority: 63
-- id: c05_L0369_N1701
-  cosmology: c05
-  geometry: L0369_N1701
+- id: c02_L0228_N1568
+  cosmology: c02
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 2
-  particle_mass: 875193995.7742077
+  particle_mass: 341308120.2068759
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 189047.67336280894
+    core_hours: 162550.64081180276
     h100_hours: 0.0
   priority: 64
-- id: c06_L0369_N1701
-  cosmology: c06
-  geometry: L0369_N1701
+- id: c05_L0228_N1568
+  cosmology: c05
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 2
-  particle_mass: 875193995.7742077
+  particle_mass: 263575195.82975993
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 189047.67336280894
+    core_hours: 166461.94223487042
     h100_hours: 0.0
   priority: 65
-- id: c09_L0369_N1701
-  cosmology: c09
-  geometry: L0369_N1701
+- id: c06_L0228_N1568
+  cosmology: c06
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 2
-  particle_mass: 875193995.7742077
+  particle_mass: 263575195.82975993
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 189047.67336280894
+    core_hours: 166461.94223487042
     h100_hours: 0.0
   priority: 66
-- id: c10_L0369_N1701
-  cosmology: c10
-  geometry: L0369_N1701
+- id: c09_L0228_N1568
+  cosmology: c09
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 2
-  particle_mass: 875193995.7742077
+  particle_mass: 263575195.82975993
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 189047.67336280894
+    core_hours: 166461.94223487042
     h100_hours: 0.0
   priority: 67
-- id: c01_L0369_N1701
-  cosmology: c01
-  geometry: L0369_N1701
+- id: c10_L0228_N1568
+  cosmology: c10
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: axial
   nodes: 2
-  particle_mass: 679982385.8394622
+  particle_mass: 263575195.82975993
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 193487.11324269866
+    core_hours: 166461.94223487042
     h100_hours: 0.0
   priority: 68
+- id: c01_L0228_N1568
+  cosmology: c01
+  geometry: L0228_N1568
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: axial
+  nodes: 2
+  particle_mass: 204784872.12412557
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 170372.2154744368
+    h100_hours: 0.0
+  priority: 69
 - id: c02_L0252_N1701
   cosmology: c02
   geometry: L0252_N1701
@@ -1885,7 +1910,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 69
+  priority: 70
 - id: c05_L0252_N1701
   cosmology: c05
   geometry: L0252_N1701
@@ -1899,7 +1924,7 @@ runs:
   predicted:
     core_hours: 210024.51421158903
     h100_hours: 0.0
-  priority: 70
+  priority: 71
 - id: c06_L0252_N1701
   cosmology: c06
   geometry: L0252_N1701
@@ -1913,7 +1938,7 @@ runs:
   predicted:
     core_hours: 210024.51421158903
     h100_hours: 0.0
-  priority: 71
+  priority: 72
 - id: c09_L0252_N1701
   cosmology: c09
   geometry: L0252_N1701
@@ -1927,7 +1952,7 @@ runs:
   predicted:
     core_hours: 210024.51421158903
     h100_hours: 0.0
-  priority: 72
+  priority: 73
 - id: c10_L0252_N1701
   cosmology: c10
   geometry: L0252_N1701
@@ -1941,7 +1966,7 @@ runs:
   predicted:
     core_hours: 210024.51421158903
     h100_hours: 0.0
-  priority: 73
+  priority: 74
 - id: c01_L0252_N1701
   cosmology: c01
   geometry: L0252_N1701
@@ -1955,7 +1980,91 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 74
+  priority: 75
+- id: c02_L0171_N1701
+  cosmology: c02
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: axial
+  nodes: 2
+  particle_mass: 112786117.0633254
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 229776.40030951242
+    h100_hours: 0.0
+  priority: 76
+- id: c05_L0171_N1701
+  cosmology: c05
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: axial
+  nodes: 2
+  particle_mass: 87099078.90215304
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 235305.2912263958
+    h100_hours: 0.0
+  priority: 77
+- id: c06_L0171_N1701
+  cosmology: c06
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: axial
+  nodes: 2
+  particle_mass: 87099078.90215304
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 235305.2912263958
+    h100_hours: 0.0
+  priority: 78
+- id: c09_L0171_N1701
+  cosmology: c09
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: axial
+  nodes: 2
+  particle_mass: 87099078.90215304
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 235305.2912263958
+    h100_hours: 0.0
+  priority: 79
+- id: c10_L0171_N1701
+  cosmology: c10
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: axial
+  nodes: 2
+  particle_mass: 87099078.90215304
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 235305.2912263958
+    h100_hours: 0.0
+  priority: 80
+- id: c01_L0171_N1701
+  cosmology: c01
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: axial
+  nodes: 2
+  particle_mass: 67671670.23799524
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 240832.72873588206
+    h100_hours: 0.0
+  priority: 81
 - id: c19_L1334_N0315
   cosmology: c19
   geometry: L1334_N0315
@@ -1969,7 +2078,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 75
+  priority: 82
 - id: c20_L1334_N0315
   cosmology: c20
   geometry: L1334_N0315
@@ -1983,7 +2092,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 76
+  priority: 83
 - id: c21_L1334_N0315
   cosmology: c21
   geometry: L1334_N0315
@@ -1997,7 +2106,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 77
+  priority: 84
 - id: c22_L1334_N0315
   cosmology: c22
   geometry: L1334_N0315
@@ -2011,7 +2120,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 78
+  priority: 85
 - id: c23_L1334_N0315
   cosmology: c23
   geometry: L1334_N0315
@@ -2025,7 +2134,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 79
+  priority: 86
 - id: c24_L1334_N0315
   cosmology: c24
   geometry: L1334_N0315
@@ -2039,7 +2148,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 80
+  priority: 87
 - id: c25_L1334_N0315
   cosmology: c25
   geometry: L1334_N0315
@@ -2053,7 +2162,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 81
+  priority: 88
 - id: c26_L1334_N0315
   cosmology: c26
   geometry: L1334_N0315
@@ -2067,7 +2176,7 @@ runs:
   predicted:
     core_hours: 516.4071315154721
     h100_hours: 0.0
-  priority: 82
+  priority: 89
 - id: c11_L1334_N0315
   cosmology: c11
   geometry: L1334_N0315
@@ -2081,7 +2190,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 83
+  priority: 90
 - id: c12_L1334_N0315
   cosmology: c12
   geometry: L1334_N0315
@@ -2095,7 +2204,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 84
+  priority: 91
 - id: c13_L1334_N0315
   cosmology: c13
   geometry: L1334_N0315
@@ -2109,7 +2218,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 85
+  priority: 92
 - id: c14_L1334_N0315
   cosmology: c14
   geometry: L1334_N0315
@@ -2123,7 +2232,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 86
+  priority: 93
 - id: c15_L1334_N0315
   cosmology: c15
   geometry: L1334_N0315
@@ -2137,7 +2246,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 87
+  priority: 94
 - id: c16_L1334_N0315
   cosmology: c16
   geometry: L1334_N0315
@@ -2151,7 +2260,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 88
+  priority: 95
 - id: c17_L1334_N0315
   cosmology: c17
   geometry: L1334_N0315
@@ -2165,7 +2274,7 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 89
+  priority: 96
 - id: c18_L1334_N0315
   cosmology: c18
   geometry: L1334_N0315
@@ -2179,455 +2288,455 @@ runs:
   predicted:
     core_hours: 541.2476597070117
     h100_hours: 0.0
-  priority: 90
-- id: c19_L2034_N0405
-  cosmology: c19
-  geometry: L2034_N0405
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 14062677948934.32
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 1047.1139691585972
-    h100_hours: 0.0
-  priority: 91
-- id: c20_L2034_N0405
-  cosmology: c20
-  geometry: L2034_N0405
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 14062677948934.32
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 1047.1139691585972
-    h100_hours: 0.0
-  priority: 92
-- id: c21_L2034_N0405
-  cosmology: c21
-  geometry: L2034_N0405
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 14062677948934.32
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 1047.1139691585972
-    h100_hours: 0.0
-  priority: 93
-- id: c22_L2034_N0405
-  cosmology: c22
-  geometry: L2034_N0405
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 14062677948934.32
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 1047.1139691585972
-    h100_hours: 0.0
-  priority: 94
-- id: c23_L2034_N0405
-  cosmology: c23
-  geometry: L2034_N0405
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 14062677948934.32
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 1047.1139691585972
-    h100_hours: 0.0
-  priority: 95
-- id: c24_L2034_N0405
-  cosmology: c24
-  geometry: L2034_N0405
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 14062677948934.32
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 1047.1139691585972
-    h100_hours: 0.0
-  priority: 96
-- id: c25_L2034_N0405
-  cosmology: c25
-  geometry: L2034_N0405
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 14062677948934.32
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 1047.1139691585972
-    h100_hours: 0.0
   priority: 97
-- id: c26_L2034_N0405
-  cosmology: c26
-  geometry: L2034_N0405
+- id: c19_L1334_N0686
+  cosmology: c19
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 14062677948934.32
+  particle_mass: 816348119282.0834
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1047.1139691585972
+    core_hours: 6653.954252057188
     h100_hours: 0.0
   priority: 98
-- id: c11_L2034_N0405
-  cosmology: c11
-  geometry: L2034_N0405
+- id: c20_L1334_N0686
+  cosmology: c20
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 8437606769360.592
+  particle_mass: 816348119282.0834
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1097.4828786550786
+    core_hours: 6653.954252057188
     h100_hours: 0.0
   priority: 99
-- id: c12_L2034_N0405
-  cosmology: c12
-  geometry: L2034_N0405
+- id: c21_L1334_N0686
+  cosmology: c21
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 8437606769360.592
+  particle_mass: 816348119282.0834
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1097.4828786550786
+    core_hours: 6653.954252057188
     h100_hours: 0.0
   priority: 100
-- id: c13_L2034_N0405
-  cosmology: c13
-  geometry: L2034_N0405
+- id: c22_L1334_N0686
+  cosmology: c22
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 8437606769360.592
+  particle_mass: 816348119282.0834
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1097.4828786550786
+    core_hours: 6653.954252057188
     h100_hours: 0.0
   priority: 101
-- id: c14_L2034_N0405
-  cosmology: c14
-  geometry: L2034_N0405
+- id: c23_L1334_N0686
+  cosmology: c23
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 8437606769360.592
+  particle_mass: 816348119282.0834
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1097.4828786550786
+    core_hours: 6653.954252057188
     h100_hours: 0.0
   priority: 102
-- id: c15_L2034_N0405
-  cosmology: c15
-  geometry: L2034_N0405
+- id: c24_L1334_N0686
+  cosmology: c24
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 8437606769360.592
+  particle_mass: 816348119282.0834
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1097.4828786550786
+    core_hours: 6653.954252057188
     h100_hours: 0.0
   priority: 103
-- id: c16_L2034_N0405
-  cosmology: c16
-  geometry: L2034_N0405
+- id: c25_L1334_N0686
+  cosmology: c25
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 8437606769360.592
+  particle_mass: 816348119282.0834
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1097.4828786550786
+    core_hours: 6653.954252057188
     h100_hours: 0.0
   priority: 104
-- id: c17_L2034_N0405
-  cosmology: c17
-  geometry: L2034_N0405
+- id: c26_L1334_N0686
+  cosmology: c26
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 8437606769360.592
+  particle_mass: 816348119282.0834
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1097.4828786550786
+    core_hours: 6653.954252057188
     h100_hours: 0.0
   priority: 105
-- id: c18_L2034_N0405
-  cosmology: c18
-  geometry: L2034_N0405
+- id: c11_L1334_N0686
+  cosmology: c11
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 8437606769360.592
+  particle_mass: 489808871569.25006
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1097.4828786550786
+    core_hours: 6974.127705230295
     h100_hours: 0.0
   priority: 106
-- id: c19_L3103_N0512
-  cosmology: c19
-  geometry: L3103_N0512
+- id: c12_L1334_N0686
+  cosmology: c12
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 24712444032552.566
+  particle_mass: 489808871569.25006
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2008.7214509949
+    core_hours: 6974.127705230295
     h100_hours: 0.0
   priority: 107
-- id: c20_L3103_N0512
-  cosmology: c20
-  geometry: L3103_N0512
+- id: c13_L1334_N0686
+  cosmology: c13
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 24712444032552.566
+  particle_mass: 489808871569.25006
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2008.7214509949
+    core_hours: 6974.127705230295
     h100_hours: 0.0
   priority: 108
-- id: c21_L3103_N0512
-  cosmology: c21
-  geometry: L3103_N0512
+- id: c14_L1334_N0686
+  cosmology: c14
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 24712444032552.566
+  particle_mass: 489808871569.25006
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2008.7214509949
+    core_hours: 6974.127705230295
     h100_hours: 0.0
   priority: 109
-- id: c22_L3103_N0512
-  cosmology: c22
-  geometry: L3103_N0512
+- id: c15_L1334_N0686
+  cosmology: c15
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 24712444032552.566
+  particle_mass: 489808871569.25006
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2008.7214509949
+    core_hours: 6974.127705230295
     h100_hours: 0.0
   priority: 110
-- id: c23_L3103_N0512
-  cosmology: c23
-  geometry: L3103_N0512
+- id: c16_L1334_N0686
+  cosmology: c16
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 24712444032552.566
+  particle_mass: 489808871569.25006
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2008.7214509949
+    core_hours: 6974.127705230295
     h100_hours: 0.0
   priority: 111
-- id: c24_L3103_N0512
-  cosmology: c24
-  geometry: L3103_N0512
+- id: c17_L1334_N0686
+  cosmology: c17
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 24712444032552.566
+  particle_mass: 489808871569.25006
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2008.7214509949
+    core_hours: 6974.127705230295
     h100_hours: 0.0
   priority: 112
-- id: c25_L3103_N0512
-  cosmology: c25
-  geometry: L3103_N0512
+- id: c18_L1334_N0686
+  cosmology: c18
+  geometry: L1334_N0686
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 24712444032552.566
+  particle_mass: 489808871569.25006
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2008.7214509949
+    core_hours: 6974.127705230295
     h100_hours: 0.0
   priority: 113
-- id: c26_L3103_N0512
-  cosmology: c26
-  geometry: L3103_N0512
+- id: c19_L2034_N0875
+  cosmology: c19
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 24712444032552.566
+  particle_mass: 1394469249093.3376
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2008.7214509949
+    core_hours: 13144.33249777545
     h100_hours: 0.0
   priority: 114
-- id: c11_L3103_N0512
-  cosmology: c11
-  geometry: L3103_N0512
+- id: c20_L2034_N0875
+  cosmology: c20
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 14827466419531.54
+  particle_mass: 1394469249093.3376
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2105.3461852156674
+    core_hours: 13144.33249777545
     h100_hours: 0.0
   priority: 115
-- id: c12_L3103_N0512
-  cosmology: c12
-  geometry: L3103_N0512
+- id: c21_L2034_N0875
+  cosmology: c21
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 14827466419531.54
+  particle_mass: 1394469249093.3376
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2105.3461852156674
+    core_hours: 13144.33249777545
     h100_hours: 0.0
   priority: 116
-- id: c13_L3103_N0512
-  cosmology: c13
-  geometry: L3103_N0512
+- id: c22_L2034_N0875
+  cosmology: c22
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 14827466419531.54
+  particle_mass: 1394469249093.3376
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2105.3461852156674
+    core_hours: 13144.33249777545
     h100_hours: 0.0
   priority: 117
-- id: c14_L3103_N0512
-  cosmology: c14
-  geometry: L3103_N0512
+- id: c23_L2034_N0875
+  cosmology: c23
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 14827466419531.54
+  particle_mass: 1394469249093.3376
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2105.3461852156674
+    core_hours: 13144.33249777545
     h100_hours: 0.0
   priority: 118
-- id: c15_L3103_N0512
-  cosmology: c15
-  geometry: L3103_N0512
+- id: c24_L2034_N0875
+  cosmology: c24
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 14827466419531.54
+  particle_mass: 1394469249093.3376
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2105.3461852156674
+    core_hours: 13144.33249777545
     h100_hours: 0.0
   priority: 119
-- id: c16_L3103_N0512
-  cosmology: c16
-  geometry: L3103_N0512
+- id: c25_L2034_N0875
+  cosmology: c25
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 14827466419531.54
+  particle_mass: 1394469249093.3376
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2105.3461852156674
+    core_hours: 13144.33249777545
     h100_hours: 0.0
   priority: 120
-- id: c17_L3103_N0512
-  cosmology: c17
-  geometry: L3103_N0512
+- id: c26_L2034_N0875
+  cosmology: c26
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 14827466419531.54
+  particle_mass: 1394469249093.3376
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2105.3461852156674
+    core_hours: 13144.33249777545
     h100_hours: 0.0
   priority: 121
-- id: c18_L3103_N0512
-  cosmology: c18
-  geometry: L3103_N0512
+- id: c11_L2034_N0875
+  cosmology: c11
+  geometry: L2034_N0875
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 14827466419531.54
+  particle_mass: 836681549456.0026
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 2105.3461852156674
+    core_hours: 13776.808491154445
     h100_hours: 0.0
   priority: 122
+- id: c12_L2034_N0875
+  cosmology: c12
+  geometry: L2034_N0875
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 1
+  particle_mass: 836681549456.0026
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 13776.808491154445
+    h100_hours: 0.0
+  priority: 123
+- id: c13_L2034_N0875
+  cosmology: c13
+  geometry: L2034_N0875
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 1
+  particle_mass: 836681549456.0026
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 13776.808491154445
+    h100_hours: 0.0
+  priority: 124
+- id: c14_L2034_N0875
+  cosmology: c14
+  geometry: L2034_N0875
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 1
+  particle_mass: 836681549456.0026
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 13776.808491154445
+    h100_hours: 0.0
+  priority: 125
+- id: c15_L2034_N0875
+  cosmology: c15
+  geometry: L2034_N0875
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 1
+  particle_mass: 836681549456.0026
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 13776.808491154445
+    h100_hours: 0.0
+  priority: 126
+- id: c16_L2034_N0875
+  cosmology: c16
+  geometry: L2034_N0875
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 1
+  particle_mass: 836681549456.0026
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 13776.808491154445
+    h100_hours: 0.0
+  priority: 127
+- id: c17_L2034_N0875
+  cosmology: c17
+  geometry: L2034_N0875
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 1
+  particle_mass: 836681549456.0026
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 13776.808491154445
+    h100_hours: 0.0
+  priority: 128
+- id: c18_L2034_N0875
+  cosmology: c18
+  geometry: L2034_N0875
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 1
+  particle_mass: 836681549456.0026
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 13776.808491154445
+    h100_hours: 0.0
+  priority: 129
 - id: c19_L1060_N1008
   cosmology: c19
   geometry: L1060_N1008
@@ -2641,7 +2750,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 123
+  priority: 130
 - id: c20_L1060_N1008
   cosmology: c20
   geometry: L1060_N1008
@@ -2655,7 +2764,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 124
+  priority: 131
 - id: c21_L1060_N1008
   cosmology: c21
   geometry: L1060_N1008
@@ -2669,7 +2778,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 125
+  priority: 132
 - id: c22_L1060_N1008
   cosmology: c22
   geometry: L1060_N1008
@@ -2683,7 +2792,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 126
+  priority: 133
 - id: c23_L1060_N1008
   cosmology: c23
   geometry: L1060_N1008
@@ -2697,7 +2806,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 127
+  priority: 134
 - id: c24_L1060_N1008
   cosmology: c24
   geometry: L1060_N1008
@@ -2711,7 +2820,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 128
+  priority: 135
 - id: c25_L1060_N1008
   cosmology: c25
   geometry: L1060_N1008
@@ -2725,7 +2834,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 129
+  priority: 136
 - id: c26_L1060_N1008
   cosmology: c26
   geometry: L1060_N1008
@@ -2739,7 +2848,7 @@ runs:
   predicted:
     core_hours: 24852.537297090705
     h100_hours: 0.0
-  priority: 130
+  priority: 137
 - id: c11_L1060_N1008
   cosmology: c11
   geometry: L1060_N1008
@@ -2753,7 +2862,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 131
+  priority: 138
 - id: c12_L1060_N1008
   cosmology: c12
   geometry: L1060_N1008
@@ -2767,7 +2876,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 132
+  priority: 139
 - id: c13_L1060_N1008
   cosmology: c13
   geometry: L1060_N1008
@@ -2781,7 +2890,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 133
+  priority: 140
 - id: c14_L1060_N1008
   cosmology: c14
   geometry: L1060_N1008
@@ -2795,7 +2904,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 134
+  priority: 141
 - id: c15_L1060_N1008
   cosmology: c15
   geometry: L1060_N1008
@@ -2809,7 +2918,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 135
+  priority: 142
 - id: c16_L1060_N1008
   cosmology: c16
   geometry: L1060_N1008
@@ -2823,7 +2932,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 136
+  priority: 143
 - id: c17_L1060_N1008
   cosmology: c17
   geometry: L1060_N1008
@@ -2837,7 +2946,7 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 137
+  priority: 144
 - id: c18_L1060_N1008
   cosmology: c18
   geometry: L1060_N1008
@@ -2851,903 +2960,903 @@ runs:
   predicted:
     core_hours: 26048.009078334308
     h100_hours: 0.0
-  priority: 138
-- id: c19_L0842_N1225
-  cosmology: c19
-  geometry: L0842_N1225
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 36050248549.98979
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 50159.18195834495
-    h100_hours: 0.0
-  priority: 139
-- id: c20_L0842_N1225
-  cosmology: c20
-  geometry: L0842_N1225
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 36050248549.98979
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 50159.18195834495
-    h100_hours: 0.0
-  priority: 140
-- id: c21_L0842_N1225
-  cosmology: c21
-  geometry: L0842_N1225
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 36050248549.98979
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 50159.18195834495
-    h100_hours: 0.0
-  priority: 141
-- id: c22_L0842_N1225
-  cosmology: c22
-  geometry: L0842_N1225
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 36050248549.98979
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 50159.18195834495
-    h100_hours: 0.0
-  priority: 142
-- id: c23_L0842_N1225
-  cosmology: c23
-  geometry: L0842_N1225
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 36050248549.98979
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 50159.18195834495
-    h100_hours: 0.0
-  priority: 143
-- id: c24_L0842_N1225
-  cosmology: c24
-  geometry: L0842_N1225
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 36050248549.98979
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 50159.18195834495
-    h100_hours: 0.0
-  priority: 144
-- id: c25_L0842_N1225
-  cosmology: c25
-  geometry: L0842_N1225
-  code: gadget4
-  m_nu_eV: 0.0
-  stage: corners
-  nodes: 1
-  particle_mass: 36050248549.98979
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 50159.18195834495
-    h100_hours: 0.0
   priority: 145
-- id: c26_L0842_N1225
-  cosmology: c26
-  geometry: L0842_N1225
+- id: c19_L3103_N1120
+  cosmology: c19
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 36050248549.98979
+  particle_mass: 2360866956439.3076
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 50159.18195834495
+    core_hours: 26262.223243237513
     h100_hours: 0.0
   priority: 146
-- id: c11_L0842_N1225
-  cosmology: c11
-  geometry: L0842_N1225
+- id: c20_L3103_N1120
+  cosmology: c20
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 21630149129.993874
+  particle_mass: 2360866956439.3076
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 52571.969267932094
+    core_hours: 26262.223243237513
     h100_hours: 0.0
   priority: 147
-- id: c12_L0842_N1225
-  cosmology: c12
-  geometry: L0842_N1225
+- id: c21_L3103_N1120
+  cosmology: c21
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 21630149129.993874
+  particle_mass: 2360866956439.3076
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 52571.969267932094
+    core_hours: 26262.223243237513
     h100_hours: 0.0
   priority: 148
-- id: c13_L0842_N1225
-  cosmology: c13
-  geometry: L0842_N1225
+- id: c22_L3103_N1120
+  cosmology: c22
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 21630149129.993874
+  particle_mass: 2360866956439.3076
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 52571.969267932094
+    core_hours: 26262.223243237513
     h100_hours: 0.0
   priority: 149
-- id: c14_L0842_N1225
-  cosmology: c14
-  geometry: L0842_N1225
+- id: c23_L3103_N1120
+  cosmology: c23
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 21630149129.993874
+  particle_mass: 2360866956439.3076
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 52571.969267932094
+    core_hours: 26262.223243237513
     h100_hours: 0.0
   priority: 150
-- id: c15_L0842_N1225
-  cosmology: c15
-  geometry: L0842_N1225
+- id: c24_L3103_N1120
+  cosmology: c24
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 21630149129.993874
+  particle_mass: 2360866956439.3076
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 52571.969267932094
+    core_hours: 26262.223243237513
     h100_hours: 0.0
   priority: 151
-- id: c16_L0842_N1225
-  cosmology: c16
-  geometry: L0842_N1225
+- id: c25_L3103_N1120
+  cosmology: c25
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 21630149129.993874
+  particle_mass: 2360866956439.3076
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 52571.969267932094
+    core_hours: 26262.223243237513
     h100_hours: 0.0
   priority: 152
-- id: c17_L0842_N1225
-  cosmology: c17
-  geometry: L0842_N1225
+- id: c26_L3103_N1120
+  cosmology: c26
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 21630149129.993874
+  particle_mass: 2360866956439.3076
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 52571.969267932094
+    core_hours: 26262.223243237513
     h100_hours: 0.0
   priority: 153
-- id: c18_L0842_N1225
-  cosmology: c18
-  geometry: L0842_N1225
+- id: c11_L3103_N1120
+  cosmology: c11
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 21630149129.993874
+  particle_mass: 1416520173863.5845
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 52571.969267932094
+    core_hours: 27525.9029117881
     h100_hours: 0.0
   priority: 154
-- id: c19_L0644_N1372
-  cosmology: c19
-  geometry: L0644_N1372
+- id: c12_L3103_N1120
+  cosmology: c12
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 11480889126.809408
+  particle_mass: 1416520173863.5845
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 78290.35238326127
+    core_hours: 27525.9029117881
     h100_hours: 0.0
   priority: 155
-- id: c20_L0644_N1372
-  cosmology: c20
-  geometry: L0644_N1372
+- id: c13_L3103_N1120
+  cosmology: c13
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 11480889126.809408
+  particle_mass: 1416520173863.5845
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 78290.35238326127
+    core_hours: 27525.9029117881
     h100_hours: 0.0
   priority: 156
-- id: c21_L0644_N1372
-  cosmology: c21
-  geometry: L0644_N1372
+- id: c14_L3103_N1120
+  cosmology: c14
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 11480889126.809408
+  particle_mass: 1416520173863.5845
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 78290.35238326127
+    core_hours: 27525.9029117881
     h100_hours: 0.0
   priority: 157
-- id: c22_L0644_N1372
-  cosmology: c22
-  geometry: L0644_N1372
+- id: c15_L3103_N1120
+  cosmology: c15
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 11480889126.809408
+  particle_mass: 1416520173863.5845
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 78290.35238326127
+    core_hours: 27525.9029117881
     h100_hours: 0.0
   priority: 158
-- id: c23_L0644_N1372
-  cosmology: c23
-  geometry: L0644_N1372
+- id: c16_L3103_N1120
+  cosmology: c16
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 11480889126.809408
+  particle_mass: 1416520173863.5845
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 78290.35238326127
+    core_hours: 27525.9029117881
     h100_hours: 0.0
   priority: 159
-- id: c24_L0644_N1372
-  cosmology: c24
-  geometry: L0644_N1372
+- id: c17_L3103_N1120
+  cosmology: c17
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 11480889126.809408
+  particle_mass: 1416520173863.5845
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 78290.35238326127
+    core_hours: 27525.9029117881
     h100_hours: 0.0
   priority: 160
-- id: c25_L0644_N1372
-  cosmology: c25
-  geometry: L0644_N1372
+- id: c18_L3103_N1120
+  cosmology: c18
+  geometry: L3103_N1120
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 11480889126.809408
+  particle_mass: 1416520173863.5845
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 78290.35238326127
+    core_hours: 27525.9029117881
     h100_hours: 0.0
   priority: 161
-- id: c26_L0644_N1372
-  cosmology: c26
-  geometry: L0644_N1372
+- id: c19_L0390_N1225
+  cosmology: c19
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 11480889126.809408
+  particle_mass: 3582331813.532116
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 78290.35238326127
+    core_hours: 62434.55369803988
     h100_hours: 0.0
   priority: 162
-- id: c11_L0644_N1372
-  cosmology: c11
-  geometry: L0644_N1372
+- id: c20_L0390_N1225
+  cosmology: c20
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 6888533476.085645
+  particle_mass: 3582331813.532116
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 82056.32226790395
+    core_hours: 62434.55369803988
     h100_hours: 0.0
   priority: 163
-- id: c12_L0644_N1372
-  cosmology: c12
-  geometry: L0644_N1372
+- id: c21_L0390_N1225
+  cosmology: c21
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 6888533476.085645
+  particle_mass: 3582331813.532116
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 82056.32226790395
+    core_hours: 62434.55369803988
     h100_hours: 0.0
   priority: 164
-- id: c13_L0644_N1372
-  cosmology: c13
-  geometry: L0644_N1372
+- id: c22_L0390_N1225
+  cosmology: c22
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 6888533476.085645
+  particle_mass: 3582331813.532116
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 82056.32226790395
+    core_hours: 62434.55369803988
     h100_hours: 0.0
   priority: 165
-- id: c14_L0644_N1372
-  cosmology: c14
-  geometry: L0644_N1372
+- id: c23_L0390_N1225
+  cosmology: c23
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 6888533476.085645
+  particle_mass: 3582331813.532116
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 82056.32226790395
+    core_hours: 62434.55369803988
     h100_hours: 0.0
   priority: 166
-- id: c15_L0644_N1372
-  cosmology: c15
-  geometry: L0644_N1372
+- id: c24_L0390_N1225
+  cosmology: c24
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 6888533476.085645
+  particle_mass: 3582331813.532116
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 82056.32226790395
+    core_hours: 62434.55369803988
     h100_hours: 0.0
   priority: 167
-- id: c16_L0644_N1372
-  cosmology: c16
-  geometry: L0644_N1372
+- id: c25_L0390_N1225
+  cosmology: c25
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 6888533476.085645
+  particle_mass: 3582331813.532116
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 82056.32226790395
+    core_hours: 62434.55369803988
     h100_hours: 0.0
   priority: 168
-- id: c17_L0644_N1372
-  cosmology: c17
-  geometry: L0644_N1372
+- id: c26_L0390_N1225
+  cosmology: c26
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 6888533476.085645
+  particle_mass: 3582331813.532116
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 82056.32226790395
+    core_hours: 62434.55369803988
     h100_hours: 0.0
   priority: 169
-- id: c18_L0644_N1372
-  cosmology: c18
-  geometry: L0644_N1372
+- id: c11_L0390_N1225
+  cosmology: c11
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 1
-  particle_mass: 6888533476.085645
+  particle_mass: 2149399088.11927
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 82056.32226790395
+    core_hours: 65438.76531380851
     h100_hours: 0.0
   priority: 170
-- id: c19_L0492_N1568
-  cosmology: c19
-  geometry: L0492_N1568
+- id: c12_L0390_N1225
+  cosmology: c12
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 3429551968.62197
+  nodes: 1
+  particle_mass: 2149399088.11927
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 130600.58796540674
+    core_hours: 65438.76531380851
     h100_hours: 0.0
   priority: 171
-- id: c20_L0492_N1568
-  cosmology: c20
-  geometry: L0492_N1568
+- id: c13_L0390_N1225
+  cosmology: c13
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 3429551968.62197
+  nodes: 1
+  particle_mass: 2149399088.11927
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 130600.58796540674
+    core_hours: 65438.76531380851
     h100_hours: 0.0
   priority: 172
-- id: c21_L0492_N1568
-  cosmology: c21
-  geometry: L0492_N1568
+- id: c14_L0390_N1225
+  cosmology: c14
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 3429551968.62197
+  nodes: 1
+  particle_mass: 2149399088.11927
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 130600.58796540674
+    core_hours: 65438.76531380851
     h100_hours: 0.0
   priority: 173
-- id: c22_L0492_N1568
-  cosmology: c22
-  geometry: L0492_N1568
+- id: c15_L0390_N1225
+  cosmology: c15
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 3429551968.62197
+  nodes: 1
+  particle_mass: 2149399088.11927
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 130600.58796540674
+    core_hours: 65438.76531380851
     h100_hours: 0.0
   priority: 174
-- id: c23_L0492_N1568
-  cosmology: c23
-  geometry: L0492_N1568
+- id: c16_L0390_N1225
+  cosmology: c16
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 3429551968.62197
+  nodes: 1
+  particle_mass: 2149399088.11927
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 130600.58796540674
+    core_hours: 65438.76531380851
     h100_hours: 0.0
   priority: 175
-- id: c24_L0492_N1568
-  cosmology: c24
-  geometry: L0492_N1568
+- id: c17_L0390_N1225
+  cosmology: c17
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 3429551968.62197
+  nodes: 1
+  particle_mass: 2149399088.11927
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 130600.58796540674
+    core_hours: 65438.76531380851
     h100_hours: 0.0
   priority: 176
-- id: c25_L0492_N1568
-  cosmology: c25
-  geometry: L0492_N1568
+- id: c18_L0390_N1225
+  cosmology: c18
+  geometry: L0390_N1225
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 3429551968.62197
+  nodes: 1
+  particle_mass: 2149399088.11927
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 130600.58796540674
+    core_hours: 65438.76531380851
     h100_hours: 0.0
   priority: 177
-- id: c26_L0492_N1568
-  cosmology: c26
-  geometry: L0492_N1568
+- id: c19_L0298_N1372
+  cosmology: c19
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 3429551968.62197
+  nodes: 1
+  particle_mass: 1137540094.5365305
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 130600.58796540674
+    core_hours: 97479.52325644979
     h100_hours: 0.0
   priority: 178
-- id: c11_L0492_N1568
-  cosmology: c11
-  geometry: L0492_N1568
+- id: c20_L0298_N1372
+  cosmology: c20
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 2057731181.1731822
+  nodes: 1
+  particle_mass: 1137540094.5365305
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 136882.8164421239
+    core_hours: 97479.52325644979
     h100_hours: 0.0
   priority: 179
-- id: c12_L0492_N1568
-  cosmology: c12
-  geometry: L0492_N1568
+- id: c21_L0298_N1372
+  cosmology: c21
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 2057731181.1731822
+  nodes: 1
+  particle_mass: 1137540094.5365305
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 136882.8164421239
+    core_hours: 97479.52325644979
     h100_hours: 0.0
   priority: 180
-- id: c13_L0492_N1568
-  cosmology: c13
-  geometry: L0492_N1568
+- id: c22_L0298_N1372
+  cosmology: c22
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 2057731181.1731822
+  nodes: 1
+  particle_mass: 1137540094.5365305
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 136882.8164421239
+    core_hours: 97479.52325644979
     h100_hours: 0.0
   priority: 181
-- id: c14_L0492_N1568
-  cosmology: c14
-  geometry: L0492_N1568
+- id: c23_L0298_N1372
+  cosmology: c23
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 2057731181.1731822
+  nodes: 1
+  particle_mass: 1137540094.5365305
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 136882.8164421239
+    core_hours: 97479.52325644979
     h100_hours: 0.0
   priority: 182
-- id: c15_L0492_N1568
-  cosmology: c15
-  geometry: L0492_N1568
+- id: c24_L0298_N1372
+  cosmology: c24
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 2057731181.1731822
+  nodes: 1
+  particle_mass: 1137540094.5365305
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 136882.8164421239
+    core_hours: 97479.52325644979
     h100_hours: 0.0
   priority: 183
-- id: c16_L0492_N1568
-  cosmology: c16
-  geometry: L0492_N1568
+- id: c25_L0298_N1372
+  cosmology: c25
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 2057731181.1731822
+  nodes: 1
+  particle_mass: 1137540094.5365305
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 136882.8164421239
+    core_hours: 97479.52325644979
     h100_hours: 0.0
   priority: 184
-- id: c17_L0492_N1568
-  cosmology: c17
-  geometry: L0492_N1568
+- id: c26_L0298_N1372
+  cosmology: c26
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 2057731181.1731822
+  nodes: 1
+  particle_mass: 1137540094.5365305
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 136882.8164421239
+    core_hours: 97479.52325644979
     h100_hours: 0.0
   priority: 185
-- id: c18_L0492_N1568
-  cosmology: c18
-  geometry: L0492_N1568
+- id: c11_L0298_N1372
+  cosmology: c11
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 2057731181.1731822
+  nodes: 1
+  particle_mass: 682524056.7219183
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 136882.8164421239
+    core_hours: 102170.02072493425
     h100_hours: 0.0
   priority: 186
-- id: c19_L0369_N1701
-  cosmology: c19
-  geometry: L0369_N1701
+- id: c12_L0298_N1372
+  cosmology: c12
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 1133303976.3991034
+  nodes: 1
+  particle_mass: 682524056.7219183
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 184607.0340312585
+    core_hours: 102170.02072493425
     h100_hours: 0.0
   priority: 187
-- id: c20_L0369_N1701
-  cosmology: c20
-  geometry: L0369_N1701
+- id: c13_L0298_N1372
+  cosmology: c13
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 1133303976.3991034
+  nodes: 1
+  particle_mass: 682524056.7219183
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 184607.0340312585
+    core_hours: 102170.02072493425
     h100_hours: 0.0
   priority: 188
-- id: c21_L0369_N1701
-  cosmology: c21
-  geometry: L0369_N1701
+- id: c14_L0298_N1372
+  cosmology: c14
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 1133303976.3991034
+  nodes: 1
+  particle_mass: 682524056.7219183
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 184607.0340312585
+    core_hours: 102170.02072493425
     h100_hours: 0.0
   priority: 189
-- id: c22_L0369_N1701
-  cosmology: c22
-  geometry: L0369_N1701
+- id: c15_L0298_N1372
+  cosmology: c15
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 1133303976.3991034
+  nodes: 1
+  particle_mass: 682524056.7219183
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 184607.0340312585
+    core_hours: 102170.02072493425
     h100_hours: 0.0
   priority: 190
-- id: c23_L0369_N1701
-  cosmology: c23
-  geometry: L0369_N1701
+- id: c16_L0298_N1372
+  cosmology: c16
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 1133303976.3991034
+  nodes: 1
+  particle_mass: 682524056.7219183
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 184607.0340312585
+    core_hours: 102170.02072493425
     h100_hours: 0.0
   priority: 191
-- id: c24_L0369_N1701
-  cosmology: c24
-  geometry: L0369_N1701
+- id: c17_L0298_N1372
+  cosmology: c17
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 1133303976.3991034
+  nodes: 1
+  particle_mass: 682524056.7219183
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 184607.0340312585
+    core_hours: 102170.02072493425
     h100_hours: 0.0
   priority: 192
-- id: c25_L0369_N1701
-  cosmology: c25
-  geometry: L0369_N1701
+- id: c18_L0298_N1372
+  cosmology: c18
+  geometry: L0298_N1372
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
-  nodes: 2
-  particle_mass: 1133303976.3991034
+  nodes: 1
+  particle_mass: 682524056.7219183
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 184607.0340312585
+    core_hours: 102170.02072493425
     h100_hours: 0.0
   priority: 193
-- id: c26_L0369_N1701
-  cosmology: c26
-  geometry: L0369_N1701
+- id: c19_L0228_N1568
+  cosmology: c19
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 2
-  particle_mass: 1133303976.3991034
+  particle_mass: 341308120.2068759
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 184607.0340312585
+    core_hours: 162550.64081180276
     h100_hours: 0.0
   priority: 194
-- id: c11_L0369_N1701
-  cosmology: c11
-  geometry: L0369_N1701
+- id: c20_L0228_N1568
+  cosmology: c20
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 2
-  particle_mass: 679982385.8394622
+  particle_mass: 341308120.2068759
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 193487.11324269866
+    core_hours: 162550.64081180276
     h100_hours: 0.0
   priority: 195
-- id: c12_L0369_N1701
-  cosmology: c12
-  geometry: L0369_N1701
+- id: c21_L0228_N1568
+  cosmology: c21
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 2
-  particle_mass: 679982385.8394622
+  particle_mass: 341308120.2068759
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 193487.11324269866
+    core_hours: 162550.64081180276
     h100_hours: 0.0
   priority: 196
-- id: c13_L0369_N1701
-  cosmology: c13
-  geometry: L0369_N1701
+- id: c22_L0228_N1568
+  cosmology: c22
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 2
-  particle_mass: 679982385.8394622
+  particle_mass: 341308120.2068759
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 193487.11324269866
+    core_hours: 162550.64081180276
     h100_hours: 0.0
   priority: 197
-- id: c14_L0369_N1701
-  cosmology: c14
-  geometry: L0369_N1701
+- id: c23_L0228_N1568
+  cosmology: c23
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 2
-  particle_mass: 679982385.8394622
+  particle_mass: 341308120.2068759
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 193487.11324269866
+    core_hours: 162550.64081180276
     h100_hours: 0.0
   priority: 198
-- id: c15_L0369_N1701
-  cosmology: c15
-  geometry: L0369_N1701
+- id: c24_L0228_N1568
+  cosmology: c24
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 2
-  particle_mass: 679982385.8394622
+  particle_mass: 341308120.2068759
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 193487.11324269866
+    core_hours: 162550.64081180276
     h100_hours: 0.0
   priority: 199
-- id: c16_L0369_N1701
-  cosmology: c16
-  geometry: L0369_N1701
+- id: c25_L0228_N1568
+  cosmology: c25
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 2
-  particle_mass: 679982385.8394622
+  particle_mass: 341308120.2068759
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 193487.11324269866
+    core_hours: 162550.64081180276
     h100_hours: 0.0
   priority: 200
-- id: c17_L0369_N1701
-  cosmology: c17
-  geometry: L0369_N1701
+- id: c26_L0228_N1568
+  cosmology: c26
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 2
-  particle_mass: 679982385.8394622
+  particle_mass: 341308120.2068759
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 193487.11324269866
+    core_hours: 162550.64081180276
     h100_hours: 0.0
   priority: 201
-- id: c18_L0369_N1701
-  cosmology: c18
-  geometry: L0369_N1701
+- id: c11_L0228_N1568
+  cosmology: c11
+  geometry: L0228_N1568
   code: gadget4
   m_nu_eV: 0.0
   stage: corners
   nodes: 2
-  particle_mass: 679982385.8394622
+  particle_mass: 204784872.12412557
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 193487.11324269866
+    core_hours: 170372.2154744368
     h100_hours: 0.0
   priority: 202
+- id: c12_L0228_N1568
+  cosmology: c12
+  geometry: L0228_N1568
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 204784872.12412557
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 170372.2154744368
+    h100_hours: 0.0
+  priority: 203
+- id: c13_L0228_N1568
+  cosmology: c13
+  geometry: L0228_N1568
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 204784872.12412557
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 170372.2154744368
+    h100_hours: 0.0
+  priority: 204
+- id: c14_L0228_N1568
+  cosmology: c14
+  geometry: L0228_N1568
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 204784872.12412557
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 170372.2154744368
+    h100_hours: 0.0
+  priority: 205
+- id: c15_L0228_N1568
+  cosmology: c15
+  geometry: L0228_N1568
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 204784872.12412557
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 170372.2154744368
+    h100_hours: 0.0
+  priority: 206
+- id: c16_L0228_N1568
+  cosmology: c16
+  geometry: L0228_N1568
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 204784872.12412557
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 170372.2154744368
+    h100_hours: 0.0
+  priority: 207
+- id: c17_L0228_N1568
+  cosmology: c17
+  geometry: L0228_N1568
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 204784872.12412557
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 170372.2154744368
+    h100_hours: 0.0
+  priority: 208
+- id: c18_L0228_N1568
+  cosmology: c18
+  geometry: L0228_N1568
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 204784872.12412557
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 170372.2154744368
+    h100_hours: 0.0
+  priority: 209
 - id: c19_L0252_N1701
   cosmology: c19
   geometry: L0252_N1701
@@ -3761,7 +3870,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 203
+  priority: 210
 - id: c20_L0252_N1701
   cosmology: c20
   geometry: L0252_N1701
@@ -3775,7 +3884,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 204
+  priority: 211
 - id: c21_L0252_N1701
   cosmology: c21
   geometry: L0252_N1701
@@ -3789,7 +3898,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 205
+  priority: 212
 - id: c22_L0252_N1701
   cosmology: c22
   geometry: L0252_N1701
@@ -3803,7 +3912,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 206
+  priority: 213
 - id: c23_L0252_N1701
   cosmology: c23
   geometry: L0252_N1701
@@ -3817,7 +3926,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 207
+  priority: 214
 - id: c24_L0252_N1701
   cosmology: c24
   geometry: L0252_N1701
@@ -3831,7 +3940,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 208
+  priority: 215
 - id: c25_L0252_N1701
   cosmology: c25
   geometry: L0252_N1701
@@ -3845,7 +3954,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 209
+  priority: 216
 - id: c26_L0252_N1701
   cosmology: c26
   geometry: L0252_N1701
@@ -3859,7 +3968,7 @@ runs:
   predicted:
     core_hours: 205091.13893218062
     h100_hours: 0.0
-  priority: 210
+  priority: 217
 - id: c11_L0252_N1701
   cosmology: c11
   geometry: L0252_N1701
@@ -3873,7 +3982,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 211
+  priority: 218
 - id: c12_L0252_N1701
   cosmology: c12
   geometry: L0252_N1701
@@ -3887,7 +3996,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 212
+  priority: 219
 - id: c13_L0252_N1701
   cosmology: c13
   geometry: L0252_N1701
@@ -3901,7 +4010,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 213
+  priority: 220
 - id: c14_L0252_N1701
   cosmology: c14
   geometry: L0252_N1701
@@ -3915,7 +4024,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 214
+  priority: 221
 - id: c15_L0252_N1701
   cosmology: c15
   geometry: L0252_N1701
@@ -3929,7 +4038,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 215
+  priority: 222
 - id: c16_L0252_N1701
   cosmology: c16
   geometry: L0252_N1701
@@ -3943,7 +4052,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 216
+  priority: 223
 - id: c17_L0252_N1701
   cosmology: c17
   geometry: L0252_N1701
@@ -3957,7 +4066,7 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 217
+  priority: 224
 - id: c18_L0252_N1701
   cosmology: c18
   geometry: L0252_N1701
@@ -3971,7 +4080,231 @@ runs:
   predicted:
     core_hours: 214956.55694747614
     h100_hours: 0.0
-  priority: 218
+  priority: 225
+- id: c19_L0171_N1701
+  cosmology: c19
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 112786117.0633254
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 229776.40030951242
+    h100_hours: 0.0
+  priority: 226
+- id: c20_L0171_N1701
+  cosmology: c20
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 112786117.0633254
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 229776.40030951242
+    h100_hours: 0.0
+  priority: 227
+- id: c21_L0171_N1701
+  cosmology: c21
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 112786117.0633254
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 229776.40030951242
+    h100_hours: 0.0
+  priority: 228
+- id: c22_L0171_N1701
+  cosmology: c22
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 112786117.0633254
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 229776.40030951242
+    h100_hours: 0.0
+  priority: 229
+- id: c23_L0171_N1701
+  cosmology: c23
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 112786117.0633254
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 229776.40030951242
+    h100_hours: 0.0
+  priority: 230
+- id: c24_L0171_N1701
+  cosmology: c24
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 112786117.0633254
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 229776.40030951242
+    h100_hours: 0.0
+  priority: 231
+- id: c25_L0171_N1701
+  cosmology: c25
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 112786117.0633254
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 229776.40030951242
+    h100_hours: 0.0
+  priority: 232
+- id: c26_L0171_N1701
+  cosmology: c26
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 112786117.0633254
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 229776.40030951242
+    h100_hours: 0.0
+  priority: 233
+- id: c11_L0171_N1701
+  cosmology: c11
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 67671670.23799524
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 240832.72873588206
+    h100_hours: 0.0
+  priority: 234
+- id: c12_L0171_N1701
+  cosmology: c12
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 67671670.23799524
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 240832.72873588206
+    h100_hours: 0.0
+  priority: 235
+- id: c13_L0171_N1701
+  cosmology: c13
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 67671670.23799524
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 240832.72873588206
+    h100_hours: 0.0
+  priority: 236
+- id: c14_L0171_N1701
+  cosmology: c14
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 67671670.23799524
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 240832.72873588206
+    h100_hours: 0.0
+  priority: 237
+- id: c15_L0171_N1701
+  cosmology: c15
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 67671670.23799524
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 240832.72873588206
+    h100_hours: 0.0
+  priority: 238
+- id: c16_L0171_N1701
+  cosmology: c16
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 67671670.23799524
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 240832.72873588206
+    h100_hours: 0.0
+  priority: 239
+- id: c17_L0171_N1701
+  cosmology: c17
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 67671670.23799524
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 240832.72873588206
+    h100_hours: 0.0
+  priority: 240
+- id: c18_L0171_N1701
+  cosmology: c18
+  geometry: L0171_N1701
+  code: gadget4
+  m_nu_eV: 0.0
+  stage: corners
+  nodes: 2
+  particle_mass: 67671670.23799524
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 240832.72873588206
+    h100_hours: 0.0
+  priority: 241
 - id: c00_L1334_N0315_pkd000
   cosmology: c00
   geometry: L1334_N0315
@@ -3985,7 +4318,7 @@ runs:
   predicted:
     core_hours: 405.32883857628065
     h100_hours: 0.29571439249868087
-  priority: 219
+  priority: 242
 - id: c00_L1334_N0315_pkd006
   cosmology: c00
   geometry: L1334_N0315
@@ -3999,7 +4332,7 @@ runs:
   predicted:
     core_hours: 405.32883857628065
     h100_hours: 0.29571439249868087
-  priority: 220
+  priority: 243
 - id: c00_L1334_N0315_pkd030
   cosmology: c00
   geometry: L1334_N0315
@@ -4013,91 +4346,133 @@ runs:
   predicted:
     core_hours: 405.32883857628065
     h100_hours: 0.29571439249868087
-  priority: 221
-- id: c00_L2034_N0405_pkd000
+  priority: 244
+- id: c00_L1334_N0686_pkd000
   cosmology: c00
-  geometry: L2034_N0405
+  geometry: L1334_N0686
   code: pkdgrav3
   m_nu_eV: 0.0
   stage: neutrinos
   nodes: 1
-  particle_mass: 10859903046064.53
+  particle_mass: 630424835115.589
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 815.6971907208133
-    h100_hours: 0.5467529414632463
-  priority: 222
-- id: c00_L2034_N0405_pkd006
+    core_hours: 5189.67227344751
+    h100_hours: 3.0543102387338092
+  priority: 245
+- id: c00_L1334_N0686_pkd006
   cosmology: c00
-  geometry: L2034_N0405
+  geometry: L1334_N0686
   code: pkdgrav3
   m_nu_eV: 0.06
   stage: neutrinos
   nodes: 1
-  particle_mass: 10859903046064.53
+  particle_mass: 630424835115.589
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 815.6971907208133
-    h100_hours: 0.5467529414632463
-  priority: 223
-- id: c00_L2034_N0405_pkd030
+    core_hours: 5189.67227344751
+    h100_hours: 3.0543102387338092
+  priority: 246
+- id: c00_L1334_N0686_pkd030
   cosmology: c00
-  geometry: L2034_N0405
+  geometry: L1334_N0686
   code: pkdgrav3
   m_nu_eV: 0.3
   stage: neutrinos
   nodes: 1
-  particle_mass: 10859903046064.53
+  particle_mass: 630424835115.589
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 815.6971907208133
-    h100_hours: 0.5467529414632463
-  priority: 224
-- id: c00_L3103_N0512_pkd000
+    core_hours: 5189.67227344751
+    h100_hours: 3.0543102387338092
+  priority: 247
+- id: c00_L2034_N0875_pkd000
   cosmology: c00
-  geometry: L3103_N0512
+  geometry: L2034_N0875
   code: pkdgrav3
   m_nu_eV: 0.0
   stage: neutrinos
   nodes: 1
-  particle_mass: 19084184904138.72
+  particle_mass: 1076878877612.33
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1551.8128699453384
-    h100_hours: 0.947411885780816
-  priority: 225
-- id: c00_L3103_N0512_pkd006
+    core_hours: 10174.772142034906
+    h100_hours: 5.513789951574276
+  priority: 248
+- id: c00_L2034_N0875_pkd006
   cosmology: c00
-  geometry: L3103_N0512
+  geometry: L2034_N0875
   code: pkdgrav3
   m_nu_eV: 0.06
   stage: neutrinos
   nodes: 1
-  particle_mass: 19084184904138.72
+  particle_mass: 1076878877612.33
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1551.8128699453384
-    h100_hours: 0.947411885780816
-  priority: 226
-- id: c00_L3103_N0512_pkd030
+    core_hours: 10174.772142034906
+    h100_hours: 5.513789951574276
+  priority: 249
+- id: c00_L2034_N0875_pkd030
   cosmology: c00
-  geometry: L3103_N0512
+  geometry: L2034_N0875
   code: pkdgrav3
   m_nu_eV: 0.3
   stage: neutrinos
   nodes: 1
-  particle_mass: 19084184904138.72
+  particle_mass: 1076878877612.33
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 1551.8128699453384
-    h100_hours: 0.947411885780816
-  priority: 227
+    core_hours: 10174.772142034906
+    h100_hours: 5.513789951574276
+  priority: 250
+- id: c00_L3103_N1120_pkd000
+  cosmology: c00
+  geometry: L3103_N1120
+  code: pkdgrav3
+  m_nu_eV: 0.0
+  stage: neutrinos
+  nodes: 1
+  particle_mass: 1823179507110.2554
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 20160.866761166464
+    h100_hours: 9.917061670618283
+  priority: 251
+- id: c00_L3103_N1120_pkd006
+  cosmology: c00
+  geometry: L3103_N1120
+  code: pkdgrav3
+  m_nu_eV: 0.06
+  stage: neutrinos
+  nodes: 1
+  particle_mass: 1823179507110.2554
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 20160.866761166464
+    h100_hours: 9.917061670618283
+  priority: 252
+- id: c00_L3103_N1120_pkd030
+  cosmology: c00
+  geometry: L3103_N1120
+  code: pkdgrav3
+  m_nu_eV: 0.3
+  stage: neutrinos
+  nodes: 1
+  particle_mass: 1823179507110.2554
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 20160.866761166464
+    h100_hours: 9.917061670618283
+  priority: 253
 - id: c00_L1060_N1008_pkd000
   cosmology: c00
   geometry: L1060_N1008
@@ -4111,7 +4486,7 @@ runs:
   predicted:
     core_hours: 20748.46643057244
     h100_hours: 30.25052083567118
-  priority: 228
+  priority: 254
 - id: c00_L1060_N1008_pkd006
   cosmology: c00
   geometry: L1060_N1008
@@ -4125,7 +4500,7 @@ runs:
   predicted:
     core_hours: 20748.46643057244
     h100_hours: 30.25052083567118
-  priority: 229
+  priority: 255
 - id: c00_L1060_N1008_pkd030
   cosmology: c00
   geometry: L1060_N1008
@@ -4139,175 +4514,133 @@ runs:
   predicted:
     core_hours: 20748.46643057244
     h100_hours: 30.25052083567118
-  priority: 230
-- id: c00_L0842_N1225_pkd000
+  priority: 256
+- id: c00_L0390_N1225_pkd000
   cosmology: c00
-  geometry: L0842_N1225
+  geometry: L0390_N1225
   code: pkdgrav3
   m_nu_eV: 0.0
   stage: neutrinos
   nodes: 1
-  particle_mass: 27839804442.729614
+  particle_mass: 2766455743.000177
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 42672.30534923348
+    core_hours: 52771.37518604024
     h100_hours: 76.85509760755271
-  priority: 231
-- id: c00_L0842_N1225_pkd006
+  priority: 257
+- id: c00_L0390_N1225_pkd006
   cosmology: c00
-  geometry: L0842_N1225
+  geometry: L0390_N1225
   code: pkdgrav3
   m_nu_eV: 0.06
   stage: neutrinos
   nodes: 1
-  particle_mass: 27839804442.729614
+  particle_mass: 2766455743.000177
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 42672.30534923348
+    core_hours: 52771.37518604024
     h100_hours: 76.85509760755271
-  priority: 232
-- id: c00_L0842_N1225_pkd030
+  priority: 258
+- id: c00_L0390_N1225_pkd030
   cosmology: c00
-  geometry: L0842_N1225
+  geometry: L0390_N1225
   code: pkdgrav3
   m_nu_eV: 0.3
   stage: neutrinos
   nodes: 1
-  particle_mass: 27839804442.729614
+  particle_mass: 2766455743.000177
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 42672.30534923348
+    core_hours: 52771.37518604024
     h100_hours: 76.85509760755271
-  priority: 233
-- id: c00_L0644_N1372_pkd000
+  priority: 259
+- id: c00_L0298_N1372_pkd000
   cosmology: c00
-  geometry: L0644_N1372
+  geometry: L0298_N1372
   code: pkdgrav3
   m_nu_eV: 0.0
   stage: neutrinos
   nodes: 1
-  particle_mass: 8866116628.178566
+  particle_mass: 878465338.0058358
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 67739.42995939757
+    core_hours: 83793.50331074854
     h100_hours: 147.466189638766
-  priority: 234
-- id: c00_L0644_N1372_pkd006
+  priority: 260
+- id: c00_L0298_N1372_pkd006
   cosmology: c00
-  geometry: L0644_N1372
+  geometry: L0298_N1372
   code: pkdgrav3
   m_nu_eV: 0.06
   stage: neutrinos
   nodes: 1
-  particle_mass: 8866116628.178566
+  particle_mass: 878465338.0058358
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 67739.42995939757
+    core_hours: 83793.50331074854
     h100_hours: 147.466189638766
-  priority: 235
-- id: c00_L0644_N1372_pkd030
+  priority: 261
+- id: c00_L0298_N1372_pkd030
   cosmology: c00
-  geometry: L0644_N1372
+  geometry: L0298_N1372
   code: pkdgrav3
   m_nu_eV: 0.3
   stage: neutrinos
   nodes: 1
-  particle_mass: 8866116628.178566
+  particle_mass: 878465338.0058358
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 67739.42995939757
+    core_hours: 83793.50331074854
     h100_hours: 147.466189638766
-  priority: 236
-- id: c00_L0492_N1568_pkd000
+  priority: 262
+- id: c00_L0228_N1568_pkd000
   cosmology: c00
-  geometry: L0492_N1568
+  geometry: L0228_N1568
   code: pkdgrav3
   m_nu_eV: 0.0
   stage: neutrinos
   nodes: 1
-  particle_mass: 2648471507.7683167
+  particle_mass: 263575195.82975993
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 115034.1057586114
+    core_hours: 142239.09202856442
     h100_hours: 305.92028156475516
-  priority: 237
-- id: c00_L0492_N1568_pkd006
+  priority: 263
+- id: c00_L0228_N1568_pkd006
   cosmology: c00
-  geometry: L0492_N1568
+  geometry: L0228_N1568
   code: pkdgrav3
   m_nu_eV: 0.06
   stage: neutrinos
   nodes: 1
-  particle_mass: 2648471507.7683167
+  particle_mass: 263575195.82975993
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 115034.1057586114
+    core_hours: 142239.09202856442
     h100_hours: 305.92028156475516
-  priority: 238
-- id: c00_L0492_N1568_pkd030
+  priority: 264
+- id: c00_L0228_N1568_pkd030
   cosmology: c00
-  geometry: L0492_N1568
+  geometry: L0228_N1568
   code: pkdgrav3
   m_nu_eV: 0.3
   stage: neutrinos
   nodes: 1
-  particle_mass: 2648471507.7683167
+  particle_mass: 263575195.82975993
   catalogues: none
   lightcone: true
   predicted:
-    core_hours: 115034.1057586114
+    core_hours: 142239.09202856442
     h100_hours: 305.92028156475516
-  priority: 239
-- id: c00_L0369_N1701_pkd000
-  cosmology: c00
-  geometry: L0369_N1701
-  code: pkdgrav3
-  m_nu_eV: 0.0
-  stage: neutrinos
-  nodes: 1
-  particle_mass: 875193995.7742077
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 165283.87728613475
-    h100_hours: 528.0547234999277
-  priority: 240
-- id: c00_L0369_N1701_pkd006
-  cosmology: c00
-  geometry: L0369_N1701
-  code: pkdgrav3
-  m_nu_eV: 0.06
-  stage: neutrinos
-  nodes: 1
-  particle_mass: 875193995.7742077
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 165283.87728613475
-    h100_hours: 528.0547234999277
-  priority: 241
-- id: c00_L0369_N1701_pkd030
-  cosmology: c00
-  geometry: L0369_N1701
-  code: pkdgrav3
-  m_nu_eV: 0.3
-  stage: neutrinos
-  nodes: 1
-  particle_mass: 875193995.7742077
-  catalogues: none
-  lightcone: true
-  predicted:
-    core_hours: 165283.87728613475
-    h100_hours: 528.0547234999277
-  priority: 242
+  priority: 265
 - id: c00_L0252_N1701_pkd000
   cosmology: c00
   geometry: L0252_N1701
@@ -4321,7 +4654,7 @@ runs:
   predicted:
     core_hours: 186752.29904026896
     h100_hours: 721.1566122373017
-  priority: 243
+  priority: 266
 - id: c00_L0252_N1701_pkd006
   cosmology: c00
   geometry: L0252_N1701
@@ -4335,7 +4668,7 @@ runs:
   predicted:
     core_hours: 186752.29904026896
     h100_hours: 721.1566122373017
-  priority: 244
+  priority: 267
 - id: c00_L0252_N1701_pkd030
   cosmology: c00
   geometry: L0252_N1701
@@ -4349,25 +4682,67 @@ runs:
   predicted:
     core_hours: 186752.29904026896
     h100_hours: 721.1566122373017
-  priority: 245
+  priority: 268
+- id: c00_L0171_N1701_pkd000
+  cosmology: c00
+  geometry: L0171_N1701
+  code: pkdgrav3
+  m_nu_eV: 0.0
+  stage: neutrinos
+  nodes: 1
+  particle_mass: 87099078.90215304
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 204372.68127657467
+    h100_hours: 528.0547234999277
+  priority: 269
+- id: c00_L0171_N1701_pkd006
+  cosmology: c00
+  geometry: L0171_N1701
+  code: pkdgrav3
+  m_nu_eV: 0.06
+  stage: neutrinos
+  nodes: 1
+  particle_mass: 87099078.90215304
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 204372.68127657467
+    h100_hours: 528.0547234999277
+  priority: 270
+- id: c00_L0171_N1701_pkd030
+  cosmology: c00
+  geometry: L0171_N1701
+  code: pkdgrav3
+  m_nu_eV: 0.3
+  stage: neutrinos
+  nodes: 1
+  particle_mass: 87099078.90215304
+  catalogues: none
+  lightcone: true
+  predicted:
+    core_hours: 204372.68127657467
+    h100_hours: 528.0547234999277
+  priority: 271
 totals:
   planck:
-    runs: 17
-    core_hours: 27582663.952929087
+    runs: 18
+    core_hours: 27737903.47162341
     h100_hours: 0.0
   axial:
-    runs: 58
-    core_hours: 4162883.9331861134
+    runs: 64
+    core_hours: 5094320.163346551
     h100_hours: 0.0
   corners:
-    runs: 144
-    core_hours: 11095359.51271407
+    runs: 160
+    core_hours: 13579184.75577931
     h100_hours: 0.0
   neutrinos:
-    runs: 27
-    core_hours: 1803009.9681703832
-    h100_hours: 5434.479913811152
+    runs: 30
+    core_hours: 2179824.1718639834
+    h100_hours: 5485.452904912198
   all:
-    runs: 246
-    core_hours: 44643917.366999656
-    h100_hours: 5434.479913811152
+    runs: 272
+    core_hours: 48591232.56261325
+    h100_hours: 5485.452904912198

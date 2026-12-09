@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- D44: `suite/suite.yaml` has the ratio geometries `L0171_N1701`, `L0228_N1568`, `L0298_N1372`, `L0390_N1225`, `L1334_N0686`, `L2034_N0875` and `L3103_N1120` in place of seven of D30, keeps `L1334_N0315`, and every ratio box serves b and dn/dM from 200 particles: 272 runs; `geometry.geometries(d30=True)` returns the geometries of D30, `geometry.law_core_hours` the predicted cost of a new geometry.
 - `tools/ratio_variants_page.py` writes `docs/validation/ratio_variants.md`: the error budget at 200 particles and the extra cost of ratio boxes changed to meet it; `make -C docs ratio-variants`.
 - `prod_dmo_nbody.suite.errors`: the statistical errors of the suite on b, dn/dM and c per window at a particle cut of the ratio boxes, from the feasibility's scripts/70; a window without a ratio box is unresolved; `tools/error_budget_page.py` writes `docs/validation/error_budget.md`; `make -C docs error-budget`.
 - `tools/r1_cut_page.py`: the tolerance on dn/dM is the lower edge of each range, constant in mass (0.157 per cent below 10^13 Msun/h, 0.615 above), in place of an interpolation in mass between the edges.

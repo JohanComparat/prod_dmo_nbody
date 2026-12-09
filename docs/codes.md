@@ -32,7 +32,7 @@ On Kraken the builds run on a compute node of the kind the jobs use, since they 
 
 ## Patch of N-GenIC for odd grids
 
-Six geometries of the suite have an odd $N$, 135 of the 246 runs.
+Six geometries of the suite have an odd $N$, 135 of the 272 runs.
 On an odd grid, the N-GenIC of GADGET-4 leaves column $N/2$ of the phases and of the seed table unset, which gives NaN displacements.
 Every GADGET-4 build copies the source into its directory and applies `nbody/gadget4/ngenic_odd_n.patch` to the copy.
 The patch leaves an even grid bit-identical.

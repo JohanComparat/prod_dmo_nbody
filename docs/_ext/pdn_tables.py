@@ -2,7 +2,7 @@
 
 Every number a page shows about the suite or the sites comes from here, so that no page carries a
 hand-typed copy:
-  _generated/suite_geometries.md   the 17 box geometries
+  _generated/suite_geometries.md   the box geometries
   _generated/suite_cosmologies.md  the 27 cosmologies
   _generated/suite_stages.md       runs and predicted cost per stage
   _generated/sites.md              the PDN_* variables and their default on each site

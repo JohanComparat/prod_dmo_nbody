@@ -3,7 +3,7 @@
 
     python tools/ratio_variants_page.py [--feasibility ~/software/cog-prop-wp1-feasibilty]
 
-Each variant replaces (or adds to) ratio geometries of `suite/suite.yaml`; the budget at 200 particles is that of
+Each variant replaces (or adds to) ratio geometries of D30 (`geometry.geometries(d30=True)`); the budget at 200 particles is that of
 `tools/error_budget_page.py` (`prod_dmo_nbody.suite.errors`).  The cost of a GADGET-4 run is the Kraken law of the
 feasibility study, 10^-3.59 m_p^-0.092 core-h per particle, which gives the frozen predictions of the ratio runs
 to 1 per cent; a PKDGRAV3 run scales its predicted core-h by the same law and its H100-h by N^3.  Every number the
@@ -35,8 +35,7 @@ FACTOR = 10 ** (1 / 3)
 CLUSTERS = ("L1334_N0315", "L2034_N0405", "L3103_N0512")
 GALAXIES = ("L0369_N1701", "L0492_N1568", "L0644_N1372", "L0842_N1225")
 VOLUMES = (0.1, 0.2, 0.3, 0.5, 1.0)
-LAW = (-3.59, -0.092)
-"""Core-hours per particle of a GADGET-4 run on Kraken, 10^a m_p^b (feasibility docs/24_suite_errors.md)."""
+LAW = G.COST_LAW
 
 
 def name(box, n):
@@ -52,10 +51,17 @@ def lighter(g, v):
 def measure(feasibility):
     suite = spec.load(ROOT / "suite" / "suite.yaml")
     cos = {c["id"]: c for c in suite["cosmologies"]}["c00"]
-    geo = {g["name"]: g for g in suite["geometries"]}
-    runs = collections.defaultdict(list)
-    for r in suite["runs"]:
-        runs[r["geometry"]].append(r)
+    geo = {g.name: {"name": g.name, "set": g.set, "box": g.box, "N": g.n, "masses": list(g.masses)} for g in G.geometries(d30=True)}
+    feas = G.feasibility()
+    pkd_per = feas["neutrinos"]["per_geometry"]
+    n_masses = len(feas["neutrinos"]["masses_eV"])
+    ids = [c["id"] for c in suite["cosmologies"]]
+    gad = collections.defaultdict(list)
+    for n, g in geo.items():
+        for c in ids:
+            if (g["set"] == "ratio" and (c not in spec.DROPPED or n in spec.DROPPED_KEEP)) or (g["set"] == "reference" and c == "c00"):
+                gad[n].append(feas["core_hours"][f"{c}_{n}"])
+    total = sum(sum(v) for v in gad.values()) + n_masses * sum(v["core_hours"] for v in pkd_per.values())
     budget = json.loads((Path(feasibility) / "results" / "33_error_budget.json").read_text())["per_mass"]
     slnc = np.interp(B.LOG10M, [float(k) for k in budget], [v["sigma_lnc"] for v in budget.values()])
     win, k, pk = B.theory(cos)
@@ -74,15 +80,13 @@ def measure(feasibility):
 
     def cost(old, new):
         """Return the extra cost of running geometry `new` (box, N) in place of `old` (a name, or None for an added box)."""
-        rs = runs[old] if old else [r for r in runs[GALAXIES[0]] if r["code"] == "gadget4"]  # an added box runs at the cosmologies of a ratio box, without PKDGRAV3
+        n_runs = len(gad[old or GALAXIES[0]])  # an added box runs at the cosmologies of a ratio box, without PKDGRAV3
         g0 = (geo[old]["box"], geo[old]["N"]) if old else None
-        gad = [r for r in rs if r["code"] == "gadget4"]
-        pkd = [r for r in rs if r["code"] == "pkdgrav3"]
-        core = len(gad) * (law(*new) - (law(*g0) if g0 else 0.0))
+        core = n_runs * (law(*new) - (law(*g0) if g0 else 0.0))
         if g0:
             f, fn = law(*new) / law(*g0), (new[1] / g0[1]) ** 3
-            core += sum(r["predicted"]["core_hours"] for r in pkd) * (f - 1)
-            h100 = sum(r["predicted"]["h100_hours"] for r in pkd) * (fn - 1)
+            core += n_masses * pkd_per[old]["core_hours"] * (f - 1)
+            h100 = n_masses * pkd_per[old]["h100_hours"] * (fn - 1)
         else:
             h100 = 0.0
         return core, h100
@@ -111,8 +115,7 @@ def measure(feasibility):
     for v in (0.1, 0.5):
         out.append(variant(f"clusters, and galaxy boxes added at v = {v:g}", cl, add=[lighter(geo[n], v) for n in GALAXIES]))
     lower_edge = {n: 10 ** (geo[n]["masses"][0]["log10M"][0] - E.HALF_DEX) / mp(*cl[n]) for n in CLUSTERS}
-    total = sum(r["predicted"]["core_hours"] for r in suite["runs"])
-    done = {n: sum(1 for r in runs[n]) for n in CLUSTERS}
+    done = {n: len(gad[n]) for n in CLUSTERS}
     return {"n_cut": N_CUT, "law": list(LAW), "suite_core_hours": total, "variants": out,
             "clusters_lower_edge_particles": lower_edge, "cluster_runs": done}
 
@@ -128,7 +131,7 @@ def page(res):
          "A cluster box keeps its side and takes 10^(1/3) times its particles per dimension, so that its first window again holds 200 particles at its lower edge, as it held 20.",
          "A galaxy box (L0369 to L0842) takes particles ten times lighter at a fraction v of its volume: v = 0.1 keeps its N in a side 2.15 times smaller, v = 1 keeps its side with 2.15 times its N.",
          f"The cost of a GADGET-4 run is the Kraken law of the feasibility study, 10^{res['law'][0]} m_p^{res['law'][1]} core-h per particle, which gives the frozen predictions of the ratio runs to 1 per cent; the PKDGRAV3 runs of a geometry scale their core-h by the same law and their H100-h by N^3.",
-         f"The analysis took 1.4–2.5 times the predicted cost of a whole run on the D38 set (R19), so these costs are floors, like the {res['suite_core_hours']:.3g} core-h of the frozen suite.", "",
+         f"The analysis took 1.4–2.5 times the predicted cost of a whole run on the D38 set (R19), so these costs are floors, like the {res['suite_core_hours']:.3g} core-h of the suite of D30.", "",
          "## Variants", "",
          "| variant | extra core-h | extra H100-h | b, galaxy hosts (%) | dn/dM, galaxy hosts (%) | dn/dM, clusters (%) | c (%) | windows above the lower edge | windows unresolved |",
          "|---|---|---|---|---|---|---|---|---|"]

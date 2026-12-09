@@ -133,11 +133,11 @@ def test_production_runs_need_a_certificate(tmp_path):
     cert.write_text("{}")
     (job,) = submit(run, site=s, scheduler=oar, git_hash="abc-deployed")
     assert job.id == "100" and oar._run.calls[1][6] == "/nodes=1,walltime=48:00:00"
-    with pytest.raises(SubmitError, match=r"c00_L0492_N1568 runs on 2 nodes: no certificate of abc-deployed on several "
+    with pytest.raises(SubmitError, match=r"c00_L0228_N1568 runs on 2 nodes: no certificate of abc-deployed on several "
                                           r"nodes \(.*certificates/abc.multinode.json\)"):
-        submit("c00_L0492_N1568", site=s, scheduler=oar, git_hash="abc-deployed")
+        submit("c00_L0228_N1568", site=s, scheduler=oar, git_hash="abc-deployed")
     certificate(tmp_path / "data", "abc", multinode=True).write_text("{}")
-    (job,) = submit("c00_L0492_N1568", site=s, scheduler=oar, git_hash="abc-deployed")
+    (job,) = submit("c00_L0228_N1568", site=s, scheduler=oar, git_hash="abc-deployed")
     assert oar._run.calls[-1][6] == "/nodes=2,walltime=48:00:00"
     with pytest.raises(KeyError):
         submit("c99_L0001_N0001", site=s, scheduler=oar, suite_path=spec.DEFAULT_PATH, git_hash="abc")

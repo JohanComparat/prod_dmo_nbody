@@ -13,23 +13,24 @@ def test_committed_suite_agrees_with_the_code():
     assert spec.check() == []
 
 
-def test_246_runs_by_stage_with_the_budget_less_the_dropped_runs(frozen):
+def test_272_runs_by_stage_with_the_budget_less_the_dropped_runs_plus_d44(frozen):
     t = frozen["totals"]
-    assert [t[s]["runs"] for s in spec.STAGES] == [17, 58, 144, 27]
-    assert t["all"]["runs"] == len(frozen["runs"]) == 246
-    assert t["all"]["core_hours"] == pytest.approx(4.46e7, rel=5e-3)
-    assert t["all"]["h100_hours"] == pytest.approx(5434, abs=1)
+    assert [t[s]["runs"] for s in spec.STAGES] == [18, 64, 160, 30]
+    assert t["all"]["runs"] == len(frozen["runs"]) == 272
+    assert t["all"]["core_hours"] == pytest.approx(4.86e7, rel=5e-3)
+    assert t["all"]["h100_hours"] == pytest.approx(5485, abs=1)
     feas = geometry.feasibility()
     dropped = sum(h for r, h in feas["core_hours"].items()
                   if r[:3] in spec.DROPPED and r[4:] not in spec.DROPPED_KEEP)
     assert dropped == pytest.approx(2.77e6, rel=5e-3)
-    assert t["all"]["core_hours"] == pytest.approx(feas["totals"]["core_hours_total"] - dropped, rel=1e-9)
+    d30 = feas["totals"]["core_hours_total"] - dropped  # 4.46e7, the suite of D39
+    assert t["all"]["core_hours"] - d30 == pytest.approx(3.95e6, rel=5e-3)  # D44
 
 
 def test_run_ids_are_unique_and_priorities_follow_stage_then_cost(frozen):
     runs = frozen["runs"]
-    assert len({r["id"] for r in runs}) == 246
-    assert [r["priority"] for r in runs] == list(range(246))
+    assert len({r["id"] for r in runs}) == 272
+    assert [r["priority"] for r in runs] == list(range(272))
     keys = [(spec.STAGES.index(r["stage"]), r["predicted"]["core_hours"]) for r in runs]
     assert keys == sorted(keys)
     assert runs[0]["id"] == "c00_L1334_N0315"  # the pilot
@@ -59,7 +60,7 @@ def test_neutrino_runs_are_the_planck_ratio_boxes_at_three_masses(frozen):
 def test_policies_lightcones_everywhere_full_catalogues_for_planck_gadget(frozen):
     assert all(r["lightcone"] for r in frozen["runs"])
     full = [r["id"] for r in frozen["runs"] if r["catalogues"] == "full"]
-    assert len(full) == 17
+    assert len(full) == 18
     assert all(r.startswith("c00_") and "_pkd" not in r for r in full)
 
 

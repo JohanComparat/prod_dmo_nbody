@@ -6,9 +6,10 @@
 verifies that the committed file still equals what the code builds.
 Every run records the sha256 of the file it was set up from.
 
-The suite has 246 runs: the nine ratio geometries at each of 23 cosmologies (207), the cheapest ratio
-geometry at the four cosmologies of :data:`DROPPED` (4), the eight reference geometries at Planck (8), and
-the nine ratio geometries at Planck rerun with PKDGRAV3 at each neutrino mass (27).
+The suite has 272 runs: the ten ratio geometries of D44 at each of 23 cosmologies (230), ``L1334_N0315`` at the
+four cosmologies of :data:`DROPPED` (4), the eight reference geometries at Planck (8), and the ten ratio
+geometries at Planck rerun with PKDGRAV3 at each neutrino mass (30).
+A geometry of D44 takes the predicted cost of :func:`~prod_dmo_nbody.suite.geometry.law_core_hours`.
 Every run starts from fixed amplitudes (policy ``initial_conditions``).
 Runs are ordered by stage (planck, axial, corners, neutrinos) and, within a stage, by predicted cost, so
 that the cheapest run of a stage goes first.
@@ -69,13 +70,22 @@ def build():
 
     runs = []
 
+    replaced = {f"L{round(box):04d}_N{n:04d}": old for old, (box, n) in geometry.D44.items()}
+    d30 = {g.name: g for g in geometry.geometries(d30=True)}
+
     def add(c, g, code="gadget4", mnu=0.0):
         rid = runid.make(c["id"], g.name, code, mnu)
         if code == "gadget4":
-            pred = {"core_hours": feas["core_hours"][rid], "h100_hours": 0.0}
-        else:
+            core = feas["core_hours"].get(rid) or geometry.law_core_hours(g.box, g.n, c["omega_m"])
+            pred = {"core_hours": core, "h100_hours": 0.0}
+        elif g.name in feas["neutrinos"]["per_geometry"]:
             per = feas["neutrinos"]["per_geometry"][g.name]
             pred = {"core_hours": per["core_hours"], "h100_hours": per["h100_hours"]}
+        else:  # a geometry of D44: the PKDGRAV3 runs of the one it replaces, scaled by the cost law and by N^3
+            old = d30[replaced[g.name]]
+            per = feas["neutrinos"]["per_geometry"][old.name]
+            f = geometry.law_core_hours(g.box, g.n) / geometry.law_core_hours(old.box, old.n)
+            pred = {"core_hours": per["core_hours"] * f, "h100_hours": per["h100_hours"] * (g.n / old.n) ** 3}
         runs.append({
             "id": rid, "cosmology": c["id"], "geometry": g.name, "code": code, "m_nu_eV": mnu,
             "stage": _stage(c, code), "nodes": g.nodes if code == "gadget4" else 1,

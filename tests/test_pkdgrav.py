@@ -115,10 +115,10 @@ def test_class_route_of_a_massive_neutrino_run(suite):
 
 
 def test_odd_n_is_accepted(suite):
-    """PKDGRAV3 makes its own initial conditions, so the odd N of five neutrino geometries need no N-GenIC."""
+    """PKDGRAV3 makes its own initial conditions, so the odd N of the neutrino geometries need no N-GenIC."""
     odd = sorted({g["N"] for g in suite["geometries"] for r in suite["runs"]
                   if r["code"] == "pkdgrav3" and r["geometry"] == g["name"] and g["N"] % 2})
-    assert odd == [315, 405, 1225, 1701]
+    assert odd == [315, 875, 1225, 1701]
     big = resolve(env=dict(HOME="/h", USER="u", PDN_SITE="kraken-gpu", PDN_PROJECT="p", PDN_CORES_PER_NODE="24",
                            PDN_MEM_PER_NODE_GB="700"))
     p = cfg.read_params(run_config.files(suite, "c00_L0252_N1701_pkd000", big, "abc")["run.par"])
