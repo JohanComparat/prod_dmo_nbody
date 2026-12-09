@@ -59,3 +59,47 @@ def test_run_checked_carries_the_exit_code(tmp_path):
     with pytest.raises(RuntimeError) as err:
         codes.run_checked(["sh", "-c", "exit 3"], tmp_path, tmp_path / "x.log", "sh")
     assert err.value.returncode == 3
+
+
+def nodes_stage(tmp_path, monkeypatch, fail_at, per_node=None):
+    """Return a stand-in for Nbody on several nodes whose `on_nodes` fails with `fail_at` {ranks per node: exit}."""
+    tried = []
+
+    def on_nodes(module, args, name, per_node=1):
+        tried.append(per_node)
+        rc = fail_at.get(per_node, 0)
+        if rc:
+            err = RuntimeError(f"{module} failed (exit {rc})")
+            err.returncode = rc
+            raise err
+        info = Path(args[args.index("--info") + 1])
+        info.write_text(json.dumps({"product": "out_007.h5", "info": {"ranks": 3 * per_node}}))
+        Path(args[args.index("--inventory") + 1]).write_text("{}")
+
+    if per_node is None:
+        monkeypatch.delenv("PDN_ANALYSIS_RANKS_PER_NODE", raising=False)
+    else:
+        monkeypatch.setenv("PDN_ANALYSIS_RANKS_PER_NODE", str(per_node))
+    ctx = SimpleNamespace(id="c00_L2713_N1875", suite_path=tmp_path / "suite.yaml", layout=None)
+    self = SimpleNamespace(ctx=ctx, work=tmp_path, nodes=object(), on_nodes=on_nodes)
+    return self, tried
+
+
+def test_an_analysis_on_several_nodes_killed_for_memory_runs_again_with_half_the_ranks_per_node(tmp_path, monkeypatch):
+    self, tried = nodes_stage(tmp_path, monkeypatch, {16: nbody.OOM_EXIT, 8: nbody.OOM_EXIT})
+    path, info = nbody.Nbody.products(self, 7, 0.5, None)
+    assert tried == [16, 8, 4]
+    assert info["ranks"] == 12 and info["ranks_killed_per_node"] == [16, 8] and path == Path("out_007.h5")
+
+
+def test_the_ranks_per_node_of_the_analysis_come_from_the_site(tmp_path, monkeypatch):
+    self, tried = nodes_stage(tmp_path, monkeypatch, {}, per_node=4)
+    _, info = nbody.Nbody.products(self, 7, 0.5, None)
+    assert tried == [4] and info == {"ranks": 12}
+
+
+def test_another_failure_of_the_analysis_on_several_nodes_is_not_tried_again(tmp_path, monkeypatch):
+    self, tried = nodes_stage(tmp_path, monkeypatch, {16: 1})
+    with pytest.raises(RuntimeError, match=r"failed \(exit 1\)"):
+        nbody.Nbody.products(self, 7, 0.5, None)
+    assert tried == [16]

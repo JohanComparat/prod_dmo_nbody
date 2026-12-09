@@ -59,7 +59,9 @@ On one node, 16 MPI ranks (`ANALYSIS_RANKS_ONE_NODE`) compute the products of an
 When the kernel kills a rank for memory (`mpirun` exits with 137), the analysis of that output runs again at once with half the ranks, down to one, while its snapshot is still on the node.
 The record of the output then holds the ranks that were killed (`ranks_killed`).
 Every record holds the peak resident memory of the analysis (`peak_rss_gib`, summed over the ranks and of the largest rank).
-On several nodes the analysis uses 16 ranks per node, each with the cores of the node divided by 16 as threads.
+On several nodes the analysis uses 16 ranks per node (`PDN_ANALYSIS_RANKS_PER_NODE` sets another number), each with the cores of the node divided by the ranks as threads.
+Every rank holds every fold of the matter meshes: 14 GB at 752³ with two folds, 69 GB at 1024³ with four (the reference boxes), so 16 ranks would need more than the 672 GB of a node there.
+An analysis killed for memory runs again at once with half the ranks per node, and the record holds `ranks_killed_per_node`.
 
 ### Faults of the shared file system
 

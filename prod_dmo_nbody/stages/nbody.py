@@ -124,9 +124,16 @@ OOM_EXIT = 137
 run again at once with half the ranks, its snapshot still on the node (c04, c06, c07, c21, c26 L0480_N0752 lost
 theirs to three tries at 16 ranks, 2026-12-04 and 5)."""
 ANALYSIS_RANKS_PER_NODE = 16
-"""Ranks of the analysis on each node of a run on several nodes, each with cores / 16 threads: the halo meshes
+"""Ranks of the analysis on each node of a run on several nodes, each with cores / ranks threads: the halo meshes
 are spread over them (a 752^3 mesh takes 0.19 s per mesh on a Kraken node so, 0.76 s on one rank of 192 threads,
-``tools/bench_mesh.py``, OAR 1724181)."""
+``tools/bench_mesh.py``, OAR 1724181).  ``PDN_ANALYSIS_RANKS_PER_NODE`` overrides it: every rank holds every fold
+of the matter meshes, 69 GB at 1024^3 with four folds (the reference boxes) against 14 GB at 752^3 with two, so
+16 ranks would need more than the 672 GB of a node there."""
+
+
+def analysis_ranks_per_node():
+    """Return the ranks of the analysis on each node of a run on several nodes (:data:`ANALYSIS_RANKS_PER_NODE`)."""
+    return int(os.environ.get("PDN_ANALYSIS_RANKS_PER_NODE", ANALYSIS_RANKS_PER_NODE))
 
 
 class Nbody:
@@ -394,10 +401,21 @@ class Nbody:
             args = [ctx.id, k, "--suite", ctx.suite_path.resolve(), "--inventory", inv, "--info", info_path,
                     *(["--catalogue", catalogue] if catalogue is not None else []),
                     *(["--previous", previous] if previous is not None else [])]
-            self.on_nodes("prod_dmo_nbody.stages.analyse", args, f"products_{k:03d}", per_node=ANALYSIS_RANKS_PER_NODE)
+            per_node, killed = analysis_ranks_per_node(), []
+            while True:
+                try:
+                    self.on_nodes("prod_dmo_nbody.stages.analyse", args, f"products_{k:03d}", per_node=per_node)
+                    break
+                except RuntimeError as err:
+                    if getattr(err, "returncode", None) != OOM_EXIT or per_node == 1:
+                        raise
+                    killed.append(per_node)  # out of memory: the snapshot files are still on the nodes
+                    per_node //= 2
             out = json.loads(info_path.read_text())
             info_path.unlink()
             inv.unlink()
+            if killed:
+                out["info"]["ranks_killed_per_node"] = killed
             return Path(out["product"]), out["info"]
         if catalogue is not None and analysis_ranks() > 1:
             return self.products_mpi(k, catalogue, previous)

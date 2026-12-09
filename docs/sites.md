@@ -60,6 +60,7 @@ The job scripts, the builds and the tests read eleven more variables, which `pro
 | `PDN_REPO` | `jobs/_env.sh` | the checkout the job scripts run from; by default the one they lie in |
 | `PDN_REMOTE_REPO` | `jobs/deploy.sh`, `jobs/fetch.sh` | the deployed copy on the frontend, relative to the home or absolute; `software/prod_dmo_nbody` by default |
 | `PDN_ANALYSIS_RANKS` | `prod_dmo_nbody.stages.nbody` | MPI ranks of the analysis of an output on one node; 16 by default |
+| `PDN_ANALYSIS_RANKS_PER_NODE` | `prod_dmo_nbody.stages.nbody` | MPI ranks of the analysis on each node of a run on several nodes; 16 by default |
 | `PDN_WALLTIME_H` | `jobs/run_part.sh` | walltime of the job in hours, set by the scheduler adapter |
 | `PDN_NODEFILE` | `prod_dmo_nbody.nodes` | the file listing the nodes of the job, in place of `OAR_NODEFILE` |
 | `PDN_NODE` | `prod_dmo_nbody.nodes` | the position of this process's node in the job, set by the launcher |
