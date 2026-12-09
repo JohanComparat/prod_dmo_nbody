@@ -1,5 +1,5 @@
 {
- "time": "2026-12-06T20:52:38",
+ "time": "2026-12-09T08:59:12",
  "runs": [
   {
    "run": "c00_L1334_N0315",
@@ -113,7 +113,7 @@
    "run": "c06_L1334_N0315",
    "cosmology": "c06",
    "stage": "axial",
-   "state": "failed",
+   "state": "done",
    "outputs_done": 132,
    "outputs": 132,
    "failed_outputs": [],
@@ -123,7 +123,7 @@
    "haloes_last": 110318,
    "analysis_core_h": 1312.4634866333008,
    "core_h_predicted": 528.8290732433949,
-   "nbody_error": "GADGET-4 reached TimeMax, but outputs [31] are not done",
+   "nbody_error": "",
    "omega_m": 0.3089,
    "sigma8": 0.9799092030187475
   },
@@ -239,7 +239,7 @@
    "run": "c13_L1334_N0315",
    "cosmology": "c13",
    "stage": "corners",
-   "state": "failed",
+   "state": "done",
    "outputs_done": 132,
    "outputs": 132,
    "failed_outputs": [],
@@ -249,7 +249,7 @@
    "haloes_last": 59080,
    "analysis_core_h": 1097.4014557139078,
    "core_h_predicted": 541.2476597070117,
-   "nbody_error": "GADGET-4 reached TimeMax, but outputs [23] are not done",
+   "nbody_error": "",
    "omega_m": 0.24,
    "sigma8": 0.7645511012911906
   },
@@ -275,7 +275,7 @@
    "run": "c15_L1334_N0315",
    "cosmology": "c15",
    "stage": "corners",
-   "state": "failed",
+   "state": "done",
    "outputs_done": 132,
    "outputs": 132,
    "failed_outputs": [],
@@ -285,7 +285,7 @@
    "haloes_last": 4796,
    "analysis_core_h": 897.251881942749,
    "core_h_predicted": 541.2476597070117,
-   "nbody_error": "GADGET-4 reached TimeMax, but outputs [13] are not done",
+   "nbody_error": "",
    "omega_m": 0.24,
    "sigma8": 0.4746013742369134
   },

@@ -109,7 +109,8 @@ def models(t):
 def evaluate(t):
     """Return, per model, the rms over cosmologies of the mean residual: fitted on all, left out one at a time, and on subsets."""
     runs = sorted(set(t["run"].tolist()))
-    out = {"runs": len(runs), "bins": int(t["y"].size), "rms_offsets": D.rms(D.by_group(t["run"], t["y"], t["e"])), "models": {}}
+    out = {"runs": len(runs), "bins": int(t["y"].size), "rms_offsets": D.rms(D.by_group(t["run"], t["y"], t["e"])),
+           "z": [float(t["z"].min()), float(t["z"].max())], "runs_below_z1": len(set(t["run"][t["z"] < 1].tolist())), "models": {}}
     for name, a in models(t).items():
         if len(runs) <= a.shape[1] or np.linalg.matrix_rank(a) < a.shape[1]:
             continue
@@ -169,14 +170,21 @@ def tol(st):
 
 
 def costs(status):
-    """Return the predicted core-hours of the suite and of the two reduced suites, from the stages of docs/status.json."""
+    """Return the predicted core-hours of the frozen suite (D30) and of the two reduced suites, from docs/status.json.
+
+    docs/status.json gives the suite after D39, in which the cosmologies of SHAPE keep only `L1334_N0315`; the frozen
+    suite adds back their other eight ratio boxes.
+    """
     s = status["summary"]
-    per = s["axial"]["core_hours"] / len(SETS["axial"])  # the nine ratio boxes at one cosmology
+    kept = sum(r["core_hours_predicted"] for r in status["started"]
+               if r["id"].split("_", 1)[0] in SHAPE and r["id"].endswith("_L1334_N0315"))
+    per = (s["axial"]["core_hours"] - kept) / (len(SETS["axial"]) - len(SHAPE))  # the nine ratio boxes at one cosmology
     full = s["all"]["core_hours"]
-    return {"full": full, "planck": s["planck"]["core_hours"], "neutrinos": s["neutrinos"]["core_hours"],
-            "per_cosmology": per, "per_corner": s["corners"]["core_hours"] / len(CORNERS),
-            "without_shape": full - len(SHAPE) * per,
-            "fifteen": full - len(SHAPE) * per - 8 * s["corners"]["core_hours"] / len(CORNERS)}
+    frozen = full + len(SHAPE) * per - kept
+    per_corner = s["corners"]["core_hours"] / len(CORNERS)
+    return {"full": frozen, "planck": s["planck"]["core_hours"], "neutrinos": s["neutrinos"]["core_hours"],
+            "per_cosmology": per, "per_corner": per_corner, "kept_shape": kept,
+            "without_shape": full, "fifteen": full - 8 * per_corner}
 
 
 def page(res, status, sens):
@@ -247,14 +255,31 @@ def page(res, status, sens):
             return "–"
 
     six = "Ω_m, h, A_s axial"
+
+    def zr(g, st, nmin):
+        z = res[f"{g}/{st}/{nmin}"]["z"]
+        return f"z ≥ {round(z[0], 2):g}"
+
+    def verdict(g, st, nmin, name, part):
+        lo, hi = TOLERANCE[st]
+        try:
+            v = res[f"{g}/{st}/{nmin}"]["models"][BEST[1]]["sets"][name][part]
+        except KeyError:
+            return "–"
+        r, w, t = v["rms"], v["worst_value"], f"the tolerance of {100 * lo:.1f}–{100 * hi:.1f} per cent"
+        if r > hi:
+            return f"outside {t}"
+        return f"inside {t}" if w <= hi else f"the rms inside {t}, the largest error ({v['worst']}) outside it"
+
+    cm = res.get(f"{g2}/conc_2000/2000", {})
     L += ["## Conclusions", "",
-          f"- **Ω_b and n_s act through n_eff alone.** Fitted on the six runs that move Ω_m, h or A_s, the model predicts the four runs that move Ω_b or n_s to {q(g2, 'conc_2000', 2000, six, 'shape')} per cent on c and {q(g2, 'hmf', 100, six, 'shape')} per cent on f(ν) at 752³ particles in 240 Mpc/h (z ≥ 1), and to {q(g1, 'conc_2000', 2000, six, 'shape')} and {q(g1, 'hmf', 100, six, 'shape')} per cent for the two such runs at 752³ particles in 480 Mpc/h (z ≥ 0). Their own offsets are 5–7 per cent on c and 3–4 per cent on f(ν) across the range (first table), and the tolerance on f(ν) is 0.14 per cent. These four cosmologies add little the model lacks.",
-          f"- **For c, 15 cosmologies do the work of 27.** Fitted on the six runs and eight corners, the model predicts the removed corners to {q(g2, 'conc_2000', 2000, LAST, 'corners')} per cent (largest {q(g2, 'conc_2000', 2000, LAST, 'corners', 'worst_value')}), inside the tolerance of 1.3–2.1 per cent. With every cosmology left out in turn it reaches {loo(g2, 'conc_2000', 2000, BEST[1])} per cent, against {loo(g2, 'conc_2000', 2000, 'five parameters')} for the five parameters and {loo(g2, 'conc_2000', 2000, 'five parameters, full quadratic')} for their full quadratic; a quadratic in five parameters has 20 coefficients, too many for the cosmologies of the suite to test.",
+          f"- **Ω_b and n_s act through n_eff alone.** Fitted on the six runs that move Ω_m, h or A_s, the model predicts the four runs that move Ω_b or n_s to {q(g2, 'conc_2000', 2000, six, 'shape')} per cent on c and {q(g2, 'hmf', 100, six, 'shape')} per cent on f(ν) at 752³ particles in 240 Mpc/h ({zr(g2, 'conc_2000', 2000)}), and to {q(g1, 'conc_2000', 2000, six, 'shape')} and {q(g1, 'hmf', 100, six, 'shape')} per cent for the two such runs at 752³ particles in 480 Mpc/h (z ≥ 0). Their own offsets are 5–7 per cent on c and 3–4 per cent on f(ν) across the range (first table), and the tolerance on f(ν) is 0.14 per cent. These four cosmologies add little the model lacks.",
+          f"- **c from 15 cosmologies.** Fitted on the six runs and eight corners, the model predicts the removed corners to {q(g2, 'conc_2000', 2000, LAST, 'corners')} per cent (largest {q(g2, 'conc_2000', 2000, LAST, 'corners', 'worst_value')}), {verdict(g2, 'conc_2000', 2000, LAST, 'corners')}. With every cosmology left out in turn it reaches {loo(g2, 'conc_2000', 2000, BEST[1])} per cent, against {loo(g2, 'conc_2000', 2000, 'five parameters')} for the five parameters and {loo(g2, 'conc_2000', 2000, 'five parameters, full quadratic')} for their full quadratic; a quadratic in five parameters has 20 coefficients, too many for the cosmologies of the suite to test.",
           f"- **For dn/dM no set of cosmologies reaches 0.14 per cent yet.** The corners are predicted to {q(g2, 'hmf', 100, LAST, 'corners')} per cent from 14 cosmologies and to {loo(g2, 'hmf', 100, BEST[1])} per cent with one left out of 26; the median is {q(g2, 'hmf', 100, LAST, 'corners', 'median_abs')} per cent and the largest errors are at the extremes of σ8. The number of cosmologies is not the limit here: the model of the residual is, and so may be the comparison at fixed ν of haloes of different particle numbers (R1).",
           f"- **b needs no cosmology beyond ν.** Its offsets ({pc(res[f'{g1}/b/100']['rms_offsets'])} per cent rms at 752³ particles in 480 Mpc/h) are not reduced by any model.",
           f"- **Cost.** Dropping the four runs saves {c['full'] - c['without_shape']:.3g} core-hours ({100 * (1 - c['without_shape'] / c['full']):.1f} per cent of the suite); the 15-cosmology suite saves {c['full'] - c['fifteen']:.3g} ({100 * (1 - c['fifteen'] / c['full']):.1f} per cent). The reference boxes at Planck, {100 * c['planck'] / c['full']:.0f} per cent of the suite, are outside this test.", "",
-          "The 26 cosmologies are compared at z ≥ 1 only, where the growth rate differs least between them; at lower redshift the test has nine cosmologies.",
-          "The Ω_b and n_s axial cosmologies therefore leave the ratio boxes not yet run (D39 of `PLAN.md`, 7 December 2026), and the corners are decided when c00 of the c(M) set reaches z = 0 and the test is repeated there.", ""]
+          f"At 752³ particles in 240 Mpc/h the {cm.get('runs', 0)} cosmologies are compared at {zr(g2, 'conc_2000', 2000)} (c, ≥ 2 000 particles); {cm.get('runs_below_z1', 0)} of them have outputs below z = 1, where the growth rate differs most between them.",
+          "The Ω_b and n_s axial cosmologies leave the ratio boxes not yet run (D39 of `PLAN.md`, 7 December 2026, from the outputs at z ≥ 1); the corners were left to the same test with c00 of the c(M) set at z = 0" + (", which this page gives." if cm and cm["z"][0] < 0.01 else "."), ""]
     return "\n".join(L)
 
 

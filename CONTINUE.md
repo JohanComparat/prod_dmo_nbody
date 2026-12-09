@@ -1,5 +1,23 @@
 # Session log
 
+## 2026-12-09 — results of the jobs on aff8739; pages written again
+
+**Done.**
+- The 23 jobs of 8 December ran: c00–c19 `L0240_N0752` done (9 outputs each, no error in their logs), so 24 of 27 runs of the c(M) set; c20 (8 outputs), c21 and c22 (4 outputs) still run.
+  1956683 (c21) ended in Error ("one or several nodes are not responding correctly"); OAR started 1957430 in its place.
+- c06, c13 and c15 `L1334_N0315` closed their nbody stage and ran finalise (1956686–1956688, 15 s each): the D38 set is done, 27 of 27.
+- `~/software/products_survey_2026-12-08.py` on Kraken (output `~/software/products_survey_2026-12-09.txt`): each of the 56 outputs written at aff8739 passes `store.check`, equals its ledger record in sha256 and size, and holds the four `accretion/<mdef>`.
+- `jobs/fetch.sh --no-catalogues` (5 min 48 s). The four product files it reports unreadable on Kraken are the accepted gaps c04 out_032, c13 out_023, c15 out_013 and c17 out_008.
+- Pages written again: `simulations` (72 of 76 runs done), `status` and `d38_L1334` (files from both frontends in `/tmp/pdn_dmo_xfer/status_2026-12-09`), `universality_stats` and `campaign` with the c(M) set down to z = 0.
+- At z ≥ 0, `campaign.md` gives the eight corners removed predicted to 1.91 per cent on c (largest c26 3.85), against 0.59 at z ≥ 1. The Ω_b and n_s runs are still predicted to 0.35 per cent on c and 0.22 on f(ν).
+- Fixed in `tools/campaign_page.py`: the frozen cost after D39; z and the tolerance verdict are now read from the data. Fixed in `tools/universality_stats_page.py`: three fixed sentences that the new data contradict. Hand-written numbers in `docs/explorations/index.md` updated.
+
+**Next.**
+- The user's decision on the eight corners (CHK15) now that the c(M) test reaches z = 0.
+- c20–c22 `L0240_N0752` to z = 0, then the page of the c(M) set (CHK14) and the universality pages written again.
+- `prod-dmo-nbody accretion <run> --suite $PDN_DATA/c8/cm_L0240.yaml --force` on the 20 finished c(M) runs whose earlier outputs lack the groups (c00–c19), on the user's go.
+- `c00_L1334_N0315_pkd030` stands at 128 of 132 product files with no job on kraken-gpu.
+
 ## 2026-12-08 — D40 on Kraken: a test run, and the first outputs of the c(M) set with the groups
 
 **Done.**

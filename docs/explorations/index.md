@@ -41,7 +41,7 @@ The particle cut is therefore open, and the ratio boxes other than `L1334_N0315`
 | Page | Runs | Result |
 |---|---|---|
 | [Kraken runs at L1334_N0315](../validation/kraken_L1334.md) | the pilot `c00_L1334_N0315`, its three PKDGRAV3 runs and one C8 corner, read on 27 November 2026 | the PKDGRAV3 runs at 0 and 0.06 eV finish with every gate passed; the pilot and the corner stop on reads of restart files from /bettik |
-| [L1334_N0315 at the 27 cosmologies](../validation/d38_L1334.md) (D38, *live*) | the cheapest ratio geometry at every cosmology, GADGET-4, one node each | 24 of 27 runs done; the analysis alone takes 755–1 250 core-h per run, 1.4 to 2.3 times the prediction for the whole run; five outputs are accepted gaps |
+| [L1334_N0315 at the 27 cosmologies](../validation/d38_L1334.md) (D38, *live*) | the cheapest ratio geometry at every cosmology, GADGET-4, one node each | 27 of 27 runs done; the analysis alone takes 755–1 312 core-h per run, 1.4 to 2.5 times the prediction for the whole run; five outputs are accepted gaps |
 
 From these runs come the waits on storage faults, the stop before a lost output, the storage on /hoyt and the halving of the analysis ranks ([Recovery of a run](../recovery.md)).
 
@@ -52,11 +52,11 @@ For a statistic that depends on cosmology through $\nu = \delta_c/\sigma(M, z)$ 
 | Page | Runs | Result |
 |---|---|---|
 | [Universality of the halo bias](../validation/universality.md) (CHK12, *live*) | every run fetched, each against c00 of the same box and output | at $752^3$ particles, $b$ at fixed $\nu$ departs from c00 by −0.6 to +0.5%, against −52.2 to +182.4% at fixed mass; $\beta^{\rm NL}$ varies with cosmology |
-| [Universality of the halo statistics](../validation/universality_stats.md) (CHK13, *live*) | the same, for every product tabulated against mass | universal in $\nu$: $b$, $P_{\rm hm}/P_{\rm mm}$ at $k\le0.1$ h/Mpc, the converged scatter of $\ln c$, $b_2$, $b_{s^2}$, spin and shape; varying with cosmology: $c$, $f(\nu)$ at 5–10%, $P_{\rm hm}/P_{\rm mm}$ above 0.3 h/Mpc, the subhaloes, $\beta^{\rm NL}$ |
-| [Cosmologies of the suite](../validation/campaign.md) (CHK15, *live*) | the offsets of CHK13 regressed on the parameters and on two variables of linear theory | a model fitted on six runs predicts the four runs in $\Omega_{\rm b}$ and $n_{\rm s}$ to 0.47% on $c$ and 0.20% on $f(\nu)$; applied as D39 of `PLAN.md` on 7 December 2026 |
+| [Universality of the halo statistics](../validation/universality_stats.md) (CHK13, *live*) | the same, for every product tabulated against mass | universal in $\nu$: $b$, $P_{\rm hm}/P_{\rm mm}$ at $k\le0.1$ h/Mpc, the converged scatter of $\ln c$, spin and shape; varying with cosmology: $c$, $f(\nu)$ at 5–10%, $b_2$ and $b_{s^2}$ by a few hundredths at 240 Mpc/h down to $z=0$, $P_{\rm hm}/P_{\rm mm}$ above 0.3 h/Mpc, the subhaloes, $\beta^{\rm NL}$ |
+| [Cosmologies of the suite](../validation/campaign.md) (CHK15, *live*) | the offsets of CHK13 regressed on the parameters and on two variables of linear theory | a model fitted on six runs predicts the four runs in $\Omega_{\rm b}$ and $n_{\rm s}$ to 0.35% on $c$ and 0.22% on $f(\nu)$ (c(M) set to $z=0$); applied as D39 of `PLAN.md` on 7 December 2026; the eight corners left out are predicted to 1.91% on $c$ (largest 3.85%) |
 
 ## Explorations in progress
 
-The c(M) set, $752^3$ particles in 240 Mpc/h at the 27 cosmologies (CHK14), runs on Kraken.
-Its page is written when c00 reaches $z=0$.
+The c(M) set, $752^3$ particles in 240 Mpc/h at the 27 cosmologies (CHK14), runs on Kraken: on 9 December 2026, 24 of its 27 runs had reached $z=0$, c00 among them, and c20, c21 and c22 were still running.
+[Universality of the halo statistics](../validation/universality_stats.md) and [Cosmologies of the suite](../validation/campaign.md) read every output fetched; its own page is written when the last three reach $z=0$.
 [Status of the runs on Kraken](../status.md) gives the state of every run.

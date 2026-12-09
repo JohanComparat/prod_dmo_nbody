@@ -1,6 +1,6 @@
 {
  "host": "kraken-cpu",
- "time": "2026-12-06T15:55:41",
+ "time": "2026-12-09T07:57:07",
  "sets": [
   {
    "set": "suite",
@@ -9,7 +9,7 @@
    "box": 1334,
    "n": 315,
    "runs": 27,
-   "runs_done": 24,
+   "runs_done": 27,
    "cosmologies": [
     "c00",
     "c01",
@@ -43,9 +43,9 @@
    "product_files": 3559,
    "z_min": 0.0,
    "kept_bytes": {
-    "products": 181400261652,
+    "products": 203977586632,
     "catalogues": 1664349885,
-    "lightcone": 101781565568
+    "lightcone": 113197277568
    }
   },
   {
@@ -91,7 +91,7 @@
    "product_files": 81,
    "z_min": 0.0,
    "kept_bytes": {
-    "products": 1822769896,
+    "products": 1833710852,
     "catalogues": 348097730,
     "lightcone": 0
    }
@@ -120,7 +120,7 @@
    "product_files": 90,
    "z_min": 0.0,
    "kept_bytes": {
-    "products": 2740322880,
+    "products": 2752323792,
     "catalogues": 36298183160,
     "lightcone": 0
    }
@@ -132,7 +132,7 @@
    "box": 240,
    "n": 752,
    "runs": 27,
-   "runs_done": 4,
+   "runs_done": 24,
    "cosmologies": [
     "c00",
     "c01",
@@ -162,12 +162,12 @@
     "c25",
     "c26"
    ],
-   "outputs_done": 176,
-   "product_files": 176,
+   "outputs_done": 232,
+   "product_files": 232,
    "z_min": 0.0,
    "kept_bytes": {
-    "products": 530631904,
-    "catalogues": 16038049618,
+    "products": 2903568228,
+    "catalogues": 81809491796,
     "lightcone": 0
    }
   }
@@ -182,22 +182,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:24:35",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T02:05:46",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 47878616,
+   "product_files": 9,
+   "product_bytes": 101794776,
    "catalogues": 4,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 123789996
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3586211048
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -217,7 +230,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 31846240,
+   "product_bytes": 32962768,
    "catalogues": 8,
    "trees": 3,
    "hlists": 6,
@@ -225,7 +238,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 202157476
+     "bytes": 203346404
     },
     "catalogues": {
      "files": 17,
@@ -257,7 +270,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 95651848,
+   "product_bytes": 96771444,
    "catalogues": 8,
    "trees": 0,
    "hlists": 3,
@@ -265,7 +278,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 268472916
+     "bytes": 269637744
     },
     "catalogues": {
      "files": 19,
@@ -299,7 +312,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 132,
-   "product_bytes": 696058424,
+   "product_bytes": 719113912,
    "catalogues": 119,
    "trees": 0,
    "hlists": 0,
@@ -307,7 +320,7 @@
    "kept": {
     "products": {
      "files": 132,
-     "bytes": 7550006616
+     "bytes": 7574462320
     },
     "catalogues": {
      "files": 226,
@@ -438,22 +451,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T11:12:18",
-   "outputs": 8,
-   "outputs_done": 8,
+   "last_record": "2026-12-08T18:07:17",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.248,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 8,
-   "product_bytes": 70635876,
+   "product_files": 9,
+   "product_bytes": 87841168,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 109768152
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 2894124539
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -473,7 +499,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 31451504,
+   "product_bytes": 32704216,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -481,7 +507,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 201601004
+     "bytes": 202917504
     },
     "catalogues": {
      "files": 16,
@@ -513,7 +539,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 84915260,
+   "product_bytes": 86165572,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -521,7 +547,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 257206408
+     "bytes": 258508344
     },
     "catalogues": {
      "files": 19,
@@ -585,22 +611,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T11:40:37",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T03:21:02",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 56553236,
+   "product_files": 9,
+   "product_bytes": 113751188,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 135803200
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 4155910521
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -620,7 +659,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 32279080,
+   "product_bytes": 33398272,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -628,7 +667,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 202740924
+     "bytes": 203925732
     },
     "catalogues": {
      "files": 17,
@@ -660,7 +699,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 105181844,
+   "product_bytes": 106300948,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -668,7 +707,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 278464228
+     "bytes": 279629504
     },
     "catalogues": {
      "files": 19,
@@ -732,22 +771,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:25:37",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T02:26:01",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 50610508,
+   "product_files": 9,
+   "product_bytes": 105382492,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 127400460
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3721875223
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -799,22 +851,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:26:38",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T00:23:35",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 44483704,
+   "product_files": 9,
+   "product_bytes": 97071496,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 119048916
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3386834839
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -834,7 +899,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 96236440,
+   "product_bytes": 97356168,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -842,7 +907,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 268842084
+     "bytes": 270024708
     },
     "catalogues": {
      "files": 19,
@@ -908,22 +973,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T12:01:51",
-   "outputs": 8,
-   "outputs_done": 8,
+   "last_record": "2026-12-08T18:50:55",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.248,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 8,
-   "product_bytes": 74386988,
+   "product_files": 9,
+   "product_bytes": 92273960,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 114217132
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3143451502
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -975,22 +1053,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T12:09:57",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T04:11:51",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 57400844,
+   "product_files": 9,
+   "product_bytes": 114036392,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 136081716
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 4131977680
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -1010,7 +1101,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 32350164,
+   "product_bytes": 33468972,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -1018,7 +1109,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 202831940
+     "bytes": 204019984
     },
     "catalogues": {
      "files": 18,
@@ -1050,7 +1141,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 111332216,
+   "product_bytes": 112455424,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -1058,7 +1149,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 284671316
+     "bytes": 285847920
     },
     "catalogues": {
      "files": 19,
@@ -1082,7 +1173,7 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-04T17:05:44",
+   "last_record": "2026-12-09T00:24:58",
    "outputs": 132,
    "outputs_done": 132,
    "gaps": [
@@ -1096,10 +1187,23 @@
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
-   "state": "failed",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c1b4fa0",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 131,
+     "bytes": 7596147116
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1152,
+     "bytes": 3636864000
+    }
+   },
+   "shells": 72,
+   "git_hash": "aff8739",
    "set": "suite"
   },
   {
@@ -1111,22 +1215,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:27:39",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T02:35:37",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 46004348,
+   "product_files": 9,
+   "product_bytes": 99153976,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 121144068
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3320244629
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -1146,7 +1263,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 31779960,
+   "product_bytes": 32902480,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -1154,7 +1271,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 202058560
+     "bytes": 203246676
     },
     "catalogues": {
      "files": 16,
@@ -1186,7 +1303,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 98506104,
+   "product_bytes": 99629048,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -1194,7 +1311,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 271221956
+     "bytes": 272402568
     },
     "catalogues": {
      "files": 19,
@@ -1258,22 +1375,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:28:41",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T03:21:43",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 49307092,
+   "product_files": 9,
+   "product_bytes": 103735108,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 125741944
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3782630899
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -1327,22 +1457,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:29:42",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-08T23:17:08",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 44052096,
+   "product_files": 9,
+   "product_bytes": 96501852,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 118482104
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3401930695
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -1394,22 +1537,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:35:50",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T04:52:07",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 51881216,
+   "product_files": 9,
+   "product_bytes": 106989996,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 129020976
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3740051647
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -1429,7 +1585,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 32077128,
+   "product_bytes": 33197320,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -1437,7 +1593,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 202477236
+     "bytes": 203662036
     },
     "catalogues": {
      "files": 17,
@@ -1469,7 +1625,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 100432732,
+   "product_bytes": 101550780,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -1477,7 +1633,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 273463160
+     "bytes": 274631804
     },
     "catalogues": {
      "files": 19,
@@ -1541,22 +1697,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T11:27:28",
-   "outputs": 8,
-   "outputs_done": 8,
+   "last_record": "2026-12-08T20:22:11",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.248,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 8,
-   "product_bytes": 68934424,
+   "product_files": 9,
+   "product_bytes": 85923616,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 107837356
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 2586758733
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -1610,22 +1779,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:31:44",
-   "outputs": 8,
-   "outputs_done": 8,
+   "last_record": "2026-12-08T20:09:51",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.248,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 8,
-   "product_bytes": 63464320,
+   "product_files": 9,
+   "product_bytes": 79754644,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 101625472
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 2595004726
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -1677,22 +1859,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:30:43",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T01:18:29",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 45190116,
+   "product_files": 9,
+   "product_bytes": 97487524,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 119470064
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3241399651
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -1704,7 +1899,7 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-04T17:05:44",
+   "last_record": "2026-12-09T00:26:14",
    "outputs": 132,
    "outputs_done": 132,
    "gaps": [
@@ -1718,10 +1913,23 @@
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
-   "state": "failed",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c1b4fa0",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7539491572
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1232,
+     "bytes": 3889424000
+    }
+   },
+   "shells": 77,
+   "git_hash": "aff8739",
    "set": "suite"
   },
   {
@@ -1733,22 +1941,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T13:52:58",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T05:22:14",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 56905520,
+   "product_files": 9,
+   "product_bytes": 112807872,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 134853064
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 4033046632
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -1800,22 +2021,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:57:06",
-   "outputs": 8,
-   "outputs_done": 8,
+   "last_record": "2026-12-08T20:53:21",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.248,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 8,
-   "product_bytes": 52113484,
+   "product_files": 9,
+   "product_bytes": 66387372,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 88172332
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 1703867862
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -1835,7 +2069,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 31147380,
+   "product_bytes": 32403076,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -1843,7 +2077,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 201118216
+     "bytes": 202435872
     },
     "catalogues": {
      "files": 15,
@@ -1875,7 +2109,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 67168792,
+   "product_bytes": 68418620,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -1883,7 +2117,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 238625528
+     "bytes": 239926228
     },
     "catalogues": {
      "files": 18,
@@ -1907,7 +2141,7 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-04T17:05:44",
+   "last_record": "2026-12-09T00:27:10",
    "outputs": 132,
    "outputs_done": 132,
    "gaps": [
@@ -1921,10 +2155,23 @@
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
-   "state": "failed",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c1b4fa0",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 132,
+     "bytes": 7417230588
+    },
+    "catalogues": {
+     "files": 0,
+     "bytes": 0
+    },
+    "lightcone": {
+     "files": 1232,
+     "bytes": 3889424000
+    }
+   },
+   "shells": 77,
+   "git_hash": "aff8739",
    "set": "suite"
   },
   {
@@ -1936,22 +2183,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:32:46",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T01:28:38",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 34419808,
+   "product_files": 9,
+   "product_bytes": 80725828,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 102608064
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 2554116530
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -2005,22 +2265,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:59:08",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T03:42:21",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 44638644,
+   "product_files": 9,
+   "product_bytes": 96696020,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 118675664
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3136229924
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -2074,22 +2347,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:33:47",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T02:53:15",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 40712268,
+   "product_files": 9,
+   "product_bytes": 90994688,
    "catalogues": 2,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 112944232
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3214335466
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -2141,22 +2427,35 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T12:08:56",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T07:57:07",
+   "outputs": 9,
+   "outputs_done": 9,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.0,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 45661108,
+   "product_files": 9,
+   "product_bytes": 99545816,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
-   "kept": null,
-   "shells": null,
-   "git_hash": "c255d7e",
+   "state": "done",
+   "kept": {
+    "products": {
+     "files": 9,
+     "bytes": 121530132
+    },
+    "catalogues": {
+     "files": 19,
+     "bytes": 3441439432
+    },
+    "lightcone": {
+     "files": 0,
+     "bytes": 0
+    }
+   },
+   "shells": 0,
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -2208,22 +2507,22 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T15:22:49",
-   "outputs": 6,
-   "outputs_done": 6,
+   "last_record": "2026-12-09T06:39:58",
+   "outputs": 8,
+   "outputs_done": 8,
    "gaps": [],
    "unlinked": [],
-   "z_min": 0.997,
+   "z_min": 0.248,
    "z_max": 49.0,
-   "product_files": 6,
-   "product_bytes": 57015880,
+   "product_files": 8,
+   "product_bytes": 94652896,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
+   "state": "running",
    "kept": null,
    "shells": null,
-   "git_hash": "c255d7e",
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -2275,22 +2574,22 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:34:48",
-   "outputs": 2,
-   "outputs_done": 2,
+   "last_record": "2026-12-09T03:22:59",
+   "outputs": 4,
+   "outputs_done": 4,
    "gaps": [],
    "unlinked": [],
-   "z_min": 4.977,
+   "z_min": 3.002,
    "z_max": 49.0,
-   "product_files": 2,
-   "product_bytes": 9721292,
+   "product_files": 4,
+   "product_bytes": 36433216,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
+   "state": "running",
    "kept": null,
    "shells": null,
-   "git_hash": "c255d7e",
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -2310,7 +2609,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 33284224,
+   "product_bytes": 34404432,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -2318,7 +2617,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 204032852
+     "bytes": 205216768
     },
     "catalogues": {
      "files": 19,
@@ -2350,7 +2649,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 127334888,
+   "product_bytes": 128456896,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -2358,7 +2657,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 301233176
+     "bytes": 302415548
     },
     "catalogues": {
      "files": 19,
@@ -2422,22 +2721,22 @@
    "code": "GADGET-4",
    "twin": false,
    "mnu_ev": null,
-   "last_record": "2026-12-05T10:36:51",
-   "outputs": 2,
-   "outputs_done": 2,
+   "last_record": "2026-12-09T02:57:42",
+   "outputs": 4,
+   "outputs_done": 4,
    "gaps": [],
    "unlinked": [],
-   "z_min": 4.977,
+   "z_min": 3.002,
    "z_max": 49.0,
-   "product_files": 2,
-   "product_bytes": 8445508,
+   "product_files": 4,
+   "product_bytes": 32759464,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
-   "state": "stopped",
+   "state": "running",
    "kept": null,
    "shells": null,
-   "git_hash": "c255d7e",
+   "git_hash": "aff8739",
    "set": "cm"
   },
   {
@@ -2497,7 +2796,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 103388104,
+   "product_bytes": 104509104,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -2505,7 +2804,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 125383764
+     "bytes": 126568168
     },
     "catalogues": {
      "files": 19,
@@ -2577,7 +2876,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 97314140,
+   "product_bytes": 98436956,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -2585,7 +2884,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 119287008
+     "bytes": 120462636
     },
     "catalogues": {
      "files": 19,
@@ -2657,7 +2956,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 113427732,
+   "product_bytes": 114547308,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -2665,7 +2964,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 135467236
+     "bytes": 136648648
     },
     "catalogues": {
      "files": 19,
@@ -2737,7 +3036,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 128390572,
+   "product_bytes": 129512860,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -2745,7 +3044,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 150493896
+     "bytes": 151673732
     },
     "catalogues": {
      "files": 19,
@@ -2777,7 +3076,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 33066592,
+   "product_bytes": 34186148,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -2785,7 +3084,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 203751688
+     "bytes": 204939876
     },
     "catalogues": {
      "files": 19,
@@ -2817,7 +3116,7 @@
    "z_min": 0.0,
    "z_max": 49.0,
    "product_files": 9,
-   "product_bytes": 124328448,
+   "product_bytes": 125451184,
    "catalogues": 0,
    "trees": 0,
    "hlists": 0,
@@ -2825,7 +3124,7 @@
    "kept": {
     "products": {
      "files": 9,
-     "bytes": 298122108
+     "bytes": 299299424
     },
     "catalogues": {
      "files": 19,
@@ -2884,6 +3183,15 @@
  "product_groups": {
   "file": "c00_L1334_N0315/products/out_131.h5",
   "groups": {
+   "accretion": [
+    "200c",
+    "200m",
+    "500c",
+    "vir"
+   ],
+   "accretion_dyn": [
+    "200m"
+   ],
    "alignments": [
     "b_k",
     "b_k_err",

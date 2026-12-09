@@ -1,5 +1,5 @@
 {
- "time": "2026-12-06T20:52:38",
+ "time": "2026-12-09T08:59:12",
  "summary": {
   "planck": {
    "runs": 17,
@@ -10,19 +10,19 @@
    "core_hours": 27582663.952929087
   },
   "axial": {
-   "runs": 90,
-   "done": 9,
+   "runs": 58,
+   "done": 10,
    "outputs_done": 1320,
-   "outputs": 11880,
-   "core_hours_done": 4759.458303926248,
-   "core_hours": 6934617.294697021
+   "outputs": 7656,
+   "core_hours_done": 5288.287377169643,
+   "core_hours": 4162883.9331861134
   },
   "corners": {
    "runs": 144,
-   "done": 14,
+   "done": 16,
    "outputs_done": 2112,
    "outputs": 19008,
-   "core_hours_done": 7378.743010365847,
+   "core_hours_done": 8461.23832977987,
    "core_hours": 11095359.51271407
   },
   "neutrinos": {
@@ -34,43 +34,42 @@
    "core_hours": 1803009.9681703832
   },
   "all": {
-   "runs": 278,
-   "done": 24,
+   "runs": 246,
+   "done": 27,
    "outputs_done": 3564,
-   "outputs": 36696,
-   "core_hours_done": 12667.03038753549,
-   "core_hours": 47415650.72851056
+   "outputs": 32472,
+   "core_hours_done": 14278.354780192909,
+   "core_hours": 44643917.366999656
   }
  },
  "geometries": {
   "L1334_N0315": {
-   "done": 24,
-   "failed": 3,
+   "done": 27,
    "not started": 3
   },
   "L2034_N0405": {
-   "not started": 30
+   "not started": 26
   },
   "L3103_N0512": {
-   "not started": 30
+   "not started": 26
   },
   "L1060_N1008": {
-   "not started": 30
+   "not started": 26
   },
   "L0842_N1225": {
-   "not started": 30
+   "not started": 26
   },
   "L0644_N1372": {
-   "not started": 30
+   "not started": 26
   },
   "L0492_N1568": {
-   "not started": 30
+   "not started": 26
   },
   "L0369_N1701": {
-   "not started": 30
+   "not started": 26
   },
   "L0252_N1701": {
-   "not started": 30
+   "not started": 26
   },
   "L2713_N1875": {
    "not started": 1
@@ -99,15 +98,15 @@
  },
  "core_hours_by_geometry": {
   "L1334_N0315": 15494.34129592175,
-  "L2034_N0405": 31399.179633119977,
-  "L3103_N0512": 60195.41042958956,
-  "L1060_N1008": 749403.5019973649,
-  "L0842_N1225": 1514888.9241544323,
-  "L0644_N1372": 2367900.6867188583,
-  "L0492_N1568": 3956132.095271838,
+  "L2034_N0405": 27109.972330615776,
+  "L3103_N0512": 51967.24905454137,
+  "L1060_N1008": 647602.0862965549,
+  "L0842_N1225": 1309425.969900993,
+  "L0644_N1372": 2047206.3200610012,
+  "L0492_N1568": 3421163.589348181,
   "L2713_N1875": 149993.81292955976,
-  "L0369_N1701": 5600128.017589299,
-  "L0252_N1701": 6230906.787942019,
+  "L0369_N1701": 4843937.324138063,
+  "L0252_N1701": 5390808.731095663,
   "L4917_N2560": 353060.1034589909,
   "L1679_N3584": 1429905.3046665215,
   "L0252_N3402": 2034317.2023233713,
@@ -201,22 +200,17 @@
    "id": "c06_L1334_N0315",
    "stage": "axial",
    "priority": 21,
-   "state": "failed",
+   "state": "done",
    "setup": "done",
-   "nbody": "failed",
-   "finalise": "pending",
+   "nbody": "done",
+   "finalise": "done",
    "outputs_done": 132,
    "outputs": 132,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 528.8290732433949,
-   "word": "failed",
-   "jobs": [
-    {
-     "id": 1920172,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c07_L1334_N0315",
@@ -301,7 +295,7 @@
   {
    "id": "c19_L1334_N0315",
    "stage": "corners",
-   "priority": 107,
+   "priority": 75,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -317,7 +311,7 @@
   {
    "id": "c20_L1334_N0315",
    "stage": "corners",
-   "priority": 108,
+   "priority": 76,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -333,7 +327,7 @@
   {
    "id": "c21_L1334_N0315",
    "stage": "corners",
-   "priority": 109,
+   "priority": 77,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -349,7 +343,7 @@
   {
    "id": "c22_L1334_N0315",
    "stage": "corners",
-   "priority": 110,
+   "priority": 78,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -365,7 +359,7 @@
   {
    "id": "c23_L1334_N0315",
    "stage": "corners",
-   "priority": 111,
+   "priority": 79,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -381,7 +375,7 @@
   {
    "id": "c24_L1334_N0315",
    "stage": "corners",
-   "priority": 112,
+   "priority": 80,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -397,7 +391,7 @@
   {
    "id": "c25_L1334_N0315",
    "stage": "corners",
-   "priority": 113,
+   "priority": 81,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -413,7 +407,7 @@
   {
    "id": "c26_L1334_N0315",
    "stage": "corners",
-   "priority": 114,
+   "priority": 82,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -429,7 +423,7 @@
   {
    "id": "c11_L1334_N0315",
    "stage": "corners",
-   "priority": 115,
+   "priority": 83,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -445,7 +439,7 @@
   {
    "id": "c12_L1334_N0315",
    "stage": "corners",
-   "priority": 116,
+   "priority": 84,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -461,28 +455,23 @@
   {
    "id": "c13_L1334_N0315",
    "stage": "corners",
-   "priority": 117,
-   "state": "failed",
+   "priority": 85,
+   "state": "done",
    "setup": "done",
-   "nbody": "failed",
-   "finalise": "pending",
+   "nbody": "done",
+   "finalise": "done",
    "outputs_done": 132,
    "outputs": 132,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 541.2476597070117,
-   "word": "failed",
-   "jobs": [
-    {
-     "id": 1920434,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c14_L1334_N0315",
    "stage": "corners",
-   "priority": 118,
+   "priority": 86,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -498,28 +487,23 @@
   {
    "id": "c15_L1334_N0315",
    "stage": "corners",
-   "priority": 119,
-   "state": "failed",
+   "priority": 87,
+   "state": "done",
    "setup": "done",
-   "nbody": "failed",
-   "finalise": "pending",
+   "nbody": "done",
+   "finalise": "done",
    "outputs_done": 132,
    "outputs": 132,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 541.2476597070117,
-   "word": "failed",
-   "jobs": [
-    {
-     "id": 1920436,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c16_L1334_N0315",
    "stage": "corners",
-   "priority": 120,
+   "priority": 88,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -535,7 +519,7 @@
   {
    "id": "c17_L1334_N0315",
    "stage": "corners",
-   "priority": 121,
+   "priority": 89,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -551,7 +535,7 @@
   {
    "id": "c18_L1334_N0315",
    "stage": "corners",
-   "priority": 122,
+   "priority": 90,
    "state": "done",
    "setup": "done",
    "nbody": "done",
@@ -586,22 +570,17 @@
    "id": "c00_L0240_N0752",
    "stage": "planck",
    "priority": 1,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1932707,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c00_L0480_N0188",
@@ -655,22 +634,17 @@
    "id": "c01_L0240_N0752",
    "stage": "axial",
    "priority": 3,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 8,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1932804,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c01_L0480_N0188",
@@ -724,22 +698,17 @@
    "id": "c02_L0240_N0752",
    "stage": "axial",
    "priority": 5,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1932805,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c02_L0480_N0188",
@@ -793,22 +762,17 @@
    "id": "c03_L0240_N0752",
    "stage": "axial",
    "priority": 7,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1932806,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c04_L0240_N0188",
@@ -830,22 +794,17 @@
    "id": "c04_L0240_N0752",
    "stage": "axial",
    "priority": 9,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1932816,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c04_L0480_N0188",
@@ -899,22 +858,17 @@
    "id": "c05_L0240_N0752",
    "stage": "axial",
    "priority": 11,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 8,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1932817,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c06_L0240_N0188",
@@ -936,22 +890,17 @@
    "id": "c06_L0240_N0752",
    "stage": "axial",
    "priority": 13,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1932818,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c06_L0480_N0188",
@@ -1005,22 +954,17 @@
    "id": "c07_L0240_N0752",
    "stage": "axial",
    "priority": 15,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1932819,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c07_L0480_N0188",
@@ -1074,22 +1018,17 @@
    "id": "c08_L0240_N0752",
    "stage": "axial",
    "priority": 17,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1932820,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c09_L0240_N0188",
@@ -1111,22 +1050,17 @@
    "id": "c09_L0240_N0752",
    "stage": "axial",
    "priority": 19,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1932837,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c10_L0240_N0188",
@@ -1148,22 +1082,17 @@
    "id": "c10_L0240_N0752",
    "stage": "axial",
    "priority": 21,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1932838,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c10_L0480_N0188",
@@ -1217,22 +1146,17 @@
    "id": "c11_L0240_N0752",
    "stage": "axial",
    "priority": 23,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 8,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1933608,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c12_L0240_N0188",
@@ -1254,22 +1178,17 @@
    "id": "c12_L0240_N0752",
    "stage": "axial",
    "priority": 25,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 8,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1933609,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c13_L0240_N0188",
@@ -1291,22 +1210,17 @@
    "id": "c13_L0240_N0752",
    "stage": "axial",
    "priority": 27,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1933610,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c14_L0240_N0188",
@@ -1328,22 +1242,17 @@
    "id": "c14_L0240_N0752",
    "stage": "axial",
    "priority": 29,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1936596,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c15_L0240_N0188",
@@ -1365,22 +1274,17 @@
    "id": "c15_L0240_N0752",
    "stage": "axial",
    "priority": 31,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 8,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1937571,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c15_L0480_N0188",
@@ -1434,22 +1338,17 @@
    "id": "c16_L0240_N0752",
    "stage": "axial",
    "priority": 33,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1937572,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c17_L0240_N0188",
@@ -1471,22 +1370,17 @@
    "id": "c17_L0240_N0752",
    "stage": "axial",
    "priority": 35,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1937633,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c18_L0240_N0188",
@@ -1508,22 +1402,17 @@
    "id": "c18_L0240_N0752",
    "stage": "axial",
    "priority": 37,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1938304,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c19_L0240_N0188",
@@ -1545,22 +1434,17 @@
    "id": "c19_L0240_N0752",
    "stage": "axial",
    "priority": 39,
-   "state": "in progress",
+   "state": "done",
    "setup": "done",
-   "nbody": "stopped",
-   "finalise": "pending",
-   "outputs_done": 6,
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
-   "jobs": [
-    {
-     "id": 1939118,
-     "state": "Waiting"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c20_L0240_N0188",
@@ -1582,20 +1466,20 @@
    "id": "c20_L0240_N0752",
    "stage": "axial",
    "priority": 41,
-   "state": "in progress",
+   "state": "running",
    "setup": "done",
-   "nbody": "stopped",
+   "nbody": "running",
    "finalise": "pending",
-   "outputs_done": 6,
+   "outputs_done": 8,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
+   "word": "running",
    "jobs": [
     {
-     "id": 1940058,
-     "state": "Waiting"
+     "id": 1956682,
+     "state": "Running"
     }
    ]
   },
@@ -1619,20 +1503,20 @@
    "id": "c21_L0240_N0752",
    "stage": "axial",
    "priority": 43,
-   "state": "in progress",
+   "state": "running",
    "setup": "done",
-   "nbody": "stopped",
+   "nbody": "running",
    "finalise": "pending",
-   "outputs_done": 2,
+   "outputs_done": 4,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
+   "word": "running",
    "jobs": [
     {
-     "id": 1942968,
-     "state": "Waiting"
+     "id": 1957430,
+     "state": "Running"
     }
    ]
   },
@@ -1688,20 +1572,20 @@
    "id": "c22_L0240_N0752",
    "stage": "axial",
    "priority": 45,
-   "state": "in progress",
+   "state": "running",
    "setup": "done",
-   "nbody": "stopped",
+   "nbody": "running",
    "finalise": "pending",
-   "outputs_done": 2,
+   "outputs_done": 4,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "in progress",
+   "word": "running",
    "jobs": [
     {
-     "id": 1943494,
-     "state": "Waiting"
+     "id": 1956684,
+     "state": "Running"
     }
    ]
   },
@@ -1867,160 +1751,22 @@
   }
  ],
  "queue": {
-  "c06_L1334_N0315": [
-   {
-    "id": 1920172,
-    "state": "Waiting"
-   }
-  ],
-  "c13_L1334_N0315": [
-   {
-    "id": 1920434,
-    "state": "Waiting"
-   }
-  ],
-  "c15_L1334_N0315": [
-   {
-    "id": 1920436,
-    "state": "Waiting"
-   }
-  ],
-  "c00_L0240_N0752": [
-   {
-    "id": 1932707,
-    "state": "Waiting"
-   }
-  ],
-  "c01_L0240_N0752": [
-   {
-    "id": 1932804,
-    "state": "Waiting"
-   }
-  ],
-  "c02_L0240_N0752": [
-   {
-    "id": 1932805,
-    "state": "Waiting"
-   }
-  ],
-  "c03_L0240_N0752": [
-   {
-    "id": 1932806,
-    "state": "Waiting"
-   }
-  ],
-  "c04_L0240_N0752": [
-   {
-    "id": 1932816,
-    "state": "Waiting"
-   }
-  ],
-  "c05_L0240_N0752": [
-   {
-    "id": 1932817,
-    "state": "Waiting"
-   }
-  ],
-  "c06_L0240_N0752": [
-   {
-    "id": 1932818,
-    "state": "Waiting"
-   }
-  ],
-  "c07_L0240_N0752": [
-   {
-    "id": 1932819,
-    "state": "Waiting"
-   }
-  ],
-  "c08_L0240_N0752": [
-   {
-    "id": 1932820,
-    "state": "Waiting"
-   }
-  ],
-  "c09_L0240_N0752": [
-   {
-    "id": 1932837,
-    "state": "Waiting"
-   }
-  ],
-  "c10_L0240_N0752": [
-   {
-    "id": 1932838,
-    "state": "Waiting"
-   }
-  ],
-  "c11_L0240_N0752": [
-   {
-    "id": 1933608,
-    "state": "Waiting"
-   }
-  ],
-  "c12_L0240_N0752": [
-   {
-    "id": 1933609,
-    "state": "Waiting"
-   }
-  ],
-  "c13_L0240_N0752": [
-   {
-    "id": 1933610,
-    "state": "Waiting"
-   }
-  ],
-  "c14_L0240_N0752": [
-   {
-    "id": 1936596,
-    "state": "Waiting"
-   }
-  ],
-  "c15_L0240_N0752": [
-   {
-    "id": 1937571,
-    "state": "Waiting"
-   }
-  ],
-  "c16_L0240_N0752": [
-   {
-    "id": 1937572,
-    "state": "Waiting"
-   }
-  ],
-  "c17_L0240_N0752": [
-   {
-    "id": 1937633,
-    "state": "Waiting"
-   }
-  ],
-  "c18_L0240_N0752": [
-   {
-    "id": 1938304,
-    "state": "Waiting"
-   }
-  ],
-  "c19_L0240_N0752": [
-   {
-    "id": 1939118,
-    "state": "Waiting"
-   }
-  ],
   "c20_L0240_N0752": [
    {
-    "id": 1940058,
-    "state": "Waiting"
-   }
-  ],
-  "c21_L0240_N0752": [
-   {
-    "id": 1942968,
-    "state": "Waiting"
+    "id": 1956682,
+    "state": "Running"
    }
   ],
   "c22_L0240_N0752": [
    {
-    "id": 1943494,
-    "state": "Waiting"
+    "id": 1956684,
+    "state": "Running"
+   }
+  ],
+  "c21_L0240_N0752": [
+   {
+    "id": 1957430,
+    "state": "Running"
    }
   ]
  }
