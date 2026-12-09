@@ -24,10 +24,13 @@
 
 - D41 decided by the user (R1, proposals 1–3): `docs/validation/r1_cut.md` (`tools/r1_cut_page.py`, new functions of `prod_dmo_nbody.cancellation`) measures D on the product files: the C8 pairs agree within the tolerance plus 2σ at every cosmology from 100 particles (c15 −11.9 ± 2.3 per cent at 50–100), but no window resolves the tolerance, so the cut is 200 particles; two boxes of different volume differ by 1.2 per cent rms at 400–1000 particles (2.8 times the error).
 - c20 `L0240_N0752`: the accretion groups added (job 1958149, 4 added, 3 equal; `~/software/accretion_check_2026-12-09_c20.txt`).
+- The copy of the PKDGRAV3 runs to /hoyt (OAR 1957946, 12:03–14:20) checked the 6 665 manifest files of each of the three runs with 0 mismatches.
+  The two `PDN_DATA` lines removed from `sites/site.local.sh` of the GPU copy, which now resolves /hoyt; `status` (files in `/tmp/pdn_dmo_xfer/status_2026-12-09b`) lists the three PKDGRAV3 runs done, 30 of 246 runs of the suite; status and D38 pages written again.
+  c21 and c22 `L0240_N0752` at 6 of 9 outputs; `c00_L2713_N1875` at 0 of 132 at 15:00.
 
 **Next.**
 - Proposal 4 of R1 (the error budget of the suite at 200 particles) and D42 (keep the 16 corners) wait for the user.
-- When 1957946 ends with no mismatch: remove the two `PDN_DATA` lines from `sites/site.local.sh` of `~/software/prod_dmo_nbody` on kraken-gpu, fetch pkd030, write the simulations and status pages again (the status page then lists the PKDGRAV3 runs).
+- The copies of the PKDGRAV3 runs on /bettik stay until the user decides to delete them (the mirror never deletes there).
 - `c00_L2713_N1875`: the ranks per node, peak memory and wall time of the analysis of its first outputs (`ranks_killed_per_node`, `peak_rss_gib`), against the cost model.
 - The user's review of the proposals for R1 and the corners.
 - The user's decision on the eight corners (CHK15) now that the c(M) test reaches z = 0.

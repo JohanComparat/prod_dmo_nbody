@@ -1,22 +1,23 @@
 # Simulations run and products available
 
-This page lists the simulations run on Kraken and what each one holds, as fetched to the laptop from `kraken-cpu` with the last ledger record at 2026-12-09 07:57:07.
+This page lists the simulations run on Kraken and what each one holds, as fetched to the laptop from `kraken-cpu` with the last ledger record at 2026-12-09 12:51:27.
 `tools/simulations_page.py` writes it from the ledger, the manifests and the product files, and every number quoted is in `docs/simulations.json`.
 [Status of the runs on Kraken](status.md) gives the runs under way and the queue, and [Explorations](explorations/index.md) the runs made on a laptop.
 
 ## Sets of runs
 
-The data directory holds 76 runs, of which 72 are done, and 4 354 product files.
+The data directory holds 77 runs, of which 74 are done, and 4 358 product files.
 A run is done once its finalise stage is done.
 The sizes are those of the files kept on Kraken, from the manifest that finalise writes.
 
 | Set | Box (Mpc/h) | Particles | Code | Cosmologies | Runs done | Product files | Lowest $z$ | Products (GB) | Catalogues (GB) | Light-cone (GB) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | frozen suite | 1 334 | $315^3$ | GADGET-4 | c00–c26 (27) | 27 of 27 | 3 559 | 0 | 203.98 | 1.66 | 113.20 |
-| frozen suite | 1 334 | $315^3$ | PKDGRAV3 | c00 | 2 of 3 | 392 | 0 | 15.05 | – | 41.98 |
+| frozen suite | 1 334 | $315^3$ | PKDGRAV3 | c00 | 3 of 3 | 396 | 0 | 22.55 | – | 62.97 |
+| frozen suite | 2 713 | $1875^3$ | GADGET-4 | c00 | 0 of 1 | 0 | – | – | – | – |
 | cancellation test C8 | 480 | $188^3$ | GADGET-4 | 9 of c00–c26 | 9 of 9 | 81 | 0 | 1.83 | 0.35 | – |
 | cancellation test C8 | 480 | $752^3$ | GADGET-4 | 10 of c00–c26 | 10 of 10 | 90 | 0 | 2.75 | 36.30 | – |
-| c(M) set | 240 | $752^3$ | GADGET-4 | c00–c26 (27) | 24 of 27 | 232 | 0 | 2.92 | 81.81 | – |
+| c(M) set | 240 | $752^3$ | GADGET-4 | c00–c26 (27) | 25 of 27 | 232 | 0 | 2.92 | 81.81 | – |
 
 [The suite](suite.md) defines the sets.
 
@@ -59,9 +60,10 @@ No release is built yet, so the products are read file by file ([Product files](
 | Run | State | Outputs done | Product files on the laptop | $z$ of the products | Catalogues | Light-cone shells | Kept on Kraken (GB) | Notes |
 |---|---|---|---|---|---|---|---|---|
 | `c00_L1334_N0315` | done | 132 | 132 | 49 to 0 | 226 | 72 | 13.89 | merger trees from output 40 |
-| `c00_L1334_N0315_pkd000` | done | – | 132 | 49 to 0 | – | – | 28.52 | Σmν = 0 eV |
-| `c00_L1334_N0315_pkd006` | done | – | 132 | 49 to 0 | – | – | 28.51 | Σmν = 0.06 eV |
-| `c00_L1334_N0315_pkd030` | under way | – | 128 | 49 to 0.028 | – | – | – | Σmν = 0.3 eV |
+| `c00_L1334_N0315_pkd000` | done | 132 | 132 | 49 to 0 | – | 139 | 28.52 | Σmν = 0 eV |
+| `c00_L1334_N0315_pkd006` | done | 132 | 132 | 49 to 0 | – | 139 | 28.51 | Σmν = 0.06 eV |
+| `c00_L1334_N0315_pkd030` | done | 132 | 132 | 49 to 0 | – | 139 | 28.48 | Σmν = 0.3 eV |
+| `c00_L2713_N1875` | running | – | 0 | – | – | – | – | – |
 | `c01_L1334_N0315` | done | 132 | 132 | 49 to 0 | – | 77 | 12.57 | – |
 | `c02_L1334_N0315` | done | 132 | 132 | 49 to 0 | – | 68 | 11.71 | – |
 | `c03_L1334_N0315` | done | 132 | 132 | 49 to 0 | – | 72 | 12.02 | – |
@@ -137,9 +139,9 @@ No release is built yet, so the products are read file by file ([Product files](
 | `c17_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.26 | – |
 | `c18_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.33 | – |
 | `c19_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.56 | – |
-| `c20_L0240_N0752` | running | 8 | 8 | 49 to 0.248 | – | – | – | – |
-| `c21_L0240_N0752` | running | 4 | 4 | 49 to 3.002 | – | – | – | – |
-| `c22_L0240_N0752` | running | 4 | 4 | 49 to 3.002 | – | – | – | – |
+| `c20_L0240_N0752` | done | 9 | 8 | 49 to 0 | – | 0 | – | – |
+| `c21_L0240_N0752` | running | 6 | 4 | 49 to 0.997 | – | – | – | – |
+| `c22_L0240_N0752` | running | 6 | 4 | 49 to 0.997 | – | – | – | – |
 | `c23_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.66 | – |
 | `c24_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 3.76 | – |
 | `c25_L0240_N0752` | done | 9 | 9 | 49 to 0 | 19 | 0 | 4.31 | – |

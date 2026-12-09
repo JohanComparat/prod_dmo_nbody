@@ -1,5 +1,5 @@
 {
- "time": "2026-12-09T10:21:47",
+ "time": "2026-12-09T15:00:37",
  "summary": {
   "planck": {
    "runs": 17,
@@ -27,25 +27,24 @@
   },
   "neutrinos": {
    "runs": 27,
-   "done": 0,
-   "outputs_done": 0,
+   "done": 3,
+   "outputs_done": 396,
    "outputs": 3564,
-   "core_hours_done": 0,
+   "core_hours_done": 1215.9865157288418,
    "core_hours": 1803009.9681703832
   },
   "all": {
    "runs": 246,
-   "done": 27,
-   "outputs_done": 3564,
+   "done": 30,
+   "outputs_done": 3960,
    "outputs": 32472,
-   "core_hours_done": 14278.354780192909,
+   "core_hours_done": 15494.34129592175,
    "core_hours": 44643917.366999656
   }
  },
  "geometries": {
   "L1334_N0315": {
-   "done": 27,
-   "not started": 3
+   "done": 30
   },
   "L2034_N0405": {
    "not started": 26
@@ -72,7 +71,7 @@
    "not started": 26
   },
   "L2713_N1875": {
-   "not started": 1
+   "running": 1
   },
   "L4917_N2560": {
    "not started": 1
@@ -131,6 +130,31 @@
    "core_hours_predicted": 528.8290732433949,
    "word": "done",
    "jobs": []
+  },
+  {
+   "id": "c00_L2713_N1875",
+   "stage": "planck",
+   "priority": 7,
+   "state": "running",
+   "setup": "done",
+   "nbody": "running",
+   "finalise": "pending",
+   "outputs_done": 0,
+   "outputs": 132,
+   "failed_outputs": [],
+   "stale": false,
+   "core_hours_predicted": 149993.81292955976,
+   "word": "running",
+   "jobs": [
+    {
+     "id": 1957840,
+     "state": "Running"
+    },
+    {
+     "id": 1957842,
+     "state": "Waiting"
+    }
+   ]
   },
   {
    "id": "c02_L1334_N0315",
@@ -545,6 +569,54 @@
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 541.2476597070117,
+   "word": "done",
+   "jobs": []
+  },
+  {
+   "id": "c00_L1334_N0315_pkd000",
+   "stage": "neutrinos",
+   "priority": 219,
+   "state": "done",
+   "setup": "done",
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 132,
+   "outputs": 132,
+   "failed_outputs": [],
+   "stale": false,
+   "core_hours_predicted": 405.32883857628065,
+   "word": "done",
+   "jobs": []
+  },
+  {
+   "id": "c00_L1334_N0315_pkd006",
+   "stage": "neutrinos",
+   "priority": 220,
+   "state": "done",
+   "setup": "done",
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 132,
+   "outputs": 132,
+   "failed_outputs": [],
+   "stale": false,
+   "core_hours_predicted": 405.32883857628065,
+   "word": "done",
+   "jobs": []
+  },
+  {
+   "id": "c00_L1334_N0315_pkd030",
+   "stage": "neutrinos",
+   "priority": 221,
+   "state": "done",
+   "setup": "done",
+   "nbody": "done",
+   "finalise": "done",
+   "outputs_done": 132,
+   "outputs": 132,
+   "failed_outputs": [],
+   "stale": false,
+   "core_hours_predicted": 405.32883857628065,
    "word": "done",
    "jobs": []
   }
@@ -1466,22 +1538,17 @@
    "id": "c20_L0240_N0752",
    "stage": "axial",
    "priority": 41,
-   "state": "running",
+   "state": "done",
    "setup": "done",
    "nbody": "done",
-   "finalise": "running",
+   "finalise": "done",
    "outputs_done": 9,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
    "core_hours_predicted": 0.0,
-   "word": "running",
-   "jobs": [
-    {
-     "id": 1956682,
-     "state": "Running"
-    }
-   ]
+   "word": "done",
+   "jobs": []
   },
   {
    "id": "c21_L0240_N0188",
@@ -1507,7 +1574,7 @@
    "setup": "done",
    "nbody": "running",
    "finalise": "pending",
-   "outputs_done": 4,
+   "outputs_done": 6,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
@@ -1576,7 +1643,7 @@
    "setup": "done",
    "nbody": "running",
    "finalise": "pending",
-   "outputs_done": 4,
+   "outputs_done": 6,
    "outputs": 9,
    "failed_outputs": [],
    "stale": false,
@@ -1751,12 +1818,6 @@
   }
  ],
  "queue": {
-  "c20_L0240_N0752": [
-   {
-    "id": 1956682,
-    "state": "Running"
-   }
-  ],
   "c22_L0240_N0752": [
    {
     "id": 1956684,
@@ -1769,9 +1830,13 @@
     "state": "Running"
    }
   ],
-  "c00_L1334_N0315_pkd030": [
+  "c00_L2713_N1875": [
    {
-    "id": 228748,
+    "id": 1957840,
+    "state": "Running"
+   },
+   {
+    "id": 1957842,
     "state": "Waiting"
    }
   ]
