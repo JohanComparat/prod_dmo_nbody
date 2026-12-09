@@ -1,0 +1,1519 @@
+{
+ "n_cut": 200,
+ "law": [
+  -3.59,
+  -0.092
+ ],
+ "suite_core_hours": 44643917.366999656,
+ "variants": [
+  {
+   "label": "frozen",
+   "geometries": [],
+   "extra_core_hours": 0.0,
+   "extra_h100_hours": 0.0,
+   "summary": [
+    {
+     "quantity": "b",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      13.0
+     ],
+     "tolerance": [
+      0.193,
+      0.451
+     ],
+     "worst": 0.3838303305238018,
+     "worst_at": 11.45,
+     "within_lower_edge": false,
+     "over_tolerance": [
+      11.0,
+      11.05,
+      11.1,
+      11.15,
+      11.2,
+      11.25,
+      11.3,
+      11.35,
+      11.4,
+      11.45,
+      11.5,
+      11.55,
+      11.6,
+      11.65,
+      11.7,
+      11.75,
+      11.8,
+      11.85,
+      11.9,
+      11.95,
+      12.1,
+      12.15,
+      12.2,
+      12.25,
+      12.3,
+      12.35,
+      12.4,
+      12.45,
+      12.7,
+      12.75,
+      12.8,
+      12.85,
+      12.9,
+      12.95
+     ],
+     "over_upper_edge": [],
+     "unresolved": [
+      10.5,
+      10.55,
+      10.6,
+      10.65,
+      10.7,
+      10.75,
+      10.8,
+      10.85,
+      10.9,
+      10.95
+     ]
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      12.5
+     ],
+     "tolerance": [
+      0.157,
+      0.662
+     ],
+     "worst": 0.10441170038775181,
+     "worst_at": 11.45,
+     "within_lower_edge": false,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": [
+      10.5,
+      10.55,
+      10.6,
+      10.65,
+      10.7,
+      10.75,
+      10.8,
+      10.85,
+      10.9,
+      10.95
+     ]
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "clusters",
+     "log10M": [
+      13.5,
+      15.0
+     ],
+     "tolerance": [
+      0.615,
+      2.83
+     ],
+     "worst": 1.6069685102854843,
+     "worst_at": 15.0,
+     "within_lower_edge": false,
+     "over_tolerance": [
+      14.65,
+      14.7,
+      14.75,
+      14.8,
+      14.85,
+      14.9,
+      14.95,
+      15.0
+     ],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "c",
+     "range": "",
+     "log10M": [
+      12.0,
+      15.0
+     ],
+     "tolerance": [
+      0.983,
+      4.23
+     ],
+     "worst": 0.5927630552107004,
+     "worst_at": 14.95,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    }
+   ]
+  },
+  {
+   "label": "clusters: N times 10^(1/3)",
+   "geometries": [
+    {
+     "from": "L1334_N0315",
+     "to": "L1334_N0686",
+     "box": 1334.0,
+     "N": 686,
+     "particle_mass": 630424835115.589,
+     "core_hours": 183963.34517979005,
+     "h100_hours": 8.275787538705385
+    },
+    {
+     "from": "L2034_N0405",
+     "to": "L2034_N0875",
+     "box": 2034.0,
+     "N": 875,
+     "particle_mass": 1076878877612.33,
+     "core_hours": 312851.5800346893,
+     "h100_hours": 14.901111030333091
+    },
+    {
+     "from": "L3103_N0512",
+     "to": "L3103_N1120",
+     "box": 3103.0,
+     "N": 1120,
+     "particle_mass": 1823179507110.2554,
+     "core_hours": 626780.5971974954,
+     "h100_hours": 26.9089493545124
+    }
+   ],
+   "extra_core_hours": 1123595.5224119746,
+   "extra_h100_hours": 50.08584792355088,
+   "summary": [
+    {
+     "quantity": "b",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      13.0
+     ],
+     "tolerance": [
+      0.193,
+      0.451
+     ],
+     "worst": 0.3838303305238018,
+     "worst_at": 11.45,
+     "within_lower_edge": false,
+     "over_tolerance": [
+      11.0,
+      11.05,
+      11.1,
+      11.15,
+      11.2,
+      11.25,
+      11.3,
+      11.35,
+      11.4,
+      11.45,
+      11.5,
+      11.55,
+      11.6,
+      11.65,
+      11.7,
+      11.75,
+      11.8,
+      11.85,
+      11.9,
+      11.95,
+      12.1,
+      12.15,
+      12.2,
+      12.25,
+      12.3,
+      12.35,
+      12.4,
+      12.45,
+      12.7,
+      12.75,
+      12.8,
+      12.85,
+      12.9,
+      12.95
+     ],
+     "over_upper_edge": [],
+     "unresolved": [
+      10.5,
+      10.55,
+      10.6,
+      10.65,
+      10.7,
+      10.75,
+      10.8,
+      10.85,
+      10.9,
+      10.95
+     ]
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      12.5
+     ],
+     "tolerance": [
+      0.157,
+      0.662
+     ],
+     "worst": 0.10441170038775181,
+     "worst_at": 11.45,
+     "within_lower_edge": false,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": [
+      10.5,
+      10.55,
+      10.6,
+      10.65,
+      10.7,
+      10.75,
+      10.8,
+      10.85,
+      10.9,
+      10.95
+     ]
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "clusters",
+     "log10M": [
+      13.5,
+      15.0
+     ],
+     "tolerance": [
+      0.615,
+      2.83
+     ],
+     "worst": 0.5270098721992533,
+     "worst_at": 15.0,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "c",
+     "range": "",
+     "log10M": [
+      12.0,
+      15.0
+     ],
+     "tolerance": [
+      0.983,
+      4.23
+     ],
+     "worst": 0.5927630552107004,
+     "worst_at": 14.95,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    }
+   ]
+  },
+  {
+   "label": "clusters, and the galaxy boxes resized to v = 0.1",
+   "geometries": [
+    {
+     "from": "L1334_N0315",
+     "to": "L1334_N0686",
+     "box": 1334.0,
+     "N": 686,
+     "particle_mass": 630424835115.589,
+     "core_hours": 183963.34517979005,
+     "h100_hours": 8.275787538705385
+    },
+    {
+     "from": "L2034_N0405",
+     "to": "L2034_N0875",
+     "box": 2034.0,
+     "N": 875,
+     "particle_mass": 1076878877612.33,
+     "core_hours": 312851.5800346893,
+     "h100_hours": 14.901111030333091
+    },
+    {
+     "from": "L3103_N0512",
+     "to": "L3103_N1120",
+     "box": 3103.0,
+     "N": 1120,
+     "particle_mass": 1823179507110.2554,
+     "core_hours": 626780.5971974954,
+     "h100_hours": 26.9089493545124
+    },
+    {
+     "from": "L0369_N1701",
+     "to": "L0171_N1701",
+     "box": 171.27462796031156,
+     "N": 1701,
+     "particle_mass": 87519399.57742082,
+     "core_hours": 1149714.559272387,
+     "h100_hours": 0.0
+    },
+    {
+     "from": "L0492_N1568",
+     "to": "L0228_N1568",
+     "box": 228.36617061374875,
+     "N": 1568,
+     "particle_mass": 264847150.77683178,
+     "core_hours": 812002.509680419,
+     "h100_hours": 0.0
+    },
+    {
+     "from": "L0644_N1372",
+     "to": "L0299_N1372",
+     "box": 298.918320884663,
+     "N": 1372,
+     "particle_mass": 886611662.8178568,
+     "core_hours": 485888.16558817355,
+     "h100_hours": 0.0
+    },
+    {
+     "from": "L0842_N1225",
+     "to": "L0391_N1225",
+     "box": 390.821779790196,
+     "N": 1225,
+     "particle_mass": 2783980444.272961,
+     "core_hours": 310775.8047869019,
+     "h100_hours": 0.0
+    }
+   ],
+   "extra_core_hours": 3881976.561739856,
+   "extra_h100_hours": 50.08584792355088,
+   "summary": [
+    {
+     "quantity": "b",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      13.0
+     ],
+     "tolerance": [
+      0.193,
+      0.451
+     ],
+     "worst": 0.4599184270818477,
+     "worst_at": 10.95,
+     "within_lower_edge": false,
+     "over_tolerance": [
+      10.5,
+      10.55,
+      10.6,
+      10.65,
+      10.7,
+      10.75,
+      10.8,
+      10.85,
+      10.9,
+      10.95,
+      11.0,
+      11.05,
+      11.1,
+      11.15,
+      11.2,
+      11.25,
+      11.3,
+      11.35,
+      11.4,
+      11.45,
+      11.5,
+      11.55,
+      11.6,
+      11.65,
+      11.7,
+      11.75,
+      11.8,
+      11.85,
+      11.9,
+      11.95,
+      12.0,
+      12.05,
+      12.1,
+      12.15,
+      12.2,
+      12.25,
+      12.3,
+      12.35,
+      12.4,
+      12.45,
+      12.5,
+      12.55,
+      12.6,
+      12.65,
+      12.7,
+      12.75,
+      12.8,
+      12.85,
+      12.9,
+      12.95,
+      13.0
+     ],
+     "over_upper_edge": [
+      10.9,
+      10.95
+     ],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      12.5
+     ],
+     "tolerance": [
+      0.157,
+      0.662
+     ],
+     "worst": 0.14553565359381304,
+     "worst_at": 10.85,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "clusters",
+     "log10M": [
+      13.5,
+      15.0
+     ],
+     "tolerance": [
+      0.615,
+      2.83
+     ],
+     "worst": 0.5296720219212325,
+     "worst_at": 15.0,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "c",
+     "range": "",
+     "log10M": [
+      12.0,
+      15.0
+     ],
+     "tolerance": [
+      0.983,
+      4.23
+     ],
+     "worst": 0.6923711488632924,
+     "worst_at": 15.0,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    }
+   ]
+  },
+  {
+   "label": "clusters, and the galaxy boxes resized to v = 0.2",
+   "geometries": [
+    {
+     "from": "L1334_N0315",
+     "to": "L1334_N0686",
+     "box": 1334.0,
+     "N": 686,
+     "particle_mass": 630424835115.589,
+     "core_hours": 183963.34517979005,
+     "h100_hours": 8.275787538705385
+    },
+    {
+     "from": "L2034_N0405",
+     "to": "L2034_N0875",
+     "box": 2034.0,
+     "N": 875,
+     "particle_mass": 1076878877612.33,
+     "core_hours": 312851.5800346893,
+     "h100_hours": 14.901111030333091
+    },
+    {
+     "from": "L3103_N0512",
+     "to": "L3103_N1120",
+     "box": 3103.0,
+     "N": 1120,
+     "particle_mass": 1823179507110.2554,
+     "core_hours": 626780.5971974954,
+     "h100_hours": 26.9089493545124
+    },
+    {
+     "from": "L0369_N1701",
+     "to": "L0216_N2160",
+     "box": 215.79250908010954,
+     "N": 2160,
+     "particle_mass": 85484231.66459116,
+     "core_hours": 7485669.06031168,
+     "h100_hours": 1659.5942241055866
+    },
+    {
+     "from": "L0492_N1568",
+     "to": "L0288_N2000",
+     "box": 287.72334544014603,
+     "N": 2000,
+     "particle_mass": 255254548.00276262,
+     "core_hours": 5415163.253039353,
+     "h100_hours": 986.7407339352674
+    },
+    {
+     "from": "L0644_N1372",
+     "to": "L0377_N1750",
+     "box": 376.61348468181717,
+     "N": 1750,
+     "particle_mass": 854499127.450485,
+     "core_hours": 3240339.4176889053,
+     "h100_hours": 475.64971975874874
+    },
+    {
+     "from": "L0842_N1225",
+     "to": "L0492_N1568",
+     "box": 492.4045871150467,
+     "N": 1568,
+     "particle_mass": 2655010647.080385,
+     "core_hours": 2111777.5460155415,
+     "h100_hours": 252.9651721509651
+    }
+   ],
+   "extra_core_hours": 19376544.799467456,
+   "extra_h100_hours": 3425.0356978741183,
+   "summary": [
+    {
+     "quantity": "b",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      13.0
+     ],
+     "tolerance": [
+      0.193,
+      0.451
+     ],
+     "worst": 0.32707679154142627,
+     "worst_at": 13.0,
+     "within_lower_edge": false,
+     "over_tolerance": [
+      10.5,
+      10.55,
+      10.6,
+      10.65,
+      10.7,
+      10.75,
+      10.8,
+      10.85,
+      10.9,
+      10.95,
+      11.2,
+      11.25,
+      11.3,
+      11.35,
+      11.4,
+      11.45,
+      11.65,
+      11.7,
+      11.75,
+      11.8,
+      11.85,
+      11.9,
+      11.95,
+      12.2,
+      12.25,
+      12.3,
+      12.35,
+      12.4,
+      12.45,
+      12.5,
+      12.55,
+      12.6,
+      12.65,
+      12.7,
+      12.75,
+      12.8,
+      12.85,
+      12.9,
+      12.95,
+      13.0
+     ],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      12.5
+     ],
+     "tolerance": [
+      0.157,
+      0.662
+     ],
+     "worst": 0.12860312100949683,
+     "worst_at": 10.85,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "clusters",
+     "log10M": [
+      13.5,
+      15.0
+     ],
+     "tolerance": [
+      0.615,
+      2.83
+     ],
+     "worst": 0.5293710888236572,
+     "worst_at": 15.0,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "c",
+     "range": "",
+     "log10M": [
+      12.0,
+      15.0
+     ],
+     "tolerance": [
+      0.983,
+      4.23
+     ],
+     "worst": 0.6716581679856827,
+     "worst_at": 14.95,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    }
+   ]
+  },
+  {
+   "label": "clusters, and the galaxy boxes resized to v = 0.3",
+   "geometries": [
+    {
+     "from": "L1334_N0315",
+     "to": "L1334_N0686",
+     "box": 1334.0,
+     "N": 686,
+     "particle_mass": 630424835115.589,
+     "core_hours": 183963.34517979005,
+     "h100_hours": 8.275787538705385
+    },
+    {
+     "from": "L2034_N0405",
+     "to": "L2034_N0875",
+     "box": 2034.0,
+     "N": 875,
+     "particle_mass": 1076878877612.33,
+     "core_hours": 312851.5800346893,
+     "h100_hours": 14.901111030333091
+    },
+    {
+     "from": "L3103_N0512",
+     "to": "L3103_N1120",
+     "box": 3103.0,
+     "N": 1120,
+     "particle_mass": 1823179507110.2554,
+     "core_hours": 626780.5971974954,
+     "h100_hours": 26.9089493545124
+    },
+    {
+     "from": "L0369_N1701",
+     "to": "L0247_N2500",
+     "box": 247.02075858032055,
+     "N": 2500,
+     "particle_mass": 82702473.55289507,
+     "core_hours": 14346816.679390008,
+     "h100_hours": 3445.1326961360946
+    },
+    {
+     "from": "L0492_N1568",
+     "to": "L0329_N2268",
+     "box": 329.3610114404274,
+     "N": 2268,
+     "particle_mass": 262558198.73226216,
+     "core_hours": 9440444.269612232,
+     "h100_hours": 1859.5244884483016
+    },
+    {
+     "from": "L0644_N1372",
+     "to": "L0431_N2000",
+     "box": 431.11481985291715,
+     "N": 2000,
+     "particle_mass": 858671486.471239,
+     "core_hours": 5847991.134845202,
+     "h100_hours": 927.9825500388735
+    },
+    {
+     "from": "L0842_N1225",
+     "to": "L0564_N1792",
+     "box": 563.6625439691867,
+     "N": 1792,
+     "particle_mass": 2667974566.255581,
+     "core_hours": 3798951.0483766706,
+     "h100_hours": 491.2061301117298
+    }
+   ],
+   "extra_core_hours": 34557798.654636085,
+   "extra_h100_hours": 6773.93171265855,
+   "summary": [
+    {
+     "quantity": "b",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      13.0
+     ],
+     "tolerance": [
+      0.193,
+      0.451
+     ],
+     "worst": 0.27560908494777103,
+     "worst_at": 13.0,
+     "within_lower_edge": false,
+     "over_tolerance": [
+      10.55,
+      10.6,
+      10.65,
+      10.7,
+      10.75,
+      10.8,
+      10.85,
+      10.9,
+      10.95,
+      11.35,
+      11.4,
+      11.45,
+      11.85,
+      11.9,
+      11.95,
+      12.4,
+      12.45,
+      12.5,
+      12.55,
+      12.6,
+      12.65,
+      12.7,
+      12.75,
+      12.8,
+      12.85,
+      12.9,
+      12.95,
+      13.0
+     ],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      12.5
+     ],
+     "tolerance": [
+      0.157,
+      0.662
+     ],
+     "worst": 0.12243967829990787,
+     "worst_at": 10.85,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "clusters",
+     "log10M": [
+      13.5,
+      15.0
+     ],
+     "tolerance": [
+      0.615,
+      2.83
+     ],
+     "worst": 0.529071460214649,
+     "worst_at": 15.0,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "c",
+     "range": "",
+     "log10M": [
+      12.0,
+      15.0
+     ],
+     "tolerance": [
+      0.983,
+      4.23
+     ],
+     "worst": 0.6578064036697023,
+     "worst_at": 14.95,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    }
+   ]
+  },
+  {
+   "label": "clusters, and the galaxy boxes resized to v = 0.5",
+   "geometries": [
+    {
+     "from": "L1334_N0315",
+     "to": "L1334_N0686",
+     "box": 1334.0,
+     "N": 686,
+     "particle_mass": 630424835115.589,
+     "core_hours": 183963.34517979005,
+     "h100_hours": 8.275787538705385
+    },
+    {
+     "from": "L2034_N0405",
+     "to": "L2034_N0875",
+     "box": 2034.0,
+     "N": 875,
+     "particle_mass": 1076878877612.33,
+     "core_hours": 312851.5800346893,
+     "h100_hours": 14.901111030333091
+    },
+    {
+     "from": "L3103_N0512",
+     "to": "L3103_N1120",
+     "box": 3103.0,
+     "N": 1120,
+     "particle_mass": 1823179507110.2554,
+     "core_hours": 626780.5971974954,
+     "h100_hours": 26.9089493545124
+    },
+    {
+     "from": "L0369_N1701",
+     "to": "L0293_N2916",
+     "box": 292.8754940881328,
+     "N": 2916,
+     "particle_mass": 86860978.16856289,
+     "core_hours": 25488944.96756357,
+     "h100_hours": 6396.697889627404
+    },
+    {
+     "from": "L0492_N1568",
+     "to": "L0391_N2688",
+     "box": 390.5006587841771,
+     "N": 2688,
+     "particle_mass": 262854666.42492285,
+     "core_hours": 18001935.450714085,
+     "h100_hours": 3705.827317497252
+    },
+    {
+     "from": "L0644_N1372",
+     "to": "L0511_N2352",
+     "box": 511.1431387337603,
+     "N": 2352,
+     "particle_mass": 879941551.9286022,
+     "core_hours": 10772044.77684031,
+     "h100_hours": 1786.3615683646433
+    },
+    {
+     "from": "L0842_N1225",
+     "to": "L0668_N2100",
+     "box": 668.295842878612,
+     "N": 2100,
+     "particle_mass": 2763036146.949149,
+     "core_hours": 6889838.283405537,
+     "h100_hours": 930.9997975492172
+    }
+   ],
+   "extra_core_hours": 62276359.00093547,
+   "extra_h100_hours": 12869.972420962069,
+   "summary": [
+    {
+     "quantity": "b",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      13.0
+     ],
+     "tolerance": [
+      0.193,
+      0.451
+     ],
+     "worst": 0.22634003187749574,
+     "worst_at": 10.9,
+     "within_lower_edge": false,
+     "over_tolerance": [
+      10.75,
+      10.8,
+      10.85,
+      10.9,
+      10.95,
+      12.8,
+      12.85,
+      12.9,
+      12.95,
+      13.0
+     ],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      12.5
+     ],
+     "tolerance": [
+      0.157,
+      0.662
+     ],
+     "worst": 0.11727593313730764,
+     "worst_at": 10.85,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "clusters",
+     "log10M": [
+      13.5,
+      15.0
+     ],
+     "tolerance": [
+      0.615,
+      2.83
+     ],
+     "worst": 0.5284760821114884,
+     "worst_at": 15.0,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "c",
+     "range": "",
+     "log10M": [
+      12.0,
+      15.0
+     ],
+     "tolerance": [
+      0.983,
+      4.23
+     ],
+     "worst": 0.6344308670510539,
+     "worst_at": 14.95,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    }
+   ]
+  },
+  {
+   "label": "clusters, and the galaxy boxes resized to v = 1",
+   "geometries": [
+    {
+     "from": "L1334_N0315",
+     "to": "L1334_N0686",
+     "box": 1334.0,
+     "N": 686,
+     "particle_mass": 630424835115.589,
+     "core_hours": 183963.34517979005,
+     "h100_hours": 8.275787538705385
+    },
+    {
+     "from": "L2034_N0405",
+     "to": "L2034_N0875",
+     "box": 2034.0,
+     "N": 875,
+     "particle_mass": 1076878877612.33,
+     "core_hours": 312851.5800346893,
+     "h100_hours": 14.901111030333091
+    },
+    {
+     "from": "L3103_N0512",
+     "to": "L3103_N1120",
+     "box": 3103.0,
+     "N": 1120,
+     "particle_mass": 1823179507110.2554,
+     "core_hours": 626780.5971974954,
+     "h100_hours": 26.9089493545124
+    },
+    {
+     "from": "L0369_N1701",
+     "to": "L0369_N3675",
+     "box": 369.0,
+     "N": 3675,
+     "particle_mass": 86785114.36655219,
+     "core_hours": 55908614.786376484,
+     "h100_hours": 14391.513000197008
+    },
+    {
+     "from": "L0492_N1568",
+     "to": "L0492_N3402",
+     "box": 492.0,
+     "N": 3402,
+     "particle_mass": 259316739.48865414,
+     "core_hours": 40084671.75801782,
+     "h100_hours": 8455.5771546619
+    },
+    {
+     "from": "L0644_N1372",
+     "to": "L0644_N3000",
+     "box": 644.0,
+     "N": 3000,
+     "particle_mass": 848070603.9222115,
+     "core_hours": 24658341.25096663,
+     "h100_hours": 4182.637707557407
+    },
+    {
+     "from": "L0842_N1225",
+     "to": "L0842_N2646",
+     "box": 842.0,
+     "N": 2646,
+     "particle_mass": 2762516793.7919164,
+     "core_hours": 15100186.325329175,
+     "h100_hours": 2093.0016363950726
+    }
+   ],
+   "extra_core_hours": 136875409.6431021,
+   "extra_h100_hours": 29172.815346734933,
+   "summary": [
+    {
+     "quantity": "b",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      13.0
+     ],
+     "tolerance": [
+      0.193,
+      0.451
+     ],
+     "worst": 0.18387440021103515,
+     "worst_at": 10.9,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      12.5
+     ],
+     "tolerance": [
+      0.157,
+      0.662
+     ],
+     "worst": 0.11324871631284497,
+     "worst_at": 10.85,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "clusters",
+     "log10M": [
+      13.5,
+      15.0
+     ],
+     "tolerance": [
+      0.615,
+      2.83
+     ],
+     "worst": 0.5270098721992533,
+     "worst_at": 15.0,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "c",
+     "range": "",
+     "log10M": [
+      12.0,
+      15.0
+     ],
+     "tolerance": [
+      0.983,
+      4.23
+     ],
+     "worst": 0.5927630552107004,
+     "worst_at": 14.95,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    }
+   ]
+  },
+  {
+   "label": "clusters, and galaxy boxes added at v = 0.1",
+   "geometries": [
+    {
+     "from": "L1334_N0315",
+     "to": "L1334_N0686",
+     "box": 1334.0,
+     "N": 686,
+     "particle_mass": 630424835115.589,
+     "core_hours": 183963.34517979005,
+     "h100_hours": 8.275787538705385
+    },
+    {
+     "from": "L2034_N0405",
+     "to": "L2034_N0875",
+     "box": 2034.0,
+     "N": 875,
+     "particle_mass": 1076878877612.33,
+     "core_hours": 312851.5800346893,
+     "h100_hours": 14.901111030333091
+    },
+    {
+     "from": "L3103_N0512",
+     "to": "L3103_N1120",
+     "box": 3103.0,
+     "N": 1120,
+     "particle_mass": 1823179507110.2554,
+     "core_hours": 626780.5971974954,
+     "h100_hours": 26.9089493545124
+    },
+    {
+     "from": null,
+     "to": "L0171_N1701",
+     "box": 171.27462796031156,
+     "N": 1701,
+     "particle_mass": 87519399.57742082,
+     "core_hours": 5409625.225029114,
+     "h100_hours": 0.0
+    },
+    {
+     "from": null,
+     "to": "L0228_N1568",
+     "box": 228.36617061374875,
+     "N": 1568,
+     "particle_mass": 264847150.77683178,
+     "core_hours": 3826929.335195839,
+     "h100_hours": 0.0
+    },
+    {
+     "from": null,
+     "to": "L0299_N1372",
+     "box": 298.918320884663,
+     "N": 1372,
+     "particle_mass": 886611662.8178568,
+     "core_hours": 2294027.8903261772,
+     "h100_hours": 0.0
+    },
+    {
+     "from": null,
+     "to": "L0391_N1225",
+     "box": 390.821779790196,
+     "N": 1225,
+     "particle_mass": 2783980444.272961,
+     "core_hours": 1469693.6357073477,
+     "h100_hours": 0.0
+    }
+   ],
+   "extra_core_hours": 14123871.608670454,
+   "extra_h100_hours": 50.08584792355088,
+   "summary": [
+    {
+     "quantity": "b",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      13.0
+     ],
+     "tolerance": [
+      0.193,
+      0.451
+     ],
+     "worst": 0.4599184270818477,
+     "worst_at": 10.95,
+     "within_lower_edge": false,
+     "over_tolerance": [
+      10.5,
+      10.55,
+      10.6,
+      10.65,
+      10.7,
+      10.75,
+      10.8,
+      10.85,
+      10.9,
+      10.95,
+      11.0,
+      11.05,
+      11.1,
+      11.15,
+      11.2,
+      11.25,
+      11.3,
+      11.35,
+      11.4,
+      11.45,
+      11.7,
+      11.75,
+      11.8,
+      11.85,
+      11.9,
+      11.95,
+      12.3,
+      12.35,
+      12.4,
+      12.45,
+      12.8,
+      12.85,
+      12.9,
+      12.95
+     ],
+     "over_upper_edge": [
+      10.9,
+      10.95
+     ],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      12.5
+     ],
+     "tolerance": [
+      0.157,
+      0.662
+     ],
+     "worst": 0.14553565359381304,
+     "worst_at": 10.85,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "clusters",
+     "log10M": [
+      13.5,
+      15.0
+     ],
+     "tolerance": [
+      0.615,
+      2.83
+     ],
+     "worst": 0.5267203759792162,
+     "worst_at": 15.0,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "c",
+     "range": "",
+     "log10M": [
+      12.0,
+      15.0
+     ],
+     "tolerance": [
+      0.983,
+      4.23
+     ],
+     "worst": 0.5863843707491705,
+     "worst_at": 14.95,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    }
+   ]
+  },
+  {
+   "label": "clusters, and galaxy boxes added at v = 0.5",
+   "geometries": [
+    {
+     "from": "L1334_N0315",
+     "to": "L1334_N0686",
+     "box": 1334.0,
+     "N": 686,
+     "particle_mass": 630424835115.589,
+     "core_hours": 183963.34517979005,
+     "h100_hours": 8.275787538705385
+    },
+    {
+     "from": "L2034_N0405",
+     "to": "L2034_N0875",
+     "box": 2034.0,
+     "N": 875,
+     "particle_mass": 1076878877612.33,
+     "core_hours": 312851.5800346893,
+     "h100_hours": 14.901111030333091
+    },
+    {
+     "from": "L3103_N0512",
+     "to": "L3103_N1120",
+     "box": 3103.0,
+     "N": 1120,
+     "particle_mass": 1823179507110.2554,
+     "core_hours": 626780.5971974954,
+     "h100_hours": 26.9089493545124
+    },
+    {
+     "from": null,
+     "to": "L0293_N2916",
+     "box": 292.8754940881328,
+     "N": 2916,
+     "particle_mass": 86860978.16856289,
+     "core_hours": 27272096.25923685,
+     "h100_hours": 0.0
+    },
+    {
+     "from": null,
+     "to": "L0391_N2688",
+     "box": 390.5006587841771,
+     "N": 2688,
+     "particle_mass": 262854666.42492285,
+     "core_hours": 19293089.791852728,
+     "h100_hours": 0.0
+    },
+    {
+     "from": null,
+     "to": "L0511_N2352",
+     "box": 511.1431387337603,
+     "N": 2352,
+     "particle_mass": 879941551.9286022,
+     "core_hours": 11565117.146541858,
+     "h100_hours": 0.0
+    },
+    {
+     "from": null,
+     "to": "L0668_N2100",
+     "box": 668.295842878612,
+     "N": 2100,
+     "particle_mass": 2763036146.949149,
+     "core_hours": 7409316.660080247,
+     "h100_hours": 0.0
+    }
+   ],
+   "extra_core_hours": 66663215.38012366,
+   "extra_h100_hours": 50.08584792355088,
+   "summary": [
+    {
+     "quantity": "b",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      13.0
+     ],
+     "tolerance": [
+      0.193,
+      0.451
+     ],
+     "worst": 0.22634003187749574,
+     "worst_at": 10.9,
+     "within_lower_edge": false,
+     "over_tolerance": [
+      10.75,
+      10.8,
+      10.85,
+      10.9,
+      10.95
+     ],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "galaxy hosts",
+     "log10M": [
+      10.5,
+      12.5
+     ],
+     "tolerance": [
+      0.157,
+      0.662
+     ],
+     "worst": 0.11727593313730764,
+     "worst_at": 10.85,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "dn/dM",
+     "range": "clusters",
+     "log10M": [
+      13.5,
+      15.0
+     ],
+     "tolerance": [
+      0.615,
+      2.83
+     ],
+     "worst": 0.5255746091059557,
+     "worst_at": 15.0,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    },
+    {
+     "quantity": "c",
+     "range": "",
+     "log10M": [
+      12.0,
+      15.0
+     ],
+     "tolerance": [
+      0.983,
+      4.23
+     ],
+     "worst": 0.5651541017933036,
+     "worst_at": 14.95,
+     "within_lower_edge": true,
+     "over_tolerance": [],
+     "over_upper_edge": [],
+     "unresolved": []
+    }
+   ]
+  }
+ ],
+ "clusters_lower_edge_particles": {
+  "L1334_N0315": 224.06121490498788,
+  "L2034_N0405": 207.88978083886832,
+  "L3103_N0512": 218.35873483708573
+ },
+ "cluster_runs": {
+  "L1334_N0315": 30,
+  "L2034_N0405": 26,
+  "L3103_N0512": 26
+ }
+}

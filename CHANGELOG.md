@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- `tools/ratio_variants_page.py` writes `docs/validation/ratio_variants.md`: the error budget at 200 particles and the extra cost of ratio boxes changed to meet it; `make -C docs ratio-variants`.
 - `prod_dmo_nbody.suite.errors`: the statistical errors of the suite on b, dn/dM and c per window at a particle cut of the ratio boxes, from the feasibility's scripts/70; a window without a ratio box is unresolved; `tools/error_budget_page.py` writes `docs/validation/error_budget.md`; `make -C docs error-budget`.
 - `tools/r1_cut_page.py`: the tolerance on dn/dM is the lower edge of each range, constant in mass (0.157 per cent below 10^13 Msun/h, 0.615 above), in place of an interpolation in mass between the edges.
 - `prod_dmo_nbody.cancellation` measures D from the counts of the product files of two geometries at the same mass (`product_counts`, `ratio_of_ratios`, `window_bins`, `pair_table`) and scales the Poisson error by the ratio of jackknife to Poisson error of the C8 cell counts (`calibration`); `tools/r1_cut_page.py` writes `docs/validation/r1_cut.md` (D41); `make -C docs r1-cut`.

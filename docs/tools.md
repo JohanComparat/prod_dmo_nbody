@@ -29,6 +29,7 @@ Each script writes a Markdown page, its figures and a JSON that holds every numb
 | `c8_blind_page.py` | [The blind test](validation/c8_blind.md) | the C8 pairs against the frozen predictions |
 | `r1_cut_page.py` | [The particle cut of the ratio boxes](validation/r1_cut.md) | the ratio to c00 of two geometries at the same mass, by window of coarse particles (D41) |
 | `error_budget_page.py` | [The error budget of the suite at the particle cut](validation/error_budget.md) | the errors of the 17 frozen geometries on b, dn/dM and c against the tolerance, with the ratio boxes cut at 20, 100 and 200 particles (D41) |
+| `ratio_variants_page.py` | [Ratio boxes that restore the error budget](validation/ratio_variants.md) | the budget at 200 particles and the extra cost of cluster boxes with more particles and of galaxy boxes with lighter particles |
 | `kraken_l1334_page.py` | [Kraken runs at L1334_N0315](validation/kraken_L1334.md) | the fetched ledger and logs |
 | `d38_page.py` | [L1334_N0315 at the 27 cosmologies](validation/d38_L1334.md) | `status --json` and the fetched ledger |
 | `universality_page.py` | [Universality of the halo bias](validation/universality.md) | the products of every run on the laptop |
