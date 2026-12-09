@@ -17,11 +17,18 @@
 - A certify job submitted by mistake on the old copy (1957647) was deleted.
 - The status page lists no PKDGRAV3 run: the CPU frontend reads the ledger on /hoyt, and theirs is on /bettik.
 
+- pkd030 finished (OAR 228748): 132/132, output 131 growth 1.003 and hmf 0.843; finalise took 3 709 s, hashing 20 GB of light-cone on /bettik.
+- The analysis on several nodes would not fit a node for the reference boxes (69 GB of matter meshes per rank at 1024³, 16 ranks per node): `PDN_ANALYSIS_RANKS_PER_NODE` and the halving after a kill for memory (21a2152, make check 320 passed). Deployed to `~/software/prod_dmo_nbody_ref` with `PDN_ANALYSIS_RANKS_PER_NODE=4` and `PDN_ANALYSIS_RANKS=8`, certified on one and two nodes; with the user's go `c00_L2713_N1875` submitted (1957840 running, 1957842 waiting, `--chunk 2`).
+- c20 `L0240_N0752` done (25 of 27 of the c(M) set).
+- The PKDGRAV3 runs move to /hoyt: `~/software/pkd_to_hoyt_2026-12-09.sh` in OAR 1957946 copies runs, ledgers, job logs and GPU certificates and checks every manifest file by sha256 (about 8 MB/s from /bettik).
+
 **Next.**
-- pkd030 (OAR 228748): read its last four outputs and gates, fetch, `make -C docs simulations`.
+- When 1957946 ends with no mismatch: remove the two `PDN_DATA` lines from `sites/site.local.sh` of `~/software/prod_dmo_nbody` on kraken-gpu, fetch pkd030, write the simulations and status pages again (the status page then lists the PKDGRAV3 runs).
+- `c00_L2713_N1875`: the ranks per node, peak memory and wall time of the analysis of its first outputs (`ranks_killed_per_node`, `peak_rss_gib`), against the cost model.
+- The user's review of the proposals for R1 and the corners.
 - The user's decision on the eight corners (CHK15) now that the c(M) test reaches z = 0.
 - c20–c22 `L0240_N0752` to z = 0, then the page of the c(M) set (CHK14) and the universality pages written again.
-- `prod-dmo-nbody accretion ... --force` on c20–c22 once they finish.
+- `prod-dmo-nbody accretion ... --force` on c20–c22 once c21 and c22 finish.
 
 ## 2026-12-08 — D40 on Kraken: a test run, and the first outputs of the c(M) set with the groups
 
