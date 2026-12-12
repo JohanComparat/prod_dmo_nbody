@@ -16,11 +16,11 @@
 
 - With the user's go: `c00_L2034_N0405_pkd000` resumed from `~/software/prod_dmo_nbody` on kraken-gpu (1c947c8; the D44 suite has no `L2034_N0405`), one part of 3 h (OAR 229329); its checkpoint 128 is output 120, the last done, so nothing waits on kraken-g3.
 - With the user's go: `prod-dmo-nbody accretion --force` on c21 and c22 (OAR 1964932, `~/software/accretion_backfill_2026-12-12_c21c22.txt`, from `prod_dmo_nbody` at 1c947c8).
-- `c00_L2713_N1875`: the swap of the restart sets was refused by the permission check of the session; the commands are left to the user (below).
+- `c00_L2713_N1875`: the user moved `restart.*` (a = 0.3128) to `$PDN_DATA/attic/2026-12-12_L2713_restart_past_020/` and renamed the 567 `bak-restart.*` (a = 0.300457) to `restart.*`, and submitted two parts from `prod_dmo_nbody_ref` (21a2152), `--chunk 2`, off kraken-c7, c21 and c42 (OAR 1965027, then 1965028); the permission check of the session refused both steps from here.
 - R21 fixed (the user's go): `Nbody.behind_restart`, `Nbody.lost_at_start`, `Pkdgrav.behind_restart`; a job fails before PKDGRAV3 runs when outputs behind the last checkpoint are neither done nor on its node; test in `tests/test_pkdgrav.py`.  make check: 333 passed, 1 skipped.
 
 **Next.**
-- `c00_L2713_N1875`: once the restart sets are swapped, submit from `prod_dmo_nbody_ref` with `-p` excluding kraken-c7, c21 and c42 (partial output 20 on their `/var/tmp`).
+- `c00_L2713_N1875` (OAR 1965027): check that GADGET-4 resumes at a = 0.300457 and writes output 20 again, and that output 20 is analysed.
 - The user's go on the next submissions (proposed on 12 December): finish `c00_L2034_N0405_pkd000` (one GPU part of 3 h); `prod-dmo-nbody accretion --force` on c21 and c22, then a fetch and the c(M) page (CHK14).
 - `c00_L2713_N1875` (only with the user's go): move `restart.*` to the attic, rename `bak-restart.*` to `restart.*`, settle the `running` records of `nbody` and output 20, submit from `prod_dmo_nbody_ref`.
 - PKDGRAV3 writes: a benchmark of `bParaWrite = True` (and of the reader of its several files in `pkd_io`) on one GPU node before the `L1060_N1008` runs go on.
