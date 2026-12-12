@@ -90,6 +90,14 @@ class Pkdgrav(Nbody):
         steps = [s for s in self.checkpoints() if s in finished and (self.chk / f"snap.{s:05d}.chk").exists()]
         return self.chk / f"snap.{max(steps):05d}.chk" if steps else None
 
+    def behind_restart(self):
+        """Return the outputs at or before the step of the last checkpoint: a restore does not write them again."""
+        last = self.latest_checkpoint()
+        if last is None:
+            return set()
+        step = int(CHECKPOINT.match(last.name).group(1))
+        return {k for s, k in self.steps.items() if s <= step}
+
     def tidy_checkpoints(self):
         """Delete the checkpoints older than the last one finished; return how many were deleted."""
         last = self.latest_checkpoint()

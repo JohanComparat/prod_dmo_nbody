@@ -547,6 +547,22 @@ class Nbody:
         done = self.done()
         return [j for j in range(k) if j not in done and j not in todo]
 
+    def behind_restart(self):
+        """Return the outputs the restart files lie past, which the code will not write again.
+
+        None for GADGET-4: its restart files do not give their time in a form read here, and the outputs it
+        loses are found by :meth:`lost_before` after its first part, which holds ``chunk`` outputs.
+        """
+        return set()
+
+    def lost_at_start(self):
+        """Return the outputs behind the restart files that are neither done nor waiting on disk (R21).
+
+        Checked before the first part of a job, so that a job on another node than the one that wrote them
+        fails before the code runs.
+        """
+        return sorted(self.behind_restart() - self.done() - set(self.pending()[0]))
+
     def time_for(self, seconds):
         """Return True if `seconds` of work still end ``post_margin_s`` before the deadline (always without one)."""
         return self.deadline is None or time.time() + seconds <= self.deadline - self.pace.post_margin_s
@@ -618,8 +634,14 @@ class Nbody:
         n_done_start = len(self.done())
         post_s = self.analyse_pending()
         parts, state, error = [], None, None
+        lost = self.lost_at_start()
+        if lost and not self.failed() and not self.failed("failed-gate"):
+            state, error = "failed", (f"outputs {lost} were never analysed and their snapshots are not on this node: "
+                                      "the restart files are past them (R21); run the job on the node that wrote "
+                                      "them, or start the run again from older restart files or from its initial "
+                                      "conditions")
         room = gates.disk(ctx, self.chunk)
-        if not room.passed and not self.failed("failed-gate"):
+        if state is None and not room.passed and not self.failed("failed-gate"):
             state, error = "failed", f"disk gate: {room.detail}"
         while state is None and not self.failed() and not self.failed("failed-gate"):
             if self.pending()[0]:  # outputs left by the deadline: the next job goes on

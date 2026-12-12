@@ -316,6 +316,33 @@ def test_a_pkdgrav_crash_fails_the_stage_and_the_next_job_resumes(pkd, monkeypat
     assert out["finalise"]["state"] == "done" and len(ctx.ledger.outputs(PKD, "done")) == ctx.n_outputs
 
 
+def test_a_job_without_the_snapshots_behind_the_checkpoint_fails_before_pkdgrav(pkd):
+    """R21 (pkd006 and pkd030 of L1060_N1008, 2026-12-11): the job killed on one node left outputs 2 and 3 on its
+    disk, never analysed, and a checkpoint past them; the next job, on another node, must fail before PKDGRAV3."""
+    ctx, _ = run_all(pkd, stages=("setup",))
+    nb = Pkdgrav(ctx, pkd.codes)
+    nb.prepare()
+    steps = json.loads((ctx.layout.config / "run.json").read_text())["output_steps"]
+    for k in (0, 1):
+        ctx.ledger.finish(PKD, f"output_{k:03d}", "done")
+    s = steps[3]
+    (nb.chk / f"snap.{s:05d}.chk").write_text("")
+    (nb.logs / "pkdgrav.p001.log").write_text(
+        f"Writing checkpoint for Step: {s} Time:0.1 Redshift:9\n"
+        "Checkpoint has been successfully written, Wallclock: 1 secs.\n")
+    assert nb.behind_restart() == {0, 1, 2, 3} and nb.lost_at_start() == [2, 3]
+    ctx, out = run_all(pkd, ctx, stages=("nbody",))
+    assert out["nbody"]["state"] == "failed" and out["nbody"]["info"]["parts"] == []
+    assert out["nbody"]["info"]["error"] == (
+        "outputs [2, 3] were never analysed and their snapshots are not on this node: the restart files are past "
+        "them (R21); run the job on the node that wrote them, or start the run again from older restart files or "
+        "from its initial conditions")
+    assert sorted(nb.logs.glob("pkdgrav.p*.log")) == [nb.logs / "pkdgrav.p001.log"] and nb.failed() == {}
+    for k in (2, 3):  # the outputs analysed on their node: nothing is lost any more
+        ctx.ledger.finish(PKD, f"output_{k:03d}", "done")
+    assert nb.lost_at_start() == []
+
+
 def test_a_pkdgrav_run_that_ends_early_fails(pkd, monkeypatch):
     """PKDGRAV3 says nothing when it ends: an exit with 0 before the last output is a failure, its log quoted."""
     ctx, _ = run_all(pkd, stages=("setup",))

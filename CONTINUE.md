@@ -1,5 +1,32 @@
 # Session log
 
+## 2026-12-12 — the jobs after the incident of 11 December on Kraken
+
+**Done.**
+- Found on Kraken, not logged before: 29fc066 (D44) deployed to `~/software/prod_dmo_nbody_d44` on 10 December and certified on one node (OAR 1959760, 329 passed), two nodes (1959761, 331 passed) and the GPU (229011, 332 passed).
+- c21 and c22 `L0240_N0752` done (OAR 1957430, 1956684): the c(M) set holds 27 of 27 runs to z = 0.
+- At 12:37–12:39 on 11 December an incident on Kraken killed every job of ours (OAR `CPUSET_CLEAN_ERROR` on kraken-g1, g2, g3 and kraken-c7, c21, c42; kraken-c7 still Absent on 12 December).
+- `c00_L2713_N1875`: part 1 (OAR 1957840) did outputs 0–19 in 46.5 h (a = 0.300), 12 ranks, peak 103–112 GiB per rank, 2 000–2 450 s of analysis per output.
+  Part 2 (OAR 1957842) ran GADGET-4 from 10:10 to 11:22 (a = 0.3128, stop file), then was killed while it analysed output 20 (ledger `running`).
+  `restart.*` (11:22) lie past output 20 (a = 0.306629); `bak-restart.*` hold a = 0.300457, before it.
+- `c00_L2034_N0405_pkd000` (OAR 228957) stopped at its 12 h walltime with 121 of 132 outputs; 2.4 h of the 10.6 h was analysis.
+- `c00_L1060_N1008_pkd000`: the second part (OAR 228969) runs on kraken-g2, the node of the first, and found outputs 22–32 there; 33 of 132 done at a = 0.387 at 04:52.
+- `pkd006` and `pkd030`: the second parts (OAR 228971, 228973) started on kraken-g2, ran PKDGRAV3 from checkpoint 40 to 51 for 11 h, then failed on R21: outputs 22–32 were written on the local disks of kraken-g1 and kraken-g3 by the first parts. Only checkpoint 51 is kept.
+- PKDGRAV3 writes each snapshot through one HDF5 writer (`bParaWrite = False`, `prod_dmo_nbody/config/pkdgrav.py`): 3 270 s per output at 1008³, 250 s at 405³, 112 s at 315³, about 10 MB/s in each case. At 1008³ that is 120 h of the run's 132 outputs, against 30 H100-h predicted for the run.
+
+- With the user's go: `c00_L2034_N0405_pkd000` resumed from `~/software/prod_dmo_nbody` on kraken-gpu (1c947c8; the D44 suite has no `L2034_N0405`), one part of 3 h (OAR 229329); its checkpoint 128 is output 120, the last done, so nothing waits on kraken-g3.
+- With the user's go: `prod-dmo-nbody accretion --force` on c21 and c22 (OAR 1964932, `~/software/accretion_backfill_2026-12-12_c21c22.txt`, from `prod_dmo_nbody` at 1c947c8).
+- `c00_L2713_N1875`: the swap of the restart sets was refused by the permission check of the session; the commands are left to the user (below).
+- R21 fixed (the user's go): `Nbody.behind_restart`, `Nbody.lost_at_start`, `Pkdgrav.behind_restart`; a job fails before PKDGRAV3 runs when outputs behind the last checkpoint are neither done nor on its node; test in `tests/test_pkdgrav.py`.  make check: 333 passed, 1 skipped.
+
+**Next.**
+- `c00_L2713_N1875`: once the restart sets are swapped, submit from `prod_dmo_nbody_ref` with `-p` excluding kraken-c7, c21 and c42 (partial output 20 on their `/var/tmp`).
+- The user's go on the next submissions (proposed on 12 December): finish `c00_L2034_N0405_pkd000` (one GPU part of 3 h); `prod-dmo-nbody accretion --force` on c21 and c22, then a fetch and the c(M) page (CHK14).
+- `c00_L2713_N1875` (only with the user's go): move `restart.*` to the attic, rename `bak-restart.*` to `restart.*`, settle the `running` records of `nbody` and output 20, submit from `prod_dmo_nbody_ref`.
+- PKDGRAV3 writes: a benchmark of `bParaWrite = True` (and of the reader of its several files in `pkd_io`) on one GPU node before the `L1060_N1008` runs go on.
+- pkd006 and pkd030: a probe of `/var/tmp/<user>/pdn/<run>/pkd` on kraken-g1 and g3 (and of outputs 33–43 on g2); without the snapshots, start again from the initial conditions keeping outputs 0–21.
+- R21: a part should check for lost outputs before it starts the N-body code, not after its first segment (11 H100-h lost twice).
+
 ## 2026-12-09 — results of the jobs on aff8739; pages written again
 
 **Done.**
