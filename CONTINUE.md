@@ -1,5 +1,21 @@
 # Session log
 
+## 2026-12-14 — the reference box at 48 outputs; next part of L1060_N1008_pkd000
+
+**Done.**
+- `c00_L2713_N1875`: part 2 (OAR 1965027, 12 December 15:47 to 14 December 14:17, exit 0) resumed from `bak-restart.*` (a = 0.300457), wrote output 20 again and finished outputs 20–47, about one output per 100 min: 48 of 132. Part 3 (OAR 1965028) waits, start planned on 15 December at 02:25.
+- `c00_L2034_N0405_pkd000` done (132/132, OAR 229329, exit 0); the accretion groups of c21 and c22 added (OAR 1964932, exit 0).
+- `c00_L1060_N1008_pkd000` stopped at its walltime with 55 of 132 (OAR 228969). Its checkpoint 62 is output 54 (`nSteps` starts with 9), the last done, so no output waits on kraken-g2. With the user's go the next part submitted from `~/software/prod_dmo_nbody` (1c947c8): OAR 229728, waiting.
+- `jobs/fetch.sh --no-catalogues` of `c00_L2713_N1875`, `c00_L1060_N1008_pkd000` and `c00_L2034_N0405_pkd000` (6 min 46 s; 48, 55 and 132 product files on the laptop).
+- Pages written again: `status` (from `prod_dmo_nbody_d44`, the C8 suites of `$PDN_DATA/c8/`; files in `/tmp/pdn_dmo_xfer/status_2026-12-14`; 46 of 74 C8 runs done) and `simulations` (80 runs, 76 done, 4 461 product files).
+
+**Next.**
+- `c00_L2713_N1875` (OAR 1965028): check that it resumes at output 48.
+- `c00_L1060_N1008_pkd000` (OAR 229728): at about 3 270 s per snapshot write, the 77 remaining outputs need about 70 h of writing alone, so at least one further part; the benchmark of `bParaWrite = True` is still open.
+- pkd006 and pkd030 (22 of 132): the probe of the node-local snapshots, or a start again from the initial conditions keeping outputs 0–21 (the user's go).
+- A fetch and the c(M) page (CHK14) with the accretion groups of c21 and c22.
+- Deploy 0c6e0b9 (R21 check before the N-body code) to kraken-gpu before the next PKDGRAV3 submissions after this one.
+
 ## 2026-12-12 — the jobs after the incident of 11 December on Kraken
 
 **Done.**
