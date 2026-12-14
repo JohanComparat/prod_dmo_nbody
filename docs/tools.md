@@ -46,6 +46,7 @@ Each script writes a Markdown page, its figures and a JSON that holds every numb
 | `analysis_cost.py` | the analysis time of finished runs against the cost model | R19 |
 | `predict_analysis_cost.py` | the analysis cost of the suite from the mass function and measured times | R19 |
 | `bench_mesh.py` | times one halo mesh against threads and processes | R19 |
+| `bench_pkd_write.sh` | times the snapshot writes of PKDGRAV3 with one HDF5 writer and with several (`bParaWrite`), on one GPU node, and reads the files back | P5 |
 | `calibrate_gates.py` | measures the two physics gates on the runs of the feasibility study | D27 |
 | `check_ngenic.py` | the initial conditions of the patched N-GenIC on even and odd grids | CHK1–CHK6 |
 | `check_odd_runs.py` | complete runs at odd $N$ against their even neighbours | CHK7 |
