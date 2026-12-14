@@ -9,12 +9,15 @@
 - `jobs/fetch.sh --no-catalogues` of `c00_L2713_N1875`, `c00_L1060_N1008_pkd000` and `c00_L2034_N0405_pkd000` (6 min 46 s; 48, 55 and 132 product files on the laptop).
 - Pages written again: `status` (from `prod_dmo_nbody_d44`, the C8 suites of `$PDN_DATA/c8/`; files in `/tmp/pdn_dmo_xfer/status_2026-12-14`; 46 of 74 C8 runs done) and `simulations` (80 runs, 76 done, 4 461 product files).
 
+- With the user's go on the to-do list: e0eacec deployed to `~/software/prod_dmo_nbody_r21` on kraken-gpu (deploy refused on `~/software/prod_dmo_nbody` while OAR 229728 waits there); GPU certificate OAR 229733 waiting (planned 15 December 11:26). OAR 229728 (planned 05:38) is left on 1c947c8: its checkpoint is output 54, the last done, so R21 cannot hit it.
+- `tools/bench_pkd_write.sh`: PKDGRAV3 from a production run.par to output 1, one HDF5 writer against `bParaWrite = True` with one writer per thread and with 8 (`achIoPath` ending in `.{i}`, as `MSR::BuildIoName` and `pstWrite` name the files), each file set read back with h5py. Submitted on the run.par of `c00_L2034_N0405_pkd000` (405³, serial write 184–250 s): OAR 229734 waiting (planned 12:27), output `$PDN_DATA/tests/bench_pkd_write_2026-12-14/`.
+- c21 and c22 fetched; `universality_stats` and `campaign` written again with the 27 runs of the c(M) set to z = 0: the corners predicted to 1.87 per cent on c (largest c15 3.42), 1.51 on f(ν); explorations index updated. CHK14 done.  make check: 333 passed, 1 skipped.
+
 **Next.**
 - `c00_L2713_N1875` (OAR 1965028): check that it resumes at output 48.
-- `c00_L1060_N1008_pkd000` (OAR 229728): at about 3 270 s per snapshot write, the 77 remaining outputs need about 70 h of writing alone, so at least one further part; the benchmark of `bParaWrite = True` is still open.
+- Once certificate 229733 passes: the next part of `c00_L1060_N1008_pkd000` from `~/software/prod_dmo_nbody_r21` (`submit --next`), and later parts from there.
+- Benchmark 229734: if several writers are much faster, the reader of `snap.<step>.<i>` in `prod_dmo_nbody.io.pkdgrav` (`raw_outputs`, `to_gadget`, `PKD_WRITING` in `codes.py`), then `bParaWrite = True` and `achIoPath` with `.{i}` in `config/pkdgrav.py` for new runs (a decision for `PLAN.md`); the running runs keep the parameters of their checkpoints.
 - pkd006 and pkd030 (22 of 132): the probe of the node-local snapshots, or a start again from the initial conditions keeping outputs 0–21 (the user's go).
-- A fetch and the c(M) page (CHK14) with the accretion groups of c21 and c22.
-- Deploy 0c6e0b9 (R21 check before the N-body code) to kraken-gpu before the next PKDGRAV3 submissions after this one.
 
 ## 2026-12-12 — the jobs after the incident of 11 December on Kraken
 
