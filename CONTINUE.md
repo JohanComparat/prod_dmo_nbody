@@ -1,5 +1,15 @@
 # Session log
 
+## 2026-12-15 — probe of the node-local snapshots of pkd006 and pkd030
+
+**Done.**
+- With the user's go, a probe (`~/software/probe_pkd_2026-12-15.sh` on kraken-gpu) lists `/var/tmp/<user>/pdn/<run>` of the three `L1060_N1008` runs and opens every `snap.*` with h5py.
+- kraken-g2, through the allocation of OAR 229728 (`oarsh`) at 08:43: nothing of pkd006 or pkd030 (outputs 33–43 are gone); pkd000 holds `snap.00063`–`00072` (outputs 55–64, 20.4 GB each, every one complete, 1 024 192 512 particles) and was writing `snap.00073`.
+- OAR refuses a job without a GPU on the GPU nodes (admission rule); probes on kraken-g1 (OAR 229783) and kraken-g3 (OAR 229784) wait, planned 16 December 00:34 and 01:14; output in `$PDN_DATA/logs/probe_pkd_kraken-g{1,3}.<job>.out`.
+
+**Next.**
+- Read the probes of g1 and g3. If `snap.000NN` of outputs 22–32 are there and complete, a part of pkd006 and pkd030 pinned to that node analyses them; otherwise start again from the initial conditions keeping outputs 0–21 (the user's go).
+
 ## 2026-12-14 — the reference box at 48 outputs; next part of L1060_N1008_pkd000
 
 **Done.**
