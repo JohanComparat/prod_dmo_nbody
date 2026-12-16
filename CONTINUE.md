@@ -1,5 +1,21 @@
 # Session log
 
+## 2026-12-16 — pkd006 and pkd030 from their initial conditions; one PKDGRAV3 writer (D45)
+
+**Done.**
+- State at 09:00: `c00_L2713_N1875` part 3 (OAR 1965028, kraken-c18, from 15 December 00:12) at 62 of 132; `c00_L1060_N1008_pkd000` (OAR 229728, kraken-g2, from 14 December 22:44) at 72 of 132.
+- GPU certificate of e0eacec passed (OAR 229733, 333 passed).
+- Benchmark 229734: one writer 184 and 223 s per output at 405³, 47 files 181 and 221 s, 8 files 181 and 222 s; one writer kept (D45).
+- Probes: kraken-g1 (229783) holds only empty `snapdir_*` of pkd006, kraken-g3 (229784) nothing; outputs 22–32 of pkd006 and pkd030 are lost.
+- With the user's go: checkpoints, maps, `run.par`, `restart.py`, the part logs and the records `nbody` and `output_033` of both runs moved to `$PDN_DATA/attic/2026-12-16_pkd_from_ics` (122 GB); outputs 0–21 and their Rockstar files kept.
+- `submit` refused: a PKDGRAV3 run needs the CPU certificate of its hash as well as the GPU one. e0eacec deployed to `~/software/prod_dmo_nbody_e0e` on kraken-cpu, certificate OAR 2025087 waiting.
+- `~/software/pkd_2026-12-16.sh` (kraken-gpu, nohup) waits for that certificate, then submits pkd006 and pkd030 (two parts each) and `pkd000 --next` from `prod_dmo_nbody_r21`; log `$PDN_DATA/logs/pkd_2026-12-16.log`.
+
+**Next.**
+- Read `pkd_2026-12-16.log`: three submissions. If OAR 229728 ended before the certificate, `--next` finds no running job; submit pkd000 without `--next`.
+- Check that pkd006 and pkd030 write output 0 again and skip the analysis of outputs 0–21.
+- `c00_L2713_N1875`: the next part after OAR 1965028 (about 70 of 132 by its walltime).
+
 ## 2026-12-15 — probe of the node-local snapshots of pkd006 and pkd030
 
 **Done.**
