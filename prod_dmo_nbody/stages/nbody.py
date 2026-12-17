@@ -136,6 +136,33 @@ def analysis_ranks_per_node():
     return int(os.environ.get("PDN_ANALYSIS_RANKS_PER_NODE", ANALYSIS_RANKS_PER_NODE))
 
 
+def previous_ranks(ledger, run, k, used, killed):
+    """Return the ranks the last output done before `k` ended with, or None if no record says.
+
+    The memory of the analysis grows with the haloes of the run, so an output starts at the ranks its predecessor
+    ended with: `used` is the key of the ranks of its last try, `killed` that of the ranks killed for memory before
+    it (records written before `used`, 2026-12-17, give half the last of them).
+    Without this, every output of ``c00_L2713_N1875`` from 66 on was killed at 4 and at 2 ranks per node before it
+    ran at 1: about 5 700 of the 8 730 s of output 67 (OAR 1965028).
+    """
+    for j in range(int(k) - 1, -1, -1):
+        rec = ledger.get(run, output_item(j))
+        if rec is None or rec["state"] != "done":
+            continue
+        info = rec.get("info", {})
+        if used in info:
+            return int(info[used])
+        if info.get(killed):
+            return max(1, int(info[killed][-1]) // 2)
+        return None
+    return None
+
+
+def start_ranks(default, previous):
+    """Return the ranks to start an analysis with: `default`, or fewer if the previous output ended with fewer."""
+    return default if previous is None else max(1, min(default, previous))
+
+
 class Nbody:
     """The nbody stage of one run (GADGET-4; :class:`prod_dmo_nbody.stages.pkdgrav.Pkdgrav` for PKDGRAV3).
 
@@ -401,7 +428,9 @@ class Nbody:
             args = [ctx.id, k, "--suite", ctx.suite_path.resolve(), "--inventory", inv, "--info", info_path,
                     *(["--catalogue", catalogue] if catalogue is not None else []),
                     *(["--previous", previous] if previous is not None else [])]
-            per_node, killed = analysis_ranks_per_node(), []
+            per_node = start_ranks(analysis_ranks_per_node(),
+                                   previous_ranks(ctx.ledger, ctx.id, k, "ranks_per_node", "ranks_killed_per_node"))
+            killed = []
             while True:
                 try:
                     self.on_nodes("prod_dmo_nbody.stages.analyse", args, f"products_{k:03d}", per_node=per_node)
@@ -414,6 +443,7 @@ class Nbody:
             out = json.loads(info_path.read_text())
             info_path.unlink()
             inv.unlink()
+            out["info"]["ranks_per_node"] = per_node
             if killed:
                 out["info"]["ranks_killed_per_node"] = killed
             return Path(out["product"]), out["info"]
@@ -435,7 +465,8 @@ class Nbody:
         ctx = self.ctx
         inv_path, info_path = self.work / f"inventory_{k:03d}.json", self.work / f"products_{k:03d}.json"
         write_json(inv_path, nodeops.inventory(self.snapdir(k)))
-        ranks, killed = analysis_ranks(), []
+        ranks = start_ranks(analysis_ranks(), previous_ranks(ctx.ledger, ctx.id, k, "analysis_ranks", "ranks_killed"))
+        killed = []
         while True:
             cmd = [str(ctx.site.require("PDN_MPIRUN")), "-np", str(ranks), "--oversubscribe",
                    "--bind-to", "none", sys.executable, "-m", "mpi4py", "-m", "prod_dmo_nbody.stages.analyse",
@@ -454,6 +485,7 @@ class Nbody:
         out = json.loads(info_path.read_text())
         info_path.unlink()
         inv_path.unlink()
+        out["info"]["analysis_ranks"] = ranks
         if killed:
             out["info"]["ranks_killed"] = killed
         return Path(out["product"]), out["info"]

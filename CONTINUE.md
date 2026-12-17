@@ -1,5 +1,23 @@
 # Session log
 
+## 2026-12-17 — part 3 of the reference box; the PKDGRAV3 jobs of 16 December
+
+**Done.**
+- `c00_L2713_N1875` part 3 (OAR 1965028, kraken-c18, 15 December 00:12 to 16 December 22:36, exit 0, empty stderr): outputs 48–67 done, 68 of 132, one attempt each; growth 0.996–0.998 and hmf 0.990–1.046 over outputs 44–67.
+- GADGET-4 stopped at a = 0.601635 (output 67, restart files of 16 December 17:43), so output 68 was never written and nothing waits on the nodes. No next part is queued.
+- The analysis runs 3.6 times longer than GADGET-4 (131 023 s against about 36 000 s in the part), and the time per output rose from 5 240 s (output 44) to 8 730 s (output 67).
+  The peak per rank grew from 111 GiB (output 20, 4.6 million haloes) to 373 GiB (output 67, 20.5 million haloes); the ranks were halved after kills for memory to 6 from output 40 and to 3 (one per node) from output 66.
+  `Nbody.products` starts every output at `PDN_ANALYSIS_RANKS_PER_NODE` (4) again, so each output is first killed at 4 and 2 ranks per node: about 5 700 of the 8 730 s of output 67.
+- kraken-gpu (`pkd_2026-12-16.sh` submitted all five jobs at 10:36 on 16 December): OAR 230070 (pkd006, kraken-g3), 230072 (pkd030, kraken-g6), 230074 (pkd000, kraken-g5) run; 230071 and 230073 wait.
+- pkd000 at 88 of 132: segments of 11 outputs (PKDGRAV3 10.8 h, then about 2 700 s of analysis per output); growth 0.973–0.974 and hmf 0.989–1.010 over outputs 70–87.
+- pkd006 and pkd030 wrote snapshots 0–29 again without analysing outputs 0–21 again, and reached checkpoint 29 (output 21) at 09:00 and 08:22 on 17 December; a snapshot takes about 51 min to write; pkd030 is in its third segment.
+
+**Next.**
+- R26 written (an output starts at the ranks its predecessor ended with); deploy to `prod_dmo_nbody_ref` and certify before the next part of `c00_L2713_N1875`.
+- At one rank per node no further halving exists: watch the peak per rank (373 GiB against 672 GB per node).
+- pkd000: OAR 230074 ends on 18 December at 15:52, short of 132; with the user's go the next part submitted from `prod_dmo_nbody_r21` (`submit --next`): OAR 230331 waiting.
+- pkd006 and pkd030: at about 11 outputs per 19 h, the two parts reach about output 60; two or three more parts each.
+
 ## 2026-12-16 — pkd006 and pkd030 from their initial conditions; one PKDGRAV3 writer (D45)
 
 **Done.**
