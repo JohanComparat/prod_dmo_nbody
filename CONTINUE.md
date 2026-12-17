@@ -11,11 +11,14 @@
 - kraken-gpu (`pkd_2026-12-16.sh` submitted all five jobs at 10:36 on 16 December): OAR 230070 (pkd006, kraken-g3), 230072 (pkd030, kraken-g6), 230074 (pkd000, kraken-g5) run; 230071 and 230073 wait.
 - pkd000 at 88 of 132: segments of 11 outputs (PKDGRAV3 10.8 h, then about 2 700 s of analysis per output); growth 0.973–0.974 and hmf 0.989–1.010 over outputs 70–87.
 - pkd006 and pkd030 wrote snapshots 0–29 again without analysing outputs 0–21 again, and reached checkpoint 29 (output 21) at 09:00 and 08:22 on 17 December; a snapshot takes about 51 min to write; pkd030 is in its third segment.
+- R26 (the user's go): an output starts its analysis at the ranks the last output done ended with (`previous_ranks`, `start_ranks`; `ranks_per_node` and `analysis_ranks` in the records, half the last of `ranks_killed_per_node` in the older ones). make check: 338 passed, 1 skipped; make check-codes: 1 passed.
+- 8555bee deployed to `~/software/prod_dmo_nbody_ref` on kraken-cpu, its `PDN_ANALYSIS_RANKS=8` and `PDN_ANALYSIS_RANKS_PER_NODE=4` set again in `sites/site.local.sh`; certificates OAR 2043138 (one node) and 2043139 (two nodes) waiting. The run's spec is the same in the suite of 21a2152 and of D44; its products from output 68 record the suite hash of D44.
+- With the user's go, the next part of pkd000 submitted from `prod_dmo_nbody_r21` (`submit --next`): OAR 230331, after 230074.
 
 **Next.**
-- R26 written (an output starts at the ranks its predecessor ended with); deploy to `prod_dmo_nbody_ref` and certify before the next part of `c00_L2713_N1875`.
+- Read certificates 2043138 (one node) and 2043139 (two nodes) of 8555bee; then, with the user's go, the next part of `c00_L2713_N1875` from `prod_dmo_nbody_ref` (it should start output 68 at one rank per node).
 - At one rank per node no further halving exists: watch the peak per rank (373 GiB against 672 GB per node).
-- pkd000: OAR 230074 ends on 18 December at 15:52, short of 132; with the user's go the next part submitted from `prod_dmo_nbody_r21` (`submit --next`): OAR 230331 waiting.
+- pkd000: OAR 230074 ends on 18 December at 15:52 short of 132; OAR 230331 follows it.
 - pkd006 and pkd030: at about 11 outputs per 19 h, the two parts reach about output 60; two or three more parts each.
 
 ## 2026-12-16 — pkd006 and pkd030 from their initial conditions; one PKDGRAV3 writer (D45)
