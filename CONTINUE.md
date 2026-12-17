@@ -14,9 +14,10 @@
 - R26 (the user's go): an output starts its analysis at the ranks the last output done ended with (`previous_ranks`, `start_ranks`; `ranks_per_node` and `analysis_ranks` in the records, half the last of `ranks_killed_per_node` in the older ones). make check: 338 passed, 1 skipped; make check-codes: 1 passed.
 - 8555bee deployed to `~/software/prod_dmo_nbody_ref` on kraken-cpu, its `PDN_ANALYSIS_RANKS=8` and `PDN_ANALYSIS_RANKS_PER_NODE=4` set again in `sites/site.local.sh`; certificates OAR 2043138 (one node) and 2043139 (two nodes) waiting. The run's spec is the same in the suite of 21a2152 and of D44; its products from output 68 record the suite hash of D44.
 - With the user's go, the next part of pkd000 submitted from `prod_dmo_nbody_r21` (`submit --next`): OAR 230331, after 230074.
+- Certificates of 8555bee passed: OAR 2043138 (one node, 335 tests, 0 failures) and 2043139 (two nodes, 337 tests, 0 failures). With the user's go, two parts of `c00_L2713_N1875` submitted from `prod_dmo_nbody_ref` (`--chunk 2`, 48 h on 3 nodes each): OAR 2044425 and 2044426, waiting at 21:33.
 
 **Next.**
-- Read certificates 2043138 (one node) and 2043139 (two nodes) of 8555bee; then, with the user's go, the next part of `c00_L2713_N1875` from `prod_dmo_nbody_ref` (it should start output 68 at one rank per node).
+- `c00_L2713_N1875` (OAR 2044425, then 2044426): check that output 68 starts at one rank per node (`ranks_per_node` 1 in its record, no `ranks_killed_per_node`).
 - At one rank per node no further halving exists: watch the peak per rank (373 GiB against 672 GB per node).
 - pkd000: OAR 230074 ends on 18 December at 15:52 short of 132; OAR 230331 follows it.
 - pkd006 and pkd030: at about 11 outputs per 19 h, the two parts reach about output 60; two or three more parts each.
