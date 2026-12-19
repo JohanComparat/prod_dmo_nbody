@@ -1,5 +1,20 @@
 # Session log
 
+## 2026-12-19 — the GPU parts of 17 December; part 4 of the reference box at one rank per node
+
+**Done.**
+- OAR killed 230070 (pkd006, kraken-g3), 230072 (pkd030, kraken-g6) and 230074 (pkd000, kraken-g5) at 11:25:50 on 17 December (`CPUSET_CLEAN_ERROR`, nodes suspected); 230071, 230073 and 230331 took over on kraken-g2 at 12:33. Nothing was lost: 230070 and 230072 had reached checkpoint 29 (output 21), 230074 had finished outputs 79–89.
+- The three jobs on kraken-g2 ended on PKDGRAV3's stop file with every output of their segments analysed, one attempt each, empty stderr:
+  pkd000 at 112 of 132 (230331: outputs 90–111 in two segments of 40 152 and 40 295 s, then 2 750–2 970 s of analysis per output; growth 0.971–0.972, hmf 0.984–0.991 over outputs 92–111);
+  pkd006 and pkd030 at 55 of 132 (230071, 230073: outputs 22–54 in three segments of about 39 800 s; 1 450–1 830 s of analysis per output at outputs 43–54; growth 0.981–0.983 and 1.003–1.004, hmf from 1.12 and 1.15 at output 35 down to 1.04 and 1.05 at output 54).
+- The last checkpoints match the last outputs done (119 is output 111 of pkd000, 62 is output 54 of pkd006 and pkd030), so no output waits on a node and the next parts may run on any GPU node. No GPU job waits.
+- `c00_L2713_N1875` part 4 (OAR 2044425, 8555bee, from 18 December 06:32, first node kraken-f1): output 68 started at one rank per node (`ranks_per_node` 1, no `ranks_killed_per_node`), as R26 intended; outputs 68–87 done at 3 620–5 180 s each against 8 730 s for output 67; growth 0.995–0.996, hmf 0.974–0.991; output 88 running at 15:00 on 19 December. Part 5 (OAR 2044426) waits.
+- The peak per rank grows faster than the haloes: 377 GiB at output 68 (20.6 million haloes) to 472 GiB at output 87 (22.8 million), 4.6 GiB per output over outputs 79–87. It barely depends on the rank count (346–378 GiB at 6 ranks over outputs 60–65, 366–373 GiB at 3 ranks over 66–67), so every rank holds the same large structure; it is not the halo spectra (one mesh at a time) nor `Profiles` (shell sums only), and `ru_maxrss` does not say which phase. At this slope it reaches the 626 GiB (672 GB) of a node near output 121, and at one rank per node an OOM fails the output with no fallback.
+
+**Next.**
+- GPU (the user's go): pkd000 from `prod_dmo_nbody_r21`, one part of 48 h for its 20 outputs and finalise; pkd006 and pkd030, two parts each to start with (about 22–33 outputs per part as the analysis grows).
+- `c00_L2713_N1875`: 2044425 ends near output 96 on 20 December at 06:32; 2044426 should reach about output 120. Before a part 6 (the user's go): per-phase peak memory in the output records, the cause of the 470 GiB per rank, and a fix or a fallback for one rank per node, deployed to a new copy and certified.
+
 ## 2026-12-17 — part 3 of the reference box; the PKDGRAV3 jobs of 16 December
 
 **Done.**
