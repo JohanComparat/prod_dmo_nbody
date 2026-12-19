@@ -100,6 +100,9 @@ def sigma_r(k, pk, r, block=SIGMA_BLOCK):
     ln k over the table; the table must extend well beyond 1/R on both sides.
     The radii are taken `block` at a time, so that the memory does not grow with their number; each radius gets
     the same value whatever the block.
+    Equal radii are evaluated once: the masses of a Rockstar catalogue are written with five significant digits,
+    so the 1.4 million haloes of output 6 of ``c00_L0480_N0752`` hold 3 519 to 5 053 distinct masses per mass
+    definition (R28).
 
     Parameters
     ----------
@@ -112,7 +115,7 @@ def sigma_r(k, pk, r, block=SIGMA_BLOCK):
     block : int
         Radii evaluated together.
     """
-    r = np.atleast_1d(np.asarray(r, float))
+    r, inverse = np.unique(np.atleast_1d(np.asarray(r, float)), return_inverse=True)
     k, pk = np.asarray(k, float), np.asarray(pk, float)
     dlnk = np.diff(np.log(k))[None, :]
     out = np.empty(len(r))
@@ -120,7 +123,7 @@ def sigma_r(k, pk, r, block=SIGMA_BLOCK):
         rb = r[i0 : i0 + int(block)]
         f = k[None, :] ** 3 * pk[None, :] * tophat(k[None, :] * rb[:, None]) ** 2 / (2.0 * np.pi**2)
         out[i0 : i0 + len(rb)] = np.sqrt(np.sum(0.5 * (f[:, 1:] + f[:, :-1]) * dlnk, axis=1))
-    return out
+    return out[inverse.reshape(-1)]
 
 
 def ngenic_table(k, pk):

@@ -78,3 +78,14 @@ def test_sigma_r_memory_does_not_grow_with_the_radii():
     peak = tracemalloc.get_traced_memory()[1]
     tracemalloc.stop()
     assert peak < 1e9
+
+
+def test_sigma_r_of_repeated_radii_equals_each_alone_bit_for_bit():
+    """Equal radii are evaluated once (R28): the value of a radius does not depend on the others."""
+    k, pk = _table()
+    rng = np.random.default_rng(5)
+    distinct = rng.uniform(0.05, 30.0, 300)
+    which = rng.integers(0, 300, 20_000)  # 20 000 radii, 300 distinct, in no order
+    got = linear.sigma_r(k, pk, distinct[which])
+    alone = np.array([linear.sigma_r(k, pk, x)[0] for x in distinct])
+    assert got.shape == (20_000,) and np.array_equal(got, alone[which])

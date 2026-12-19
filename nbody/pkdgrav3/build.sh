@@ -9,6 +9,9 @@
 # once (git apply, skipped when already applied):
 #   measurelinpk_nbins.patch  MSR::MeasureLinPk sized its vectors with an unset member nBins instead of in.nBins
 #                             (SIGNAL 11 with bDoLinPkOutput; feasibility study, 2026-11-02)
+#   hdf5_nofilter.patch       newSet in io/fio.c gave every dataset of a snapshot the shuffle, deflate 9 and
+#                             fletcher32 filters, so that one writer reached about 10 MB/s (R28); the datasets
+#                             stay chunked, without filters
 # It compiles with the env's compilers, nvcc, Open MPI, Boost, GSL and HDF5, for the CUDA architecture
 # PDN_CUDA_ARCH (120 on the laptop's RTX PRO 4000 Blackwell, 90 on the H100 of kraken-gpu), and links the private
 # single-precision FFTW with MPI and threads of nbody/fftw/build.sh ($PDN_CODES/fftw3f-mpi), first in the rpath.

@@ -131,6 +131,11 @@ of the matter meshes, 69 GB at 1024^3 with four folds (the reference boxes) agai
 16 ranks would need more than the 672 GB of a node there."""
 
 
+def _rounded(seconds):
+    """Return {step: seconds} rounded to the millisecond, for a record."""
+    return {k: round(v, 3) for k, v in seconds.items()}
+
+
 def analysis_ranks_per_node():
     """Return the ranks of the analysis on each node of a run on several nodes (:data:`ANALYSIS_RANKS_PER_NODE`)."""
     return int(os.environ.get("PDN_ANALYSIS_RANKS_PER_NODE", ANALYSIS_RANKS_PER_NODE))
@@ -193,6 +198,8 @@ class Nbody:
         self.work = lay.output
         self.param = self.work / "param.txt"
         self.logs = lay.logs
+        self.step_clock = None
+        """The :class:`~prod_dmo_nbody.timing.PhaseClock` of the output being analysed (``steps_s``)."""
 
     # --- files -------------------------------------------------------------------------------------------
     def snapdir(self, k):
@@ -450,14 +457,19 @@ class Nbody:
         if catalogue is not None and analysis_ranks() > 1:
             return self.products_mpi(k, catalogue, previous)
         files = snapshots.snapshot_files(self.snapdir(k))
-        extra = {"plin": setup_stage.read_plin(ctx), "initial": self.initial_field()} if k >= 1 else {}
+        clock = timing.PhaseClock()
+        with clock("inputs"):
+            extra = {"plin": setup_stage.read_plin(ctx), "initial": self.initial_field()} if k >= 1 else {}
         groups, pinfo = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
                                         catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
                                         table_seed=halotable.seed(ctx.id, k),
                                         profile_seed=profiles.seed(ctx.id, k), workers=parallel.cores(),
-                                        accretion=accretion_task(ctx, k, catalogue, previous), **extra)
+                                        accretion=accretion_task(ctx, k, catalogue, previous), clock=clock,
+                                        **extra)
         path = lay.products / f"out_{k:03d}.h5"
-        store.write(path, output.root_attrs(ctx.id, k, a, ctx.suite_sha256, ctx.code_version()), groups)
+        with clock("write"):
+            store.write(path, output.root_attrs(ctx.id, k, a, ctx.suite_sha256, ctx.code_version()), groups)
+        pinfo.update(clock.as_info())
         return path, pinfo
 
     def products_mpi(self, k, catalogue, previous=None):
@@ -496,20 +508,29 @@ class Nbody:
         item = output_item(k)
         ctx.ledger.start(ctx.id, item)
         t0 = time.time()
+        steps = self.step_clock = timing.PhaseClock()  # inventory holds PKDGRAV3's convert (stages.pkdgrav)
         info = {}
         try:
-            a = self.inventory(k)
+            with steps("inventory"):
+                a = self.inventory(k)
             catalogue = previous = None
             if k >= 1:
-                catalogue, rep = self.rockstar(k)
+                with steps("rockstar"):
+                    catalogue, rep = self.rockstar(k)
                 info["rockstar_wall_s"] = rep["clients"].get("wall_time_s")
+                # the server starts before the clients; their CPU time and memory are not measured, since the
+                # clients' forked readers and writers are not waited for (time -v gives about 0)
+                info["rockstar_server_wall_s"] = rep["server"].get("wall_time_s")
                 if not rep["linked"]:
                     info["rockstar_linked"] = False
                 previous = self.previous_catalogue(k, rep["linked"])
-            path, pinfo = self.products(k, a, catalogue, previous)
-            verdicts = self.physics_gates(k, path) if k >= 1 else []
+            with steps("products"):
+                path, pinfo = self.products(k, a, catalogue, previous)
+            with steps("gates"):
+                verdicts = self.physics_gates(k, path) if k >= 1 else []
         except Exception as err:  # the snapshot stays for the next attempt
-            ctx.ledger.finish(ctx.id, item, "failed", error=f"{type(err).__name__}: {err}", wall_s=time.time() - t0)
+            ctx.ledger.finish(ctx.id, item, "failed", error=f"{type(err).__name__}: {err}", wall_s=time.time() - t0,
+                              steps_s=_rounded(steps.seconds))
             return False
         if verdicts:
             info["gates"] = [v.as_dict() for v in verdicts]
@@ -521,17 +542,23 @@ class Nbody:
                               **info)
             return False
         if k >= 1:
-            self.tidy_catalogues(k)
+            with steps("tidy"):
+                self.tidy_catalogues(k)
         try:
             if k in self.keep:
-                self.keep_snapshot(k)
-            freed = self.delete_snapshot(k)
+                with steps("keep"):
+                    self.keep_snapshot(k)
+            with steps("delete"):
+                freed = self.delete_snapshot(k)
         except RuntimeError as err:  # the products are written again by the next attempt
-            ctx.ledger.finish(ctx.id, item, "failed", error=f"deleting the snapshot: {err}", wall_s=time.time() - t0)
+            ctx.ledger.finish(ctx.id, item, "failed", error=f"deleting the snapshot: {err}", wall_s=time.time() - t0,
+                              steps_s=_rounded(steps.seconds))
             return False
+        with steps("sha256"):
+            digest = sha256(path)
         ctx.ledger.finish(ctx.id, item, "done", a=a, wall_s=time.time() - t0, snapshot_bytes=freed,
-                          product=str(path), product_bytes=path.stat().st_size, sha256=sha256(path),
-                          **info, **pinfo)
+                          product=str(path), product_bytes=path.stat().st_size, sha256=digest,
+                          steps_s=_rounded(steps.seconds), **info, **pinfo)
         return True
 
     def output_wall_s(self, n=3):
@@ -661,7 +688,8 @@ class Nbody:
         if self.failed("failed-gate"):  # a physics failure: no job goes on with the run
             return ctx.ledger.finish(ctx.id, STAGE, "failed-gate",
                                      error=f"outputs failed a physics gate: {self.failed('failed-gate')}")
-        ctx.ledger.start(ctx.id, STAGE, chunk=self.chunk, deadline=self.deadline)
+        ctx.ledger.start(ctx.id, STAGE, chunk=self.chunk, deadline=self.deadline,
+                         earlier_parts=earlier_parts(ctx.ledger.get(ctx.id, STAGE)))
         self.prepare()
         n_done_start = len(self.done())
         post_s = self.analyse_pending()
@@ -729,6 +757,20 @@ class Nbody:
         if error:
             info["error"] = error
         return ctx.ledger.finish(ctx.id, STAGE, state, **info)
+
+
+def earlier_parts(record):
+    """Return the parts of the jobs before this one from the stage's last `record` (None before any): its
+    ``earlier_parts`` then its ``parts``, each part with the OAR job and the git hash that ran it.
+
+    :meth:`Ledger.start <prod_dmo_nbody.ledger.Ledger.start>` replaces the record of a new job, so the parts would
+    otherwise be lost; the timing report (``tools/timing_report.py``) sums them.
+    """
+    if not record:
+        return []
+    info, prov = record.get("info", {}), record.get("provenance", {})
+    stamp = {"job_id": prov.get("job_id"), "git_hash": prov.get("git_hash")}
+    return list(info.get("earlier_parts", [])) + [{**stamp, **p} for p in info.get("parts", [])]
 
 
 def gzip_into(path, directory):

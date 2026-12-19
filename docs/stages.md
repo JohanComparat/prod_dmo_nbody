@@ -194,11 +194,15 @@ A lock whose owner is dead or silent is taken over.
 Each stage writes `$PDN_DATA/ledger/<run>/<stage>.json`, and each output `output_<NNN>.json`.
 A record holds its state (`running`, `done`, `stopped`, `failed` or `failed-gate`), the time it started and ended, the attempts made, the git hash, host, process and job of the last attempt, and what the stage reports.
 For an output, that is its scale factor, wall times, the bytes of the snapshot deleted, the size and sha256 of its product file, the value and limit of each gate, and the ranks of its analysis.
+The record of the nbody stage holds the parts of the current job in `parts` and those of the jobs before it in `earlier_parts`, each with its job and git hash.
 
 | Field of an output record | Present when |
 |---|---|
 | `gates` | the output is after the first: one entry per gate with `passed`, `value`, `limit` and `detail` |
 | `ranks`, `peak_rss_gib` | the analysis ran under MPI |
+| `steps_s` | always: the seconds of each step of the output (`inventory`, `convert` within it for PKDGRAV3, `rockstar`, `products`, `gates`, `tidy`, `keep`, `delete`, `sha256`) |
+| `phases_s`, `phases_cpu_s`, `phases_rss_gib` | the output was analysed: the wall time of each phase of the analysis on its slowest rank, its CPU time summed over the ranks, and the peak memory of the largest rank at its end ([Timing of the pipeline](validation/timing.md)) |
+| `rockstar_server_wall_s` | the output has a catalogue: the wall time of Rockstar's server, beside `rockstar_wall_s` of its clients |
 | `ranks_killed` | the analysis was killed for memory and ran again with fewer ranks |
 | `rockstar_linked` (false) | Rockstar ran without the haloes of the output before |
 | `accretion_linked`, `accretion_dyn_output` | the output has accretion groups: the distinct haloes with a progenitor, and the earlier output of $\Gamma_{\rm dyn}$ |

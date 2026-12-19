@@ -4,7 +4,7 @@ Before the production runs, we made three sets of explorations.
 We tested this package on small boxes on a laptop.
 We tested the ratio scheme of the suite on pairs of boxes on Kraken.
 We ran the cheapest geometry of the suite at the 27 cosmologies.
-This page lists the eleven pages that report them, each with its question, its runs and its result.
+This page lists the sixteen pages that report them, each with its question, its runs and its result.
 A script of `tools/` writes each page with its figures and a JSON that holds every number the page quotes ([Scripts](../tools.md)).
 The pages marked *live* are written again as runs finish, and the numbers below are those of 6 December 2026.
 
@@ -47,6 +47,13 @@ The particle cut is therefore open, and the ratio boxes other than `L1334_N0315`
 | [L1334_N0315 at the 27 cosmologies](../validation/d38_L1334.md) (D38, *live*) | the cheapest ratio geometry at every cosmology, GADGET-4, one node each | 27 of 27 runs done; the analysis alone takes 755–1 312 core-h per run, 1.4 to 2.5 times the prediction for the whole run; five outputs are accepted gaps |
 
 From these runs come the waits on storage faults, the stop before a lost output, the storage on /hoyt and the halving of the analysis ranks ([Recovery of a run](../recovery.md)).
+
+## Where do the node-hours go?
+
+| Page | Runs | Result |
+|---|---|---|
+| [Timing of the pipeline](../validation/timing.md) (R28) | the 83 runs fetched from Kraken on 14 December 2026, and the changes of R28 against the code they replace | in `c00_L1334_N0315` the N-body takes 16% of the node-hours, Rockstar 26%, the products 13% and the rest of each output 41%; in `c00_L2713_N1875` (48 outputs) GADGET-4 takes 57% and the products 30%; PKDGRAV3 spends 98.5% of its time at $1008^3$ writing snapshots; the changes of R28 leave the products identical and cut σ(M), the catalogue reader, `ultimate_hosts` and PKDGRAV3's writes by 79, 4.1, 6.5 and 40 times |
+| [Timing on the laptop](../validation/timing_laptop.md) (R28) | c00, 256 Mpc/h, $128^3$ particles, 14 outputs, GADGET-4 and PKDGRAV3 with and without the patch of its HDF5 writer | every output split into its steps and the analysis into its phases; the launch of the 16 analysis ranks takes 7.2 s of the 17.9 s of the products of an output |
 
 ## Which statistics are universal in peak height?
 

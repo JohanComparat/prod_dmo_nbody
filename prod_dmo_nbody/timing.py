@@ -4,8 +4,11 @@ Ported from the feasibility study (``wp1feas/timing.py``).
 The ledger records these numbers for every part of a run, and the cost model is refitted on them.
 """
 
+import contextlib
+import resource
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 TIME = "/usr/bin/time"
@@ -67,3 +70,60 @@ def timed(cmd, cwd, log, env=None):
     rep = report(rep_path)
     rep.update({"returncode": rc, "command": " ".join(str(c) for c in cmd), "log": str(log)})
     return rep
+
+
+def peak_rss_gib():
+    """Return the peak resident memory of this process so far, in GiB (``ru_maxrss``, kB on Linux)."""
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20
+
+
+def cpu_s():
+    """Return the CPU time of this process so far, user and system, over all its threads, in s."""
+    ru = resource.getrusage(resource.RUSAGE_SELF)
+    return ru.ru_utime + ru.ru_stime
+
+
+class PhaseClock:
+    """Wall time, CPU time and peak memory of the phases of a computation, summed over the times a phase is entered.
+
+    ``with clock("fft"): ...`` adds the wall and CPU seconds of the block to phase ``fft`` and records the peak
+    memory of the process at its end.
+    The CPU time counts every thread of the process, so over the wall time it gives the cores the phase kept busy.
+    The peak (``ru_maxrss``) never falls, so the first phase whose value jumps is the one that allocated the memory.
+    A clock of None in :func:`phase` times nothing, so that a function takes an optional clock.
+    """
+
+    def __init__(self):
+        self.seconds = {}
+        self.cpu_s = {}
+        self.rss_gib = {}
+
+    @contextlib.contextmanager
+    def __call__(self, name):
+        t0, c0 = time.perf_counter(), cpu_s()
+        try:
+            yield
+        finally:
+            self.seconds[name] = self.seconds.get(name, 0.0) + time.perf_counter() - t0
+            self.cpu_s[name] = self.cpu_s.get(name, 0.0) + cpu_s() - c0
+            self.rss_gib[name] = peak_rss_gib()
+
+    def as_info(self, comm=None):
+        """Return ``phases_s`` and ``phases_rss_gib``, each phase at its largest over the ranks of `comm`, and
+        ``phases_cpu_s``, each phase summed over them.
+
+        Every rank of `comm` calls it; a phase a rank never entered counts as zero there.
+        """
+        out = {}
+        for mine, key, digits, reduce in [(self.seconds, "phases_s", 3, max), (self.cpu_s, "phases_cpu_s", 1, sum),
+                                          (self.rss_gib, "phases_rss_gib", 2, max)]:
+            every = [mine] if comm is None else comm.allgather(mine)
+            names = sorted({n for d in every for n in d}, key=lambda n: min(
+                list(d).index(n) for d in every if n in d))
+            out[key] = {n: round(reduce(d.get(n, 0.0) for d in every), digits) for n in names}
+        return out
+
+
+def phase(clock, name):
+    """Return ``clock(name)``, or a context that times nothing when `clock` is None."""
+    return contextlib.nullcontext() if clock is None else clock(name)

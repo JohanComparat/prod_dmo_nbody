@@ -12,11 +12,11 @@ Rank 0 then writes ``products/out_<NNN>.h5`` and, to `I`, what the ledger record
 
 import argparse
 import json
-import resource
 import sys
+import time
 from pathlib import Path
 
-from prod_dmo_nbody import nodes, parallel
+from prod_dmo_nbody import nodes, parallel, timing
 from prod_dmo_nbody.io.atomic import write_json
 
 
@@ -65,21 +65,29 @@ def analyse(ctx, k, inv, catalogue=None, comm=None, node=0, local_dir=None, prev
     local_dir = local_dir or ctx.layout.scratch / f"snapdir_{k:03d}"
     files = own_files(inv, node, local_dir, comm)
     extra = {}
+    clock = timing.PhaseClock()
     if k >= 1 and rank == 0:  # P_lin and output 0 are read where the halo products are computed
-        extra = {"plin": setup_stage.read_plin(ctx), "initial": initial_field(ctx)}
+        with clock("inputs"):
+            extra = {"plin": setup_stage.read_plin(ctx), "initial": initial_field(ctx)}
     groups, info = output.products(files, box=ctx.box, n=ctx.n, particle_mass=ctx.particle_mass,
                                    catalogue=catalogue, omega_m=ctx.cosmo["omega_m"],
                                    table_seed=halotable.seed(ctx.id, k), profile_seed=profiles.seed(ctx.id, k),
                                    comm=comm, own_files=True, workers=workers,
                                    accretion=accretion_task(ctx, k, catalogue, previous) if rank == 0 else None,
-                                   **extra)
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20  # kB on Linux: GiB of this rank
+                                   clock=clock, **extra)
+    peak = timing.peak_rss_gib()
     peak_sum = parallel.sum_scalar(peak, comm)
     peak_max = peak if comm is None else comm.allreduce(peak, op=_max_op())
+    phases = clock.as_info(comm)
     if rank != 0:
         return None
     path = ctx.layout.products / f"out_{k:03d}.h5"
+    t0, c0 = time.perf_counter(), timing.cpu_s()
     store.write(path, output.root_attrs(ctx.id, k, inv["a"], ctx.suite_sha256, ctx.code_version()), groups)
+    phases["phases_s"]["write"] = round(time.perf_counter() - t0, 3)  # rank 0 alone writes
+    phases["phases_cpu_s"]["write"] = round(timing.cpu_s() - c0, 1)
+    phases["phases_rss_gib"]["write"] = round(timing.peak_rss_gib(), 2)
+    info.update(phases)
     info["ranks"] = parallel.rank_size(comm)[1]
     info["peak_rss_gib"] = {"sum": round(peak_sum, 2), "max_rank": round(peak_max, 2)}
     return path, info

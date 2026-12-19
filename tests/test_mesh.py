@@ -119,3 +119,31 @@ def test_empty_mesh_is_refused():
 def test_reduce_without_mpi_keeps_the_mesh():
     m = mesh.Mesh(L, 8).add(np.full((3, 3), 10.0))
     assert m.reduce().weight == 3.0 and m.rho.sum() == pytest.approx(6.0)
+
+
+def _paint_serial(rho, pos, box, shift=0.0):
+    """:func:`mesh.paint` before R28: the slabs in numpy and the serial counting sort."""
+    ng = rho.shape[0]
+    pos = np.ascontiguousarray(pos)
+    inv_cell = ng / box
+    ix = (np.floor(pos[:, 0] * inv_cell - shift).astype(np.int64) % ng).astype(np.int32)
+    order, starts = mesh._slab_order(ix, ng)
+    mesh._paint(pos, np.empty(0), order, starts, ng, inv_cell, shift, rho)
+    return rho
+
+
+@pytest.mark.parametrize("ng, block", [(16, 37), (17, 1000), (32, 1 << 20)])
+def test_the_parallel_slab_sort_paints_the_serial_mesh_bit_for_bit(monkeypatch, ng, block):
+    """The blocks of the counting sort keep the particles of each slab in their order (R28), so every cell sums the
+    same numbers in the same order."""
+    rng = np.random.default_rng(ng)
+    pos = rng.normal(50.0, 30.0, (20_000, 3))  # clustered, some beyond the faces of the box
+    pos[:50, 0] = rng.choice([0.0, 100.0, -1e-12, 50.0], 50)
+    monkeypatch.setattr(mesh, "SORT_BLOCK", block)
+    for box, shift in ((100.0, 0.0), (100.0, 0.5), (25.0, 0.5)):  # unfolded, interlaced, folded by 4
+        got = mesh.paint(np.zeros((ng,) * 3), pos, box, shift)
+        assert np.array_equal(got, _paint_serial(np.zeros((ng,) * 3), pos, box, shift))
+    order, starts = mesh._slab_order_blocks(pos, ng / 100.0, 0.0, ng, block)
+    ix = (np.floor(pos[:, 0] * ng / 100.0).astype(np.int64) % ng).astype(np.int32)
+    ref = mesh._slab_order(ix, ng)
+    assert np.array_equal(order, ref[0]) and np.array_equal(starts, ref[1])

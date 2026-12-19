@@ -66,6 +66,71 @@ def test_flag_hosts():
     assert rockstar.flag_hosts(np.zeros((0, 3)), np.zeros(0), np.zeros(0), 100.0).tolist() == []
 
 
+def reference_ultimate_hosts(pos, rvir, mass, box):
+    """The loop over scipy's ``query_ball_point`` that :func:`rockstar.ultimate_hosts` replaced (before R28)."""
+    from scipy.spatial import cKDTree
+
+    n = len(mass)
+    up = np.full(n, -2, dtype=np.int64)
+    order = np.argsort(-np.asarray(mass), kind="stable")
+    rank = np.empty(n, dtype=np.int64)
+    rank[order] = np.arange(n)
+    wrapped = np.mod(pos, box)
+    tree = cKDTree(wrapped, boxsize=box)
+    for i, near in zip(order, tree.query_ball_point(wrapped[order], np.asarray(rvir)[order]), strict=True):
+        if up[i] == -2:
+            up[i] = -1
+        root = i if up[i] == -1 else up[i]
+        near = np.asarray(near, dtype=np.int64)
+        near = near[(rank[near] > rank[i]) & (up[near] == -2)]
+        up[near] = root
+    return up
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_ultimate_hosts_equal_the_loop_over_query_ball_point(seed):
+    rng = np.random.default_rng(seed)
+    box, n_cl = 100.0, 300
+    centres = rng.uniform(-1.0, box + 1.0, (n_cl, 3))  # some outside the box, wrapped by both
+    centres[:20, 0] = rng.choice([0.0, box - 1e-12, 1e-12, 0.5 * box], 20)  # on the edges and at half the box
+    pos = np.concatenate([centres, centres[rng.integers(0, n_cl, 3000)] + rng.normal(0, 0.6, (3000, 3))])
+    mass = 10 ** rng.uniform(10, 15, len(pos))
+    mass[5:15] = mass[4]  # ties, broken by the order of the catalogue
+    rvir = 0.05 + 1.5 * (mass / 1e15) ** (1 / 3)
+    rvir[:30] = 49.0 + rng.uniform(0, 2, 30)  # radii across most of the box and beyond half of it
+    other = rng.integers(0, len(pos), 40)  # radii exactly at the distance of another halo
+    d = np.mod(pos[other] - pos[other[::-1]] + box / 2, box) - box / 2
+    rvir[other] = np.sqrt((d**2).sum(axis=1))
+    got = rockstar.ultimate_hosts(pos, rvir, mass, box)
+    np.testing.assert_array_equal(got, reference_ultimate_hosts(pos, rvir, mass, box))
+    assert (got == -1).sum() == rockstar.flag_hosts(pos, rvir, mass, box).sum()
+    assert rockstar.ultimate_hosts(np.zeros((0, 3)), np.zeros(0), np.zeros(0), box).tolist() == []
+
+
+def test_the_reader_equals_loadtxt_and_falls_back_to_it(tmp_path):
+    rng = np.random.default_rng(7)
+    cat = {c: rng.lognormal(3, 4, 500) * rng.choice([-1, 1], 500) for c in rockstar.COLUMNS}
+    cat["ID"] = np.arange(500.0)
+    p = rockstar.write_out_list(tmp_path / "out_3.list", 0.5, cat)
+    cols = rockstar.columns(p)
+    ref = np.loadtxt(p, comments="#", usecols=[cols.index(n) for n in rockstar.COLUMNS])
+    got = rockstar.read(p)
+    for i, n in enumerate(rockstar.COLUMNS):
+        np.testing.assert_array_equal(got[n], ref[:, i])  # bit for bit
+    with open(p, "rb") as src, gzip.open(tmp_path / "out_3.list.gz", "wb") as dst:
+        shutil.copyfileobj(src, dst)
+    np.testing.assert_array_equal(rockstar.read(tmp_path / "out_3.list.gz")["Mvir"], ref[:, cols.index("Mvir")])
+    spaced = tmp_path / "spaced.list"  # two spaces between the columns: loadtxt reads it
+    spaced.write_text("".join(line.replace(" ", "  ") if not line.startswith("#") else line
+                              for line in p.read_text().splitlines(keepends=True)))
+    np.testing.assert_array_equal(rockstar.read(spaced)["X"], ref[:, cols.index("X")])
+    lines = p.read_text().splitlines(keepends=True)  # only a later line has an empty field: no NaN either
+    lines[-1] = lines[-1].replace(" ", "  ", 1)
+    late = tmp_path / "late.list"
+    late.write_text("".join(lines))
+    np.testing.assert_array_equal(rockstar.read(late)["Mvir"], ref[:, cols.index("Mvir")])
+
+
 def test_products_of_a_poisson_output(tmp_path):
     n, box, m_p = 16, 100.0, 2e10
     rng = np.random.default_rng(3)

@@ -8,6 +8,7 @@
 #   make status STATUS=<dir>  write status.md and the D38 page from the files made on the frontend (tools/status_page.py)
 #   make simulations  write the page of the simulations run and their products from the fetched data (KRAKEN=<dir>)
 #   make c8-blind, make kraken  write the pages of the blind test and of the Kraken runs of November again
+#   make timing      write the timing of the pipeline from the fetched data and the benchmarks of R28 (tools/timing_report.py)
 DEV_PY := $(HOME)/software/miniforge3/envs/dev/bin/python
 PY ?= $(if $(wildcard $(DEV_PY)),$(DEV_PY),python)
 SPHINXOPTS ?= -W --keep-going
@@ -16,7 +17,7 @@ VALID ?= $(HOME)/data/prod_dmo_nbody_validation
 KRAKEN ?= $(HOME)/data/prod_dmo_nbody/kraken-cpu
 
 .PHONY: html clean validation validation-L0200 validation-L0369 accretion c8 explorations universality \
-	universality-stats campaign status simulations c8-blind r1-cut error-budget ratio-variants kraken help
+	universality-stats campaign status simulations c8-blind r1-cut error-budget ratio-variants kraken timing help
 
 html:
 	$(PY) -m sphinx $(SPHINXOPTS) -b html . $(BUILDDIR)/html
@@ -77,5 +78,8 @@ c8-blind:
 kraken:
 	cd .. && $(PY) tools/kraken_l1334_page.py --data $(KRAKEN)
 
+timing:
+	cd .. && $(PY) tools/timing_report.py --data $(KRAKEN) --bench $(VALID)/timing
+
 help:
-	@sed -n "1,8p" Makefile
+	@sed -n "1,11p" Makefile

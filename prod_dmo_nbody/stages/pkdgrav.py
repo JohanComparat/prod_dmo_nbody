@@ -149,8 +149,12 @@ class Pkdgrav(Nbody):
         return files
 
     def inventory(self, k):
-        """Convert output `k` if PKDGRAV3's snapshot of it is on disk, then check it (:meth:`Nbody.inventory`)."""
-        self.convert(k)
+        """Convert output `k` if PKDGRAV3's snapshot of it is on disk, then check it (:meth:`Nbody.inventory`).
+
+        The conversion is timed as step ``convert`` of the output's ``steps_s``, within its step ``inventory``.
+        """
+        with timing.phase(self.step_clock, "convert"):
+            self.convert(k)
         return super().inventory(k)
 
     def delete_snapshot(self, k):

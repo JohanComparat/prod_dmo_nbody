@@ -1,5 +1,19 @@
 # Session log
 
+## 2026-12-19 — timing of the pipeline and resource savings (R28)
+
+**Done.**
+- Timing in the output records: `steps_s` (inventory, PKDGRAV3's convert, Rockstar, products, gates, tidy, keep, delete, sha256), `phases_s`, `phases_cpu_s` and `phases_rss_gib` of the analysis (`timing.PhaseClock`, reduced over the ranks), `rockstar_server_wall_s`; `earlier_parts` keeps the parts of the jobs before in `nbody.json`.
+- `tools/timing_report.py` writes `docs/validation/timing.md` (83 runs fetched on 14 December) and `timing_laptop.md` (c00 L0256_N0128, GADGET-4 and PKDGRAV3 on the laptop, `~/data/pdn_timing*`); `tools/bench_r28.py` writes `~/data/prod_dmo_nbody_validation/timing/bench_*.json`.
+- Findings: PKDGRAV3 spends 98.5% of its time at 1008³ writing snapshots (deflate 9 in `newSet`, `io/fio.c`); `c00_L1334_N0315` spends 16% of its node-hours in GADGET-4 and 41% in the untimed rest of its outputs, its parts of a minute last 1.82 times GADGET-4's own total; `c00_L2713_N1875` 57% in GADGET-4, 30% in the products.
+- Changes with identical results: `nbody/pkdgrav3/hdf5_nofilter.patch` (writes 283.6 to 7.1 s on 128³; the patched run departs from the unpatched as two unpatched runs do: 0.322 against 0.321 Mpc/h rms at z = 0), σ(M) per distinct radius (88.9 to 1.1 s), pyarrow reader (1.71 to 0.42 s), `ultimate_hosts` cell list (4.34 to 0.67 s), parallel slab sort (1.4× at 16 threads), meshes of ranks ≠ 0 freed after the reduce. Products of 12 outputs re-analysed with HEAD (f5370a5) and with these changes: 6 792 of 6 792 columns identical.
+- PKDGRAV3 on the laptop rebuilt with the patch (`$PDN_CODES/pkdgrav3`). make check (fast tier, `-n 2`), check-codes (1 passed) and check-gpu (3 passed).
+- Not taken: more Rockstar writers change the catalogue; threshold spectra from bins save about 100 s per output of the reference box; `ErrTolForceAcc` 0.005 was costed by the feasibility (17.6% saved, M200m −0.4%).
+
+**Next.**
+- The user's go: deploy this hash to a new copy on both frontends, certify, rebuild PKDGRAV3 with the patch on kraken-gpu (its build hash changes) and continue the PKDGRAV3 runs from it; read `phases_s` of a few outputs of `c00_L2713_N1875` to find the rest of its 3 600–5 180 s per output.
+- Proposed: `--chunk 10` for the small boxes; the numba cache on the node's disk, to cut the launch of the analysis ranks (12–60 s per output on Kraken).
+
 ## 2026-12-19 — the GPU parts of 17 December; part 4 of the reference box at one rank per node
 
 **Done.**

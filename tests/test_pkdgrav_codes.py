@@ -80,6 +80,10 @@ def test_initial_conditions_at_an_odd_n(env):
 
     with h5py.File(ic, "r") as f:
         assert f["Units"].attrs["KmPerSecUnit"] == pytest.approx(100.0 * pkd_io.VELOCITY_UNIT, rel=1e-6)
+        sets = []
+        f.visititems(lambda name, obj: sets.append(obj) if isinstance(obj, h5py.Dataset) else None)
+        filtered = [d.name for d in sets if d.compression or d.shuffle or d.fletcher32]
+        assert sets and filtered == []  # nbody/pkdgrav3/hdf5_nofilter.patch (R28)
     a, files = pkd_io.to_gadget(ic, tmp / "snapdir_000", 0, 100.0, ctx.particle_mass, 3, 0.3089, 0.6774)
     assert snapshots.check_complete(files) == 33**3
     data = [c for c in snapshots.iter_chunks(files, ("Coordinates", "Velocities", "ParticleIDs"))]

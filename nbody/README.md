@@ -17,4 +17,6 @@ Their source stays outside this repository.
 Every script activates the env of the site (`PDN_CONDA`, `PDN_ENV`) through `_activate.sh`.
 GADGET-4 links CHEALPix and cfitsio for the light-cone mass shells (`LIGHTCONE_MASSMAPS`).
 Rockstar is built without its TIPSY and N-Chilada readers (`rockstar/io_notipsy.c`), which need SunRPC.
-PKDGRAV3 takes the patch `pkdgrav3/measurelinpk_nbins.patch` (a crash of `MSR::MeasureLinPk` with `bDoLinPkOutput`) and links the private FFTW first in its rpath, since the envs keep conda-forge's serial FFTW for GADGET-4.
+PKDGRAV3 takes two patches and links the private FFTW first in its rpath, since the envs keep conda-forge's serial FFTW for GADGET-4.
+`pkdgrav3/measurelinpk_nbins.patch` fixes a crash of `MSR::MeasureLinPk` with `bDoLinPkOutput`.
+`pkdgrav3/hdf5_nofilter.patch` writes the datasets of a snapshot without the shuffle, deflate (level 9) and fletcher32 filters that `newSet` in `io/fio.c` sets, which held one writer to about 10 MB/s (R28).

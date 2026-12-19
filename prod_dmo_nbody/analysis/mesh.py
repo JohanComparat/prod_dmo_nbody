@@ -14,6 +14,8 @@ CIC window, normalised so that ``P(k) = |delta_k|^2 / V`` with V the volume of t
 
 The painting runs in parallel with numba over slabs of the first axis: slab s writes planes s and s + 1,
 so even slabs never share a plane, nor do odd ones (port of the feasibility study, ``wp1feas/spectra.py``).
+The particles are sorted by slab with a stable counting sort, itself in parallel over blocks of particles
+(:func:`_slab_order_blocks`), so that every cell adds its particles in the order of the chunk whatever the threads.
 """
 
 import numba
@@ -37,6 +39,46 @@ def _slab_order(ix, ng):
         s = ix[i]
         order[fill[s]] = i
         fill[s] += 1
+    return order, starts
+
+
+SORT_BLOCK = 1 << 20
+"""Particles per block of the parallel counting sort of :func:`_slab_order_blocks`."""
+
+
+@numba.njit(parallel=True, cache=True)
+def _slab_order_blocks(pos, inv_cell, shift, ng, block):
+    """Return the result of :func:`_slab_order` of the slabs of `pos`, computed in parallel over blocks of particles.
+
+    The slab of a particle is ``floor(x inv_cell - shift) mod ng``, as :func:`paint` computes it; each block counts
+    its particles per slab, the blocks' offsets come from the counts of the slabs and blocks before, and each block
+    then places its particles in their order, so that the sort stays stable and equal to the serial one.
+    """
+    n = pos.shape[0]
+    nb = (n + block - 1) // block
+    ix = np.empty(n, np.int64)
+    counts = np.zeros((nb, ng), np.int64)
+    for b in numba.prange(nb):
+        for i in range(b * block, min(n, (b + 1) * block)):
+            s = int(np.floor(pos[i, 0] * inv_cell - shift)) % ng
+            ix[i] = s
+            counts[b, s] += 1
+    starts = np.zeros(ng + 1, np.int64)
+    offset = np.empty((nb, ng), np.int64)
+    run = 0
+    for s in range(ng):
+        starts[s] = run
+        for b in range(nb):
+            offset[b, s] = run
+            run += counts[b, s]
+    starts[ng] = run
+    order = np.empty(n, np.int64)
+    for b in numba.prange(nb):
+        fill = offset[b].copy()
+        for i in range(b * block, min(n, (b + 1) * block)):
+            s = ix[i]
+            order[fill[s]] = i
+            fill[s] += 1
     return order, starts
 
 
@@ -100,10 +142,9 @@ def paint(rho, pos, box, shift=0.0, weights=None):
     ng = rho.shape[0]
     if len(pos) == 0:
         return rho
-    pos = np.ascontiguousarray(pos)
+    pos = np.ascontiguousarray(pos, dtype=np.float64)
     inv_cell = ng / box
-    ix = (np.floor(pos[:, 0] * inv_cell - shift).astype(np.int64) % ng).astype(np.int32)
-    order, starts = _slab_order(ix, ng)
+    order, starts = _slab_order_blocks(pos, inv_cell, float(shift), ng, SORT_BLOCK)
     w = np.empty(0) if weights is None else np.ascontiguousarray(weights, dtype=np.float64)
     _paint(pos, w, order, starts, ng, inv_cell, shift, rho)
     return rho

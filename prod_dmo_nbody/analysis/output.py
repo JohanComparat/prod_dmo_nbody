@@ -35,6 +35,7 @@ from prod_dmo_nbody.analysis import bias, bnl, conc, halostats, halotable, hmf, 
 from prod_dmo_nbody.analysis.mesh import Mesh
 from prod_dmo_nbody.io import rockstar, snapshots
 from prod_dmo_nbody.io.schema import FORMAT, MASS_DEFINITIONS
+from prod_dmo_nbody.timing import phase
 
 FOLD_STEP = 4
 """Ratio of consecutive folding factors of the meshes (Jenkins et al. 1998): 1, 4, 16, 64, ..."""
@@ -151,7 +152,7 @@ def halo_groups(catalogue, box, particle_mass, edges=hmf.MASS_EDGES):
 
 def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.OMEGA_M, plin=None, initial=None,
              table_seed=0, profile_seed=0, folds=None, ng=None, comm=None, workers=None, own_files=False,
-             accretion=None):
+             accretion=None, clock=None):
     """Return (groups, info) of one output; groups is None on the ranks other than 0.
 
     Parameters
@@ -192,6 +193,10 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
     accretion : prod_dmo_nbody.analysis.accretion.Task, optional
         The link to the output before and the directory of the state files, for the accretion groups; rank 0 alone
         reads it.
+    clock : prod_dmo_nbody.timing.PhaseClock, optional
+        Times the phases of the output on this rank: ``catalogue``, ``accretion``, ``sample``, ``read``,
+        ``paint``, ``profiles_add``, ``reduce``, ``fft``, ``bcast_modes``, ``halo_spectra``, ``hmf_conc``,
+        ``halotable``, ``halostats``, ``bnl``, ``join``.
     """
     t0 = time.time()
     ng = mesh_size(n) if ng is None else int(ng)
@@ -204,32 +209,47 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
     if catalogue is not None:
         cat = None
         if rank == 0:
-            every, cpos, up = read_all(catalogue, box)
-            hosts, subs = split_hosts(every, cpos, up)
-            a = rockstar.scale_factor(catalogue)
+            with phase(clock, "catalogue"):
+                every, cpos, up = read_all(catalogue, box)
+                hosts, subs = split_hosts(every, cpos, up)
+                a = rockstar.scale_factor(catalogue)
             agroups, ainfo = [], {}
             if accretion is not None:  # from the catalogues alone, and freed before the pass over the particles
-                agroups, ainfo = accretion_mod.run(accretion, every, up, a, box=box, omega_m=omega_m,
-                                                   particle_mass=particle_mass)
+                with phase(clock, "accretion"):
+                    agroups, ainfo = accretion_mod.run(accretion, every, up, a, box=box, omega_m=omega_m,
+                                                       particle_mass=particle_mass)
             del every, cpos, up
-            cat = (a, *profiles.sample(hosts, a, omega_m, particle_mass, profile_seed))
-        a, chosen, n_above = parallel.bcast(cat, comm)
+            with phase(clock, "sample"):
+                cat = (a, *profiles.sample(hosts, a, omega_m, particle_mass, profile_seed))
+        with phase(clock, "sample"):
+            a, chosen, n_above = parallel.bcast(cat, comm)
         prof = profiles.Profiles(box, a, chosen)
     lazy = ("Velocities",) if prof is not None and len(prof) else ()
     n_read = 0
     for i in range(len(files)) if own_files else parallel.share(len(files), comm):
-        for chunk in snapshots.iter_chunks([files[i]], ("Coordinates",), lazy=lazy):
-            pos = np.asarray(chunk["Coordinates"], np.float64)
-            for m in meshes:
-                m.add(pos)
+        chunks = snapshots.iter_chunks([files[i]], ("Coordinates",), lazy=lazy)
+        while True:
+            with phase(clock, "read"):
+                chunk = next(chunks, None)
+                if chunk is not None:
+                    pos = np.asarray(chunk["Coordinates"], np.float64)
+            if chunk is None:
+                break
+            with phase(clock, "paint"):
+                for m in meshes:
+                    m.add(pos)
             if lazy:
-                prof.add(pos, chunk["Velocities"])
+                with phase(clock, "profiles_add"):
+                    prof.add(pos, chunk["Velocities"])
             n_read += len(pos)
-    for m in meshes:
-        m.reduce(comm)
-    if prof is not None:
-        prof.reduce(comm)
-    n_read = parallel.sum_scalar(n_read, comm)
+    with phase(clock, "reduce"):
+        for m in meshes:
+            m.reduce(comm)
+            if rank != 0:  # only rank 0's sums are transformed: 16 GiB per fold freed at 1024^3 (R28)
+                m.rho = None
+        if prof is not None:
+            prof.reduce(comm)
+        n_read = parallel.sum_scalar(n_read, comm)
     if n_read != n**3:
         raise ValueError(f"the snapshot holds {n_read} particles, the run {n}^3 = {n**3}")
     halo = catalogue is not None
@@ -248,8 +268,9 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
                      for md in MASS_DEFINITIONS}
             info["n_distinct_haloes"] = len(pos)
         if spread:
-            pos, masses, edges, plin, initial = parallel.bcast(
-                (pos, masses, edges, plin, initial) if rank == 0 else None, comm)
+            with phase(clock, "bcast_haloes"):
+                pos, masses, edges, plin, initial = parallel.bcast(
+                    (pos, masses, edges, plin, initial) if rank == 0 else None, comm)
         hres = {md: [] for md in MASS_DEFINITIONS}
     for m in sorted(meshes, key=lambda m: m.fold):
         need = halo and (m.fold in halo_folds or (m.fold == 1 and plin is not None))
@@ -258,44 +279,53 @@ def products(files, *, box, n, particle_mass, catalogue=None, omega_m=cosmology.
             continue
         d = None
         if rank == 0:
-            d = m.modes(workers)
-            sps.append(spectra.shells(d, box, ng, m.fold))
+            with phase(clock, "fft"):
+                d = m.modes(workers)
+                sps.append(spectra.shells(d, box, ng, m.fold))
         m.rho = None
         if spread and need:
-            d = parallel.bcast_array(d, comm)
+            with phase(clock, "bcast_modes"):
+                d = parallel.bcast_array(d, comm)
         if halo and m.fold in halo_folds:  # the haloes on the mesh of the same folding
-            for mdef in MASS_DEFINITIONS:
-                r = bias.halo_spectra(d, box, ng, pos, masses[mdef], edges[mdef], workers=workers, fold=m.fold,
-                                      comm=sub, thresholds=bias.thresholds_of(edges[mdef]))
-                hres[mdef].append(r)
+            with phase(clock, "halo_spectra"):
+                for mdef in MASS_DEFINITIONS:
+                    r = bias.halo_spectra(d, box, ng, pos, masses[mdef], edges[mdef], workers=workers, fold=m.fold,
+                                          comm=sub, thresholds=bias.thresholds_of(edges[mdef]))
+                    hres[mdef].append(r)
         if m.fold == 1:
             if rank == 0:
                 groups.append(spectra.modes_group(*spectra.low_modes(d, box, ng, kmax), kmax, ng))
             if halo and rank == 0:
-                for mdef in MASS_DEFINITIONS:
-                    counts, msum = hmf.histogram(masses[mdef])
-                    hgroups.append(hmf.group(mdef, counts, msum, hmf.MASS_EDGES, box**3, particle_mass))
-                    c = conc.concentrations(masses[mdef], rs, mdef, a, omega_m)
-                    hgroups.append(conc.group(mdef, conc.statistics(masses[mdef], c, edges[mdef]), particle_mass,
-                                              edges[mdef]))
-                hgroups += halotable.groups(hosts, a, omega_m, particle_mass, table_seed)
-                hgroups += halostats.groups(hosts, subs, box=box, a=a, omega_m=omega_m, particle_mass=particle_mass,
-                                            d_m=d, initial=initial, workers=workers)
+                with phase(clock, "hmf_conc"):
+                    for mdef in MASS_DEFINITIONS:
+                        counts, msum = hmf.histogram(masses[mdef])
+                        hgroups.append(hmf.group(mdef, counts, msum, hmf.MASS_EDGES, box**3, particle_mass))
+                        c = conc.concentrations(masses[mdef], rs, mdef, a, omega_m)
+                        hgroups.append(conc.group(mdef, conc.statistics(masses[mdef], c, edges[mdef]),
+                                                  particle_mass, edges[mdef]))
+                with phase(clock, "halotable"):
+                    hgroups += halotable.groups(hosts, a, omega_m, particle_mass, table_seed)
+                with phase(clock, "halostats"):
+                    hgroups += halostats.groups(hosts, subs, box=box, a=a, omega_m=omega_m,
+                                                particle_mass=particle_mass, d_m=d, initial=initial, workers=workers)
                 hgroups.append(prof.group(n_above, profile_seed, particle_mass))
                 info.update(n_profiles=len(prof), profiles_wall_s=prof.wall_s)
             if halo and plin is not None:
-                bg = bnl.products(box=box, n_run=n, a=a, omega_m=omega_m, particle_mass=particle_mass,
-                                  pos=pos, masses=masses, d_m=d, plin=plin, initial=initial, workers=workers,
-                                  comm=sub)
+                with phase(clock, "bnl"):
+                    bg = bnl.products(box=box, n_run=n, a=a, omega_m=omega_m, particle_mass=particle_mass,
+                                      pos=pos, masses=masses, d_m=d, plin=plin, initial=initial, workers=workers,
+                                      comm=sub)
                 if rank == 0:
                     hgroups += bg
         del d
     if rank != 0:
         return None, {}
-    if halo:
-        for mdef in MASS_DEFINITIONS:
-            hgroups += bias.groups(mdef, bias.join(hres[mdef], k_h), edges[mdef], ng=ng, kmax=k_h)
-    groups.insert(0, spectra.matter_group(spectra.combine(sps, box, ng, kmax=k_mm), box, ng, n_read, kmax=k_mm))
+    with phase(clock, "join"):
+        if halo:
+            for mdef in MASS_DEFINITIONS:
+                hgroups += bias.groups(mdef, bias.join(hres[mdef], k_h), edges[mdef], ng=ng, kmax=k_h)
+        groups.insert(0, spectra.matter_group(spectra.combine(sps, box, ng, kmax=k_mm), box, ng, n_read,
+                                              kmax=k_mm))
     groups += hgroups
     if halo:
         groups += agroups

@@ -1,0 +1,17 @@
+--- a/io/fio.c
++++ b/io/fio.c
+@@ -2530,12 +2530,8 @@
+         iDims[1] = 1;
+         rc = H5Pset_chunk(dataProperties, nDims > 1 ? 2 : 1, iDims);
+         assert(rc >= 0);
+-        rc = H5Pset_shuffle(dataProperties);
+-        assert(rc >= 0);
+-        rc = H5Pset_deflate(dataProperties, 9);
+-        assert(rc >= 0);
+-        rc = H5Pset_fletcher32(dataProperties);
+-        assert(rc >= 0);
++        /* No shuffle, deflate or checksum filter: with them one writer reaches about 10 MB/s (3 270 s per snapshot
++           of 1008^3 particles), and the snapshot is read once and deleted (prod_dmo_nbody, R28). */
+     }
+ 
+     /* And the dataspace */

@@ -77,6 +77,18 @@ def test_run_to_the_end_then_rerun(tiny, monkeypatch):
     assert man.count("catalogues/hlists/") == n_out - 1
     rec = ctx.ledger.get(RUN, "output_003")
     assert rec["state"] == "done" and rec["info"]["n_particles"] == 16**3 and rec["info"]["snapshot_bytes"] > 0
+    steps = rec["info"]["steps_s"]  # every step of the output is timed, and they fill its wall time
+    assert list(steps) == ["inventory", "rockstar", "products", "gates", "tidy", "delete", "sha256"]
+    assert sum(steps.values()) <= rec["info"]["wall_s"] + 5e-4 * len(steps)  # rounded to the millisecond
+    assert steps["products"] >= rec["info"]["products_wall_s"]
+    assert rec["info"]["rockstar_server_wall_s"] > 0 and rec["info"]["rockstar_wall_s"] > 0
+    phases = rec["info"]["phases_s"]
+    assert {"inputs", "catalogue", "accretion", "sample", "read", "paint", "reduce", "fft", "halo_spectra", "hmf_conc",
+            "halotable", "halostats", "bnl", "join", "write"} <= set(phases)
+    assert set(rec["info"]["phases_rss_gib"]) == set(rec["info"]["phases_cpu_s"]) == set(phases)
+    assert sum(phases.values()) <= steps["products"]
+    assert set(ctx.ledger.get(RUN, "output_000")["info"]["steps_s"]) == {"inventory", "products", "gates", "delete",
+                                                                       "sha256"}
     stamps = {f: f.stat().st_mtime_ns for f in files}
     _, again = run_all(tiny)
     assert again == out and {f: f.stat().st_mtime_ns for f in files} == stamps
@@ -199,13 +211,16 @@ def test_chain_of_jobs_by_deadline(tiny, monkeypatch):
     ctx, out = run_all(tiny, ctx, deadline=time.time() + 1e4, pace=pace, chunk=50, stages=("nbody", "finalise"))
     assert out["nbody"]["state"] == "stopped" and "finalise" not in out
     assert out["nbody"]["info"]["parts"][-1]["stop"] == "time-limit"
-    done_first = out["nbody"]["info"]["n_done"]
+    done_first, first_parts = out["nbody"]["info"]["n_done"], out["nbody"]["info"]["parts"]
     assert 0 < done_first < ctx.n_outputs
     monkeypatch.setenv("FAKE_STEP_S", "0.002")
     monkeypatch.setattr(Nbody, "set_part_params", set_part_params)
     ctx, out = run_all(tiny)
     assert out["finalise"]["state"] == "done" and out["nbody"]["info"]["parts"][0]["resumed"]
     assert ctx.ledger.get(RUN, "nbody")["attempts"] == 2
+    earlier = out["nbody"]["info"]["earlier_parts"]  # the parts of the first job stay in the record of the second
+    assert [p["part"] for p in earlier] == [p["part"] for p in first_parts] and earlier[-1]["stop"] == "time-limit"
+    assert all("job_id" in p and "git_hash" in p for p in earlier)
 
 
 def test_failed_rockstar_keeps_the_snapshot_then_the_next_job_recovers(tiny, monkeypatch):
@@ -518,6 +533,8 @@ def test_one_node_analysis_on_two_ranks_equals_the_run_in_process(tiny, monkeypa
                 np.testing.assert_allclose(np.asarray(got[g.path].data[col].data, float), np.asarray(c.data, float),
                                            rtol=1e-9, atol=1e-12, equal_nan=True, err_msg=f"{k} {g.path}/{col}")
         checked.append((k, info["ranks"]))
+        assert {"bcast_haloes", "bcast_modes", "halo_spectra", "bnl", "write"} <= set(info["phases_s"])  # spread
+        assert set(info["phases_rss_gib"]) == set(info["phases_s"])
         return path, info
 
     monkeypatch.setattr(Nbody, "products_mpi", both)

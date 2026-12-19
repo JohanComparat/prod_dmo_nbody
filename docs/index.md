@@ -75,6 +75,8 @@ validation/d38_L1334
 validation/universality
 validation/universality_stats
 validation/campaign
+validation/timing
+validation/timing_laptop
 ```
 
 ```{toctree}
