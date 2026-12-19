@@ -11,9 +11,20 @@
 - `c00_L2713_N1875` part 4 (OAR 2044425, 8555bee, from 18 December 06:32, first node kraken-f1): output 68 started at one rank per node (`ranks_per_node` 1, no `ranks_killed_per_node`), as R26 intended; outputs 68–87 done at 3 620–5 180 s each against 8 730 s for output 67; growth 0.995–0.996, hmf 0.974–0.991; output 88 running at 15:00 on 19 December. Part 5 (OAR 2044426) waits.
 - The peak per rank grows faster than the haloes: 377 GiB at output 68 (20.6 million haloes) to 472 GiB at output 87 (22.8 million), 4.6 GiB per output over outputs 79–87. It barely depends on the rank count (346–378 GiB at 6 ranks over outputs 60–65, 366–373 GiB at 3 ranks over 66–67), so every rank holds the same large structure; it is not the halo spectra (one mesh at a time) nor `Profiles` (shell sums only), and `ru_maxrss` does not say which phase. At this slope it reaches the 626 GiB (672 GB) of a node near output 121, and at one rank per node an OOM fails the output with no fallback.
 
+- R27, the cause of the growth: `bnl.measure` (every rank, four mass definitions) calls `linear.sigma_r` on every halo above 50 particles, which built arrays of (haloes × 2 000 k), 16 kB per halo each.
+  The growth is 16–17 GiB per million distinct haloes per rank in both `c00_L2713_N1875` (104 → 482 GiB at 22.9 million) and `c00_L1060_N1008_pkd000` (69 → 125 GiB at 3.5 million).
+  Fixed in 9adf6a0: `sigma_r` takes the radii 4 096 at a time, bit-identical (tests of identity and of the traced peak). make check: 340 passed, 1 skipped; make check-codes: 1 passed.
+- Node memory (oarnodes): kraken-c* 768 GB, kraken-f1–f12 and kraken-g* 1 536 GB; the 672 GB of `NODE_BYTES` is conservative. Part 5 at 8555bee should end near output 120 at about 640 GiB per rank, below the 715 GiB of a c-node.
+- On e0eacec (no R26) every GPU output was first killed at 16 and 8 ranks (and 4 for pkd000): output 111 of pkd000 took 2 912 s against 1 523 s of products.
+- 9adf6a0 deployed to `~/software/prod_dmo_nbody_r27` on kraken-cpu (analysis ranks 8 and 4 per node, as `prod_dmo_nbody_ref`) and on kraken-gpu; certificates OAR 2049659 (one node), 2049660 (two nodes), 230885 (GPU), waiting.
+- With the user's go: `~/software/pkd_2026-12-19.sh` (kraken-gpu, nohup, pid 1704008) waits for the CPU and GPU certificates of 9adf6a0, then submits pkd000 (one part) and pkd006, pkd030 (two parts each) from `prod_dmo_nbody_r27`; log `$PDN_DATA/logs/pkd_2026-12-19.log`; it gives up after 48 h.
+- dahu surveyed (32-core 192 GB and 48-core 256 GB nodes, Omni-Path, /bettik but no /hoyt); no boxes yet (the user), S5 in the Tracker.
+
 **Next.**
-- GPU (the user's go): pkd000 from `prod_dmo_nbody_r21`, one part of 48 h for its 20 outputs and finalise; pkd006 and pkd030, two parts each to start with (about 22–33 outputs per part as the analysis grows).
-- `c00_L2713_N1875`: 2044425 ends near output 96 on 20 December at 06:32; 2044426 should reach about output 120. Before a part 6 (the user's go): per-phase peak memory in the output records, the cause of the 470 GiB per rank, and a fix or a fallback for one rank per node, deployed to a new copy and certified.
+- Read `pkd_2026-12-19.log`: five submissions. If a certificate failed, read its log; nothing was submitted.
+- On the first GPU outputs from r27: `peak_rss_gib.max_rank` near 70 GiB at 4 ranks, `ranks_killed` absent after the first output.
+- `c00_L2713_N1875`: 2044425 ends near output 96 on 20 December at 06:32, then 2044426 (8555bee). Part 6 from `prod_dmo_nbody_r27` only with the user's go.
+- dahu (S5) when the user says so.
 
 ## 2026-12-17 — part 3 of the reference box; the PKDGRAV3 jobs of 16 December
 
