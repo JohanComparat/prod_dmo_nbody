@@ -89,11 +89,17 @@ def tophat(x):
     return np.where(small, 1.0 - x**2 / 10.0, 3.0 * (np.sin(xs) - xs * np.cos(xs)) / xs**3)
 
 
-def sigma_r(k, pk, r):
+SIGMA_BLOCK = 4096
+"""Radii evaluated together by :func:`sigma_r`: about 65 MB per array of a block against a table of 2 000 k."""
+
+
+def sigma_r(k, pk, r, block=SIGMA_BLOCK):
     """Return the rms linear density contrast in top-hat spheres of radius `r` (Mpc/h).
 
     This is sigma^2(R) = 1 / (2 pi^2) times the integral of k^2 P(k) W^2(kR) dk, by the trapezoidal rule in
     ln k over the table; the table must extend well beyond 1/R on both sides.
+    The radii are taken `block` at a time, so that the memory does not grow with their number; each radius gets
+    the same value whatever the block.
 
     Parameters
     ----------
@@ -103,11 +109,18 @@ def sigma_r(k, pk, r):
         Power spectrum, in (Mpc/h)^3.
     r : float or numpy.ndarray
         Radii, in Mpc/h.
+    block : int
+        Radii evaluated together.
     """
     r = np.atleast_1d(np.asarray(r, float))
-    lnk = np.log(k)
-    f = k[None, :] ** 3 * pk[None, :] * tophat(k[None, :] * r[:, None]) ** 2 / (2.0 * np.pi**2)
-    return np.sqrt(np.sum(0.5 * (f[:, 1:] + f[:, :-1]) * np.diff(lnk)[None, :], axis=1))
+    k, pk = np.asarray(k, float), np.asarray(pk, float)
+    dlnk = np.diff(np.log(k))[None, :]
+    out = np.empty(len(r))
+    for i0 in range(0, len(r), int(block)):
+        rb = r[i0 : i0 + int(block)]
+        f = k[None, :] ** 3 * pk[None, :] * tophat(k[None, :] * rb[:, None]) ** 2 / (2.0 * np.pi**2)
+        out[i0 : i0 + len(rb)] = np.sqrt(np.sum(0.5 * (f[:, 1:] + f[:, :-1]) * dlnk, axis=1))
+    return out
 
 
 def ngenic_table(k, pk):

@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- `linear.sigma_r` takes the radii `block` at a time (`SIGMA_BLOCK` = 4 096), with the same values: one call over every halo above 50 particles, as β^NL makes on every analysis rank, built arrays of (haloes × k) and took about 16 GiB per million haloes on each rank (482 GiB per rank at output 89 of `c00_L2713_N1875`, R27).
 - The nbody stage fails before the first part of a job when outputs behind the restart files are neither done nor on the disk of this node (`Nbody.lost_at_start`, R21), in place of after the part. For PKDGRAV3 these are the outputs at or before the step of the last checkpoint (`Pkdgrav.behind_restart`); GADGET-4 keeps the check after its first part. On 11 December 2026 the second parts of `c00_L1060_N1008_pkd006` and `pkd030` started on another node than the first and ran PKDGRAV3 for 11 h each before they failed.
 - D44: `suite/suite.yaml` has the ratio geometries `L0171_N1701`, `L0228_N1568`, `L0298_N1372`, `L0390_N1225`, `L1334_N0686`, `L2034_N0875` and `L3103_N1120` in place of seven of D30, keeps `L1334_N0315`, and every ratio box serves b and dn/dM from 200 particles: 272 runs; `geometry.geometries(d30=True)` returns the geometries of D30, `geometry.law_core_hours` the predicted cost of a new geometry.
 - `tools/ratio_variants_page.py` writes `docs/validation/ratio_variants.md`: the error budget at 200 particles and the extra cost of ratio boxes changed to meet it; `make -C docs ratio-variants`.

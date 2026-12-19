@@ -49,3 +49,32 @@ def test_camb_power_reproduces_the_frozen_sigma8_and_its_own():
         assert abs(linear.check_sigma8(lin, cosmo)) < 1e-3
         assert linear.sigma_r(lin.k, lin.pk, 8.0)[0] == pytest.approx(lin.sigma8, rel=2e-3)
         assert lin.k[0] == pytest.approx(linear.KMIN) and lin.k[-1] == pytest.approx(linear.KMAX)
+
+
+def _table():
+    k = np.geomspace(1e-5, 400.0, 2000)
+    return k, 2e4 * (k / 0.02) / (1.0 + (k / 0.02) ** 2.8)
+
+
+def test_sigma_r_in_blocks_equals_one_block_bit_for_bit():
+    k, pk = _table()
+    r = np.geomspace(1e-3, 1e2, 10_000)  # the smallest k r fall in the small-x branch of tophat
+    one = linear.sigma_r(k, pk, r, block=len(r))
+    assert np.array_equal(linear.sigma_r(k, pk, r, block=97), one)
+    assert np.array_equal(linear.sigma_r(k, pk, r), one)
+    f = k[None, :] ** 3 * pk[None, :] * linear.tophat(k[None, :] * r[:, None]) ** 2 / (2.0 * np.pi**2)
+    assert np.array_equal(one, np.sqrt(np.sum(0.5 * (f[:, 1:] + f[:, :-1]) * np.diff(np.log(k))[None, :], axis=1)))
+
+
+def test_sigma_r_memory_does_not_grow_with_the_radii():
+    """One radius per halo above 50 particles, against a table of 2 000 k: 200 000 radii in one block need 3.2 GB
+    per array (R27, c00_L2713_N1875)."""
+    import tracemalloc
+
+    k, pk = _table()
+    r = np.geomspace(0.5, 20.0, 200_000)
+    tracemalloc.start()
+    linear.sigma_r(k, pk, r)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert peak < 1e9
