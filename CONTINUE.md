@@ -1,5 +1,17 @@
 # Session log
 
+## 2026-12-20 — dahu on the env dev
+
+**Done.**
+- ff75e8b pushed.
+- Build OAR 1150991 failed too: `create.sh dev-full --force` needs `~/software/external/cigale`, absent on dahu. dahu now runs on `dev`, built from its lock (no capfit, no local checkout), which holds everything this package and the codes use (the laptop runs on it): `site.py`, `sites/dahu.sh`, tests, docs. make check: 361 passed, 1 skipped; check-codes: 1 passed.
+- That change was committed by another session's `git commit` as dce3a85 ("tracking: CONTINUE, the build.sh fix was committed in ea0e420"), already pushed; the message does not name it.
+- Certificates 1150992 and 1150993 and the pilot watcher of b27406b deleted; dce3a85 deployed to `~/software/prod_dmo_nbody_s5` on dahu (the deleted jobs still blocked `~/software/prod_dmo_nbody`). Build OAR 1151077 (`dev` from its lock, Rockstar, consistent-trees; log `~/software/build_dahu_1151077.out`), certificates OAR 1151078 (one node) and 1151079 (two nodes) after it; `~/software/pilot_dahu_2026-12-20.sh` (nohup, pid 1942645) submits `c00_L1334_N0315` from `prod_dmo_nbody_s5` once both exist.
+- The partial `dev-full` on dahu (conda part only) is left in `~/miniforge3/envs`.
+
+**Next.**
+- As in the entry below, with the job ids above.
+
 ## 2026-12-20 — dahu as a second CPU site (D46)
 
 **Done.**
