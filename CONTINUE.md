@@ -1,5 +1,22 @@
 # Session log
 
+## 2026-12-20 — R28 deployed to both frontends; PKDGRAV3 rebuilt on a GPU node
+
+**Done.**
+- With the user's go: 052b669 deployed to `~/software/prod_dmo_nbody_r28` on kraken-cpu (`PDN_ANALYSIS_RANKS=8`, `PDN_ANALYSIS_RANKS_PER_NODE=4` in its `sites/site.local.sh`) and on kraken-gpu; CPU certificates OAR 2050279 (one node) and 2050280 (two nodes) waiting.
+- The certificates of 9adf6a0 on kraken-cpu had passed; its GPU certificate (OAR 230885) still waited behind other jobs, so it was deleted and the watcher `pkd_2026-12-19.sh` (pid 1704008) stopped, before either submitted anything.
+- The PKDGRAV3 source on kraken-gpu (`~/software/nbody_codes/pkdgrav3`) is not a git checkout: `build.sh` skipped every patch without a word. `hdf5_nofilter.patch` applied there by hand (`io/fio.c.deflate9` kept); `measurelinpk_nbins.patch` was already applied. Fixed in `build.sh` (`patch -p1 -F 0`, no fuzz; refused when neither applied nor applicable; tested on non-git copies: applied, missing, applied again, a source that differs) and `nbody/_activate.sh` (finds `~/miniforge3` on Kraken); committed and pushed, not deployed (a deploy changes the hash the waiting certificates are of).
+- The checkpoints of PKDGRAV3 are raw binary (`pkdCheckpoint`, `pkd.cxx`, asynchronous I/O), not HDF5, so the patched executable resumes the checkpoints of the former one (pkd000 at 119, pkd006 and pkd030 at 62); the GPU certificate asserts that a snapshot carries no filter, so the watcher submits nothing from an executable without the patch.
+- The executable of 3 November (sha256 0000f174…) was built from the old `wp1feas` env; its `build/` is kept as `build.deflate9/`. In a clean directory the frontend kills `cc1plus` and `nvcc` at 16, 4 and 1 make jobs, so the build runs in OAR 230924 on an H100 node (`~/software/pkd_build_2026-12-20.sh`, log `$PDN_DATA/logs/pkd_build_r28.log`, marker `pkd_build_r28.done`).
+- `~/software/pkd_2026-12-20.sh` (kraken-gpu, nohup, pid 2022858) waits for the build, queues the GPU certificate of 052b669, then with both certificates submits pkd000 (one part) and pkd006, pkd030 (two parts each) from `prod_dmo_nbody_r28`; log `$PDN_DATA/logs/pkd_2026-12-20.log`; it gives up after 72 h.
+- `c00_L2713_N1875`: part 4 (OAR 2044425) ended at output 95 (96 of 132); part 5 (OAR 2044426) waits on 8555bee, whose records hold no per-phase times.
+- S6 in the Tracker: the new machine announced by the user.
+
+**Next.**
+- Read `pkd_build_r28.log` and `pkd_2026-12-20.log`: the build's sha256, the GPU certificate, five submissions. If the build failed, `mv build.deflate9 build` restores the former executable.
+- The user's decision: part 5 of `c00_L2713_N1875` from `prod_dmo_nbody_r28` (delete OAR 2044426, submit after the CPU certificates), which gives the per-phase times (item 2) and the R27 fix.
+- Commit the `build.sh` fix after `make check` (waits for the laptop to be free of the user's fits).
+
 ## 2026-12-19 — timing of the pipeline and resource savings (R28)
 
 **Done.**

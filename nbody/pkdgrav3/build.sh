@@ -5,8 +5,9 @@
 #   nbody/pkdgrav3/build.sh                       # on kraken-gpu (PDN_ENV is dev-full there)
 #
 # One executable serves every run: nothing is set at compile time per run.
-# The source is $PDN_CODES/pkdgrav3 at the commit of nbody/README.md, with the patches of this directory applied
-# once (git apply, skipped when already applied):
+# The source is $PDN_CODES/pkdgrav3 at the commit of nbody/README.md (a git checkout or not), with the patches of
+# this directory applied once (patch -p1 -F 0; skipped when already applied, refused when neither applied nor
+# applicable):
 #   measurelinpk_nbins.patch  MSR::MeasureLinPk sized its vectors with an unset member nBins instead of in.nBins
 #                             (SIGNAL 11 with bDoLinPkOutput; feasibility study, 2026-11-02)
 #   hdf5_nofilter.patch       newSet in io/fio.c gave every dataset of a snapshot the shuffle, deflate 9 and
@@ -25,7 +26,10 @@ P="$CONDA_PREFIX"
 [[ -x "$P/bin/nvcc" ]] || { echo "build.sh: no nvcc in the env $P (set PDN_ENV=dev-full)" >&2; exit 2; }
 [[ -f "$FFTW/lib/libfftw3f_mpi.so" ]] || { echo "build.sh: $FFTW has no fftw3f_mpi: run nbody/fftw/build.sh" >&2; exit 2; }
 for p in "$HERE"/*.patch; do
-  if git -C "$SRC" apply --check "$p" 2>/dev/null; then git -C "$SRC" apply "$p"; fi
+  if (cd "$SRC" && patch -p1 -F 0 -R --dry-run -s -f < "$p" > /dev/null 2>&1); then continue; fi
+  (cd "$SRC" && patch -p1 -F 0 --dry-run -s -f < "$p" > /dev/null) \
+    || { echo "build.sh: $(basename "$p") neither applied nor applicable to $SRC" >&2; exit 2; }
+  (cd "$SRC" && patch -p1 -F 0 -s < "$p")
 done
 export LDFLAGS="-Wl,-rpath,$FFTW/lib -L$FFTW/lib ${LDFLAGS:-}"
 cmake -S "$SRC" -B "$SRC/build" -DCMAKE_BUILD_TYPE=Release \
