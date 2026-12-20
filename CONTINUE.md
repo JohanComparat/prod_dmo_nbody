@@ -9,12 +9,13 @@
 - The checkpoints of PKDGRAV3 are raw binary (`pkdCheckpoint`, `pkd.cxx`, asynchronous I/O), not HDF5, so the patched executable resumes the checkpoints of the former one (pkd000 at 119, pkd006 and pkd030 at 62); the GPU certificate asserts that a snapshot carries no filter, so the watcher submits nothing from an executable without the patch.
 - The executable of 3 November (sha256 0000f174…) was built from the old `wp1feas` env; its `build/` is kept as `build.deflate9/`. In a clean directory the frontend kills `cc1plus` and `nvcc` at 16, 4 and 1 make jobs, so the build runs in OAR 230924 on an H100 node (`~/software/pkd_build_2026-12-20.sh`, log `$PDN_DATA/logs/pkd_build_r28.log`, marker `pkd_build_r28.done`).
 - `~/software/pkd_2026-12-20.sh` (kraken-gpu, nohup, pid 2022858) waits for the build, queues the GPU certificate of 052b669, then with both certificates submits pkd000 (one part) and pkd006, pkd030 (two parts each) from `prod_dmo_nbody_r28`; log `$PDN_DATA/logs/pkd_2026-12-20.log`; it gives up after 72 h.
-- `c00_L2713_N1875`: part 4 (OAR 2044425) ended at output 95 (96 of 132); part 5 (OAR 2044426) waits on 8555bee, whose records hold no per-phase times.
+- `c00_L2713_N1875`: part 4 (OAR 2044425) ended at output 95 (96 of 132; outputs 68–95 at 3 620–5 370 s, of which products 2 496–4 109 s and Rockstar 302–351 s). The CPU certificates of 052b669 passed; with the user's go part 5 (OAR 2044426, 8555bee) deleted and submitted again from `prod_dmo_nbody_r28` (OAR 2050289, 3 nodes, 48 h, `--chunk 2`), so that outputs from 96 record `phases_s` and `steps_s` and carry the R27 fix.
 - S6 in the Tracker: the new machine announced by the user.
 
 **Next.**
 - Read `pkd_build_r28.log` and `pkd_2026-12-20.log`: the build's sha256, the GPU certificate, five submissions. If the build failed, `mv build.deflate9 build` restores the former executable.
-- The user's decision: part 5 of `c00_L2713_N1875` from `prod_dmo_nbody_r28` (delete OAR 2044426, submit after the CPU certificates), which gives the per-phase times (item 2) and the R27 fix.
+- `c00_L2713_N1875` (OAR 2050289): read `phases_s` and `steps_s` of its first outputs (item 2); part 6 with the user's go.
+- PKDGRAV3 on the laptop (the user's question): no run before the user's go; the smallest unstarted geometry is `L1334_N0686`.
 - Commit the `build.sh` fix after `make check` (waits for the laptop to be free of the user's fits).
 
 ## 2026-12-19 — timing of the pipeline and resource savings (R28)
