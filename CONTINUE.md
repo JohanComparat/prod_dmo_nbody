@@ -1,5 +1,22 @@
 # Session log
 
+## 2026-12-20 — dahu as a second CPU site (D46)
+
+**Done.**
+- The user's choice (D46): the GADGET-4 runs of `L2034_N0875`, `L1060_N1008` and `L3103_N1120` (69 runs, 1.51 million predicted Kraken core-hours) run on dahu; those of `L1334_N0686` on the laptop (another session runs them).
+- dahu surveyed: Gold 5318Y nodes (49, 47 alive; 48 cores, 256 GB, about 360 GB SSD at `/var/tmp`), Gold 6130 (66, 58 alive) and 5218 (32, 31 alive) of 32 cores and 192 GB; `/silenus` 35 TB free, `/bettik` 95 per cent full; system Open MPI 5.0.7.
+- b27406b: the site `dahu` (`PDN_DATA` on `/silenus`, `cpumodel='Gold 5318Y'`, 48 cores, 224 GB, two analysis ranks per node), `PDN_NODES_PER_SUITE_NODE` (4 on dahu, so a run of one Kraken node runs on four dahu nodes and needs the certificate on several nodes), `certify --submit --after`. make check: 361 passed, 1 skipped; check-codes: 1 passed.
+- Deployed to `~/software/prod_dmo_nbody` on dahu (from a clean worktree: `PLAN.md` and `CONTINUE.md` held uncommitted changes). Sources of GADGET-4, rockstar-galaxies and consistent-trees copied from the laptop to `~/software/nbody_codes` on dahu (`COMMIT` in each).
+- Build OAR 1150986 failed: `create.sh dev-full --from-lock` stops on `capfit==3.0.2`, no longer on PyPI (3.0.3 is). OAR 1150991 solves `dev-full` again (`--force`) and builds Rockstar and consistent-trees on a Gold 5318Y node (log `~/software/build_dahu_1150991.out`, marker `~/software/nbody_codes/build_dahu.done`). Certificates of b27406b after it: OAR 1150992 (one node), 1150993 (two nodes).
+- `~/software/pilot_dahu_2026-12-20.sh` (dahu, nohup, pid 1037422) waits for both certificates, then submits `c00_L1334_N0315` (four nodes, one part); log `$PDN_DATA/logs/pilot_dahu_2026-12-20.log` on /silenus; gives up after 72 h.
+
+**Next.**
+- Read `build_dahu_1150991.out`, the certificate logs and `pilot_dahu_2026-12-20.log`. If the build failed again, the certificates fail too; fix and queue them again (`certify --submit [--nodes 2] --after <build>`).
+- The maximum walltime of dahu is not known: the pilot asks for 48 h; a refusal shows in the pilot log.
+- Compare the pilot's products with those of `c00_L1334_N0315` on Kraken; then, with the user's go, the first runs of D46 (`c00_L2034_N0875` first, 13 461 core-hours).
+- `jobs/fetch.sh` and the status page read only one data directory: add the dahu ledger on /silenus, and a mirror to /bettik.
+- dev_env: the lock of `dev-full` pins `capfit==3.0.2`, gone from PyPI (the user's repository; not changed from here).
+
 ## 2026-12-20 — R28 deployed to both frontends; PKDGRAV3 rebuilt on a GPU node
 
 **Done.**
