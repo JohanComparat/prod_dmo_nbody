@@ -7,6 +7,7 @@
 #   jobs/fetch.sh --lightcone ...  # with the light-cone shells
 #   jobs/fetch.sh --validation ... # with the validation directory of the cluster
 #   jobs/fetch.sh --no-catalogues ... # without the halo catalogues and trees (1 GB or more per 752^3 run)
+#   PDN_SSH_HOST=dahu PDN_REMOTE_REPO=software/prod_dmo_nbody_s5 jobs/fetch.sh   # dahu, into $PDN_DATA/dahu/
 #
 # PDN_REMOTE_REPO names the deployed copy whose site settings give the cluster's PDN_DATA.
 #
@@ -15,7 +16,10 @@
 # $PDN_DATA/fetch_stage first; the catalogues, trees, configuration, logs and manifest come back as they are.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# a host or copy given on the command line wins over sites/site.local.sh (PDN_SSH_HOST=dahu jobs/fetch.sh)
+_host="${PDN_SSH_HOST:-}" _repo="${PDN_REMOTE_REPO:-}"
 [[ -r "$ROOT/sites/site.local.sh" ]] && source "$ROOT/sites/site.local.sh"
+PDN_SSH_HOST="${_host:-${PDN_SSH_HOST:-}}" PDN_REMOTE_REPO="${_repo:-${PDN_REMOTE_REPO:-}}"
 HOST="${PDN_SSH_HOST:?set PDN_SSH_HOST in sites/site.local.sh}"
 DEST_REPO="${PDN_REMOTE_REPO:-software/prod_dmo_nbody}"
 # relative to the remote home, or absolute (on Kraken /bettik when the /home is full)
