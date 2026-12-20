@@ -59,7 +59,7 @@ VARIABLES = (
         {"laptop": "{HOME}/software/miniforge3", "kraken-cpu": "{HOME}/miniforge3",
          "kraken-gpu": "{HOME}/miniforge3", "dahu": "{HOME}/miniforge3"}, SITES, "path"),
     Var("PDN_ENV", "conda environment name",
-        {"laptop": "dev", "kraken-cpu": "dev-full", "kraken-gpu": "dev-full", "dahu": "dev-full"}, SITES),
+        {"laptop": "dev", "kraken-cpu": "dev-full", "kraken-gpu": "dev-full", "dahu": "dev"}, SITES),
     Var("PDN_SCHEDULER", "batch scheduler: local, oar or slurm",
         {"laptop": "local", "generic": "local", "kraken-cpu": "oar", "kraken-gpu": "oar", "dahu": "oar"}, SITES),
     Var("PDN_CORES_PER_NODE", "cores of one node (laptop: the cores this process may use)",

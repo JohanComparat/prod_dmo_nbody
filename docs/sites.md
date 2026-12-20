@@ -46,7 +46,7 @@ A run of one suite node thus runs on several dahu nodes and needs the certificat
 The codes are built with `-march=native` on a Gold 5318Y node, and `PDN_CPU_CONSTRAINT` keeps the jobs on that model.
 dahu does not see `/hoyt`: `PDN_DATA` is on `/silenus/PROJECTS/<project>/<user>/prod_dmo_nbody`, the fast scratch of dahu, with its own ledger and certificates.
 `sites/dahu.sh` sets `PDN_ANALYSIS_RANKS` and `PDN_ANALYSIS_RANKS_PER_NODE` to 2, since an analysis rank holds about 70 GiB with matter meshes of 1 024³ (R27).
-The conda env `dev-full` is built from `~/software/dev_env` on the dahu frontend, and `jobs/deploy.sh` reaches dahu with `PDN_SSH_HOST=dahu`.
+The conda env is `dev`, built from the lock of `~/software/dev_env` (`dev-full` needs local checkouts that dahu lacks, and this package uses none of its extras), and `jobs/deploy.sh` reaches dahu with `PDN_SSH_HOST=dahu`.
 
 ## A new machine
 

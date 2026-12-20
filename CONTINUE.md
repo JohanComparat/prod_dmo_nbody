@@ -34,7 +34,6 @@
 - Read `pkd_build_r28.log` and `pkd_2026-12-20.log`: the build's sha256, the GPU certificate, five submissions. If the build failed, `mv build.deflate9 build` restores the former executable.
 - `c00_L2713_N1875` (OAR 2050289): read `phases_s` and `steps_s` of its first outputs (item 2); part 6 with the user's go.
 - Laptop runs (`systemctl --user status pdn-n0686`, the log above): the certificate, then the first outputs' `steps_s`, `phases_s` and `peak_rss_gib`; the timing report of both runs with `tools/timing_report.py --data ~/data/prod_dmo_nbody --runs c00_L1334_N0686_pkd000 c00_L1334_N0686 --name timing_n0686`; their products go to `$PDN_DATA` on /hoyt for the releases (`jobs/fetch.sh` goes the other way: a copy to write).
-- Commit the `build.sh` fix after `make check` (waits for the laptop to be free of the user's fits).
 
 ## 2026-12-19 — timing of the pipeline and resource savings (R28)
 
