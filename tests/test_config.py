@@ -152,6 +152,14 @@ def test_max_mem_size_is_capped_per_rank(suite):
     assert res.max_mem_mb == run.MAX_MEM_PER_RANK_MB == 32000
 
 
+def test_a_dahu_run_has_four_nodes_of_48_cores_per_node_of_the_suite(suite):
+    dahu = resolve(env={"HOME": "/h", "USER": "u", "PDN_PROJECT": "p", "PDN_SITE": "dahu"})
+    g = next(x for x in suite["geometries"] if x["name"] == "L3103_N1120")
+    res = run.resources(dahu, spec.run(suite, "c00_L3103_N1120"), g)
+    assert (res.nodes, res.ranks, res.cores_per_node) == (4, 192, 48)
+    assert (res.max_mem_mb, res.listeners, res.compute_per_node, res.n_files) == (4666, 1, 47, 64)
+
+
 def test_refusals(suite):
     small = resolve(env={"HOME": "/h", "USER": "u", "PDN_SITE": "laptop", "PDN_CORES_PER_NODE": "8",
                          "PDN_MEM_PER_NODE_GB": "4"})

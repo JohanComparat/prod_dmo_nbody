@@ -1,14 +1,14 @@
 # Sites and environment variables
 
 Every path, account and machine setting of the pipeline is a `PDN_*` environment variable, resolved by `prod_dmo_nbody.site`.
-A site is `laptop`, `kraken-cpu`, `kraken-gpu` or `generic`.
+A site is `laptop`, `kraken-cpu`, `kraken-gpu`, `dahu` or `generic`.
 Each site gives the variables its defaults.
 `prod-dmo-nbody site` prints the resolved values and flags the required ones that are unset.
 
 ## How a value is chosen
 
 The site is `PDN_SITE` when set.
-Otherwise it is detected from the host name: `kraken-g*` is kraken-gpu, any other `kraken*` is kraken-cpu, and anything else is laptop.
+Otherwise it is detected from the host name: `kraken-g*` is kraken-gpu, any other `kraken*` is kraken-cpu, `dahu*` is dahu, and anything else is laptop.
 A variable takes the value in the environment when set, else the default of the site.
 A default may refer to `{HOME}`, `{USER}` and to variables listed before it in the table below.
 The Kraken data directory, for instance, is built from `PDN_PROJECT`.
@@ -37,6 +37,16 @@ This package runs there from a deployed copy.
 The deploy refuses uncommitted changes and refuses to replace the copy while a job of this package (`pdn_*`) waits or runs.
 On the frontend, `prod-dmo-nbody submit <run>` queues the jobs of a run through OAR (`prod_dmo_nbody.sched.oar`).
 `jobs/fetch.sh` brings the ledger, the logs and what the runs keep back to `$PDN_DATA/<host>/` on the laptop.
+
+## dahu
+
+dahu (GRICAD) runs the GADGET-4 runs of the geometries given to it, on its Gold 5318Y nodes: 48 cores, 256 GB and about 360 GB of local SSD each.
+The suite sizes every run in Kraken CPU nodes of 192 cores, so `PDN_NODES_PER_SUITE_NODE` = 4 gives a run of one such node four dahu nodes, with the same 192 cores and 1 024 GB.
+A run of one suite node thus runs on several dahu nodes and needs the certificate on several nodes.
+The codes are built with `-march=native` on a Gold 5318Y node, and `PDN_CPU_CONSTRAINT` keeps the jobs on that model.
+dahu does not see `/hoyt`: `PDN_DATA` is on `/silenus/PROJECTS/<project>/<user>/prod_dmo_nbody`, the fast scratch of dahu, with its own ledger and certificates.
+`sites/dahu.sh` sets `PDN_ANALYSIS_RANKS` and `PDN_ANALYSIS_RANKS_PER_NODE` to 2, since an analysis rank holds about 70 GiB with matter meshes of 1 024³ (R27).
+The conda env `dev-full` is built from `~/software/dev_env` on the dahu frontend, and `jobs/deploy.sh` reaches dahu with `PDN_SSH_HOST=dahu`.
 
 ## A new machine
 

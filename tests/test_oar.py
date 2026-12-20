@@ -143,6 +143,21 @@ def test_production_runs_need_a_certificate(tmp_path):
         submit("c99_L0001_N0001", site=s, scheduler=oar, suite_path=spec.DEFAULT_PATH, git_hash="abc")
 
 
+def test_dahu_runs_on_four_nodes_for_each_node_of_the_suite(tmp_path):
+    """A run of one Kraken node (192 cores) takes four Gold 5318Y nodes of 48 cores on dahu, and so needs the
+    certificate on several nodes."""
+    s = site.resolve({**KRAKEN, "PDN_DATA": str(tmp_path / "data")}, hostname="dahu")
+    oar = OAR(s, run=FakeOAR())
+    certificate(tmp_path / "data", "abc").parent.mkdir(parents=True)
+    certificate(tmp_path / "data", "abc").write_text("{}")
+    with pytest.raises(SubmitError, match=r"c00_L1060_N1008 runs on 4 nodes: no certificate of abc on several nodes"):
+        submit("c00_L1060_N1008", site=s, scheduler=oar, git_hash="abc")
+    certificate(tmp_path / "data", "abc", multinode=True).write_text("{}")
+    submit("c00_L1060_N1008", site=s, scheduler=oar, git_hash="abc")
+    cmd = oar._run.calls[-1]
+    assert cmd[6] == "/nodes=4,walltime=48:00:00" and cmd[cmd.index("-p") + 1] == "cpumodel='Gold 5318Y'"
+
+
 def test_submit_command(tmp_path, tests_suite, monkeypatch, capsys):
     for k, v in {"PDN_SITE": "laptop", "PDN_DATA": str(tmp_path / "data")}.items():
         monkeypatch.setenv(k, v)

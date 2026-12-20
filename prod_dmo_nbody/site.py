@@ -1,6 +1,6 @@
 """Site profiles: every path, account and machine setting of the pipeline, from ``PDN_*`` environment variables.
 
-A site is one of ``laptop``, ``kraken-cpu``, ``kraken-gpu`` or ``generic``.
+A site is one of ``laptop``, ``kraken-cpu``, ``kraken-gpu``, ``dahu`` or ``generic``.
 It is read from ``PDN_SITE`` or, when unset, detected from the host name (:func:`detect`).
 Each variable takes, in order: the value in the environment, then the default of the site in
 :data:`VARIABLES`, which may refer to ``{HOME}``, ``{USER}`` and to variables listed before it.
@@ -15,8 +15,9 @@ import shlex
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SITES = ("laptop", "kraken-cpu", "kraken-gpu", "generic")
+SITES = ("laptop", "kraken-cpu", "kraken-gpu", "dahu", "generic")
 KRAKEN = ("kraken-cpu", "kraken-gpu")
+OAR_SITES = (*KRAKEN, "dahu")
 
 
 class SiteError(RuntimeError):
@@ -38,40 +39,47 @@ class Var:
 # time (R22) and wrote at 11.5 MiB/s against 1745 MiB/s; the products and ledger are mirrored to /bettik
 _HOYT = "/hoyt/PROJECTS/{PDN_PROJECT}/{USER}/prod_dmo_nbody"
 _LAPTOPS = ("laptop", "generic")
+# /silenus, the fast scratch of dahu (BeeGFS), which does not see /hoyt; /bettik was 95 per cent full on 2026-12-20
+_SILENUS = "/silenus/PROJECTS/{PDN_PROJECT}/{USER}/prod_dmo_nbody"
 
 VARIABLES = (
-    Var("PDN_PROJECT", "OAR project charged for the jobs (`oarsub --project`); no default", {}, KRAKEN),
+    Var("PDN_PROJECT", "OAR project charged for the jobs (`oarsub --project`); no default", {}, OAR_SITES),
     Var("PDN_DATA", "persistent outputs: products, ledger, catalogues, releases",
-        {"laptop": "{HOME}/data/prod_dmo_nbody", "kraken-cpu": _HOYT, "kraken-gpu": _HOYT},
+        {"laptop": "{HOME}/data/prod_dmo_nbody", "kraken-cpu": _HOYT, "kraken-gpu": _HOYT, "dahu": _SILENUS},
         SITES, "path"),
     Var("PDN_SCRATCH", "transient snapshots, deleted once analysed (node-local disk on Kraken)",
         {"laptop": "{PDN_DATA}/scratch", "generic": "{PDN_DATA}/scratch",
-         "kraken-cpu": "/var/tmp/{USER}/pdn", "kraken-gpu": "/var/tmp/{USER}/pdn"}, SITES, "path"),
+         "kraken-cpu": "/var/tmp/{USER}/pdn", "kraken-gpu": "/var/tmp/{USER}/pdn", "dahu": "/var/tmp/{USER}/pdn"},
+        SITES, "path"),
     Var("PDN_RESTART", "GADGET-4 and PKDGRAV3 restart files, which must outlive a job",
         dict.fromkeys(SITES, "{PDN_DATA}/restart"), SITES, "path"),
     Var("PDN_CODES", "checkouts and builds of GADGET-4, Rockstar, consistent-trees and PKDGRAV3",
         dict.fromkeys(SITES, "{HOME}/software/nbody_codes"), SITES, "path"),
     Var("PDN_CONDA", "conda installation used by the job scripts",
         {"laptop": "{HOME}/software/miniforge3", "kraken-cpu": "{HOME}/miniforge3",
-         "kraken-gpu": "{HOME}/miniforge3"}, SITES, "path"),
-    Var("PDN_ENV", "conda environment name", {"laptop": "dev", "kraken-cpu": "dev-full", "kraken-gpu": "dev-full"},
-        SITES),
+         "kraken-gpu": "{HOME}/miniforge3", "dahu": "{HOME}/miniforge3"}, SITES, "path"),
+    Var("PDN_ENV", "conda environment name",
+        {"laptop": "dev", "kraken-cpu": "dev-full", "kraken-gpu": "dev-full", "dahu": "dev-full"}, SITES),
     Var("PDN_SCHEDULER", "batch scheduler: local, oar or slurm",
-        {"laptop": "local", "generic": "local", "kraken-cpu": "oar", "kraken-gpu": "oar"}, SITES),
+        {"laptop": "local", "generic": "local", "kraken-cpu": "oar", "kraken-gpu": "oar", "dahu": "oar"}, SITES),
     Var("PDN_CORES_PER_NODE", "cores of one node (laptop: the cores this process may use)",
-        {"laptop": "auto", "generic": "auto", "kraken-cpu": "192", "kraken-gpu": "auto"}, SITES, "int"),
+        {"laptop": "auto", "generic": "auto", "kraken-cpu": "192", "kraken-gpu": "auto", "dahu": "48"}, SITES, "int"),
     Var("PDN_MEM_PER_NODE_GB", "memory of one node usable by a run, in GB (laptop: 80% of the total)",
-        {"laptop": "auto", "generic": "auto", "kraken-cpu": "672", "kraken-gpu": "auto"}, SITES, "float"),
+        {"laptop": "auto", "generic": "auto", "kraken-cpu": "672", "kraken-gpu": "auto", "dahu": "224"}, SITES,
+        "float"),
+    Var("PDN_NODES_PER_SUITE_NODE",
+        "nodes of a job for each node a run has in the suite (a Kraken CPU node of 192 cores)",
+        {**dict.fromkeys(SITES, "1"), "dahu": "4"}, SITES, "int"),
     Var("PDN_CPU_CONSTRAINT", "OAR property selecting the CPU nodes the codes were built for (-march=native)",
-        {"kraken-cpu": "cpumodel='AMD EPYC 9654'"}),
+        {"kraken-cpu": "cpumodel='AMD EPYC 9654'", "dahu": "cpumodel='Gold 5318Y'"}),
     Var("PDN_GPU_CONSTRAINT", "OAR property selecting the GPU nodes", {"kraken-gpu": "gpumodel='H100'"}),
     Var("PDN_CUDA_ARCH", "CUDA architecture of the PKDGRAV3 build", {"laptop": "120", "kraken-gpu": "90"},
         (), "int"),
     Var("PDN_MAX_WALLTIME_H", "longest walltime of one job, in hours",
-        {"kraken-cpu": "48", "kraken-gpu": "48"}, KRAKEN, "float"),
+        {"kraken-cpu": "48", "kraken-gpu": "48", "dahu": "48"}, OAR_SITES, "float"),
     Var("PDN_MPIRUN", "MPI launcher", dict.fromkeys(SITES, "mpirun"), SITES),
     Var("PDN_MPI_AGENT", "program with which mpirun starts its daemons on the other nodes of a job",
-        {"kraken-cpu": "oarsh", "kraken-gpu": "oarsh"}),
+        {"kraken-cpu": "oarsh", "kraken-gpu": "oarsh", "dahu": "oarsh"}),
     Var("PDN_SSH_HOST", "ssh alias of the cluster frontend, for deploy and fetch from a laptop; no default"),
 )
 """Every variable, in resolution order."""
@@ -80,12 +88,15 @@ BY_NAME = {v.name: v for v in VARIABLES}
 
 
 def detect(hostname=None):
-    """Return the site of a host name: ``kraken-g*`` is kraken-gpu, ``kraken*`` kraken-cpu, anything else laptop."""
+    """Return the site of a host name: ``kraken-g*`` is kraken-gpu, ``kraken*`` kraken-cpu, ``dahu*`` dahu, anything
+    else laptop."""
     host = hostname if hostname is not None else os.uname().nodename
     if host.startswith("kraken-g"):
         return "kraken-gpu"
     if host.startswith("kraken"):
         return "kraken-cpu"
+    if host.startswith("dahu"):
+        return "dahu"
     return "laptop"
 
 
@@ -128,6 +139,14 @@ class Site:
     def shell(self):
         """Return ``export`` lines for every set variable, for ``eval`` in a job script."""
         return "\n".join(f"export {k}={shlex.quote(v)}" for k, v in self.values.items() if v is not None)
+
+
+def run_nodes(site, run):
+    """Return the nodes of a job of `run` on `site`: the run's nodes in the suite times ``PDN_NODES_PER_SUITE_NODE``.
+
+    The suite sizes a run in Kraken CPU nodes of 192 cores and 672 GB; dahu gives four nodes of 48 cores for each.
+    """
+    return int(run["nodes"]) * (site.get("PDN_NODES_PER_SUITE_NODE") or 1)
 
 
 def _missing_message(site, names):

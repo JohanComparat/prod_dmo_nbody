@@ -104,6 +104,8 @@ def test_certify_command(tmp_path, monkeypatch, capsys):
                                                                                calls[0][-1])
     assert cli.main(["certify", "--submit", "--cores", "16", "--nodes", "2"]) == 0
     assert calls[1][6] == "/nodes=2/core=16,walltime=01:00:00" and calls[1][-1].endswith("certify.sh --nodes 2")
+    assert cli.main(["certify", "--submit", "--after", "41"]) == 0
+    assert calls[2][calls[2].index("-a") + 1] == "41" and "-a" not in calls[1]
 
 
 def test_a_certificate_on_two_nodes(laptop, tmp_path):

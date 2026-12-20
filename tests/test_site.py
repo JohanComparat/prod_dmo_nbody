@@ -12,12 +12,13 @@ BASE = {"HOME": "/home/u", "USER": "u"}
 
 @pytest.mark.parametrize("host, expected", [("kraken-cpu", "kraken-cpu"), ("kraken-c13", "kraken-cpu"),
                                             ("kraken-f4", "kraken-cpu"), ("kraken-gpu", "kraken-gpu"),
-                                            ("kraken-g14", "kraken-gpu"), ("lpsc-laptop", "laptop")])
+                                            ("kraken-g14", "kraken-gpu"), ("dahu", "dahu"), ("dahu-12", "dahu"),
+                                            ("lpsc-laptop", "laptop")])
 def test_detect_from_host_name(host, expected):
     assert site.detect(host) == expected
 
 
-@pytest.mark.parametrize("host", ["kraken-c5", "kraken-g15", "mylaptop"])
+@pytest.mark.parametrize("host", ["kraken-c5", "kraken-g15", "dahu-104", "mylaptop"])
 def test_bash_env_detects_the_same_site_as_python(host):
     env_sh = shlex.quote(str(REPO / "jobs" / "_env.sh"))
     script = f"PDN_HOSTNAME={host}; unset PDN_SITE; source {env_sh}; echo $PDN_SITE"
@@ -103,3 +104,25 @@ def test_shell_exports_are_quoted():
     lines = s.shell().splitlines()
     assert "export PDN_DATA='/a b'" in lines
     assert not any(line.startswith("export PDN_PROJECT") for line in lines)
+
+
+def test_dahu_writes_under_silenus_on_four_gold_5318y_nodes_per_suite_node():
+    with pytest.raises(site.SiteError, match="site dahu: PDN_PROJECT"):
+        site.resolve(BASE, hostname="dahu")
+    s = site.resolve({**BASE, "PDN_PROJECT": "pr-x"}, hostname="dahu-104")
+    assert s.get("PDN_DATA") == Path("/silenus/PROJECTS/pr-x/u/prod_dmo_nbody")
+    assert s.get("PDN_SCRATCH") == Path("/var/tmp/u/pdn") and s.get("PDN_SCHEDULER") == "oar"
+    node = (s.get("PDN_CORES_PER_NODE"), s.get("PDN_MEM_PER_NODE_GB"), s.get("PDN_MAX_WALLTIME_H"))
+    assert node == (48, 224.0, 48.0)
+    assert s.get("PDN_CPU_CONSTRAINT") == "cpumodel='Gold 5318Y'" and s.get("PDN_ENV") == "dev-full"
+    assert site.run_nodes(s, {"nodes": 1}) == 4 and site.run_nodes(s, {"nodes": 3}) == 12
+    assert site.run_nodes(site.resolve({**BASE, "PDN_PROJECT": "pr-x"}, hostname="kraken-c1"), {"nodes": 3}) == 3
+    assert site.run_nodes(site.Site("bare", {}), {"nodes": 2}) == 2
+
+
+def test_dahu_bootstrap_sets_two_analysis_ranks_per_node():
+    env_sh = shlex.quote(str(REPO / "jobs" / "_env.sh"))
+    script = f"PDN_HOSTNAME=dahu-7; unset PDN_SITE; source {env_sh}; echo $PDN_ENV $PDN_ANALYSIS_RANKS_PER_NODE"
+    out = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True,
+                         env={"HOME": "/home/u", "PATH": "/usr/bin:/bin"})
+    assert out.stdout.split()[-2:] == ["dev-full", "2"]

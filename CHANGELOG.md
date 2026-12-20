@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- The site `dahu` (GRICAD, Gold 5318Y nodes of 48 cores and 256 GB): `PDN_DATA` on `/silenus`, the jobs on `cpumodel='Gold 5318Y'`, two analysis ranks per node (`sites/dahu.sh`). `PDN_NODES_PER_SUITE_NODE` (1 by default, 4 on dahu) multiplies the nodes a run has in the suite, which counts Kraken CPU nodes of 192 cores (`site.run_nodes`). `prod-dmo-nbody certify --submit --after <job>` queues the certification after another job.
 - R28, the timing of the pipeline: `timing.PhaseClock` times the phases of the analysis of an output (wall and CPU time, peak memory), stored in its record as `phases_s`, `phases_cpu_s` and `phases_rss_gib`; the steps of an output (inventory, PKDGRAV3's conversion, Rockstar, products, gates, tidy, keep, delete, sha256) are stored as `steps_s`, and Rockstar's server time as `rockstar_server_wall_s`. The record of the nbody stage keeps the parts of earlier jobs in `earlier_parts`.
 - `tools/timing_report.py` writes `docs/validation/timing.md` and `timing_laptop.md`: the node-hours of each step of every run from the ledger and the logs (the `time -v` reports of every part, GADGET-4's `cpu.txt`, PKDGRAV3's snapshot writes), and the changes of R28 from the JSON of `tools/bench_r28.py`; `make -C docs timing`.
 - `tools/bench_r28.py` times each change of R28 against the code it replaces and checks that the results are equal.

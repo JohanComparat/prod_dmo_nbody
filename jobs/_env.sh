@@ -18,6 +18,7 @@ pdn_detect_site () {
     case "${PDN_HOSTNAME:-$(hostname)}" in
         kraken-g*) echo kraken-gpu ;;
         kraken*)   echo kraken-cpu ;;
+        dahu*)     echo dahu ;;
         *)         echo laptop ;;
     esac
 }

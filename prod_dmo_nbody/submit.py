@@ -18,6 +18,7 @@ from pathlib import Path
 
 from prod_dmo_nbody import provenance
 from prod_dmo_nbody.sched.oar import MAX_CHAIN
+from prod_dmo_nbody.site import run_nodes
 from prod_dmo_nbody.suite import spec
 
 LIVE = ("waiting", "running")
@@ -75,8 +76,8 @@ def submit(run_id, *, site, scheduler, suite_path=spec.DEFAULT_PATH, walltime_h=
         if not cert.exists():
             raise SubmitError(f"{run_id}: no certificate of {git_hash} ({cert}); certify the deployed code first")
         multi = certificate(data, git_hash, multinode=True)
-        if int(run["nodes"]) > 1 and not multi.exists():
-            raise SubmitError(f"{run_id} runs on {run['nodes']} nodes: no certificate of {git_hash} on several "
+        if run_nodes(site, run) > 1 and not multi.exists():
+            raise SubmitError(f"{run_id} runs on {run_nodes(site, run)} nodes: no certificate of {git_hash} on several "
                               f"nodes ({multi}); run `prod-dmo-nbody certify --submit --nodes 2` first")
         gpu = certificate(data, git_hash, gpu=True)
         if run["code"] == "pkdgrav3" and not gpu.exists():
@@ -104,7 +105,7 @@ def submit(run_id, *, site, scheduler, suite_path=spec.DEFAULT_PATH, walltime_h=
         log.parent.mkdir(parents=True, exist_ok=True)
     out = []
     for i in range(int(parts)):
-        kw = dict(name=name, nodes=run["nodes"], walltime_h=walltime_h, log=log, after=after, cores=cores)
+        kw = dict(name=name, nodes=run_nodes(site, run), walltime_h=walltime_h, log=log, after=after, cores=cores)
         if dry:
             out.append(scheduler.command(script, args, **kw))
             after = f"<part {i + 1}>"

@@ -19,7 +19,7 @@ from pathlib import Path
 from prod_dmo_nbody import __version__
 from prod_dmo_nbody.config import gadget, rockstar
 from prod_dmo_nbody.io.atomic import write_text
-from prod_dmo_nbody.site import SiteError
+from prod_dmo_nbody.site import SiteError, run_nodes
 from prod_dmo_nbody.suite import geometry, spec
 
 FILES_PER_NODE = 16
@@ -121,7 +121,7 @@ def resources(site, run, geom):
     as in the feasibility runs), at most :data:`MAX_MEM_PER_RANK_MB`.
     """
     cores, mem_gb = site.require("PDN_CORES_PER_NODE", "PDN_MEM_PER_NODE_GB")
-    nodes = int(run["nodes"])
+    nodes = run_nodes(site, run)
     need = geometry.BYTES_PER_PARTICLE * int(geom["N"]) ** 3
     have = nodes * mem_gb * 1e9
     if need > have:

@@ -195,7 +195,7 @@ def _certify(args):
         log.parent.mkdir(parents=True, exist_ok=True)
         job = scheduler.submit(provenance.ROOT / "jobs" / "certify.sh", ["--nodes", str(args.nodes)],
                                name="pdn_certify", nodes=args.nodes, walltime_h=args.walltime_h, log=log,
-                               cores=args.cores)
+                               after=args.after, cores=args.cores)
         print(f"pdn_certify: job {job.id} {job.state}")
         return 0
     try:
@@ -331,6 +331,7 @@ def parser():
     pc.add_argument("--cores", type=int, default=16, help="--submit: cores of the job on each node (default 16)")
     pc.add_argument("--nodes", type=int, default=1, help="nodes of the job; above 1, the multi-node certificate")
     pc.add_argument("--walltime-h", type=float, default=1.0, help="--submit: walltime in hours (default 1)")
+    pc.add_argument("--after", help="--submit: the id of a job the certification job starts after")
     pc.set_defaults(func=_certify)
 
     prl = sub.add_parser("release", help="build or list the releases for emulator training")
