@@ -1,5 +1,13 @@
 # Session log
 
+## 2026-12-21 — kraken-gpu freed of the waiting parts
+
+**Done.**
+- The user's request: the waiting jobs of this package on kraken-gpu deleted, OAR 230990 (pkd006, second part) and 230992 (pkd030, second part). OAR 230989 (pkd006) and 230991 (pkd030) still run; 230988 (pkd000) had ended; no watcher script runs there.
+
+**Next.**
+- 230989 and 230991: let them end at their walltime or stop them, as the user decides; then the outputs done and the last checkpoints of pkd006 and pkd030 for a later restart.
+
 ## 2026-12-20 — dahu on the env dev
 
 **Done.**
