@@ -6,7 +6,9 @@
 - The user's request: the waiting jobs of this package on kraken-gpu deleted, OAR 230990 (pkd006, second part) and 230992 (pkd030, second part). OAR 230989 (pkd006) and 230991 (pkd030) still run; 230988 (pkd000) had ended; no watcher script runs there.
 
 **Next.**
-- 230989 and 230991: let them end at their walltime or stop them, as the user decides; then the outputs done and the last checkpoints of pkd006 and pkd030 for a later restart.
+- 230989 (pkd006) and 230991 (pkd030) end at their 48 h walltime near 00:16 and 00:55 on 22 December, at about output 104 of 132 (101 and 102 done at 22:58 on 21 December).
+- Re-submission, planned for later (the user): when the user says so, on kraken-gpu, `cd ~/software/prod_dmo_nbody_r28 && source jobs/_env.sh && pdn_activate`, then `python -m prod_dmo_nbody.cli submit c00_L1060_N1008_pkd006 --parts 1` and the same for `pkd030` (about 28 outputs and the finalisation, 14–15 h each; the certificates of 052b669 exist).
+  Before it: check in the ledger that the last checkpoint of each run matches its last output done (`Pkdgrav.behind_restart`; else the first part fails at start, R21), and whether 230988 finished pkd000 (132 of 132) or it needs a part too.
 
 ## 2026-12-20 — dahu on the env dev
 
